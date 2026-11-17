@@ -63,6 +63,7 @@
     .reminder-cover img { position: absolute; max-width: none; height: auto; border-radius: 0; }
     .reminder-summary h2 { min-width: 0; margin: 0; font-size: 3.5cqw; line-height: 1.5; }
     .reminder-action { width: 100%; min-height: 9cqw; margin-top: 3cqw; border-radius: 999px; background: var(--yellow); font-size: 3.3cqw; font-weight: 650; }
+    .message-empty { margin: 16cqw 0; color: #9aa094; font-size: 3.4cqw; line-height: 1.8; text-align: center; }
     .sos-notice { background:#fff0de; border-color:#e9c392; }.sos-notice h2 { margin:0 0 2cqw; color:#8c4d20; font-size:3.7cqw; }.sos-notice p { margin:0; font-size:3.2cqw; line-height:1.7; color:#805d3e; }
   </style>
 </head>
@@ -74,18 +75,19 @@
     </div>
     <header class="conversation-header">
       <button class="icon-button" id="back-home" type="button" aria-label="返回主页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
-      <h1><span id="messages-baby-name">朵朵</span>的 Kid Buddy</h1>
+      <h1><span id="messages-baby-name">宝贝</span>的 Kid Buddy</h1>
       <button class="icon-button" id="message-settings" type="button" aria-label="消息设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.8 3-2.1 1.2L4 5.5 2 9l2.3 2.1v2L2 15l2 3.5 3.1-.7L9.2 19l.8 3h4l.8-3 2.1-1.2 3.1.7 2-3.5-2.3-1.9v-2L22 9l-2-3.5-3.1.7L14.8 5 14 2Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
     </header>
-    <div class="message-membership" id="message-membership" data-status="expired" aria-label="会员状态"><strong id="message-member-status">VIP已到期</strong><span id="message-member-expiry">到期：2026-09-30</span><button id="message-member-action" type="button">立即续费</button></div>
+    <div class="message-membership" id="message-membership" data-status="none" aria-label="会员状态"><strong id="message-member-status">VIP未开通</strong><span id="message-member-expiry">还没有开通会员</span><button id="message-member-action" type="button">立即开通</button></div>
     <section class="conversation" id="conversation" aria-label="语音消息和内容提醒">
-      <p class="timestamp">11:15</p>
-      <div class="message-row">
+      <p class="timestamp" id="messages-time" hidden>11:15</p>
+      <div class="message-row" hidden>
         <button class="voice-message" type="button" data-duration="2" aria-label="播放2秒语音" aria-pressed="false">
           <span class="voice-play" aria-hidden="true"><svg class="play-symbol" viewBox="0 0 24 24"><path d="M7 3.5v17L21 12Z"/></svg><svg class="pause-symbol" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></span><span>2″</span>
         </button>
-        <span class="avatar"><img src="./assets/children-mascot-transparent.png" alt="啵啵头像" draggable="false"></span>
+        <span class="avatar" aria-hidden="true"><img src="./assets/children-mascot-transparent.png" alt="" draggable="false"></span>
       </div>
+      <p class="message-empty" id="messages-empty">还没有消息，按住下方按钮给孩子发第一条语音</p>
     </section>
     <div class="composer" aria-label="发送语音或发起通话">
       <button class="hold-button" id="hold-to-talk" type="button" aria-pressed="false">按住说话</button>
@@ -102,6 +104,6 @@
       <button class="hangup-button" id="hang-up" type="button">挂断</button>
     </dialog>
   </main>
-  <script type="module" src="./phone/messages.js?v=copy"></script>
+  <script type="module" src="./phone/messages.js?v=final-4"></script>
 </body>
 </html>

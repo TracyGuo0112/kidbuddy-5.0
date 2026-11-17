@@ -192,7 +192,7 @@
         background: #fff;
       }
 
-      .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="messages"], [data-screen="membership"], [data-screen="manage"]) .device-content {
+      .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="messages"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
         aspect-ratio: 1320 / 2868;
       }
 
@@ -224,6 +224,15 @@
         border-radius: clamp(14px, 3.9cqw, 17px) clamp(14px, 3.9cqw, 17px) 0 0;
         background: #fff;
         box-shadow: 0 -10px 28px rgba(23, 25, 21, 0.07);
+      }
+
+      /* 未完成 onboarding 时只保留“守护”“我的”两个 Tab。 */
+      .bottom-nav[data-nav-count="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bottom-nav .nav-item[hidden] {
+        display: none;
       }
 
       .nav-item {
@@ -383,7 +392,7 @@
         }
 
         .device-content,
-        .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="messages"], [data-screen="membership"], [data-screen="manage"]) .device-content {
+        .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="messages"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
           flex: 1;
           min-height: 0;
           aspect-ratio: auto;
@@ -492,7 +501,7 @@
 
         <div class="device-content">
           <section class="screen-panel" id="screen-home" aria-label="守护">
-            <iframe title="守护" src="./home.html?v=concise-copy-2"></iframe>
+            <iframe title="守护" src="./home.html?v=final-7"></iframe>
           </section>
           <section
             class="screen-panel"
@@ -510,18 +519,21 @@
             aria-labelledby="tab-children"
             hidden
           >
-            <iframe title="听故事" src="./children.html?v=concise-copy-2"></iframe>
+            <iframe title="听故事" src="./children.html?v=final-4"></iframe>
           </section>
           <section class="screen-panel" id="screen-resources" aria-label="资源" hidden><iframe title="资源" src="./resources.html?v=concise-copy-2"></iframe></section>
           <section class="screen-panel" id="screen-play" aria-label="亲子" hidden><iframe title="亲子" src="./play.html?v=concise-copy-2"></iframe></section>
           <section class="screen-panel" id="screen-manage" aria-label="我的" hidden>
-            <iframe title="我的" src="./manage.html?v=concise-copy-2"></iframe>
+            <iframe title="我的" src="./manage.html?v=final-7"></iframe>
+          </section>
+          <section class="screen-panel" id="screen-profile" aria-label="我的" hidden>
+            <iframe title="我的" src="./account.html?v=final-4"></iframe>
           </section>
           <section class="screen-panel" id="screen-messages" aria-label="消息" hidden>
-            <iframe title="语音消息" src="./messages.html?v=concise-copy-2"></iframe>
+            <iframe title="语音消息" src="./messages.html?v=final-9"></iframe>
           </section>
           <section class="screen-panel" id="screen-membership" aria-label="会员中心" hidden>
-            <iframe title="会员中心" src="./membership.html?v=concise-copy-2"></iframe>
+            <iframe title="会员中心" src="./membership.html?v=final-4"></iframe>
           </section>
           <nav class="bottom-nav" aria-label="主导航">
             <button class="nav-item" type="button" data-nav="home" aria-pressed="true" aria-controls="screen-home">
@@ -556,8 +568,8 @@
     </main>
 
     <script type="module">
-      import { createOnboarding } from "./phone/onboarding.js?v=concise-copy-2";
-      import { bindParentDevice, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js?v=linked-setup";
+      import { createOnboarding } from "./phone/onboarding.js?v=final-7";
+      import { bindParentDevice, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js?v=final-3";
 
       const tabs = [...document.querySelectorAll(".prototype-tab")];
       const screens = {
@@ -569,8 +581,9 @@
         messages: document.querySelector("#screen-messages"),
         membership: document.querySelector("#screen-membership"),
         manage: document.querySelector("#screen-manage"),
+        profile: document.querySelector("#screen-profile"),
       };
-      const screenLabels = { home: "守护", resources: "资源", play: "亲子", featured: "精选推荐", children: "听故事", messages: "消息", membership: "会员中心", manage: "我的" };
+      const screenLabels = { home: "守护", resources: "资源", play: "亲子", featured: "精选推荐", children: "听故事", messages: "消息", membership: "会员中心", manage: "我的", profile: "我的" };
       const embedded = document.documentElement.dataset.embedded === "true";
       const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
       const device = document.querySelector(".device-frame");
@@ -602,6 +615,16 @@
         },
       });
       setParentProfile(onboarding.profile);
+      // 注册并绑定设备前，只开放“守护”和“我的”，资源/亲子先不出现。
+      const setupComplete = () => onboarding.loggedIn && onboarding.binding === "bound";
+      const limitedScreens = ["featured", "children", "resources", "play", "messages", "membership"];
+      const syncNavigation = () => {
+        const full = setupComplete();
+        navigationItems.forEach((item) => {
+          item.hidden = !full && !["home", "manage"].includes(item.dataset.nav);
+        });
+        document.querySelector(".bottom-nav").dataset.navCount = String(navigationItems.filter((item) => !item.hidden).length);
+      };
       const openOnboarding = (mode, { historyMode = "push", restart = false } = {}) => {
         device.hidden = true;
         const hash = `#${mode}`;
@@ -629,6 +652,9 @@
       const switchScreen = (screen, historyMode = "push") => {
         if (!Object.hasOwn(screens, screen)) return;
         if (!onboarding.loggedIn) return openOnboarding("login", { historyMode: "replace" });
+        if (!setupComplete() && limitedScreens.includes(screen)) screen = "home";
+        // 未连接设备时，「我的」是账号与帮助页；连接后回到完整的设备管理页。
+        if (screen === "manage" && !setupComplete()) screen = "profile";
         onboarding.close();
         device.hidden = false;
         const isListening = ["featured", "children"].includes(screen);
@@ -636,17 +662,22 @@
         clearNavigationStatus();
         device.dataset.screen = screen;
         appbar.hidden = !isListening;
+        syncNavigation();
         document.querySelector(".bottom-nav").hidden = screen === "membership";
         Object.entries(screens).forEach(([name, frame]) => {
           frame.hidden = name !== screen;
         });
+        // 切页后把焦点交给新页面，键盘用户不会掉回 body。
+        screens[screen].querySelector("iframe")?.focus({ preventScroll: true });
+        if (screen === "profile") screens.profile.querySelector("iframe").contentWindow.postMessage({ type: "account-refresh" }, targetOrigin);
         tabs.forEach((tab) => {
           const selected = tab.dataset.screen === lastListeningScreen;
           tab.setAttribute("aria-selected", String(selected));
           tab.tabIndex = selected ? 0 : -1;
         });
         navigationItems.forEach((item) => {
-          item.setAttribute("aria-pressed", String(item.dataset.nav === (isListening || screen === "resources" ? "listen" : screen === "messages" ? "home" : screen)));
+          const destination = isListening || screen === "resources" ? "listen" : screen === "messages" ? "home" : screen === "profile" ? "manage" : screen;
+          item.setAttribute("aria-pressed", String(item.dataset.nav === destination));
         });
         status.textContent = `当前页面：${screenLabels[screen]}`;
         document.title = `${screenLabels[screen]} · Kid Buddy`;
@@ -663,6 +694,7 @@
 
       const openMembership = (requested) => {
         if (!onboarding.loggedIn) return openOnboarding("login", { historyMode: "replace" });
+        if (!setupComplete()) return switchScreen("home", "replace");
         const albumId = typeof requested === "string" && /^[a-z0-9-]{1,80}$/.test(requested) ? requested : "membership";
         if (device.dataset.screen !== "membership") membershipReturn = device.dataset.screen;
         history.pushState(null, "", `#membership?purchase=${encodeURIComponent(albumId)}`);
@@ -702,10 +734,11 @@
         if (embedded && event.source === window.parent) {
           if (event.data?.type === "open-purchase") openMembership(event.data.albumId);
           if (event.data?.type === "phone-navigate") {
-            if (event.data.screen === "account") openOnboarding("account");
+            if (event.data.screen === "account") switchScreen("profile");
             else switchScreen(event.data.screen);
           }
           if (event.data?.type === "phone-setup") openOnboarding("login", { restart: true, historyMode: "replace" });
+          if (event.data?.type === "device-call-state" && event.data.state === "outgoing") switchScreen("home");
           if (event.data?.type === "device-bind-state" && event.data.activated === false && onboarding.binding !== "unbound") {
             onboarding.forgetBinding();
             if (onboarding.loggedIn && (onboardingShell.hidden || onboardingShell.dataset.step !== "account")) {
@@ -735,7 +768,12 @@
         if ((event.source === screens.home.querySelector("iframe").contentWindow || event.source === screens.manage.querySelector("iframe").contentWindow) &&
             event.data?.type === "open-messages") switchScreen("messages");
         if (event.source === screens.manage.querySelector("iframe").contentWindow &&
-            !screens.manage.hidden && event.data?.type === "open-account") openOnboarding("account");
+            !screens.manage.hidden && event.data?.type === "open-account") switchScreen("profile");
+        if (event.source === screens.profile.querySelector("iframe").contentWindow &&
+            !screens.profile.hidden && event.data?.type === "account-signout") {
+          onboarding.signOut(Boolean(event.data.remove));
+          openOnboarding("login", { historyMode: "replace" });
+        }
         if (["home", "manage", "play", "resources"].some((name) => event.source === screens[name].querySelector("iframe").contentWindow) &&
             event.data?.type === "kidbuddy-immersive") {
           document.querySelector(".bottom-nav").hidden = Boolean(event.data.on);
@@ -778,7 +816,7 @@
       const followLocation = (historyMode = "none") => {
         const route = location.hash.slice(1);
         if (!onboarding.loggedIn) return openOnboarding("login", { historyMode: "replace" });
-        if (route === "account") return openOnboarding("account", { historyMode });
+        if (route === "account") return switchScreen("profile", "replace");
         if (route === "setup" || onboarding.needsResume) return openOnboarding("setup", { historyMode });
         switchScreen(screenFromHash(), historyMode);
       };

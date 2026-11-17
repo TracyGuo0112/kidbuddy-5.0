@@ -23,7 +23,9 @@ const render = () => {
   const plan = membershipPlans.find((item) => item.id === selectedPlanId) || membershipPlans[0];
   const busy = phase === 'paying' || phase === 'syncing';
   const album = phoneAlbums.find((item) => item.id === selectedAlbumId);
-  document.querySelector('#membership-state').textContent = `${membership.label} · ${membership.active ? '有效期至' : '到期日'} ${expiryDate(membership.expiresAt)}`;
+  document.querySelector('#membership-state').textContent = membership.expiresAt
+    ? `${membership.label} · ${membership.active ? '有效期至' : '到期日'} ${expiryDate(membership.expiresAt)}`
+    : 'VIP未开通 · 开通后解锁全部会员内容';
   document.querySelector('#membership-request').hidden = !album;
   document.querySelector('#membership-request-title').textContent = album ? `孩子想听《${album.title}》` : '';
   document.querySelectorAll('[data-membership-plan]').forEach((button) => {

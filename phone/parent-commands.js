@@ -5,7 +5,7 @@ export const initialParentState = () => ({
   babyName: '朵朵', familyRole: '妈妈',
   disabled: false, cameraEnabled: true, volume: 70, brightness: 60, commands: {},
   dailyLimit: null, usedTodayMinutes: 0, limitReached: false, listeningHistory: [], chatHistory: [],
-  schedule: { time: '20:30', content: '睡前故事', days: [0, 1, 2, 3, 4, 5, 6] },
+  schedule: { time: '', content: '', days: [] },
 });
 
 const fields = { focus: 'disabled', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit' };

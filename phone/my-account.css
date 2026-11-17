@@ -1,0 +1,31 @@
+/* 未连接设备时的「我的」：复用账号页内容，放进 App 框架内，底栏沿用主 Tab。 */
+html,
+body.my-account-body {
+  height: 100%;
+  margin: 0;
+  background: #f2f2f2;
+}
+
+.onboard.my-account {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #f2f2f2;
+}
+
+.my-account-root {
+  position: absolute;
+  inset: 0;
+}
+
+.my-account .setup-account-screen {
+  padding-bottom: 88px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-account * { transition: none !important; animation: none !important; }
+}

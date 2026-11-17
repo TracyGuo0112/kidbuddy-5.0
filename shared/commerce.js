@@ -9,8 +9,7 @@ export const membershipPlans = [
 
 const changeEvent = 'qiduoduo-commerce-change';
 const dayMs = 24 * 60 * 60 * 1000;
-const defaultExpiry = Date.parse('2026-09-30T23:59:59+08:00');
-const freshState = () => ({ version: 1, vipActive: false, vipStatus: 'expired', vipExpiresAt: defaultExpiry, reminders: [], orders: [] });
+const freshState = () => ({ version: 1, vipActive: false, vipStatus: 'none', vipExpiresAt: null, reminders: [], orders: [] });
 const copy = (value) => structuredClone(value);
 const identifier = (prefix) => `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
 const validString = (value) => typeof value === 'string' && value.length > 0;
@@ -24,9 +23,11 @@ export function membershipStatus(state, now = Date.now()) {
   const checkedNow = Number.isFinite(now) ? now : Date.now();
   const legacy = !Object.hasOwn(value, 'vipStatus') && !Object.hasOwn(value, 'vipExpiresAt');
   const expiresAt = legacy && value.vipActive === true ? checkedNow + 30 * dayMs
-    : validTime(value.vipExpiresAt) ? value.vipExpiresAt : defaultExpiry;
-  const active = (legacy ? value.vipActive === true : value.vipStatus === 'active') && expiresAt > checkedNow;
-  return { active, status: active ? 'active' : 'expired', label: active ? 'VIP在期' : 'VIP已到期', expiresAt };
+    : validTime(value.vipExpiresAt) ? value.vipExpiresAt : null;
+  const active = (legacy ? value.vipActive === true : value.vipStatus === 'active') && Number.isFinite(expiresAt) && expiresAt > checkedNow;
+  // 从未开通过会员时没有到期日，界面显示“未开通”而不是一个编造的日期。
+  const status = active ? 'active' : Number.isFinite(expiresAt) ? 'expired' : 'none';
+  return { active, status, label: active ? 'VIP在期' : status === 'none' ? 'VIP未开通' : 'VIP已到期', expiresAt: Number.isFinite(expiresAt) ? expiresAt : null };
 }
 
 export function contentAccess(album, state, now = Date.now()) {

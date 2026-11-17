@@ -8,10 +8,19 @@ const recordingLabel = document.querySelector('#recording-label');
 const toast = document.querySelector('#message-toast');
 const callDialog = document.querySelector('#call-dialog');
 const voiceRowTemplate = conversation.querySelector('.message-row').cloneNode(true);
+const emptyState = document.querySelector('#messages-empty');
+const timeLabel = document.querySelector('#messages-time');
 const reminderList = document.createElement('div');
 reminderList.className = 'content-reminders';
 reminderList.setAttribute('aria-label', '孩子的内容提醒');
 conversation.append(reminderList);
+const syncEmpty = () => {
+  if (!emptyState) return;
+  const hasRows = [...conversation.querySelectorAll('.message-row')].some((row) => !row.hidden);
+  const hasReminders = reminderList.children.length > 0;
+  emptyState.hidden = hasRows || hasReminders;
+  if (timeLabel) timeLabel.hidden = !hasRows;
+};
 const albums = phoneAlbums;
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const parentMessage = (message) => {
@@ -24,6 +33,9 @@ let toastTimer;
 let callTimer;
 let callTimeout;
 let remoteCallEnded = false;
+let familyRole = '';
+let bound = null;
+let online = null;
 
 const expiryDate = (value) => new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' }).format(value).replaceAll('/', '-');
 const reminderCover = (reminder, album) => {
@@ -37,8 +49,8 @@ const renderMembership = (state) => {
   const membership = membershipStatus(state);
   document.querySelector('#message-membership').dataset.status = membership.status;
   document.querySelector('#message-member-status').textContent = membership.label;
-  document.querySelector('#message-member-expiry').textContent = `到期：${expiryDate(membership.expiresAt)}`;
-  document.querySelector('#message-member-action').textContent = membership.active ? '续费VIP' : '立即续费';
+  document.querySelector('#message-member-expiry').textContent = membership.expiresAt ? `到期：${expiryDate(membership.expiresAt)}` : '还没有开通会员';
+  document.querySelector('#message-member-action').textContent = membership.active ? '续费VIP' : membership.status === 'none' ? '立即开通' : '立即续费';
 };
 const publishCommerceState = (state) => parentMessage({ type: 'commerce-state', pendingCount: visibleReminders(state).length });
 const renderReminders = (state) => {
@@ -51,10 +63,14 @@ const renderReminders = (state) => {
     </article>`;
   }).join('');
   conversation.scrollTop = conversation.scrollHeight;
+  syncEmpty();
   publishCommerceState(state);
 };
 
 const commerce = createCommerceStore({ onChange: renderReminders });
+syncEmpty();
+// 主动握手一次，拿到当前的宝贝名与绑定状态，避免页面晚于广播加载时信息为空。
+parentMessage({ type: 'parent-device-ready' });
 const sosNotice = document.createElement('article');
 sosNotice.className = 'content-reminder sos-notice';
 sosNotice.setAttribute('aria-live', 'polite');
@@ -127,16 +143,21 @@ const finishRecording = () => {
   resetRecording();
   if (canceled) return showToast('已取消录音');
   if (elapsed < 400) return showToast('按住按钮说话，松开发送');
+  if (bound === false) return showToast('先绑定设备才能发语音');
+  if (online === false) return showToast('设备离线，暂时发不出去');
   const seconds = Math.min(60, Math.max(1, Math.round(elapsed / 1000)));
   const row = voiceRowTemplate.cloneNode(true);
+  row.hidden = false;
   const voice = row.querySelector('.voice-message');
   voice.dataset.duration = String(seconds);
-  voice.setAttribute('aria-label', `播放${seconds}秒语音`);
+  voice.setAttribute('aria-label', `${familyRole || '家长'}发送的${seconds}秒语音`);
   voice.setAttribute('aria-pressed', 'false');
   voice.lastElementChild.textContent = `${seconds}″`;
   reminderList.before(row);
+  if (timeLabel) timeLabel.textContent = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(new Date());
+  syncEmpty();
   conversation.scrollTop = conversation.scrollHeight;
-  parentMessage({ type: 'device-voice-message', caller: '妈妈', sender: '妈妈', duration: seconds });
+  parentMessage({ type: 'device-voice-message', caller: familyRole || '家长', sender: familyRole || '家长', duration: seconds });
   showToast('语音消息已发送 · 演示');
 };
 
@@ -180,11 +201,13 @@ conversation.addEventListener('click', (event) => {
   playbackTimer = setTimeout(stopPlayback, Number(button.dataset.duration) * 1000);
 });
 document.querySelector('#start-call').addEventListener('click', () => {
+  if (bound === false) return showToast('先绑定设备才能通话');
+  if (online === false) return showToast('设备离线，暂时无法呼叫');
   stopInteractions();
   remoteCallEnded = false;
   callDialog.querySelector('p').textContent = '正在呼叫…';
   callDialog.showModal();
-  parentMessage({ type: 'device-incoming-call', caller: '妈妈' });
+  parentMessage({ type: 'device-incoming-call', caller: familyRole || '家长' });
   callTimeout = setTimeout(() => { callDialog.close(); showToast('孩子暂时没有接听'); }, 31000);
 });
 document.querySelector('#hang-up').addEventListener('click', () => callDialog.close());
@@ -209,6 +232,11 @@ window.addEventListener('message', (event) => {
   if (location.protocol !== 'file:' && event.origin !== location.origin) return;
   if (event.data?.type === 'parent-device-state' && typeof event.data.state?.babyName === 'string') {
     document.querySelector('#messages-baby-name').textContent = event.data.state.babyName;
+  }
+  if (event.data?.type === 'parent-device-state') {
+    if (typeof event.data.state?.familyRole === 'string') familyRole = event.data.state.familyRole;
+    if (typeof event.data.state?.bound === 'boolean') bound = event.data.state.bound;
+    if (typeof event.data.state?.online === 'boolean') online = event.data.state.online;
   }
   if (event.data?.type === 'device-sos') renderSos(event.data);
   if (event.data?.type === 'device-call-state' && callDialog.open) {

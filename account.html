@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>我的 · Kid Buddy</title>
+  <link rel="stylesheet" href="./shared/kidbuddy.css?v=v7">
+  <link rel="stylesheet" href="./phone/onboarding.css?v=unbound-3">
+  <link rel="stylesheet" href="./phone/onboarding-account.css?v=unbound-1">
+  <link rel="stylesheet" href="./phone/my-account.css?v=unbound-1">
+</head>
+<body class="my-account-body">
+<main class="onboard my-account" aria-label="我的">
+  <div class="onboard-status" aria-hidden="true">
+    <span>9:41</span><i></i>
+    <span class="onboard-status-icons">
+      <svg viewBox="0 0 24 18" fill="currentColor"><rect x="1" y="10" width="4" height="7" rx="1.2"/><rect x="7" y="7" width="4" height="10" rx="1.2"/><rect x="13" y="4" width="4" height="13" rx="1.2"/><rect x="19" y="1" width="4" height="16" rx="1.2"/></svg>
+      <span>5G</span><span class="onboard-status-battery">80</span>
+    </span>
+  </div>
+  <div class="my-account-root" id="account-root"></div>
+</main>
+
+<script type="module">
+  import { mountAccount } from './phone/onboarding-account.js?v=final-5';
+
+  const readSetup = () => {
+    try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1')) || {}; } catch { return {}; }
+  };
+  const embedded = window.parent !== window;
+  const post = (type, detail = {}) => { if (embedded) window.parent.postMessage({ type, ...detail }, location.origin); };
+  const root = document.querySelector('#account-root');
+
+  const mount = () => {
+    const setup = readSetup();
+    const gender = setup.profile?.gender;
+    return mountAccount(root, {
+      account: setup.account || '',
+      babyName: setup.profile?.name,
+      avatar: gender === 'boy' ? './assets/onboarding/account-avatar.webp' : gender === 'girl' ? './assets/onboarding/child.webp' : '',
+      onSubpageChange: () => {},
+      onLogout: () => post('account-signout', { remove: false }),
+      onDelete: () => post('account-signout', { remove: true }),
+    });
+  };
+
+  let cleanup = mount();
+
+  window.addEventListener('message', (event) => {
+    if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+    // 每次打开账号页都按最新的账号/宝贝资料重绘，避免页面早于绑定时加载导致信息过期。
+    if (event.data?.type === 'account-refresh') {
+      cleanup?.();
+      cleanup = mount();
+      return;
+    }
+    if (event.data?.type === 'parent-device-state' && typeof event.data.state?.babyName === 'string') {
+      const label = root.querySelector('[data-account-baby]');
+      if (label) label.textContent = event.data.state.babyName;
+    }
+  });
+</script>
+</body>
+</html>

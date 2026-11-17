@@ -1,4 +1,4 @@
-import { initialParentState } from './parent-commands.js?v=v7.2';
+import { initialParentState } from './parent-commands.js?v=audit-5';
 
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
@@ -9,7 +9,7 @@ const page = $('.guard-page');
 const dialog = $('#guard-dialog');
 const mapSection = $('.guard-map-expand');
 const refreshButton = $('.guard-map-refresh');
-let session = { ...initialParentState(), bound: false };
+let session = { ...initialParentState(), bound: false, babyName: null, familyRole: null };
 let activeHistory = 'listen';
 let locationRequest = null;
 let toastTimer;
@@ -92,18 +92,32 @@ function renderHistory() {
   $('.guard-all-history').innerHTML = `查看${activeHistory === 'listen' ? '收听' : '聊天'}记录${icon('arrow-right')}`;
 }
 function render() {
+  const poweredOff = session.bound && session.powered === false;
   const state = !session.bound ? 'unbound' : session.online === true ? 'online' : 'offline';
   page.dataset.state = state;
   mapSection.inert = state !== 'online';
   if (state !== 'online') mapSection.classList.remove('is-revealing');
   $('.guard-story').inert = state === 'online';
   $('.guard-story').setAttribute('aria-hidden', String(state === 'online'));
-  all('[data-baby-name]').forEach((node) => node.textContent = session.babyName || '宝贝');
-  $('#child-initial').textContent = (session.babyName || '宝贝').slice(0, 1);
-  $('#connection-label').textContent = state === 'unbound' ? '尚未绑定设备' : state === 'online' ? '设备在线' : session.online === false ? '设备离线' : '等待设备连接';
+  const babyName = session.babyName || '';
+  all('[data-baby-name]').forEach((node) => node.textContent = babyName || '宝贝');
+  // 还没有宝贝资料时，不显示默认昵称和头像。
+  $('.guard-child [data-baby-name]').textContent = babyName || '没有宝贝信息';
+  $('#child-initial').textContent = babyName.slice(0, 1);
+  $('.guard-avatar').hidden = !babyName;
+  // 未绑定前没有家庭通讯录，先收起消息入口。
+  $('.guard-icon').hidden = !session.bound;
+  $('#connection-label').textContent = state === 'unbound' ? '尚未绑定设备'
+    : poweredOff ? '设备未开机'
+    : state === 'online' ? '设备在线'
+    : session.online === false ? '设备离线' : '等待设备连接';
   $('#connection-meta').textContent = state === 'online' && session.battery != null ? `电量 ${session.battery}%`
     : state === 'offline' && session.lastSync ? `最后同步 ${dateTime(session.lastSync)}` : '';
   $('#guard-bind').hidden = session.bound;
+  // 还没完成设备绑定前，只留扫码连接入口，隐藏使用时长和活动记录。
+  $('.guard-usage').hidden = !session.bound;
+  $('.guard-discover').hidden = !session.bound;
+  $('.guard-resources').hidden = !session.bound;
   $('#guard-location').hidden = !session.bound;
   const locationCaption = state === 'offline' ? '最后已知位置' : '最近位置';
   $('#location-caption').textContent = state === 'offline' && session.location ? `${locationCaption} · 演示` : locationCaption;
@@ -189,7 +203,7 @@ document.addEventListener('click', (event) => {
   const action = event.target.closest('[data-guard-action]')?.dataset.guardAction;
   if (action === 'bind') openBinding();
   if (action === 'limit') openLimit();
-  if (action === 'profile') openDialog('宝贝信息', `<div class="guard-transcript"><strong>${escapeHTML(session.babyName || '宝贝')}</strong><p>${session.bound ? `家庭身份：${escapeHTML(session.familyRole || '家长')}<br>已绑定 Kid Buddy` : '还没有绑定设备，连接后完善宝贝资料。'}</p></div><button class="guard-primary" type="button" data-guard-action="${session.bound ? 'manage' : 'bind'}">${session.bound ? '前往我的' : '连接设备'}${icon('arrow-right')}</button>`);
+  if (action === 'profile') openDialog('宝贝信息', `<div class="guard-transcript"><strong>${escapeHTML(session.babyName || '没有宝贝信息')}</strong><p>${session.bound ? `家庭身份：${escapeHTML(session.familyRole || '家长')}<br>已绑定 Kid Buddy` : '还没有绑定设备，连接后完善宝贝资料。'}</p></div><button class="guard-primary" type="button" data-guard-action="${session.bound ? 'manage' : 'bind'}">${session.bound ? '前往我的' : '连接设备'}${icon('arrow-right')}</button>`);
   if (action === 'refresh-location') requestLocation();
   if (action === 'location') openLocation();
   if (action === 'history') openDialog(activeHistory === 'listen' ? '收听记录' : '聊天记录', historyRows(activeHistory));

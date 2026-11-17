@@ -35,6 +35,8 @@
     .membership-card { margin: 18rem 21rem 0; padding: 11rem 8rem 10rem; overflow: hidden; border-radius: 19rem; background: radial-gradient(ellipse at 64% 115%, #fffdf8 0%, transparent 65%), linear-gradient(120deg, #fbefc3, #faf0cf); }
     .member-main { display: flex; align-items: center; gap: 10rem; padding: 0 6rem; }
     .avatar { width: 43rem; border-radius: 50%; }
+    .member-avatar { width: 43rem; height: 43rem; flex: none; display: grid; place-items: center; border-radius: 50%; background: #fff7d4; color: #8a6a12; font-size: 17rem; font-weight: 650; }
+    .member-avatar[hidden] { display: none; }
     .member-info { min-width: 0; flex: 1; }
     .member-name { display: flex; align-items: center; gap: 6rem; white-space: nowrap; font-size: 17rem; font-weight: 650; line-height: 1.4; }
     .switch-symbol { font-size: 19rem; font-weight: 500; }
@@ -94,7 +96,7 @@
     <div class="search-row">
       <label class="search-box">
         <span class="sprite search-icon" data-crop="99,26,79,78" aria-hidden="true"></span>
-        <input id="story-search" type="search" aria-label="搜索专辑" placeholder="搜索专辑" autocomplete="off">
+        <input id="story-search" type="search" aria-label="搜索我的收听" placeholder="搜索我的收听" autocomplete="off">
       </label>
       <button class="parent-center" type="button" data-message="家长中心暂未接入">
         <svg viewBox="0 0 28 30" aria-hidden="true"><path d="M4 3h22v12c0 8-5 13-12 13S1 23 1 15C1 10 2 6 4 3Zm7 12c0 4 2 6 5 6 4 0 6-4 6-9h-6c-3 0-5 1-5 3Z" fill-rule="evenodd"/></svg>
@@ -104,18 +106,18 @@
 
     <section class="membership-card" aria-label="儿童会员信息">
       <div class="member-main">
-        <span class="sprite avatar" data-crop="105,222,129,126" aria-hidden="true"></span>
+        <span class="member-avatar" data-member-avatar aria-hidden="true">宝</span>
         <div class="member-info">
-          <div class="member-name">Yanessa <span class="switch-symbol" aria-hidden="true">⇋</span><span class="vip-badge">VIP儿童</span></div>
-          <p class="member-expiry">会员将于 2026-09-30 到期</p>
+          <div class="member-name"><span data-member-name>宝贝</span> <span class="switch-symbol" aria-hidden="true">⇋</span><span class="vip-badge" hidden>VIP儿童</span></div>
+          <p class="member-expiry">还没有开通会员</p>
         </div>
         <button class="renew-button" type="button">立即续费</button>
       </div>
       <div class="stats" tabindex="0" aria-label="会员收听统计，可横向滚动">
-        <div class="stat"><span class="stat-value">6个</span><span class="stat-label">累计收听专辑</span></div>
-        <div class="stat"><span class="stat-value">5个</span><span class="stat-label">累计收听VIP专辑</span></div>
-        <div class="stat"><span class="stat-value">45天</span><span class="stat-label">VIP陪伴时长</span></div>
-        <div class="stat"><span class="stat-value">36…</span><span class="stat-label">活跃天数</span></div>
+        <div class="stat"><span class="stat-value" data-stat="albums">0个</span><span class="stat-label">累计收听专辑</span></div>
+        <div class="stat"><span class="stat-value" data-stat="subscribed">0个</span><span class="stat-label">收藏专辑</span></div>
+        <div class="stat"><span class="stat-value" data-stat="records">0条</span><span class="stat-label">收听记录</span></div>
+        <div class="stat"><span class="stat-value" data-stat="days">0天</span><span class="stat-label">活跃天数</span></div>
       </div>
     </section>
 
@@ -205,6 +207,6 @@
 
     $$('[data-message]').forEach((button) => button.addEventListener('click', () => showToast(button.dataset.message)));
   </script>
-  <script type="module" src="./phone/children-commerce.js?v=copy"></script>
+  <script type="module" src="./phone/children-commerce.js?v=final-4"></script>
 </body>
 </html>

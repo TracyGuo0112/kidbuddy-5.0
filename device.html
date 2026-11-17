@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./device/content-access.css?v=v7">
   <link rel="stylesheet" href="./device/paywall.css?v=v7">
   <link rel="stylesheet" href="./device/status-bar.css?v=v7.2">
-  <link rel="stylesheet" href="./device/system.css?v=linked-setup">
+  <link rel="stylesheet" href="./device/system.css?v=final-9">
   <link rel="stylesheet" href="./device/camera.css?v=v7">
   <link rel="stylesheet" href="./device/call.css?v=v7">
   <link rel="stylesheet" href="./device/quick-settings.css?v=v7.2">
@@ -25,7 +25,7 @@
     document.documentElement.dataset.embedded = String(embeddedDemo);
     if (!embeddedDemo && location.protocol !== 'file:') location.replace('./interaction.html');
   </script>
-  <script type="module" src="./device/device.js?v=linked-setup"></script>
+  <script type="module" src="./device/device.js?v=final-9"></script>
 </head>
 <body>
   <main class="prototype">
@@ -60,10 +60,12 @@
           <div class="demo-actions">
             <button type="button" data-action="demo-power" aria-label="模拟开机或关机">开机 / 关机</button>
             <button type="button" data-action="demo-lock" aria-label="模拟锁屏或亮屏">锁屏 / 亮屏</button>
-            <button type="button" data-action="demo-incoming-call" aria-label="模拟妈妈来电">家长来电</button>
+            <button type="button" data-action="demo-incoming-call" aria-label="模拟家长来电">家长来电</button>
+            <button type="button" data-action="demo-outgoing-call" aria-label="模拟设备给家长打电话">设备打给家长</button>
             <button type="button" data-action="demo-ota" aria-label="模拟可用系统更新">有可用更新</button>
-            <button type="button" data-action="demo-voice-message" aria-label="模拟妈妈发来语音消息">收到语音</button>
+            <button type="button" data-action="demo-voice-message" aria-label="模拟家长发来语音消息">收到语音</button>
             <button type="button" data-action="demo-schedule" aria-label="模拟定时熏听到点">模拟到点</button>
+            <button type="button" data-action="bind-complete">完成绑定（演示）</button>
             <button type="button" data-action="demo-sos">模拟紧急呼叫</button>
           </div>
           <div class="demo-grid">
@@ -103,7 +105,7 @@
               <option value="offline">没有网络</option>
               <option value="follow-up">连续对话 · 孙悟空与师父</option>
               <option value="safety">内容安全 · 敏感话题</option>
-              <option value="call">给妈妈打电话</option>
+              <option value="call">给家长打电话</option>
               <option value="camera">帮我看看这是什么</option>
               <option value="blocked-contact">给张三打电话 · 白名单</option>
             </select>

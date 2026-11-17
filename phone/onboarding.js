@@ -1,8 +1,17 @@
 import { mountAuth } from './onboarding-auth.js?v=concise-copy-2';
-import { mountAccount } from './onboarding-account.js?v=concise-copy-2';
+import { commerceKey } from '../shared/commerce.js';
+import { guardChatKey, guardUsageKey, pendingDailyLimitKey } from '../shared/guard-activity.js';
+import { personalLibraryKey } from '../shared/personal-library-store.js';
+import { mountAccount } from './onboarding-account.js?v=final-5';
 import { mountScan } from './onboarding-scan.js?v=concise-copy-2';
 
 const storageKey = 'kidbuddy-parent-setup-v1';
+const runtimeKeys = [commerceKey, guardChatKey, guardUsageKey, pendingDailyLimitKey, personalLibraryKey, 'kidbuddy.parent-schedule.v1', 'kidbuddy.parent-family.v1'];
+// 注销账号或重走新手引导时，清掉会员、用量、聊天、收藏等运行时数据，避免新账号继承旧状态。
+const clearRuntimeData = () => {
+  try { runtimeKeys.forEach((key) => localStorage.removeItem(key)); } catch { /* 预览环境可能禁用存储 */ }
+};
+const reloadApp = () => setTimeout(() => location.reload(), 0);
 const emptySetup = () => ({ consent: false, account: '', profile: null, bound: false, started: false, progress: null });
 const readSetup = () => {
   try {
@@ -17,7 +26,6 @@ const familyRoles = [
   ['爸爸', 'father'], ['妈妈', 'mother'], ['爷爷', 'paternal-grandfather'],
   ['奶奶', 'paternal-grandmother'], ['外公', 'maternal-grandfather'], ['外婆', 'maternal-grandmother'],
 ];
-const demoChild = { name: '朵朵', gender: 'girl', birthday: '2020-06-01' };
 const back = '<button class="onboard-icon-button onboard-back onboard-step-back" type="button" data-step-back aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>';
 const showDate = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const localISODate = () => {
@@ -45,8 +53,8 @@ function mountChild(root, { child, onChoose, onBack }) {
   root.querySelector('[data-step-back]').onclick = onBack;
 }
 
-function mountRole(root, { role, onNext, onBack }) {
-  const custom = !familyRoles.some(([name]) => name === role);
+function mountRole(root, { role = '', onNext, onBack }) {
+  const custom = Boolean(role) && !familyRoles.some(([name]) => name === role);
   root.innerHTML = `
     <form class="onboard-screen onboard-details onboard-role">
       ${back}
@@ -68,13 +76,16 @@ function mountRole(root, { role, onNext, onBack }) {
           <input type="text" name="custom" maxlength="12" ${custom ? 'required' : 'disabled'}>
         </label>
       </div>
+      <p class="onboard-bind-error onboard-role-error" role="alert" hidden>请选择您的家庭身份</p>
       <button class="onboard-primary onboard-profile-cta" type="submit">下一步</button>
     </form>`;
   const form = root.querySelector('form');
+  const error = root.querySelector('.onboard-role-error');
   const customInput = form.elements.custom;
   customInput.value = custom ? role : '';
   form.addEventListener('change', (event) => {
     if (event.target.name !== 'role') return;
+    error.hidden = true;
     const selectedCustom = form.elements.role.value === 'custom';
     customInput.closest('label').hidden = !selectedCustom;
     customInput.disabled = !selectedCustom;
@@ -86,11 +97,10 @@ function mountRole(root, { role, onNext, onBack }) {
     event.preventDefault();
     const selection = form.elements.role.value;
     const value = selection === 'custom' ? customInput.value.trim() : selection;
-    if (value) onNext(value);
-    else {
-      customInput.setCustomValidity('请输入您的家庭身份');
-      customInput.reportValidity();
-    }
+    if (value) return onNext(value);
+    error.hidden = false;
+    if (selection === 'custom') customInput.focus();
+    else form.querySelector('input[name="role"]').focus();
   });
   root.querySelector('[data-step-back]').onclick = onBack;
 }
@@ -199,11 +209,13 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     onFinish();
   };
   const accountAction = (remove) => {
+    if (remove) clearRuntimeData();
     save(remove ? emptySetup() : { account: '', progress: null });
     if (remove) onForgetBinding();
     onProfileChange(null);
     flow = 'login';
     show('auth');
+    if (remove) reloadApp();
   };
   const onSubpageChange = (active) => {
     tabs.hidden = active;
@@ -242,32 +254,42 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
         break;
       case 'scan':
         cleanup = mountScan(root, {
-          onScan, onBound: () => goToBindingStep('child'), onBack: onOpenGuard, onSubpageChange,
+          onScan,
+          // 第一次连接还没有宝贝资料时，直接进入身份和资料填写。
+          onBound: () => (setup.profile
+            ? goToBindingStep('child')
+            : goToBindingStep('role', { draft: { name: '', gender: '', birthday: '' }, role: '' })),
+          onBack: onOpenGuard,
+          onSubpageChange,
         });
         break;
       case 'account':
         cleanup = mountAccount(root, {
           account: setup.account,
           babyName: setup.profile?.name,
+          avatar: setup.profile?.gender === 'boy' ? './assets/onboarding/account-avatar.webp'
+            : setup.profile?.gender === 'girl' ? './assets/onboarding/child.webp' : '',
           onLogout: () => accountAction(false),
           onDelete: () => accountAction(true),
           onSubpageChange,
         });
         break;
       case 'child':
+        if (!setup.profile) { show('role'); break; }
         mountChild(root, {
-          child: setup.profile || demoChild,
+          child: setup.profile,
           onBack: () => show('scan'),
           onChoose: (child) => {
             const draft = { name: child.name, gender: child.gender, birthday: child.birthday };
-            goToBindingStep('role', { draft, role: child.role || familyRoles[0][0] });
+            goToBindingStep('role', { draft, role: child.role || '' });
           },
         });
         break;
       case 'role':
         mountRole(root, {
           role: setup.progress.role,
-          onBack: () => goToBindingStep('child'),
+          // 新用户没有宝贝列表可回，返回扫码页。
+          onBack: () => goToBindingStep(setup.profile ? 'child' : 'scan'),
           onNext: (role) => goToBindingStep('profile', { role }),
         });
         break;
@@ -324,15 +346,20 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
   return {
     get loggedIn() { return Boolean(setup.account); },
     get needsResume() { return Boolean(setup.account && (setup.progress || setup.bound && !setup.started)); },
-    get binding() { return setup.bound ? 'bound' : setup.progress ? 'scanned' : 'unbound'; },
+    get binding() { return !setup.account ? 'unbound' : setup.bound ? 'bound' : setup.progress ? 'scanned' : 'unbound'; },
     get profile() { return setup.account ? setup.profile : null; },
     forgetBinding() {
       if (setup.bound || setup.progress) save({ bound: false, started: false, progress: null });
     },
+    signOut(remove = false) {
+      accountAction(remove);
+    },
     open(mode, { restart = false } = {}) {
       if (restart) {
+        clearRuntimeData();
         save(emptySetup());
         onProfileChange(null);
+        reloadApp();
       } else if (flow === mode && !shell.hidden) return;
       flow = mode;
       if (!setup.account) show('auth');

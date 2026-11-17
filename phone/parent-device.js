@@ -1,5 +1,5 @@
 import qrcode from '../shared/vendor/qrcode-generator.mjs';
-import { createParentCommands, initialParentState } from './parent-commands.js?v=v7.2';
+import { createParentCommands, initialParentState } from './parent-commands.js?v=audit-5';
 import { createCommerceStore, visibleReminders } from '../shared/commerce.js';
 import { watchCommerce } from './commerce-watch.js';
 
@@ -11,7 +11,7 @@ const post = (type, detail = {}) => {
 };
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const clock = (time) => new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(time);
-let session = initialParentState();
+let session = { ...initialParentState(), babyName: null, familyRole: null };
 let linked = false;
 let callTimer;
 let callTimeout;
@@ -35,8 +35,9 @@ document.body.insertAdjacentHTML('beforeend', '<dialog class="parent-dialog" id=
 
 function renderDevice() {
   const card = $('#parent-device-card');
+  const babyName = session.babyName || '宝贝';
   $$('[data-baby-name]').forEach((element) => {
-    if (element.textContent !== session.babyName) element.textContent = session.babyName;
+    if (element.textContent !== babyName) element.textContent = babyName;
   });
   const onlineLabel = session.online === true ? '在线' : session.online === false ? '离线' : '待同步';
   const battery = session.battery === null ? '—' : `${session.battery}%`;
@@ -63,9 +64,12 @@ function renderDevice() {
     input.value = session[input.dataset.range];
     $(`[data-out="${input.dataset.range}"]`).textContent = `${input.value}%`;
   });
-  if ($('#schedule-summary')) $('#schedule-summary').innerHTML = `定时熏听 <b>${escapeHTML(session.schedule.time)} · ${escapeHTML(session.schedule.content)} ›</b>`;
+  const scheduleSet = Boolean(session.schedule.time && session.schedule.days?.length);
+  if ($('#schedule-summary')) $('#schedule-summary').innerHTML = scheduleSet
+    ? `定时熏听 <b>${escapeHTML(session.schedule.time)} · ${escapeHTML(session.schedule.content)} ›</b>`
+    : '定时熏听 <b>未设置 ›</b>';
   if ($('#schedule-next')) $('#schedule-next').textContent = nextScheduleLabel(session.schedule);
-  if ($('#home-schedule')) $('#home-schedule').textContent = `${session.schedule.time} · ${session.schedule.content}`;
+  if ($('#home-schedule')) $('#home-schedule').textContent = scheduleSet ? `${session.schedule.time} · ${session.schedule.content}` : '未设置';
   $$('[data-command-status]').forEach((element) => {
     const status = session.commands[element.dataset.commandStatus];
     showCommandStatus(element.dataset.commandStatus, status?.text || '未修改', status?.phase || 'idle');
@@ -122,6 +126,7 @@ function requestUpdate() {
 
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
 function nextScheduleLabel(schedule) {
+  if (!schedule.time || !schedule.days?.length) return '还没有设置定时熏听';
   const now = new Date();
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Shanghai' }).format(now);
   const day = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[weekday];
@@ -140,8 +145,8 @@ if ($('#schedule-control')) {
     $('#schedule-fields').hidden = !open;
     $('#schedule-summary').setAttribute('aria-expanded', String(open));
     if (open) {
-      $('#schedule-time').value = session.schedule.time;
-      $('#schedule-content').value = session.schedule.content;
+      $('#schedule-time').value = session.schedule.time || '20:30';
+      $('#schedule-content').value = session.schedule.content || '睡前故事';
       $$('[name="schedule-day"]').forEach((input) => { input.checked = session.schedule.days.includes(Number(input.value)); });
     }
   });
@@ -155,10 +160,15 @@ if ($('#schedule-control')) {
   });
 }
 
-let members = ['妈妈', '爸爸', '奶奶'];
+const familyKey = 'kidbuddy.parent-family.v1';
+const readMembers = () => {
+  try { const saved = JSON.parse(localStorage.getItem(familyKey)); return Array.isArray(saved) ? saved.filter((name) => typeof name === 'string') : []; } catch { return []; }
+};
+const saveMembers = () => { try { localStorage.setItem(familyKey, JSON.stringify(members)); } catch { /* 预览环境可能禁用存储 */ } };
+let members = readMembers();
 function renderFamily() {
   if (!$('#family-control')) return;
-  const family = [...new Set([session.familyRole, ...members])];
+  const family = [...new Set([session.familyRole, ...members].filter(Boolean))];
   $('#family-control').innerHTML = `<div class="kb-card"><div class="kb-card-head"><b>家庭成员</b><span>仅家庭联系人可来电</span></div>${family.map((member) => {
     const name = escapeHTML(member);
     const admin = member === session.familyRole;
@@ -169,21 +179,40 @@ function inviteMember() {
   const code = qrcode(0, 'M');
   code.addData('Kid Buddy demo family KB20261113');
   code.make();
-  $('#family-dialog').innerHTML = `<button class="close-dialog" type="button" data-parent-action="close-family" aria-label="关闭邀请">×</button><h2 id="family-title">邀请家庭成员</h2><div class="family-qr">${code.createSvgTag({ cellSize: 2, margin: 8, scalable: true, alt: '家庭邀请演示二维码' })}</div><p>演示二维码</p><button class="parent-button" type="button" data-parent-action="close-family" aria-label="完成邀请展示">完成</button>`;
+  $('#family-dialog').innerHTML = `<button class="close-dialog" type="button" data-parent-action="close-family" aria-label="关闭邀请">×</button><h2 id="family-title">邀请家庭成员</h2><div class="family-qr">${code.createSvgTag({ cellSize: 2, margin: 8, scalable: true, alt: '家庭邀请演示二维码' })}</div><p>演示二维码 · 真实产品中成员扫码后加入</p><button class="parent-button" type="button" data-parent-action="demo-join" aria-label="模拟成员扫码加入">模拟成员加入</button>`;
   $('#family-dialog').showModal();
 }
+function joinDemoMember() {
+  const pool = ['爸爸', '妈妈', '爷爷', '奶奶', '外公', '外婆'];
+  const next = pool.find((name) => name !== session.familyRole && !members.includes(name));
+  if (!next) return showToast('演示成员都已加入');
+  members = [...members, next];
+  saveMembers();
+  renderFamily();
+  $('#family-dialog').close();
+  showToast(`已加入家庭成员：${next}（演示）`);
+}
 
+let callDirection = 'outgoing';
+const answerLabel = () => [...$('#answer').childNodes].reverse().find((node) => node.nodeType === 3 && node.nodeValue.trim());
+const setAnswerLabel = (text) => {
+  const node = answerLabel();
+  if (node) node.nodeValue = text;
+};
 function endCall(notify = true) {
   clearInterval(callTimer);
   clearTimeout(callTimeout);
   $('#call-overlay').hidden = true;
   $('#call-overlay').dataset.active = 'false';
+  $('#call-overlay').setAttribute('aria-label', '呼叫设备');
   if (notify) post('device-call-end');
   post('kidbuddy-immersive', { on: false });
+  callDirection = 'outgoing';
 }
 function acceptCall(duration = 0) {
   clearTimeout(callTimeout);
   clearInterval(callTimer);
+  if (callDirection === 'incoming') $('#answer').hidden = true;
   $('#call-overlay').dataset.active = 'true';
   callStarted = Date.now() - duration * 1000;
   const tick = () => {
@@ -198,25 +227,54 @@ function startCall() {
   if (session.online !== true) return showToast(session.online === false ? '设备离线，暂时无法呼叫' : '等待设备同步后再呼叫');
   clearInterval(callTimer);
   clearTimeout(callTimeout);
+  callDirection = 'outgoing';
   $('#call-overlay').hidden = false;
   $('#call-overlay').dataset.active = 'false';
+  $('#call-overlay').setAttribute('aria-label', '呼叫设备');
+  setAnswerLabel('设备接听');
   $('#call-status').textContent = '正在呼叫 Kid Buddy…';
   $('#answer').hidden = linked;
-  post('device-incoming-call', { caller: '妈妈' });
+  post('device-incoming-call', { caller: session.familyRole || '家长' });
   post('kidbuddy-immersive', { on: true });
   callTimeout = setTimeout(() => { endCall(); showToast('孩子暂时没有接听'); }, 31000);
+  ($('#answer').hidden ? $('#hangup') : $('#answer')).focus({ preventScroll: true });
 }
-$('#answer')?.addEventListener('click', () => acceptCall());
+// 设备主动来电：家长端显示接听界面，由家长接听后再告诉设备。
+function openIncomingCall() {
+  if (!$('#call-overlay').hidden) return;
+  clearInterval(callTimer);
+  clearTimeout(callTimeout);
+  callDirection = 'incoming';
+  $('#call-overlay').hidden = false;
+  $('#call-overlay').dataset.active = 'false';
+  $('#call-overlay').setAttribute('aria-label', `${session.babyName || '孩子'}来电`);
+  $('#call-status').textContent = `${session.babyName || '孩子'}来电`;
+  $('#answer').hidden = false;
+  setAnswerLabel('接听');
+  post('kidbuddy-immersive', { on: true });
+  callTimeout = setTimeout(() => { endCall(); showToast('未接来电'); }, 30000);
+  $('#answer').focus({ preventScroll: true });
+}
+$('#answer')?.addEventListener('click', () => {
+  if (callDirection === 'incoming') {
+    clearTimeout(callTimeout);
+    $('#call-status').textContent = '正在接通…';
+    post('device-call-answer');
+    return;
+  }
+  acceptCall();
+});
 $('#hangup')?.addEventListener('click', () => endCall());
 
 document.addEventListener('click', (event) => {
   const retry = event.target.closest('[data-retry-command]');
   if (retry) return sendCommand(retry.dataset.retryCommand, session.commands[retry.dataset.retryCommand]?.value);
   const remove = event.target.closest('[data-remove-member]');
-  if (remove) { members = members.filter((name) => name !== remove.dataset.removeMember); renderFamily(); return showToast('已移除家庭成员'); }
+  if (remove) { members = members.filter((name) => name !== remove.dataset.removeMember); saveMembers(); renderFamily(); return showToast('已移除家庭成员'); }
   const action = event.target.closest('[data-parent-action]')?.dataset.parentAction;
   if (action === 'bind') openBinding();
   if (action === 'invite') inviteMember();
+  if (action === 'demo-join') joinDemoMember();
   if (action === 'close-family') $('#family-dialog').close();
   if (action === 'call') startCall();
   if (action === 'messages') {
@@ -242,9 +300,12 @@ window.addEventListener('message', (event) => {
     renderDevice();
   }
   if (event.data?.type === 'parent-device-linked') linked = Boolean(event.data.value);
-  if (event.data?.type === 'device-call-state' && !$('#call-overlay').hidden) {
-    if (event.data.state === 'active') acceptCall(Number(event.data.duration) || 0);
-    if (event.data.state === 'ended') { endCall(false); showToast('通话已结束'); }
+  if (event.data?.type === 'device-call-state') {
+    if (event.data.state === 'outgoing' && $('#call-overlay').hidden) openIncomingCall();
+    if (!$('#call-overlay').hidden) {
+      if (event.data.state === 'active') acceptCall(Number(event.data.duration) || 0);
+      if (event.data.state === 'ended') { endCall(false); showToast('通话已结束'); }
+    }
   }
 });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !$('#call-overlay').hidden) endCall(); });

@@ -23,7 +23,6 @@
 .bind-screen .system-button { margin-top: 4cqw; }
 .bind-qr, .bind-scanned, .bind-done { padding: 11cqw; background: radial-gradient(ellipse at 50% 0%, #282b21 0%, var(--screen-color) 68%); }
 .bind-qr h3 { font-size: 5.6cqw; }
-.binding-code { display: block; margin-top: 3cqw; color: var(--accent-color); font-size: 7cqw; font-variant-numeric: tabular-nums; letter-spacing: .55cqw; }
 .binding-qr { width: 32cqw; height: 32cqw; margin: 3.6cqw 0 0; border-radius: 3cqw; background: #fff; overflow: hidden; }
 .binding-qr svg { width: 100%; height: 100%; }
 .bind-qr p { max-width: 65cqw; font-size: 3.7cqw; margin: 2cqw 0 0; }

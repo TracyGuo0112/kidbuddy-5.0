@@ -40,13 +40,13 @@ const guidance = {
   'APP 绑定设备': bindingGuide,
   '定位': '在家长端设备卡选择「查看位置」。',
   '家庭通讯': '在家长端设备卡点击「通话」，或在消息页按住说话，松手发送语音。',
-  '好友列表': '在家长端的「管理」中打开「家庭成员」，可以邀请或移除成员。',
+  '好友列表': '在家长端的「我的」中打开「家庭成员」，可以邀请或移除成员。',
   '听世界': '在设备主页左右滑动，选择「啵啵讲故事」，就能浏览和播放故事。',
   '学英语': '在设备上滑到「啵啵学英语」，点击啵啵开始练习。',
   '趣探索': '滑到「啵啵爱探索」，和啵啵一起认识新事物。',
   '玩运动': '滑到「啵啵陪你玩」，点击啵啵进入游戏模式。',
-  '设备管理': '从设备屏幕上沿向下滑动打开快捷设置，也可以在家长端的管理页调整。',
-  '定时熏听': '在家长端「管理」打开「定时熏听」，选择故事、时间和重复日期。',
+  '设备管理': '从设备屏幕上沿向下滑动打开快捷设置，也可以在家长端的「我的」页调整。',
+  '定时熏听': '在家长端「我的」打开「定时熏听」，选择故事、时间和重复日期。',
 };
 const handsets = ['华为手机', '小米手机', 'OPPO 手机', '荣耀手机', 'iPhone 手机', 'vivo 手机'];
 const decisions = {
@@ -55,7 +55,7 @@ const decisions = {
   delete: ['注销账号', '注销将清除本浏览器里的账号与宝贝演示资料。', '确认注销'],
 };
 
-export function mountAccount(root, { account, babyName, onLogout, onDelete, onSubpageChange }) {
+export function mountAccount(root, { account, babyName, avatar = '', onLogout, onDelete, onSubpageChange }) {
   const controller = new AbortController();
   const stack = ['main'];
   let model = 'M1';
@@ -74,7 +74,7 @@ export function mountAccount(root, { account, babyName, onLogout, onDelete, onSu
   function content(page) {
     switch (page) {
       case 'main':
-        return `<header class="setup-account-hero"><img src="./assets/onboarding/account-avatar.webp" alt=""><h1 data-account-baby></h1></header>
+        return `<header class="setup-account-hero">${avatar ? `<img src="${avatar}" alt="">` : ''}<h1 data-account-baby></h1></header>
           ${list(row('账号管理', 'settings', { icon: 'settings' }))}
           ${list(row('使用指南', 'guide', { icon: 'guide' }) + row('上传日志', 'log', { icon: 'log' }) + row('关于我们', 'about', { icon: 'about' }) + row('联系客服', 'support', { icon: 'support' }))}`;
       case 'settings':
@@ -100,7 +100,8 @@ export function mountAccount(root, { account, babyName, onLogout, onDelete, onSu
       case 'reminder':
         return `<article class="setup-account-document"><h2>Kid Buddy App 接收不到设备来电提醒</h2>${handsets.map((handset, index) => `<details><summary>${index + 1}. ${handset}</summary><p>在手机系统设置中找到 Kid Buddy，打开通知权限，允许声音和锁屏提醒，再检查勿扰模式。</p></details>`).join('')}</article>`;
       case 'fallback':
-        return list(row('使用攻略', 'guide') + row('来电提醒指引', 'reminder'));
+        return `${list(row('使用攻略', 'guide') + row('来电提醒指引', 'reminder'))}
+          <footer class="setup-account-footer"><p>在线客服暂未接入（演示）。服务时间 09:00–22:00。</p></footer>`;
     }
   }
 

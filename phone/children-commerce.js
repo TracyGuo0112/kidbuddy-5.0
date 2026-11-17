@@ -12,10 +12,36 @@ const formatTime = (elapsed) => `${String(Math.floor(elapsed / 60)).padStart(2, 
 
 const renderMembership = (state) => {
   const membership = membershipStatus(state);
-  document.querySelector('.membership-card').dataset.status = membership.status;
-  const expiredDays = Math.max(1, Math.round((calendarDay(Date.now()) - calendarDay(membership.expiresAt)) / 86400000));
-  document.querySelector('.member-expiry').textContent = membership.active ? `会员将于 ${expiryDate(membership.expiresAt)} 到期` : `会员已过期${expiredDays}天`;
-  document.querySelector('.renew-button').textContent = membership.active ? '续费VIP' : '立即续费';
+  const card = document.querySelector('.membership-card');
+  card.dataset.status = membership.status;
+  const expiredDays = membership.expiresAt ? Math.max(1, Math.round((calendarDay(Date.now()) - calendarDay(membership.expiresAt)) / 86400000)) : 0;
+  document.querySelector('.vip-badge').hidden = !membership.active;
+  document.querySelector('.member-expiry').textContent = membership.active
+    ? `会员将于 ${expiryDate(membership.expiresAt)} 到期`
+    : membership.status === 'none' ? '还没有开通会员' : `会员已过期${expiredDays}天`;
+  document.querySelector('.renew-button').textContent = membership.active ? '续费VIP' : membership.status === 'none' ? '立即开通' : '立即续费';
+};
+
+// 统计全部来自本机的收听与收藏记录，不再展示预置数字。
+const renderStats = (state) => {
+  const albumIds = new Set(state.recent.map((entry) => entry.albumId));
+  const days = new Set(state.recent.map((entry) => new Date(entry.playedAt || Date.now()).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })));
+  const values = { albums: `${albumIds.size}个`, subscribed: `${state.subscriptions.length}个`, records: `${state.recent.length}条`, days: `${days.size}天` };
+  Object.entries(values).forEach(([key, text]) => {
+    const node = document.querySelector(`[data-stat="${key}"]`);
+    if (node) node.textContent = text;
+  });
+};
+
+const renderProfile = (state) => {
+  const name = typeof state?.babyName === 'string' ? state.babyName : '';
+  const label = document.querySelector('[data-member-name]');
+  const avatar = document.querySelector('[data-member-avatar]');
+  if (label) label.textContent = name || '我的宝贝';
+  if (avatar) {
+    avatar.hidden = !name;
+    avatar.textContent = name.slice(0, 1) || '';
+  }
 };
 
 const albumCard = (album, progress, commerceState) => {
@@ -49,6 +75,7 @@ const renderLibrary = (state, commerceState) => {
   };
   renderPanel('recent', state.recent);
   renderPanel('subscribed', state.subscriptions.map((albumId) => ({ albumId })));
+  renderStats(state);
 };
 const commerce = createCommerceStore({ onChange: (state) => { renderMembership(state); renderLibrary(library.getState(), state); } });
 const library = createPersonalLibraryStore({ collections: worldCollections, onChange: (state) => renderLibrary(state, commerce.getState()) });
@@ -80,6 +107,7 @@ window.addEventListener('message', (event) => {
   if (event.source !== window.parent) return;
   if (location.protocol !== 'file:' && event.origin !== location.origin) return;
   if (event.data?.type === 'prototype-membership') openPurchase();
+  if (event.data?.type === 'parent-device-state') renderProfile(event.data.state);
   if (event.data?.type === 'review-scenario-change') {
     document.querySelector('#toast').classList.remove('is-visible');
     renderMembership(commerce.getState());
@@ -88,5 +116,8 @@ window.addEventListener('message', (event) => {
 
 renderMembership(commerce.getState());
 renderLibrary(library.getState(), commerce.getState());
+renderProfile(null);
+// 主动握手，拿到当前的宝贝昵称；页面晚于广播加载时也能补上。
+parentMessage({ type: 'parent-device-ready' });
 document.querySelector('#story-search').addEventListener('input', () => renderLibrary(library.getState(), commerce.getState()));
 watchCommerce(commerce);

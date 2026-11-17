@@ -7,6 +7,7 @@ const unbind = document.querySelector('#demo-unbind');
 const restartSetup = document.querySelector('#demo-phone-setup');
 const connectionStatus = document.querySelector('#connection-status');
 const phoneShortcuts = document.querySelectorAll('[data-phone-screen]');
+let phoneBinding = 'unbound';
 const membershipScenarios = document.querySelectorAll('[data-scenario]');
 // Scale the frame as a whole so resizing the host preserves the app's layout viewport.
 const phoneViewport = phone.parentElement;
@@ -24,7 +25,9 @@ const expiryDate = (expiresAt) => new Date(expiresAt).toLocaleDateString('zh-CN'
 const render = (state) => {
   const membership = membershipStatus(state);
   document.querySelectorAll('[data-scenario]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.scenario === membership.status)));
-  document.querySelector('#scenario-expiry').textContent = `${membership.label} · ${expiryDate(membership.expiresAt)} 到期`;
+  document.querySelector('#scenario-expiry').textContent = membership.expiresAt
+    ? `${membership.label} · ${expiryDate(membership.expiresAt)} 到期`
+    : 'VIP未开通';
   const count = visibleReminders(state).length;
   const badge = document.querySelector('#pending-count');
   badge.hidden = !count;
@@ -78,9 +81,13 @@ function syncConnection(status) {
 
 function updateReviewControls() {
   const viewingApp = phoneStep === 'app' || phoneStep === 'account';
-  phoneShortcuts.forEach((button) => { button.disabled = !viewingApp; });
+  phoneShortcuts.forEach((button) => {
+    // 未绑定时家长消息、资源页还不可用，按钮直接置灰而不是点了跳回守护。
+    const gated = phoneBinding !== 'bound' && ['messages', 'resources'].includes(button.dataset.phoneScreen);
+    button.disabled = !viewingApp || gated;
+  });
   membershipScenarios.forEach((button) => {
-    button.disabled = !viewingApp || !deviceStatus?.activated || Boolean(pendingScenario);
+    button.disabled = !viewingApp || !deviceStatus?.activated || deviceStatus?.online !== true || Boolean(pendingScenario);
   });
 }
 
@@ -141,7 +148,9 @@ window.addEventListener('message', (event) => {
   if (event.source === phone.contentWindow) {
     if (event.data?.type === 'phone-demo-ready' && !device.hasAttribute('src')) {
       const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
-      device.src = `./device.html?embedded=1&v=linked-setup&binding=${binding}`;
+      phoneBinding = binding;
+      updateReviewControls();
+      device.src = `./device.html?embedded=1&v=final-9&binding=${binding}`;
     }
     if (event.data?.type === 'phone-demo-stage') {
       phoneStep = event.data.step;
@@ -156,11 +165,11 @@ window.addEventListener('message', (event) => {
       }
     }
     if (event.data?.type === 'phone-forget-binding') sendDevice({ type: 'device-start-binding' });
-    if (['device-incoming-call', 'device-call-end', 'device-call-answer', 'device-set-disabled', 'device-set-camera-enabled', 'device-set-volume', 'device-set-brightness', 'device-binding-scan', 'device-bind-complete', 'device-voice-message', 'device-ota-available', 'device-status-request', 'device-location-request', 'device-set-daily-limit'].includes(event.data?.type)) {
+    if (['device-incoming-call', 'device-call-end', 'device-call-answer', 'device-set-disabled', 'device-set-camera-enabled', 'device-set-volume', 'device-set-brightness', 'device-binding-scan', 'device-bind-complete', 'device-voice-message', 'device-family', 'device-ota-available', 'device-status-request', 'device-location-request', 'device-set-daily-limit'].includes(event.data?.type)) {
       sendDevice(event.data);
       if (event.data.type === 'device-incoming-call') notice('家长正在呼叫', '请在设备上短按 AI 键接听。');
       if (event.data.type === 'device-set-disabled') notice('上课设置已下发', '等待设备确认。');
-      if (event.data.type === 'device-voice-message') notice('语音消息已送达', '设备上出现妈妈的语音提醒。');
+      if (event.data.type === 'device-voice-message') notice('语音消息已送达', `设备上出现${event.data.caller || '家长'}的语音提醒。`);
       if (event.data.type === 'device-bind-complete') notice('正在连接设备', '等待设备确认绑定。');
     }
     if (event.data?.type === 'cast-album' && typeof event.data.albumId === 'string') {
@@ -178,14 +187,19 @@ window.addEventListener('message', (event) => {
       updateReviewControls();
     }
     if (event.data?.type === 'device-bind-result' && event.data.ok === false) notice('连接未完成', event.data.reason);
-    if (event.data?.type === 'device-call-state') notice(event.data.state === 'active' ? '通话已接通' : event.data.state === 'incoming' ? '设备正在响铃' : '通话已结束', event.data.state === 'active' ? '短按返回键或点击挂断结束。' : '设备会恢复来电前的播放状态。');
+    if (event.data?.type === 'device-call-state') notice(
+      event.data.state === 'active' ? '通话已接通' : event.data.state === 'incoming' ? '设备正在响铃' : event.data.state === 'outgoing' ? '设备正在呼叫家长' : '通话已结束',
+      event.data.state === 'active' ? '短按返回键或点击挂断结束。' : '设备会恢复来电前的播放状态。');
+    if (event.data?.type === 'device-command-result') notice(
+      event.data.status === 'applied' ? '设置已生效' : '设备没有执行',
+      event.data.status === 'applied' ? '设备已确认。' : (event.data.reason || '请稍后重试。'));
     if (event.data?.type === 'device-camera-result') notice('拍照识别完成', `设备认出了：${event.data.label}`);
     if (event.data?.type === 'device-sos') {
       const { phase, call, location } = event.data;
-      const result = { connected: '妈妈已接听', unanswered: '妈妈未接通', unavailable: '暂时无法呼叫' };
+      const result = { connected: '家长已接听', unanswered: '家长未接通', unavailable: '暂时无法呼叫' };
       if (phase === 'result') notice(result[call], location === 'sent' ? '位置已发给家长。' : '位置发送失败。');
       if (phase === 'countdown') notice('SOS 倒计时', '倒计时内可以在设备上取消。');
-      if (phase === 'calling') notice('正在呼叫妈妈', '等待接听。');
+      if (phase === 'calling') notice('正在呼叫家长', '等待接听。');
       if (phase === 'canceled') notice('已取消 SOS', '设备已返回原来的页面。');
     }
     if (event.data?.type === 'device-size' && Number.isFinite(event.data.height) && event.data.height >= 200 && event.data.height <= 3000) device.style.height = `${event.data.height}px`;
@@ -206,7 +220,7 @@ window.addEventListener('message', (event) => {
   }
 });
 
-const phoneEntry = new URL('./index.html?embedded=1&v=concise-copy-2', location.href);
+const phoneEntry = new URL('./index.html?embedded=1&v=final-7', location.href);
 const setupRequested = params.get('setup') === '1';
 if (setupRequested) phoneEntry.searchParams.set('setup', '1');
 phoneEntry.hash = location.hash || params.get('phoneScreen') || 'home';

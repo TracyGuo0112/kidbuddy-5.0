@@ -1,5 +1,5 @@
 // Version the static module graph together so cached previews cannot mix interaction contracts.
-import { deviceConfig, normalizeAgeGroup } from './config.js?v=v7';
+import { deviceConfig, normalizeAgeGroup } from './config.js?v=final-3';
 import { flowerShell, mascot, icon } from './illustrations.js?v=v7';
 import { createVoiceSession } from './voice-session.js?v=v7';
 import { createMediaSession } from './media-session.js?v=v7';
@@ -17,8 +17,8 @@ import { renderVoiceView } from './voice-view.js?v=v7';
 import { createCommerceStore, contentAccess, membershipStatus } from '../shared/commerce.js';
 import { purchaseLink } from '../shared/purchase-link.js';
 
-import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderLock, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js?v=linked-pairing';
-import { createSystemController } from './system-controller.js?v=linked-pairing';
+import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderLock, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js?v=final-9';
+import { createSystemController } from './system-controller.js?v=final-9';
 import { hasReachedDailyLimit, readGuardUsage, rememberChat } from '../shared/guard-activity.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -66,6 +66,7 @@ const state = {
   camera: { item: 'dino', phase: 'idle', enabled: true, origin: null },
   ota: { available: false, version: 'v1.0.3', progress: 0 },
   call: { state: 'idle', caller: '', startedAt: 0 },
+  family: [],
   sos: { countdown: 5, phase: 'countdown' },
   interrupted: null,
   chat: 'idle',
@@ -148,6 +149,7 @@ function publishDeviceStatus(force = false, refreshLocation = false) {
     ? { title: album.title, chapter: currentTrack(mode)?.title, playing: player.playing, elapsed: Math.floor(player.elapsed) } : null;
   const status = {
     online, network: device.network, powered: device.powered, battery: device.battery, playback, activated: device.activated,
+    disabled: device.disabled, cameraEnabled: state.camera.enabled, volume: device.volume, brightness: device.brightness,
     bindingStep: device.activated ? 'bound' : mode === 'bind' ? state.bind.step : 'waiting',
     dailyLimit: device.usage.dailyLimit, usedTodayMinutes: Math.floor(device.usage.usedSeconds / 60), limitReached: device.limitReached,
     ...(reportedLocation && { location: reportedLocation }),
@@ -285,7 +287,7 @@ function loadAudio(mode, { retry = false, autoplay = true } = {}) {
   player.resumeAfterLoad = autoplay;
   player.playing = false;
   const scenario = retry && mediaScenario === 'failure' ? 'normal' : mediaScenario;
-  mediaSessions[mode].load({ scenario, online: true });
+  mediaSessions[mode].load({ scenario, online: state.device.network !== false });
 }
 
 function renderPlayerSurface(mode) {
@@ -583,7 +585,7 @@ function renderScreens() {
     }
     const overlay = state.device.powered ? renderOverlay(state, { clock: formatClock() }) : '';
     if (overlay) screen.innerHTML = `<div class="overlay-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${overlay}`;
-    if (state.device.powered) screen.insertAdjacentHTML('beforeend', `${!state.overlay && mode !== 'bind' ? renderQuickSettingsHandle() : ''}${renderSystemNotices(state)}`);
+    if (state.device.powered) screen.insertAdjacentHTML('beforeend', `${!state.overlay && mode !== 'bind' && !state.device.locked ? renderQuickSettingsHandle() : ''}${renderSystemNotices(state)}`);
     screen.classList.toggle('is-fading', state.device.fading);
     const scroller = $('.queue-scroll', screen);
     if (scroller) {
@@ -601,7 +603,9 @@ function renderScreens() {
   });
   $('#voice-demo').disabled = ['recording', 'thinking', 'announcing'].includes(state.chat);
   const membership = membershipStatus(commerceState);
-  $('#membership-demo-status').textContent = `当前：${membership.label} · ${new Date(membership.expiresAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })} 到期（演示）`;
+  $('#membership-demo-status').textContent = membership.expiresAt
+    ? `当前：${membership.label} · ${new Date(membership.expiresAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })} 到期（演示）`
+    : '当前：VIP未开通（演示）';
   $('#parent-purchase-preview').hidden = state.paywall?.phase !== 'asking';
   $('#parent-purchase-preview').href = state.paywall?.url || './index.html#messages';
   $('#parent-purchase-preview').textContent = '家长端会员演示 ↗';

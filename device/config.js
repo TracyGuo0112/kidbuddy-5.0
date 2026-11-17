@@ -88,8 +88,8 @@ export const deviceConfig = {
       },
     },
     call: {
-      outcome: 'talk', query: '给妈妈打电话', answer: '正在呼叫妈妈…',
-      command: { kind: 'call', caller: '妈妈' },
+      outcome: 'talk', query: '给家长打电话', answer: '正在呼叫家长…',
+      command: { kind: 'call' },
     },
     camera: {
       outcome: 'talk', query: '帮我看看这是什么', answer: '举起来，我们一起看一看。',
@@ -97,7 +97,7 @@ export const deviceConfig = {
     },
     'blocked-contact': {
       outcome: 'talk', query: '给张三打电话',
-      answer: '张三不在通讯录里，不能拨打哦。让爸爸妈妈先添加联系人吧。',
+      answer: '张三不在通讯录里，不能拨打哦。让家长先添加联系人吧。',
     },
   },
   chatLabels: {

@@ -1,4 +1,4 @@
-import { createParentCommands, initialParentState } from './parent-commands.js?v=v7.2';
+import { createParentCommands, initialParentState } from './parent-commands.js?v=audit-5';
 import { worldCollections } from '../device/world-library.js';
 import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
 import {
@@ -10,8 +10,18 @@ const origin = location.origin;
 const frames = [...document.querySelectorAll('.screen-panel iframe')];
 const linked = () => window.parent !== window;
 const usage = readGuardUsage();
+const scheduleKey = 'kidbuddy.parent-schedule.v1';
+const readSchedule = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(scheduleKey));
+    return saved && typeof saved.time === 'string' ? saved : null;
+  } catch { return null; }
+};
+const saveSchedule = (value) => {
+  try { localStorage.setItem(scheduleKey, JSON.stringify(value)); } catch { /* 预览环境可能禁用存储 */ }
+};
 let pendingLimit = readPendingDailyLimit();
-let session = { ...initialParentState(), bound: false, dailyLimit: pendingLimit ? pendingLimit.value : usage.dailyLimit,
+let session = { ...initialParentState(), bound: false, powered: null, babyName: null, familyRole: null, schedule: readSchedule() || initialParentState().schedule, dailyLimit: pendingLimit ? pendingLimit.value : usage.dailyLimit,
   usedTodayMinutes: Math.floor(usage.usedSeconds / 60), limitReached: usage.dailyLimit !== null && usage.usedSeconds >= usage.dailyLimit * 60 };
 let profile = null;
 let deviceActivated = false;
@@ -44,12 +54,13 @@ const update = (patch) => { session = { ...session, ...patch }; publish(); };
 
 export function setParentProfile(nextProfile) {
   profile = nextProfile;
-  const defaults = initialParentState();
   update({
     bound: deviceActivated && Boolean(profile),
-    babyName: profile?.name || defaults.babyName,
-    familyRole: profile?.role || defaults.familyRole,
+    babyName: profile?.name || null,
+    familyRole: profile?.role || null,
   });
+  // 把家长的家庭身份同步给设备，设备通讯录与来电称谓跟随这里；清除资料时下发空表。
+  if (linked()) window.parent.postMessage({ type: 'device-family', members: profile?.role ? [profile.role] : [] }, origin);
   restorePendingLimit();
 }
 
@@ -120,12 +131,20 @@ window.addEventListener('message', (event) => {
       pendingLimit = null;
     }
     if (message?.type === 'device-status') {
+      // 设备上线后补发一次家庭身份，避免手机先于设备初始化时丢失。
+      if (linked()) window.parent.postMessage({ type: 'device-family', members: profile?.role ? [profile.role] : [] }, origin);
       const patch = {};
       if (typeof message.activated === 'boolean') {
         deviceActivated = message.activated;
         patch.bound = deviceActivated && Boolean(profile);
       }
       if (typeof message.online === 'boolean') patch.online = message.online;
+      if (typeof message.powered === 'boolean') patch.powered = message.powered;
+      // 设备侧也能改设置（快捷设置/演示控制台），没有待下发命令时以设备上报为准。
+      [['disabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['volume', 'volume', 'number'], ['brightness', 'brightness', 'number']]
+        .forEach(([key, command, type]) => {
+          if (typeof message[key] === type && session.commands?.[command]?.phase !== 'pending') patch[key] = message[key];
+        });
       if (Number.isFinite(message.battery)) patch.battery = Math.max(0, Math.min(100, message.battery));
       if (Number.isFinite(message.lastSync)) patch.lastSync = message.lastSync;
       if (message.location && typeof message.location.name === 'string' && Number.isFinite(message.location.updatedAt)) {
@@ -175,7 +194,10 @@ window.addEventListener('message', (event) => {
     pendingLimit = { value: message.value };
     savePendingDailyLimit(message.value);
     commands.submit('dailyLimit', message.value);
-  } else if (message?.type === 'parent-send-command') commands.submit(message.name, message.value);
+  } else if (message?.type === 'parent-send-command') {
+    if (message.name === 'schedule') saveSchedule(message.value);
+    commands.submit(message.name, message.value);
+  }
   if (commandTypes.has(message?.type) && linked()) window.parent.postMessage(message, origin);
   if (message?.type === 'device-location-request' && linked() && session.bound && session.online) {
     window.parent.postMessage({ type: 'device-location-request' }, origin);

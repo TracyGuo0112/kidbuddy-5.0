@@ -471,3 +471,7 @@ html[data-embedded="true"] .onboard {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .onboard *, .onboard *::before, .onboard *::after { animation: none !important; transition: none !important; }
+}

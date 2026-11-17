@@ -39,16 +39,16 @@ export function renderBind(state) {
   if (step === 'sim') {
     content = `<span class="system-symbol sim-symbol">▤</span><h3>请插入 SIM 卡</h3>${button('bind-sim', '我已插卡')}`;
   } else if (step === 'qr') {
-    const code = demoBindingCode.replace(/^(\d{3})(\d{3})$/, '$1 $2');
+    // 绑定只需要二维码：数字码是内部校验值，不对外展示，避免被当成验证码或设备编号。
     content = `<h3>扫描绑定设备</h3>
       <div class="binding-qr" role="img" aria-label="演示绑定二维码">${bindingQrMarkup}</div>
-      <strong class="binding-code">${code}</strong>
       <p>${state.device.network ? '用 Kid Buddy App 扫码' : '设备已离线，请联网后扫码'}</p>
-      ${linked ? '' : button('bind-complete', '模拟扫码成功')}`;
+      `;
   } else if (step === 'scanned') {
     content = `<span class="system-symbol success-symbol">${icon('check')}</span>
       <h3>二维码已识别</h3>
-      <p>${state.device.network ? '请在手机上完成设置' : '联网后可继续绑定'}</p>`;
+      <p>${state.device.network ? '请在手机上完成设置' : '联网后可继续绑定'}</p>
+      ${button('bind-reset', '重新扫码', 'system-secondary')}`;
   } else {
     content = `<span class="system-symbol success-symbol">${icon('check')}</span><h3>绑定成功</h3>`;
   }
@@ -56,7 +56,7 @@ export function renderBind(state) {
 }
 
 export function renderLock(state, { clock = '' } = {}) {
-  return `<section class="system-screen lock-screen"><time class="lock-clock">${escapeHTML(clock)}</time></section>`;
+  return `<section class="system-screen lock-screen" aria-label="已锁屏，短按侧键解锁"><time class="lock-clock">${escapeHTML(clock)}</time><p class="lock-hint">短按侧键解锁</p></section>`;
 }
 
 export function renderCamera(state) {
@@ -68,14 +68,15 @@ function renderCall(state) {
   const active = state.call.state === 'active';
   const incoming = state.call.state === 'incoming';
   const seconds = active ? Math.max(0, Math.floor((Date.now() - state.call.startedAt) / 1000)) : 0;
-  return `<section class="system-overlay call-screen ${active ? 'call-active' : 'call-ringing'}" role="dialog" aria-modal="true" aria-label="${active ? '通话中' : incoming ? '家长来电' : '正在呼叫'}"><div class="call-avatar">${mascot({ mood: active ? 'speaking' : 'happy', id: 'call-mascot' })}</div><h3>${escapeHTML(state.call.caller || '妈妈')}</h3><p class="call-status" role="status">${active ? `<time class="call-duration">${duration(seconds)}</time>` : incoming ? '家长来电' : '正在呼叫妈妈…'}</p>${active ? wave() : ''}<div class="system-actions call-actions">${incoming ? button('call-answer', '接听', 'call-answer') : ''}${button('call-end', '挂断', 'call-end')}</div></section>`;
+  const caller = state.call.caller || '家长';
+  return `<section class="system-overlay call-screen ${active ? 'call-active' : 'call-ringing'}" role="dialog" aria-modal="true" aria-label="${active ? '通话中' : `${escapeHTML(caller)}来电`}"><div class="call-avatar">${mascot({ mood: active ? 'speaking' : 'happy', id: 'call-mascot' })}</div><h3>${escapeHTML(caller)}</h3><p class="call-status" role="status">${active ? `<time class="call-duration">${duration(seconds)}</time>` : incoming ? `${escapeHTML(caller)}来电` : `正在呼叫${escapeHTML(caller)}…`}</p>${active ? wave() : ''}<div class="system-actions call-actions">${incoming ? button('call-answer', '接听', 'call-answer') : ''}${button('call-end', '挂断', 'call-end')}</div></section>`;
 }
 
 function renderSos(state) {
   const { phase, countdown, call, location } = state.sos;
-  const title = { connected: '妈妈已接听', unanswered: '妈妈未接通', unavailable: '暂时无法呼叫' }[call];
+  const title = { connected: '家长已接听', unanswered: '家长未接通', unavailable: '暂时无法呼叫' }[call];
   const body = phase === 'countdown' ? `<strong class="sos-countdown" role="status">${countdown}</strong><h3>秒后呼叫家长</h3>${button('sos-cancel', '取消', 'sos-cancel')}`
-    : phase === 'calling' ? `<span class="system-symbol">☎</span><h3>正在呼叫妈妈</h3><p>等待接听</p>${wave()}`
+    : phase === 'calling' ? `<span class="system-symbol">☎</span><h3>正在呼叫家长</h3><p>等待接听</p>${wave()}${button('sos-cancel', '挂断', 'system-secondary')}`
     : `<span class="system-symbol">${call === 'connected' ? icon('check') : '☎'}</span><h3>${title}</h3><p>${location === 'sent' ? '位置已发给家长' : '位置发送失败'}</p>${button(call === 'connected' ? 'sos-done' : 'sos-retry', call === 'connected' ? '完成' : '重试呼叫', 'sos-cancel')}`;
   return `<section class="system-overlay sos-screen" role="dialog" aria-modal="true" aria-label="紧急呼叫"><span class="sos-tag">紧急呼叫</span>${body}</section>`;
 }
@@ -139,5 +140,5 @@ export function renderSystemNotices(state) {
   if (state.overlay?.type === 'quick-settings') return '';
   const restriction = state.device.disabled ? '上课时间 · 11:30 结束' : state.device.limitReached ? '今日使用时长已用完' : '';
   const ribbons = [restriction, !state.device.network ? '没有网络' : ''].filter(Boolean);
-  return `${ribbons.length ? `<div class="system-ribbon" role="status">${ribbons.join(' · ')}</div>` : ''}${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${state.voiceMessage ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : '播放妈妈的语音消息'}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? '正在播放妈妈的语音' : '妈妈发来语音'}</span></button>` : ''}`;
+  return `${ribbons.length ? `<div class="system-ribbon" role="status">${ribbons.join(' · ')}</div>` : ''}${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${state.voiceMessage && !state.overlay ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : `播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音消息`}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? `正在播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音` : `${escapeHTML(state.voiceMessage.sender || '家长')}发来语音`}</span></button>` : ''}`;
 }

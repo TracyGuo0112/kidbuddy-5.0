@@ -361,3 +361,7 @@ button:focus-visible { outline: 3px solid rgba(45, 122, 90, .55); outline-offset
 .kb-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
 .kb-empty { color: var(--muted); font-size: 2.7cqw; line-height: 1.6; padding: 1cqw 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
