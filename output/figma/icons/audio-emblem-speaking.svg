@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg" width="300" height="250">
+    <defs>
+      <linearGradient id="figma-audio-speaking-disc" x1="0" y1="0" x2=".75" y2="1">
+        <stop stop-color="#fff2a3"/><stop offset=".45" stop-color="#ffdf22"/><stop offset="1" stop-color="#f2b71b"/>
+      </linearGradient>
+    </defs>
+    <circle cx="150" cy="125" r="105" fill="none" stroke="#ffdf22" stroke-width="2" opacity=".16"/>
+    <circle cx="150" cy="125" r="92" fill="#ffdf22" opacity=".08"/>
+    <circle cx="150" cy="125" r="78" fill="url(#figma-audio-speaking-disc)"/>
+    <g fill="#3d3216"><rect x="103" y="106" width="14" height="38" rx="7"/><rect x="123" y="89" width="14" height="72" rx="7"/><rect x="143" y="74" width="14" height="102" rx="7"/><rect x="163" y="89" width="14" height="72" rx="7"/><rect x="183" y="106" width="14" height="38" rx="7"/></g>
+  </svg>

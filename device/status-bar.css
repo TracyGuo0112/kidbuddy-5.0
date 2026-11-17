@@ -1,0 +1,13 @@
+.status-bar { position: absolute; top: 7.8cqw; left: 50%; width: 42cqw; height: 6cqw; display: flex; align-items: center; justify-content: space-between; transform: translateX(-50%); pointer-events: none; }
+.status-time { font: 500 5.7cqw/1 ui-monospace, Menlo, monospace; }
+.signal-bars { display: flex; align-items: flex-end; gap: .65cqw; height: 5.2cqw; }
+.signal-bars i { width: 1.45cqw; border-radius: .5cqw; background: #394351; }
+.signal-bars i:nth-child(1) { height: 1.8cqw; }
+.signal-bars i:nth-child(2) { height: 2.9cqw; }
+.signal-bars i:nth-child(3) { height: 4cqw; }
+.signal-bars i:nth-child(4) { height: 5.2cqw; }
+.signal-bars i.is-on { background: currentColor; }
+.status-battery { position: relative; width: 9.6cqw; height: 4.9cqw; margin-right: 1.1cqw; padding: .38cqw; border: .45cqw solid currentColor; border-radius: 1.1cqw; }
+.status-battery::after { position: absolute; top: 50%; left: calc(100% + .75cqw); width: .6cqw; height: 1.9cqw; border-radius: 0 .3cqw .3cqw 0; transform: translateY(-50%); background: currentColor; content: ''; }
+.status-battery i { display: block; height: 100%; border-radius: .35cqw; background: currentColor; }
+.status-battery b { position: absolute; inset: 0; color: #d7ff00; font-size: 3.5cqw; line-height: 4cqw; text-shadow: 0 0 1cqw #000; }

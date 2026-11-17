@@ -1,0 +1,1396 @@
+{
+  "namespace": "device",
+  "pageId": "0:1",
+  "shellId": "3:2",
+  "frames": {
+    "home": {
+      "id": "6:4334",
+      "name": "首页",
+      "screenId": "6:4342",
+      "hotspots": {
+        "ai": "6:4343",
+        "back": "6:4344",
+        "mascot": "6:4355",
+        "cue": "6:4356",
+        "stories": "6:4361",
+        "settings": "6:4366",
+        "swipeToMine": "6:4368",
+        "swipeToWorld": "6:4369"
+      }
+    },
+    "mine": {
+      "id": "6:4370",
+      "name": "我的",
+      "screenId": "6:4378",
+      "hotspots": {
+        "ai": "6:4379",
+        "back": "6:4380",
+        "recent": "6:4383",
+        "favorites": "6:4390",
+        "page_mine": "6:4397",
+        "page_home": "6:4398",
+        "page_world": "6:4399",
+        "settings": "6:4400"
+      }
+    },
+    "recent": {
+      "id": "6:4402",
+      "name": "最近收听",
+      "screenId": "6:4410",
+      "hotspots": {
+        "ai": "6:4411",
+        "back": "6:4412",
+        "science-why": "6:4415",
+        "poetry-tang-poems": "6:4420",
+        "settings": "6:4425"
+      }
+    },
+    "favorites": {
+      "id": "6:4427",
+      "name": "我的收藏",
+      "screenId": "6:4435",
+      "hotspots": {
+        "ai": "6:4436",
+        "back": "6:4437",
+        "science-why": "6:4440",
+        "poetry-tang-poems": "6:4445",
+        "settings": "6:4450"
+      }
+    },
+    "recent_empty": {
+      "id": "6:4452",
+      "name": "最近收听 · 空",
+      "screenId": "6:4460",
+      "hotspots": {
+        "ai": "6:4461",
+        "back": "6:4462",
+        "find": "6:4468",
+        "settings": "6:4473"
+      }
+    },
+    "world": {
+      "id": "6:4475",
+      "name": "听故事 · 首次",
+      "screenId": "6:4483",
+      "hotspots": {
+        "ai": "6:4484",
+        "back": "6:4485",
+        "listen": "6:4487",
+        "find": "6:4495",
+        "page_mine": "6:4501",
+        "page_home": "6:4502",
+        "page_world": "6:4503",
+        "settings": "6:4504"
+      }
+    },
+    "world_resume": {
+      "id": "6:4506",
+      "name": "听故事 · 继续听",
+      "screenId": "6:4514",
+      "hotspots": {
+        "ai": "6:4515",
+        "back": "6:4516",
+        "listen": "6:4518",
+        "find": "6:4526",
+        "page_mine": "6:4532",
+        "page_home": "6:4533",
+        "page_world": "6:4534",
+        "settings": "6:4535"
+      }
+    },
+    "catalog": {
+      "id": "6:4537",
+      "name": "找故事 · 全部分类",
+      "screenId": "6:4545",
+      "hotspots": {
+        "ai": "6:4546",
+        "back": "6:4547",
+        "poetry": "6:4550",
+        "stories": "6:4555",
+        "science": "6:4560",
+        "growth": "6:4568",
+        "history": "6:4575",
+        "classics": "6:4580",
+        "language": "6:4585",
+        "songs": "6:4590",
+        "settings": "6:4598"
+      }
+    },
+    "albums_poetry": {
+      "id": "6:4600",
+      "name": "诗词国学 · 专辑",
+      "screenId": "6:4608",
+      "hotspots": {
+        "ai": "6:4609",
+        "back": "6:4610",
+        "poetry-tang-poems": "6:4613",
+        "poetry-rhyme": "6:4618",
+        "poetry-classical-prose": "6:4623",
+        "settings": "6:4628"
+      }
+    },
+    "albums_stories": {
+      "id": "6:4630",
+      "name": "新鲜故事 · 专辑",
+      "screenId": "6:4638",
+      "hotspots": {
+        "ai": "6:4639",
+        "back": "6:4640",
+        "stories-nezha": "6:4643",
+        "stories-sleeping-beauty": "6:4648",
+        "stories-super-tank": "6:4653",
+        "stories-mike-fox": "6:4658",
+        "settings": "6:4663"
+      }
+    },
+    "albums_science": {
+      "id": "6:4665",
+      "name": "科普百科 · 专辑",
+      "screenId": "6:4673",
+      "hotspots": {
+        "ai": "6:4674",
+        "back": "6:4675",
+        "science-magic-school-bus": "6:4678",
+        "science-why": "6:4683",
+        "science-universe": "6:4688",
+        "science-ocean": "6:4693",
+        "science-animals": "6:4698",
+        "settings": "6:4703"
+      }
+    },
+    "albums_growth": {
+      "id": "6:4705",
+      "name": "成长启蒙 · 专辑",
+      "screenId": "6:4713",
+      "hotspots": {
+        "ai": "6:4714",
+        "back": "6:4715",
+        "growth-mi-school": "6:4718",
+        "growth-ha-school": "6:4723",
+        "growth-li-school": "6:4728",
+        "growth-finance": "6:4733",
+        "settings": "6:4738"
+      }
+    },
+    "albums_history": {
+      "id": "6:4740",
+      "name": "历史人文 · 专辑",
+      "screenId": "6:4748",
+      "hotspots": {
+        "ai": "6:4749",
+        "back": "6:4750",
+        "history-shiji": "6:4753",
+        "history-cats": "6:4758",
+        "history-amazing-china": "6:4763",
+        "history-five-thousand": "6:4768",
+        "history-crosstalk": "6:4773",
+        "settings": "6:4778"
+      }
+    },
+    "albums_classics": {
+      "id": "6:4780",
+      "name": "经典名著 · 专辑",
+      "screenId": "6:4788",
+      "hotspots": {
+        "ai": "6:4789",
+        "back": "6:4790",
+        "classics-west": "6:4793",
+        "classics-three-kingdoms": "6:4798",
+        "classics-red-chamber": "6:4803",
+        "classics-under-sea": "6:4808",
+        "classics-tom-sawyer": "6:4813",
+        "settings": "6:4818"
+      }
+    },
+    "albums_language": {
+      "id": "6:4820",
+      "name": "语文益智 · 专辑",
+      "screenId": "6:4828",
+      "hotspots": {
+        "ai": "6:4829",
+        "back": "6:4830",
+        "language-writing": "6:4833",
+        "language-naonao": "6:4838",
+        "language-riddles": "6:4843",
+        "settings": "6:4848"
+      }
+    },
+    "albums_songs": {
+      "id": "6:4850",
+      "name": "快乐儿歌 · 专辑",
+      "screenId": "6:4858",
+      "hotspots": {
+        "ai": "6:4859",
+        "back": "6:4860",
+        "songs-english": "6:4863",
+        "settings": "6:4868"
+      }
+    },
+    "player": {
+      "id": "6:4870",
+      "name": "播放器 · 播放中",
+      "screenId": "6:4878",
+      "hotspots": {
+        "ai": "6:4879",
+        "back": "6:4880",
+        "queue": "6:4889",
+        "play": "6:4893",
+        "next": "6:4896",
+        "favorite": "6:4900",
+        "aiEntry": "6:4904",
+        "progress": "6:4884",
+        "settings": "6:4909"
+      }
+    },
+    "player_paused": {
+      "id": "6:4911",
+      "name": "播放器 · 已暂停",
+      "screenId": "6:4919",
+      "hotspots": {
+        "ai": "6:4920",
+        "back": "6:4921",
+        "queue": "6:4930",
+        "play": "6:4934",
+        "next": "6:4937",
+        "favorite": "6:4941",
+        "aiEntry": "6:4945",
+        "progress": "6:4925",
+        "settings": "6:4950"
+      }
+    },
+    "player_favorite": {
+      "id": "6:4952",
+      "name": "播放器 · 已收藏",
+      "screenId": "6:4960",
+      "hotspots": {
+        "ai": "6:4961",
+        "back": "6:4962",
+        "queue": "6:4971",
+        "play": "6:4975",
+        "next": "6:4978",
+        "favorite": "6:4982",
+        "aiEntry": "6:4986",
+        "progress": "6:4966",
+        "settings": "6:4991"
+      }
+    },
+    "player_next": {
+      "id": "6:4993",
+      "name": "播放器 · 第02集",
+      "screenId": "6:5001",
+      "hotspots": {
+        "ai": "6:5002",
+        "back": "6:5003",
+        "queue": "6:5012",
+        "play": "6:5016",
+        "next": "6:5019",
+        "favorite": "6:5023",
+        "aiEntry": "6:5027",
+        "progress": "6:5007",
+        "settings": "6:5032"
+      }
+    },
+    "queue": {
+      "id": "6:5034",
+      "name": "选集 · 十万个为什么",
+      "screenId": "6:5042",
+      "hotspots": {
+        "ai": "6:5043",
+        "back": "6:5044",
+        "episode_1": "6:5047",
+        "episode_2": "6:5049",
+        "episode_3": "6:5051",
+        "episode_4": "6:5053",
+        "episode_5": "6:5055",
+        "settings": "6:5057"
+      }
+    }
+  },
+  "components": {
+    "icon_book": "6:4277",
+    "icon_mic": "6:4281",
+    "icon_history": "6:4285",
+    "icon_star": "6:4288",
+    "icon_play": "6:4291",
+    "icon_pause": "6:4294",
+    "icon_next": "6:4297",
+    "icon_playlist": "6:4301",
+    "icon_music": "6:4306",
+    "icon_globe": "6:4311",
+    "icon_person": "6:4315",
+    "icon_arrow": "6:4318",
+    "listRow": "6:4319",
+    "albumRow": "6:4324",
+    "primary": "6:4329",
+    "category_poetry": "7:1068",
+    "category_stories": "7:1107",
+    "category_science": "7:1146",
+    "category_growth": "7:1182",
+    "category_history": "7:1204",
+    "category_classics": "7:1228",
+    "category_language": "7:1257",
+    "category_songs": "7:1282"
+  },
+  "assets": [
+    {
+      "nodeId": "6:4345",
+      "path": "assets/bobo-home-wallpaper.png",
+      "frameKey": "home",
+      "existingHash": true
+    },
+    {
+      "nodeId": "I6:4415;6:4325",
+      "albumId": "science-why",
+      "path": "assets/world-albums/十万个为什么.jpeg",
+      "frameKey": "recent"
+    },
+    {
+      "nodeId": "I6:4420;6:4325",
+      "albumId": "poetry-tang-poems",
+      "path": "assets/world-albums/唐诗三百首.jpeg",
+      "frameKey": "recent"
+    },
+    {
+      "nodeId": "I6:4440;6:4325",
+      "albumId": "science-why",
+      "path": "assets/world-albums/十万个为什么.jpeg",
+      "frameKey": "favorites"
+    },
+    {
+      "nodeId": "I6:4445;6:4325",
+      "albumId": "poetry-tang-poems",
+      "path": "assets/world-albums/唐诗三百首.jpeg",
+      "frameKey": "favorites"
+    },
+    {
+      "nodeId": "6:4488",
+      "albumId": "science-why",
+      "path": "assets/world-albums/十万个为什么.jpeg",
+      "frameKey": "world"
+    },
+    {
+      "nodeId": "6:4519",
+      "albumId": "science-why",
+      "path": "assets/world-albums/十万个为什么.jpeg",
+      "frameKey": "world_resume"
+    },
+    {
+      "nodeId": "I6:4613;6:4325",
+      "albumId": "poetry-tang-poems",
+      "path": "assets/world-albums/唐诗三百首.jpeg",
+      "frameKey": "albums_poetry"
+    },
+    {
+      "nodeId": "I6:4618;6:4325",
+      "albumId": "poetry-rhyme",
+      "path": "assets/world-albums/声律启蒙.jpg",
+      "frameKey": "albums_poetry"
+    },
+    {
+      "nodeId": "I6:4623;6:4325",
+      "albumId": "poetry-classical-prose",
+      "path": "assets/world-albums/古文.jpeg",
+      "frameKey": "albums_poetry"
+    },
+    {
+      "nodeId": "I6:4643;6:4325",
+      "albumId": "stories-nezha",
+      "path": "assets/world-albums/哪吒传奇.jpeg",
+      "frameKey": "albums_stories"
+    },
+    {
+      "nodeId": "I6:4648;6:4325",
+      "albumId": "stories-sleeping-beauty",
+      "path": "assets/world-albums/睡美人.jpeg",
+      "frameKey": "albums_stories"
+    },
+    {
+      "nodeId": "I6:4653;6:4325",
+      "albumId": "stories-super-tank",
+      "path": "assets/world-albums/坦克.jpeg",
+      "frameKey": "albums_stories"
+    },
+    {
+      "nodeId": "I6:4658;6:4325",
+      "albumId": "stories-mike-fox",
+      "path": "assets/world-albums/迈克狐.jpeg",
+      "frameKey": "albums_stories"
+    },
+    {
+      "nodeId": "I6:4678;6:4325",
+      "albumId": "science-magic-school-bus",
+      "path": "assets/world-albums/神奇校车.jpeg",
+      "frameKey": "albums_science"
+    },
+    {
+      "nodeId": "I6:4683;6:4325",
+      "albumId": "science-why",
+      "path": "assets/world-albums/十万个为什么.jpeg",
+      "frameKey": "albums_science"
+    },
+    {
+      "nodeId": "I6:4688;6:4325",
+      "albumId": "science-universe",
+      "path": "assets/world-albums/宇宙的秘密.jpeg",
+      "frameKey": "albums_science"
+    },
+    {
+      "nodeId": "I6:4693;6:4325",
+      "albumId": "science-ocean",
+      "path": "assets/world-albums/海洋的100个秘密.jpeg",
+      "frameKey": "albums_science"
+    },
+    {
+      "nodeId": "I6:4698;6:4325",
+      "albumId": "science-animals",
+      "path": "assets/world-albums/动物的秘密.jpeg",
+      "frameKey": "albums_science"
+    },
+    {
+      "nodeId": "I6:4718;6:4325",
+      "albumId": "growth-mi-school",
+      "path": "assets/world-albums/米小圈（一二三年级）.jpeg",
+      "frameKey": "albums_growth"
+    },
+    {
+      "nodeId": "I6:4723;6:4325",
+      "albumId": "growth-ha-school",
+      "path": "assets/world-albums/哈小浪上学记.jpeg",
+      "frameKey": "albums_growth"
+    },
+    {
+      "nodeId": "I6:4728;6:4325",
+      "albumId": "growth-li-school",
+      "path": "assets/world-albums/李哪吒.jpeg",
+      "frameKey": "albums_growth"
+    },
+    {
+      "nodeId": "I6:4733;6:4325",
+      "albumId": "growth-finance",
+      "path": "assets/world-albums/金融.jpeg",
+      "frameKey": "albums_growth"
+    },
+    {
+      "nodeId": "I6:4753;6:4325",
+      "albumId": "history-shiji",
+      "path": "assets/world-albums/史记.jpeg",
+      "frameKey": "albums_history"
+    },
+    {
+      "nodeId": "I6:4758;6:4325",
+      "albumId": "history-cats",
+      "path": "assets/world-albums/一群喵.jpeg",
+      "frameKey": "albums_history"
+    },
+    {
+      "nodeId": "I6:4763;6:4325",
+      "albumId": "history-amazing-china",
+      "path": "assets/world-albums/了不起五千年.jpeg",
+      "frameKey": "albums_history"
+    },
+    {
+      "nodeId": "I6:4768;6:4325",
+      "albumId": "history-five-thousand",
+      "path": "assets/world-albums/五千年.jpeg",
+      "frameKey": "albums_history"
+    },
+    {
+      "nodeId": "I6:4773;6:4325",
+      "albumId": "history-crosstalk",
+      "path": "assets/world-albums/相声历史.jpg",
+      "frameKey": "albums_history"
+    },
+    {
+      "nodeId": "I6:4793;6:4325",
+      "albumId": "classics-west",
+      "path": "assets/world-albums/西游记.jpeg",
+      "frameKey": "albums_classics"
+    },
+    {
+      "nodeId": "I6:4798;6:4325",
+      "albumId": "classics-three-kingdoms",
+      "path": "assets/world-albums/三国.jpeg",
+      "frameKey": "albums_classics"
+    },
+    {
+      "nodeId": "I6:4803;6:4325",
+      "albumId": "classics-red-chamber",
+      "path": "assets/world-albums/红楼梦.jpeg",
+      "frameKey": "albums_classics"
+    },
+    {
+      "nodeId": "I6:4808;6:4325",
+      "albumId": "classics-under-sea",
+      "path": "assets/world-albums/海底两万里.jpg",
+      "frameKey": "albums_classics"
+    },
+    {
+      "nodeId": "I6:4813;6:4325",
+      "albumId": "classics-tom-sawyer",
+      "path": "assets/world-albums/汤姆索亚.png",
+      "frameKey": "albums_classics"
+    },
+    {
+      "nodeId": "I6:4833;6:4325",
+      "albumId": "language-writing",
+      "path": "assets/world-albums/米小圈写作.jpeg",
+      "frameKey": "albums_language"
+    },
+    {
+      "nodeId": "I6:4838;6:4325",
+      "albumId": "language-naonao",
+      "path": "assets/world-albums/闹闹语文.jpeg",
+      "frameKey": "albums_language"
+    },
+    {
+      "nodeId": "I6:4843;6:4325",
+      "albumId": "language-riddles",
+      "path": "assets/world-albums/脑筋急转弯.jpeg",
+      "frameKey": "albums_language"
+    },
+    {
+      "nodeId": "I6:4863;6:4325",
+      "albumId": "songs-english",
+      "path": "assets/world-albums/英语儿歌.jpeg",
+      "frameKey": "albums_songs"
+    }
+  ],
+  "connections": [
+    {
+      "from": "6:4361",
+      "to": "world",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4368",
+      "to": "mine",
+      "trigger": "ON_DRAG"
+    },
+    {
+      "from": "6:4369",
+      "to": "world",
+      "trigger": "ON_DRAG"
+    },
+    {
+      "from": "6:4383",
+      "to": "recent",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4390",
+      "to": "favorites",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4468",
+      "to": "catalog",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4487",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4495",
+      "to": "catalog",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4518",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4526",
+      "to": "catalog",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4550",
+      "to": "albums_poetry",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4555",
+      "to": "albums_stories",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4560",
+      "to": "albums_science",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4568",
+      "to": "albums_growth",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4575",
+      "to": "albums_history",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4580",
+      "to": "albums_classics",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4585",
+      "to": "albums_language",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4590",
+      "to": "albums_songs",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4398",
+      "to": "home",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4399",
+      "to": "world",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4380",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4412",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4415",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4420",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4437",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4440",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4445",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4462",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4501",
+      "to": "mine",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4502",
+      "to": "home",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4485",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4532",
+      "to": "mine",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4533",
+      "to": "home",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4534",
+      "to": "world",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4516",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4547",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4610",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4613",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4640",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4648",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4675",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4683",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4715",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4728",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4750",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4768",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4790",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4813",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4830",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4843",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4860",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4863",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4880",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4921",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4962",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5003",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5044",
+      "to": "BACK",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4889",
+      "to": "queue",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4893",
+      "to": "player_paused",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4896",
+      "to": "player_next",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4900",
+      "to": "player_favorite",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4930",
+      "to": "queue",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4934",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4937",
+      "to": "player_next",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4941",
+      "to": "player_favorite",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4971",
+      "to": "queue",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4975",
+      "to": "player_paused",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4978",
+      "to": "player_next",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4982",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5012",
+      "to": "queue",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5016",
+      "to": "player_paused",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5023",
+      "to": "player_favorite",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5047",
+      "to": "player",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5049",
+      "to": "player_next",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5051",
+      "to": "player_next",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5053",
+      "to": "player_next",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5055",
+      "to": "player_next",
+      "trigger": "ON_CLICK"
+    }
+  ],
+  "external": [
+    {
+      "from": "6:4366",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4400",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4425",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4450",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4473",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4504",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4535",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4598",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4628",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4663",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4703",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4738",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4778",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4818",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4848",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4868",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4909",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4950",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4991",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:5032",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:5057",
+      "to": "quick_settings",
+      "trigger": "ON_DRAG",
+      "alsoClick": true
+    },
+    {
+      "from": "6:4343",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4379",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4411",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4436",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4461",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4484",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4515",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4546",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4609",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4618",
+      "to": "paywall",
+      "albumId": "poetry-rhyme",
+      "albumTitle": "声律启蒙",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4623",
+      "to": "paywall",
+      "albumId": "poetry-classical-prose",
+      "albumTitle": "一天一篇小古文",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4639",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4643",
+      "to": "paywall",
+      "albumId": "stories-nezha",
+      "albumTitle": "哪吒传奇",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4653",
+      "to": "paywall",
+      "albumId": "stories-super-tank",
+      "albumTitle": "口袋里的超级坦克",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4658",
+      "to": "paywall",
+      "albumId": "stories-mike-fox",
+      "albumTitle": "神探迈克狐·国际学院篇",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4674",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4678",
+      "to": "paywall",
+      "albumId": "science-magic-school-bus",
+      "albumTitle": "神奇校车",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4688",
+      "to": "paywall",
+      "albumId": "science-universe",
+      "albumTitle": "宇宙的100个秘密",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4693",
+      "to": "paywall",
+      "albumId": "science-ocean",
+      "albumTitle": "海洋的100个秘密",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4698",
+      "to": "paywall",
+      "albumId": "science-animals",
+      "albumTitle": "动物的100个秘密",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4714",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4718",
+      "to": "paywall",
+      "albumId": "growth-mi-school",
+      "albumTitle": "米小圈上学记·一至三年级",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4723",
+      "to": "paywall",
+      "albumId": "growth-ha-school",
+      "albumTitle": "哈小浪上学记",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4733",
+      "to": "paywall",
+      "albumId": "growth-finance",
+      "albumTitle": "写给孩子的金融财商课",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4749",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4753",
+      "to": "paywall",
+      "albumId": "history-shiji",
+      "albumTitle": "史记·少年趣味版",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4758",
+      "to": "paywall",
+      "albumId": "history-cats",
+      "albumTitle": "如果历史是一群喵",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4763",
+      "to": "paywall",
+      "albumId": "history-amazing-china",
+      "albumTitle": "了不起五千年",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4773",
+      "to": "paywall",
+      "albumId": "history-crosstalk",
+      "albumTitle": "听相声学历史",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4789",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4793",
+      "to": "paywall",
+      "albumId": "classics-west",
+      "albumTitle": "西游记",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4798",
+      "to": "paywall",
+      "albumId": "classics-three-kingdoms",
+      "albumTitle": "三国演义",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4803",
+      "to": "paywall",
+      "albumId": "classics-red-chamber",
+      "albumTitle": "红楼梦",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4808",
+      "to": "paywall",
+      "albumId": "classics-under-sea",
+      "albumTitle": "海底两万里",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4829",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4833",
+      "to": "paywall",
+      "albumId": "language-writing",
+      "albumTitle": "米小圈写作小秘笈",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4838",
+      "to": "paywall",
+      "albumId": "language-naonao",
+      "albumTitle": "闹闹爆笑大语文",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4859",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4879",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4904",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4920",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4945",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4961",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4986",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5002",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5027",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:5043",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4355",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    },
+    {
+      "from": "6:4356",
+      "to": "ai_idle",
+      "trigger": "ON_CLICK"
+    }
+  ],
+  "variables": {
+    "collectionId": "VariableCollectionId:6:4271",
+    "album": "VariableID:6:4272",
+    "episode": "VariableID:6:4273",
+    "source": "VariableID:9:913",
+    "sourceDefault": "world"
+  },
+  "noops": [
+    "6:4344",
+    "6:4397",
+    "6:4503",
+    "6:5019"
+  ],
+  "hierarchyReturns": {
+    "mine": "home",
+    "recent": "mine",
+    "favorites": "mine",
+    "recent_empty": "mine",
+    "world": "home",
+    "world_resume": "home",
+    "catalog": "world",
+    "queue": "player",
+    "albums_poetry": "catalog",
+    "albums_stories": "catalog",
+    "albums_science": "catalog",
+    "albums_growth": "catalog",
+    "albums_history": "catalog",
+    "albums_classics": "catalog",
+    "albums_language": "catalog",
+    "albums_songs": "catalog"
+  },
+  "assetsComplete": true,
+  "coverCount": 30,
+  "coverInstanceCount": 36
+}

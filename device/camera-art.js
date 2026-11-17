@@ -1,0 +1,19 @@
+const frame = (content) => `<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><ellipse cx="120" cy="180" rx="75" ry="9" fill="#000" opacity=".2"/>${content}</svg>`;
+
+const art = {
+  dino: `<path d="M75 132Q34 141 22 110Q25 159 80 160L92 181H112L108 149L138 150L143 182H166L159 138Q188 121 174 100L194 90Q211 81 207 58Q204 32 179 29L149 32Q124 39 130 77L110 99Q80 95 75 132Z" fill="#9ec868" stroke="#648b39" stroke-width="3"/><path d="M137 84Q168 100 201 76L197 88L174 100L158 117Q134 124 119 117" fill="#dfe7a8"/><path d="M156 53l3 11 8-10m8 0 4 10 7-11" fill="#fff"/><circle cx="172" cy="45" r="5" fill="#203225"/><circle cx="173" cy="43" r="1.7" fill="#fff"/><path d="M119 102l-12 18 16 2m5-16-8 17 12 1" stroke="#648b39" stroke-width="7" stroke-linecap="round" fill="none"/><path d="m90 111-12-8 4 18m19-16-9-14 0 17" fill="#648b39"/>`,
+  apple: `<path d="M120 66Q100 35 68 54Q35 76 50 126Q62 178 95 177Q112 168 124 177Q158 189 182 137Q207 79 171 55Q144 37 120 66Z" fill="#ed665f" stroke="#c64943" stroke-width="3"/><path d="M122 65Q115 41 130 26" fill="none" stroke="#805638" stroke-width="8" stroke-linecap="round"/><path d="M128 42Q154 12 173 30Q160 52 128 42Z" fill="#a0bc60"/><path d="M75 71Q59 84 63 110" stroke="#ffb8a5" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M114 164Q126 159 135 164" stroke="#c64943" stroke-width="3" fill="none"/>`,
+  dog: `<path d="M155 137Q195 116 200 130Q198 148 167 151" fill="none" stroke="#c79362" stroke-width="13" stroke-linecap="round"/><ellipse cx="125" cy="142" rx="50" ry="35" fill="#e7bd8b"/><path d="M89 143l-9 34q11 10 23 0l7-29m33-2 3 33q15 6 24-3l-7-34" fill="#e7bd8b" stroke="#c79362" stroke-width="2"/><path d="M70 50Q34 35 38 85Q38 120 67 102M159 52Q196 38 193 85Q191 122 164 104" fill="#a7754f"/><path d="M65 55Q111 19 162 54L171 91Q171 127 118 131Q59 127 58 93Z" fill="#e7bd8b"/><ellipse cx="117" cy="101" rx="32" ry="25" fill="#fff0d4"/><circle cx="88" cy="79" r="6" fill="#392c25"/><circle cx="146" cy="79" r="6" fill="#392c25"/><path d="M106 95Q117 87 128 95L118 105Z" fill="#392c25"/><path d="M107 109Q116 122 128 108" fill="#ed8b87" stroke="#392c25" stroke-width="2"/><path d="M77 126Q118 141 159 125" stroke="#ed665f" stroke-width="8" fill="none"/><circle cx="120" cy="137" r="7" fill="#ffdf22"/>`,
+  book: `<path d="M30 51Q76 34 120 58Q167 35 210 52L206 163Q165 147 120 174Q74 149 34 164Z" fill="#f3cf6f" stroke="#d8a447" stroke-width="4"/><path d="M37 47Q76 31 120 56Q161 31 203 48L199 152Q159 136 120 165Q79 141 41 154Z" fill="#fff6d8"/><path d="M120 56v108" stroke="#cbb990" stroke-width="3"/><circle cx="76" cy="86" r="19" fill="#ffdf22"/><path d="m45 134 24-27 17 15 17-29 9 45" fill="#9ec868"/><path d="M141 72h44m-44 13h38m-38 13h42m-42 13h33" stroke="#a8a6a0" stroke-width="4" stroke-linecap="round"/><path d="m157 134 10-18 11 18-10 13Z" fill="#ed665f"/>`,
+  unclear: `<circle cx="120" cy="99" r="59" fill="#52574e" opacity=".5"/><path d="M104 79Q103 58 124 60Q144 61 143 79Q141 90 124 97L122 113" fill="none" stroke="#a4aa9c" stroke-width="10" stroke-linecap="round"/><circle cx="121" cy="135" r="6" fill="#a4aa9c"/>`,
+};
+
+export const cameraArt = (item = 'dino') => frame(art[item] || art.unclear);
+
+export const cameraItems = {
+  dino: { label: '霸王龙', english: 'Tyrannosaurus', answers: { '3-5': '它有大大的牙齿，是一种恐龙。', '6-9': '霸王龙生活在很久以前的白垩纪。它用两条后腿走路，前肢很短。' } },
+  apple: { label: '苹果', english: 'Apple', answers: { '3-5': '红红的苹果，吃之前要洗干净哦。', '6-9': '苹果是一种水果，含有水分和膳食纤维。吃之前记得洗干净。' } },
+  dog: { label: '小狗', english: 'Dog', answers: { '3-5': '这是一只小狗。不认识的小狗，先别摸哦。', '6-9': '狗的嗅觉很灵敏。遇到不熟悉的狗，先询问主人，不要直接触摸。' } },
+  book: { label: '图画书', english: 'Picture book', answers: { '3-5': '这是一本图画书，可以和家长一起读。', '6-9': '图画书用图画和文字一起讲故事。你可以看看画里还有哪些细节。' } },
+  unclear: { label: '我没看清', english: '', answers: { '3-5': '拿稳一点，再拍一次吧。', '6-9': '把物体放在画面中间，再拍一次吧。' } },
+};

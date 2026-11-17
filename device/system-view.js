@@ -1,0 +1,143 @@
+import { mascot, icon } from './illustrations.js?v=v7';
+import { cameraArt, cameraItems } from './camera-art.js?v=v7';
+import { normalizeAgeGroup } from './config.js?v=v7';
+import { quickLevels, quickLevelIndex, quickLevelLabel } from './quick-levels.js?v=v7.2';
+import qrcode from '../shared/vendor/qrcode-generator.mjs';
+
+export const demoBindingCode = '268913';
+
+const bindingQr = qrcode(0, 'M');
+bindingQr.addData(`Kid Buddy onboarding demo ${demoBindingCode}`);
+bindingQr.make();
+const bindingQrMarkup = bindingQr.createSvgTag({ cellSize: 2, margin: 8, scalable: true });
+
+const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+const button = (action, label, classes = '') => `<button type="button" class="system-button ${classes}" data-action="${action}" aria-label="${label}">${label}</button>`;
+const wave = () => `<div class="system-wave" aria-hidden="true">${[3, 6, 9, 5, 10, 7, 4, 8, 5].map((height, index) => `<i style="--wave-height:${height}cqw;--wave-delay:${index * -90}ms"></i>`).join('')}</div>`;
+const duration = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
+function renderStatusBar(state, clock) {
+  const { battery, charging, network, signal } = state.device;
+  return `<div class="status-bar" role="group" aria-label="设备状态">
+    <span class="signal-bars" role="img" aria-label="${network ? `信号 ${signal} 格` : '没有网络'}">${[1, 2, 3, 4].map((level) => `<i class="${network && signal >= level ? 'is-on' : ''}"></i>`).join('')}</span>
+    <time class="status-time">${escapeHTML(clock)}</time>
+    <span class="status-battery" role="img" aria-label="电量 ${battery}%${charging ? '，充电中' : ''}"><i style="width:${battery}%"></i>${charging ? '<b>ϟ</b>' : ''}</span>
+  </div>`;
+}
+
+export function renderBoot() {
+  return `<button type="button" class="system-screen boot-screen" data-action="boot-skip" aria-label="跳过开机动画"><span class="boot-glow"></span><span class="boot-mascot">${mascot({ id: 'boot-mascot' })}</span><strong>我在呢</strong></button>`;
+}
+
+export function renderPowerOff(state) {
+  return `<section class="system-screen power-off-screen" role="status"><p>${state.device.shuttingDown ? '正在关机…' : '长按电源键开机'}</p></section>`;
+}
+
+export function renderBind(state) {
+  const { linked, step } = state.bind;
+  let content;
+  if (step === 'sim') {
+    content = `<span class="system-symbol sim-symbol">▤</span><h3>请插入 SIM 卡</h3>${button('bind-sim', '我已插卡')}`;
+  } else if (step === 'qr') {
+    const code = demoBindingCode.replace(/^(\d{3})(\d{3})$/, '$1 $2');
+    content = `<h3>扫描绑定设备</h3>
+      <div class="binding-qr" role="img" aria-label="演示绑定二维码">${bindingQrMarkup}</div>
+      <strong class="binding-code">${code}</strong>
+      <p>${state.device.network ? '用 Kid Buddy App 扫码' : '设备已离线，请联网后扫码'}</p>
+      ${linked ? '' : button('bind-complete', '模拟扫码成功')}`;
+  } else if (step === 'scanned') {
+    content = `<span class="system-symbol success-symbol">${icon('check')}</span>
+      <h3>二维码已识别</h3>
+      <p>${state.device.network ? '请在手机上完成设置' : '联网后可继续绑定'}</p>`;
+  } else {
+    content = `<span class="system-symbol success-symbol">${icon('check')}</span><h3>绑定成功</h3>`;
+  }
+  return `<section class="system-screen bind-screen bind-${step}" role="status">${content}</section>`;
+}
+
+export function renderLock(state, { clock = '' } = {}) {
+  return `<section class="system-screen lock-screen"><time class="lock-clock">${escapeHTML(clock)}</time></section>`;
+}
+
+export function renderCamera(state) {
+  const phase = state.camera.phase;
+  return `<section class="system-screen camera-screen camera-${phase}" aria-label="拍照取景"><div class="camera-focus"><i></i><i></i><i></i><i></i></div><div class="camera-subject">${cameraArt(state.camera.item)}</div><span class="camera-cross" aria-hidden="true">＋</span><div class="camera-instruction" role="status">${phase === 'recognizing' ? '<span class="system-spinner"></span>让我看一看…' : phase === 'shooting' ? '拍好了' : button('camera-shutter', '拍照', 'camera-shutter')}</div>${phase === 'shooting' ? '<span class="camera-flash"></span>' : ''}</section>`;
+}
+
+function renderCall(state) {
+  const active = state.call.state === 'active';
+  const incoming = state.call.state === 'incoming';
+  const seconds = active ? Math.max(0, Math.floor((Date.now() - state.call.startedAt) / 1000)) : 0;
+  return `<section class="system-overlay call-screen ${active ? 'call-active' : 'call-ringing'}" role="dialog" aria-modal="true" aria-label="${active ? '通话中' : incoming ? '家长来电' : '正在呼叫'}"><div class="call-avatar">${mascot({ mood: active ? 'speaking' : 'happy', id: 'call-mascot' })}</div><h3>${escapeHTML(state.call.caller || '妈妈')}</h3><p class="call-status" role="status">${active ? `<time class="call-duration">${duration(seconds)}</time>` : incoming ? '家长来电' : '正在呼叫妈妈…'}</p>${active ? wave() : ''}<div class="system-actions call-actions">${incoming ? button('call-answer', '接听', 'call-answer') : ''}${button('call-end', '挂断', 'call-end')}</div></section>`;
+}
+
+function renderSos(state) {
+  const { phase, countdown, call, location } = state.sos;
+  const title = { connected: '妈妈已接听', unanswered: '妈妈未接通', unavailable: '暂时无法呼叫' }[call];
+  const body = phase === 'countdown' ? `<strong class="sos-countdown" role="status">${countdown}</strong><h3>秒后呼叫家长</h3>${button('sos-cancel', '取消', 'sos-cancel')}`
+    : phase === 'calling' ? `<span class="system-symbol">☎</span><h3>正在呼叫妈妈</h3><p>等待接听</p>${wave()}`
+    : `<span class="system-symbol">${call === 'connected' ? icon('check') : '☎'}</span><h3>${title}</h3><p>${location === 'sent' ? '位置已发给家长' : '位置发送失败'}</p>${button(call === 'connected' ? 'sos-done' : 'sos-retry', call === 'connected' ? '完成' : '重试呼叫', 'sos-cancel')}`;
+  return `<section class="system-overlay sos-screen" role="dialog" aria-modal="true" aria-label="紧急呼叫"><span class="sos-tag">紧急呼叫</span>${body}</section>`;
+}
+
+function renderCameraResult(state) {
+  const item = state.overlay.payload?.item || state.camera.item;
+  const result = cameraItems[item] || cameraItems.unclear;
+  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[normalizeAgeGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : '语音播报中'}">${item === 'unclear' ? '' : wave()}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-home', '回到首页', 'system-secondary')}</div></div></section>`;
+}
+
+function renderOta(state) {
+  const payload = state.overlay.payload || {};
+  const phase = payload.phase || 'prompt';
+  const progress = Math.round(payload.progress ?? state.ota.progress ?? 0);
+  return `<section class="system-overlay ota-screen" role="dialog" aria-modal="true" aria-label="系统升级"><span class="system-symbol ota-symbol">${icon(phase === 'done' ? 'check' : 'arrow')}</span><h3>${phase === 'prompt' ? '有新的小本领啦' : phase === 'done' ? '升级完成' : '正在升级…'}</h3>${phase === 'prompt' ? `<p class="ota-version">${escapeHTML(state.ota.version)} → v1.0.4</p><div class="system-actions">${button('ota-start', '立即升级')}${button('overlay-close', '稍后', 'system-secondary')}</div>` : `<div class="ota-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="升级进度"><i style="width:${progress}%"></i></div><strong class="ota-percent">${progress}%</strong>${phase === 'done' ? '<p role="status">正在重启</p>' : ''}`}</section>`;
+}
+
+export function renderQuickSettingsHandle() {
+  return '<button type="button" class="quick-settings-open" data-action="quick-settings-open" aria-label="下拉快捷设置，调节声音和亮度" title="下拉快捷设置"></button>';
+}
+
+function renderQuickControl(setting, label, value) {
+  const level = quickLevelIndex(setting, value) + Number(setting === 'brightness');
+  const segment = 360 / (quickLevels[setting].length - Number(setting === 'volume'));
+  const ring = Array.from({ length: level }, (_, index) =>
+    `<circle cx="50" cy="50" r="47" pathLength="360" stroke-dasharray="${segment - 11} 360" stroke-dashoffset="${-segment * index - 3.5}"/>`).join('');
+  const symbol = setting === 'volume'
+    ? `<path d="M8 35h15l18-18q10-10 10 4v58q0 14-10 4L23 65H8q-8 0-8-8V43q0-8 8-8Z"/>${value > 0 ? '<path class="quick-rays" d="M62 41q7 9 0 18m11-35q18 26 0 52"/>' : ''}`
+    : '<circle cx="50" cy="50" r="24"/><path class="quick-rays" d="M50 7v6m0 74v6M7 50h6m74 0h6M20 20l4 4m52 52 4 4m0-60-4 4M24 76l-4 4"/>';
+  return `<button type="button" class="quick-control" data-action="quick-${setting}" aria-label="${label}，${quickLevelLabel(setting, value)}，点击调节">
+    <svg class="quick-ring" viewBox="0 0 100 100" aria-hidden="true">${ring}</svg>
+    <svg class="quick-symbol" viewBox="${setting === 'volume' ? -6 : 0} 0 100 100" aria-hidden="true">${symbol}</svg>
+  </button>`;
+}
+
+function renderQuickSettings(state, { clock }) {
+  return `<section class="system-overlay quick-settings" role="dialog" aria-modal="true" aria-label="快捷设置">
+    ${renderStatusBar(state, clock)}
+    <div class="quick-controls">
+      ${renderQuickControl('volume', '声音', state.device.volume)}
+      ${renderQuickControl('brightness', '亮度', state.device.brightness)}
+    </div>
+    <button type="button" class="quick-settings-close" data-action="quick-settings-close" aria-label="收起快捷设置"><span aria-hidden="true"></span></button>
+  </section>`;
+}
+
+export function renderOverlay(state, { clock = '' } = {}) {
+  switch (state.overlay?.type) {
+    case 'quick-settings': return renderQuickSettings(state, { clock });
+    case 'incoming-call':
+    case 'call-active': return renderCall(state);
+    case 'sos': return renderSos(state);
+    case 'camera-result': return renderCameraResult(state);
+    case 'ota': return renderOta(state);
+    case 'disabled': return `<section class="system-overlay disabled-screen" role="dialog" aria-modal="true" aria-label="上课时间"><span class="system-symbol">${icon('book')}</span><h3>现在在上课哦</h3>${button('overlay-close', '知道了')}</section>`;
+    default: return '';
+  }
+}
+
+export function renderSystemNotices(state) {
+  if (state.overlay?.type === 'quick-settings') return '';
+  const restriction = state.device.disabled ? '上课时间 · 11:30 结束' : state.device.limitReached ? '今日使用时长已用完' : '';
+  const ribbons = [restriction, !state.device.network ? '没有网络' : ''].filter(Boolean);
+  return `${ribbons.length ? `<div class="system-ribbon" role="status">${ribbons.join(' · ')}</div>` : ''}${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${state.voiceMessage ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : '播放妈妈的语音消息'}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? '正在播放妈妈的语音' : '妈妈发来语音'}</span></button>` : ''}`;
+}

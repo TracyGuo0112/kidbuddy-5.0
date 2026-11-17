@@ -1,0 +1,21 @@
+.paywall-underlay { position: absolute; inset: 0; }
+.device-paywall {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  border-radius: 50%;
+  background: #000;
+  text-align: center;
+}
+.paywall-primary { position: absolute; top: 82%; left: 32%; width: 36%; min-height: 8.8cqw; border-radius: 999px; color: #282d23; background: var(--accent-color); font-size: 3.4cqw; font-weight: 650; }
+.paywall-check { position: absolute; top: 34%; left: 36%; display: grid; width: 28cqw; height: 28cqw; place-items: center; border-radius: 50%; color: var(--accent-ink); background: var(--accent-color); font-size: 16cqw; line-height: 1; }
+/* A single large action stays clear of the curved bottom edge. */
+.is-unlocked .paywall-primary { top: 69%; left: 27%; width: 46%; min-height: 18cqw; font-size: 5.2cqw; }
+.paywall-actions { position: absolute; inset: 34% 16% auto; display: grid; gap: 4cqw; justify-items: center; }
+.paywall-actions button { position: static; width: 100%; min-height: 17cqw; border-radius: 99px; font-size: 5cqw; font-weight: 650; }
+.paywall-secondary { color: #fff7e5; background: #29362e; }
+.paywall-actions p { margin: 3cqw 0; color: #e9deb8; font-size: 4.5cqw; }
+.parent-purchase-preview { display: block; width: max-content; max-width: 100%; margin: 16px auto 0; padding: 12px 20px; border-radius: 999px; color: #33391f; background: #ffe27b; font-size: 13px; font-weight: 650; text-decoration: none; }
+.parent-purchase-preview[hidden] { display: none; }
+.membership-tts { max-width: 420px; margin: 13px auto 0; color: #72796f; font-size: 12px; line-height: 1.7; }
+.membership-demo-reset { border: 1px solid #dce0d4; border-radius: 999px; padding: 8px 14px; color: #57604c; background: #fff; font: inherit; font-size: 12px; }

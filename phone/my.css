@@ -1,0 +1,121 @@
+.my-app {
+  --ink: #252a23;
+  --ink-soft: #4c5348;
+  --muted: #7d8577;
+  --line: #eceee6;
+  --green: #4c6542;
+  --green-soft: #edf0e6;
+  --my-yellow: #ffe14d;
+  background: #f6f7f2;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+.my-page { background: #f6f7f2; padding-bottom: calc(var(--nav-height) + 28px); }
+.my-app .kb-status { padding: 15px 24px 0; font-size: 13px; }
+.my-app .kb-status-icons { gap: 5px; }
+.my-app .kb-status-icons svg { width: 16px; height: 16px; }
+.my-app .mg-head { display: flex; align-items: center; justify-content: space-between; padding: 21px 22px 10px; }
+.my-app .mg-head h1 { margin: 0; font-size: 29px; font-weight: 700; letter-spacing: -.7px; }
+.my-app .kb-icon-btn { width: 40px; height: 40px; background: #fff; box-shadow: none; border: 1px solid #e7eae0; }
+.my-app .kb-icon-btn svg { width: 20px; height: 20px; }
+.my-profile { display: flex; align-items: center; gap: 13px; width: calc(100% - 44px); margin: 7px 22px 26px; padding: 12px 0; text-align: left; background: transparent; }
+.my-avatar { display: grid; place-items: center; width: 58px; height: 58px; flex: none; color: #5b501d; background: var(--my-yellow); border-radius: 20px; }
+.my-avatar svg { width: 31px; height: 31px; }
+.my-profile-copy { flex: 1; min-width: 0; }
+.my-profile-copy strong { display: block; font-size: 19px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.my-chevron { width: 17px; height: 17px; flex: none; color: #8d9487; }
+.my-device-block { margin: 0 18px; }
+.my-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 4px 12px; }
+.my-section-heading h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.my-section-heading button { display: flex; align-items: center; gap: 5px; min-height: 32px; background: transparent; color: #777e6f; font-size: 12px; }
+.my-section-heading svg { width: 15px; height: 15px; }
+.my-app .parent-device-card { margin: 0; padding: 18px; background: #fff; border: 1px solid #e8ebe0; border-radius: 23px; box-shadow: none; }
+.my-app .parent-device-heading { gap: 10px; }
+.my-app .parent-device-heading::before { content: ""; width: 44px; height: 44px; flex: none; border-radius: 14px; background: #fff2a5 url('../assets/onboarding-device.webp') center / cover no-repeat; }
+.my-app .parent-device-card h2 { font-size: 21px; font-weight: 650; line-height: 1.2; letter-spacing: -.6px; white-space: nowrap; }
+.my-app .parent-online { padding: 6px 8px; font-size: 11px; border-radius: 9px; flex: none; }
+.my-app .parent-online[data-online="true"] { color: #47733f; background: #edf4e7; }
+.my-app .parent-online[data-online="false"] { color: #846b3e; background: #f7f0e2; }
+.my-app .parent-device-card p { margin: 8px 0 0; font-size: 12px; line-height: 1.6; }
+.my-app .parent-device-card .parent-sync { margin-top: 12px; color: #8b927f; }
+.my-app .parent-playing { gap: 10px; margin: 15px 0; padding: 12px; border-radius: 14px; background: #f6f7ef; }
+.my-app .parent-playing-icon { width: 38px; height: 38px; border-radius: 11px; background: #ffea84; color: #6b5c20; font-size: 25px; }
+.my-app .parent-playing small, .my-app .parent-playing span:not(.parent-playing-icon) { font-size: 11px; }
+.my-app .parent-playing b { margin-top: 4px; font-size: 14px; font-weight: 600; }
+.my-app .parent-contact-actions { gap: 9px; }
+.my-app .parent-device-card .parent-contact-actions button { min-height: 44px; gap: 7px; border-radius: 12px; font-size: 13px; font-weight: 600; background: #f0f2e9; color: #3d4735; }
+.my-app .parent-device-card .parent-contact-actions button:first-child { background: #2b3326; color: #fff; }
+.my-app .parent-contact-actions svg { width: 17px; height: 17px; }
+.my-app .parent-secondary-actions { margin-top: 7px; }
+.my-app .parent-device-card .parent-secondary-actions button { padding: 9px 0 0; font-size: 12px; font-weight: 500; }
+.my-app .parent-device-card .add-device { min-height: 50px; background: var(--my-yellow); font-size: 15px; color: #292f23; }
+.my-app .parent-device-card .parent-request { margin-top: 13px; padding: 11px 12px; gap: 6px; border-radius: 12px; font-size: 12px; background: #fff3c5; }
+.my-app .parent-request span { font-size: 11px; }
+.my-app .parent-request b { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+.my-app .kb-section { margin: 20px 18px 0; }
+.my-app .kb-card { padding: 18px; border: 1px solid #e8ebe0; border-radius: 21px; background: #fff; box-shadow: none; }
+.my-app .kb-card-head { gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.my-app .kb-card-head b { font-size: 16px; font-weight: 650; }
+.my-app .kb-card-head span { font-size: 11px; }
+.my-app .kb-row { min-height: 53px; padding: 12px 0; gap: 10px; font-size: 14px; }
+.my-app .kb-row:last-child { padding-bottom: 8px; }
+.my-app .kb-row > span { color: var(--ink-soft); }
+.my-app .kb-toggle { width: 42px; height: 25px; background: #e4e7dd; }
+.my-app .kb-toggle::after { width: 19px; height: 19px; left: 3px; top: 3px; box-shadow: 0 1px 3px #47532b25; }
+.my-app .kb-toggle.is-on { background: var(--my-yellow); }
+.my-app .kb-toggle.is-on::after { left: 20px; }
+.my-app .mg-slider { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex: 1; min-width: 0; }
+.my-app .mg-slider input { width: min(34cqw, 150px); max-width: 100%; min-width: 0; height: 4px; margin: 0; accent-color: #d6b22c; }
+.my-app .mg-slider b { min-width: 34px; font-size: 12px; font-weight: 500; text-align: right; }
+.my-app .command-status { font-size: 11px; line-height: 1.5; }
+.my-app .command-status[data-phase="idle"] { display: none; }
+.my-app .command-retry { margin-left: 8px; padding: 4px 7px; font-size: 11px; }
+.my-app .schedule-summary { align-items: center; flex-wrap: wrap; gap: 5px 12px; padding: 15px 0 5px; font-size: 14px; text-align: left; }
+.my-app .schedule-summary b { font-size: 12px; font-weight: 500; color: #6c765d; overflow-wrap: anywhere; }
+.my-app .schedule-next { margin: 0; padding: 3px 0 13px; font-size: 11px; color: #848c78; border-bottom: 1px solid var(--line); }
+.my-app .schedule-fields { padding: 13px 0; font-size: 13px; }
+.my-app .schedule-fields > label { gap: 10px; margin-bottom: 13px; }
+.my-app .schedule-fields input, .my-app .schedule-fields select { min-width: 0; max-width: 58%; padding: 8px; border-radius: 9px; font-size: 14px; }
+.my-app .schedule-days { gap: 12px 15px; margin: 15px 0; }
+.my-app .schedule-days legend { margin-bottom: 10px; font-size: 12px; }
+.my-app .schedule-days label { gap: 5px; font-size: 12px; }
+.my-app .schedule-days input { width: 15px; height: 15px; margin: 0; accent-color: #c5a52a; }
+.my-app .parent-button { padding: 10px 14px; border-radius: 11px; background: var(--my-yellow); color: #353d2a; font-size: 13px; font-weight: 600; }
+.my-app .family-row { min-height: 53px; gap: 10px; padding: 12px 0; font-size: 14px; }
+.my-app .family-row small { margin-left: 9px; font-size: 11px; }
+.my-app .family-row summary { padding: 5px 10px; font-size: 19px; }
+.my-app .family-row details button { padding: 9px 15px; border-radius: 9px; font-size: 13px; }
+.my-app .family-invite { margin-top: 15px; min-height: 44px; }
+.my-app .my-services { padding-bottom: 4px; }
+.my-service-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 15px 0; background: transparent; text-align: left; font-size: 14px; border-top: 1px solid var(--line); }
+.my-service-row:first-of-type { border-top: 0; }
+.my-service-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #f3f4ed; color: #717c5f; flex: none; }
+.my-service-icon svg { width: 18px; height: 18px; }
+.my-service-row > span:nth-child(2) { flex: 1; min-width: 0; }
+.my-row-arrow { font-size: 23px; line-height: 1; color: #929986; font-weight: 400; }
+.my-app .parent-dialog { width: min(86vw, 350px); padding: 22px; border-radius: 24px; font-size: 14px; }
+.my-app .parent-dialog h2 { font-size: 22px; margin: 3px 0 16px; }
+.my-app .parent-dialog p { font-size: 13px; line-height: 1.7; }
+.my-app .parent-dialog .close-dialog { width: 32px; height: 32px; font-size: 25px; }
+.my-app .binding-viewfinder { width: min(45vw, 180px); height: min(45vw, 180px); border-radius: 17px; }
+.my-app .binding-check { width: 80px; height: 80px; font-size: 38px; }
+.my-app .family-qr { width: min(50vw, 190px); margin: 20px auto; }
+.my-app .kb-toast { font-size: 12px; padding: 11px 16px; max-width: calc(100% - 36px); }
+.my-app .kb-map-head b { font-size: 16px; }
+.my-app .kb-map-meta { font-size: 11px; }
+.my-app .kb-map-meta b { font-size: 12px; }
+.my-app .kb-call h3 { font-size: 26px; }
+.my-app .kb-call p { font-size: 14px; }
+.my-app .kb-call-actions button { font-size: 12px; }
+.my-app :focus-visible { outline-color: #b49b32; }
+@media (max-width: 350px) {
+  .my-app .mg-head { padding-inline: 19px; }
+  .my-profile { margin-inline: 19px; width: calc(100% - 38px); }
+  .my-device-block { margin-inline: 14px; }
+  .my-app .kb-section { margin-inline: 14px; }
+  .my-app .parent-device-card, .my-app .kb-card { padding: 16px; }
+  .my-app .parent-device-heading { gap: 8px; }
+  .my-app .parent-device-heading::before { width: 38px; height: 38px; border-radius: 12px; }
+  .my-app .parent-device-card h2 { font-size: 19px; }
+  .my-app .parent-online { padding-inline: 6px; }
+}

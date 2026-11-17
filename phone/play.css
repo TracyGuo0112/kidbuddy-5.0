@@ -1,0 +1,53 @@
+.play-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.play-page { height: 100%; overflow-y: auto; overflow-x: hidden; background: #fafaf6; color: #262d25; padding: 0 20px calc(110px + env(safe-area-inset-bottom)); scrollbar-width: none; }
+.play-page::-webkit-scrollbar { display: none; }
+.play-page h1,.play-page h2,.play-page h3,.play-page p { margin: 0; }
+.play-page svg,.play-dialog svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.play-status { height: 44px; padding: 14px 4px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 650; }
+.play-status span:last-child { font-size: 10px; letter-spacing: .3px; }
+.play-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 2px 24px; }
+.play-head h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.6px; font-weight: 750; }
+.play-head-mark { width: 39px; height: 39px; border-radius: 50%; background: #fff1a5; display: grid; place-items: center; }
+.play-head-mark svg { width: 21px; height: 21px; }
+.play-hero { position: relative; display: flex; align-items: center; isolation: isolate; overflow: hidden; min-height: 152px; margin-bottom: 18px; padding: 20px; border-radius: 27px; background: #ffe14d; }
+.play-hero h2 { position: relative; z-index: 1; font-size: 29px; line-height: 1.25; font-weight: 750; letter-spacing: -.5px; }
+.play-mascot { position: absolute; right: -8px; bottom: -12px; width: 169px; height: 169px; object-fit: contain; }
+.play-events { margin-top: 27px; }
+.play-events h2 { margin-bottom: 15px; font-size: 18px; font-weight: 650; letter-spacing: -.25px; }
+.play-game-main { border-radius: 22px; background: #fff; border: 1px solid #e8eae1; padding: 18px; }
+.play-game-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+.play-game-title h3 { font-size: 23px; font-weight: 700; line-height: 1.3; letter-spacing: -.5px; }
+.play-game-title small { display: block; margin-top: 8px; color: #66715e; font-size: 12px; }
+.play-word-stack { width: 87px; height: 89px; position: relative; flex: none; margin-right: 5px; }
+.play-word-stack>span { position: absolute; inset: 0; background: #fff1b2; border: 1px solid #f1d665; border-radius: 13px; transform: rotate(12deg); }
+.play-word-stack>b { position: absolute; inset: 0; background: #ffe14d; border: 1px solid #f2d83d; border-radius: 13px; transform: rotate(-7deg); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; font-size: 35px; font-family: "Songti SC",serif; color: #705b15; }
+.play-start { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-radius: 13px; background: #2c3328; color: #fff; font-size: 13px; font-weight: 550; width: 100%; }
+.play-start svg { width: 17px; height: 17px; color: #ffe14d; }
+.play-game-secondary { width: 100%; display: flex; align-items: center; gap: 13px; padding: 19px 0; text-align: left; background: transparent; border-bottom: 1px solid #e7e9df; }
+.play-game-symbol { width: 44px; height: 44px; background: #ebefe4; border-radius: 15px; display: grid; place-items: center; color: #667553; flex: none; }
+.play-game-secondary b { flex: 1; min-width: 0; font-size: 15px; font-weight: 650; }
+.play-game-secondary>svg { width: 17px; height: 17px; color: #969d8c; }
+.play-event-preview { display: flex; align-items: center; gap: 13px; padding: 14px; border: 1px dashed #dbe0d0; border-radius: 20px; font-size: 14px; color: #66715e; }
+.play-event-icon { width: 32px; height: 32px; background: #eef1e5; display: grid; place-items: center; flex: none; border-radius: 50%; color: #869474; }
+.play-event-icon svg { width: 18px; height: 18px; }
+.play-dialog { width: calc(100% - 24px); max-width: 430px; padding: 22px; border: 0; border-radius: 28px; background: #fffdf7; color: #293126; box-shadow: 0 20px 80px #17201640; max-height: calc(100% - 32px); overflow-y: auto; }
+.play-dialog::backdrop { background: #17201680; backdrop-filter: blur(6px); }
+.play-dialog-top { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.play-close { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eef1e5; }
+.play-close svg { width: 17px; height: 17px; }
+.play-dialog h2 { font-size: 26px; line-height: 1.3; margin: 0 0 12px; letter-spacing: -.6px; }
+.game-rules { margin: 0 0 24px; padding: 0; list-style: none; display: grid; gap: 12px; }
+.game-rules li { display: flex; gap: 9px; font-size: 13px; line-height: 1.6; color: #59644e; }
+.game-rules li>b { background: #fff0a0; width: 23px; height: 23px; display: grid; place-items: center; border-radius: 50%; color: #7a6826; font-size: 11px; flex: none; }
+.game-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; background: #ffe14d; color: #293126; border-radius: 14px; font-size: 14px; font-weight: 650; }
+.game-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #858e78; margin-bottom: 12px; }
+.game-word { text-align: center; border-radius: 21px; background: #fff1a8; padding: 32px 15px; margin-bottom: 17px; }
+.game-word>small { font-size: 11px; color: #8b792e; letter-spacing: 1px; }
+.game-word>strong { display: block; font-size: 41px; font-weight: 750; line-height: 1.25; margin: 15px 0 12px; letter-spacing: 2px; }
+.game-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+.game-actions button { min-height: 43px; background: #eef1e5; border-radius: 12px; font-size: 12px; color: #768265; }
+.game-result { padding: 15px 0 27px; text-align: center; }
+.game-result>span { font-size: 12px; color: #7f8b70; }
+.game-result strong { display: block; font-size: 53px; line-height: 1.2; margin: 12px 0; color: #3a482d; }
+.game-result strong small { font-size: 17px; font-weight: 500; }
+@media(max-width:350px) { .play-page { padding-inline: 16px; }.play-hero { min-height: 138px; padding-left: 18px; }.play-hero h2 { font-size: 27px; }.play-mascot { width: 148px; height: 148px; right: -10px; }.play-game-main { padding: 16px; }.play-game-title h3 { font-size: 21px; }.play-word-stack { width: 72px; height: 78px; margin-right: 1px; }.play-dialog { padding: 20px; } }

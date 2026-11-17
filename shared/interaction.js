@@ -1,0 +1,229 @@
+import { createCommerceStore, membershipStatus, visibleReminders } from './commerce.js';
+
+const phone = document.querySelector('#phone-preview');
+const device = document.querySelector('#device-preview');
+const networkToggle = document.querySelector('#demo-network-toggle');
+const unbind = document.querySelector('#demo-unbind');
+const restartSetup = document.querySelector('#demo-phone-setup');
+const connectionStatus = document.querySelector('#connection-status');
+const phoneShortcuts = document.querySelectorAll('[data-phone-screen]');
+const membershipScenarios = document.querySelectorAll('[data-scenario]');
+// Scale the frame as a whole so resizing the host preserves the app's layout viewport.
+const phoneViewport = phone.parentElement;
+new ResizeObserver(([entry]) => {
+  phoneViewport.style.setProperty('--phone-scale', entry.contentRect.width / phone.offsetWidth);
+}).observe(phoneViewport);
+const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+const sendPhone = (message) => phone.contentWindow.postMessage(message, targetOrigin);
+const sendDevice = (message) => device.contentWindow.postMessage(message, targetOrigin);
+const notice = (step, detail) => {
+  document.querySelector('#interaction-step').textContent = step;
+  document.querySelector('#interaction-detail').textContent = detail;
+};
+const expiryDate = (expiresAt) => new Date(expiresAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' });
+const render = (state) => {
+  const membership = membershipStatus(state);
+  document.querySelectorAll('[data-scenario]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.scenario === membership.status)));
+  document.querySelector('#scenario-expiry').textContent = `${membership.label} · ${expiryDate(membership.expiresAt)} 到期`;
+  const count = visibleReminders(state).length;
+  const badge = document.querySelector('#pending-count');
+  badge.hidden = !count;
+  badge.textContent = count > 9 ? '9+' : String(count);
+};
+const commerce = createCommerceStore({ onChange: render });
+render(commerce.getState());
+let pendingScenario = null;
+let deviceStatus = null;
+let phoneStep = null;
+const params = new URLSearchParams(location.search);
+let queuedCast = params.get('cast');
+
+function castAlbum(albumId) {
+  if (!deviceStatus?.activated || !deviceStatus?.online) {
+    notice('暂时无法投播', deviceStatus?.activated ? '设备离线，请恢复设备网络后重试。' : '请先连接设备，再从手机选择专辑。');
+    return;
+  }
+  sendDevice({ type: 'cast-album', albumId });
+  notice('手机正在投播', '正在把所选专辑发送到设备。');
+}
+
+function flushCast() {
+  if (!queuedCast || pendingScenario || phoneStep !== 'app' || !deviceStatus?.activated || !deviceStatus?.online) return;
+  const albumId = queuedCast;
+  queuedCast = null;
+  castAlbum(albumId);
+}
+
+function syncConnection(status) {
+  deviceStatus = status;
+  const state = !status.activated ? 'unbound' : status.online ? 'online' : status.powered ? 'offline' : 'waiting';
+  networkToggle.textContent = status.network ? '断开设备网络' : '恢复设备网络';
+  networkToggle.disabled = false;
+  unbind.disabled = !status.powered || !status.activated;
+  restartSetup.disabled = !status.powered;
+  const label = { unbound: '设备待绑定', online: '设备已连接', offline: '设备离线', waiting: '设备未开机' }[state];
+  connectionStatus.textContent = label;
+  if (connectionStatus.parentElement.dataset.state !== state) {
+    connectionStatus.parentElement.dataset.state = state;
+    const detail = {
+      unbound: '在手机完成扫码和宝贝资料，等待设备确认绑定。',
+      online: '设备已同步至手机守护页，可查看位置并设置时长。',
+      offline: '守护页保留上次同步的位置和记录，时长设置将在联网后下发。',
+      waiting: '打开设备后，手机会同步最新状态。',
+    }[state];
+    if (phoneStep === 'app' || !phoneStep) notice(label, detail);
+  }
+  flushCast();
+}
+
+function updateReviewControls() {
+  const viewingApp = phoneStep === 'app' || phoneStep === 'account';
+  phoneShortcuts.forEach((button) => { button.disabled = !viewingApp; });
+  membershipScenarios.forEach((button) => {
+    button.disabled = !viewingApp || !deviceStatus?.activated || Boolean(pendingScenario);
+  });
+}
+
+const pairingHints = {
+  auth: ['家长登录', '先在手机输入手机号和演示验证码。'],
+  scan: ['等待扫码', '在手机扫码页读取右侧设备的二维码。'],
+  child: ['已识别设备', '请在手机上选择要绑定的宝贝。'],
+  role: ['确认家庭身份', '请选择你与宝贝的关系。'],
+  profile: ['完善宝贝信息', '保存后，手机会等待设备确认绑定。'],
+  ready: ['绑定成功', '点「开始陪伴」，手机守护页将展开地图。'],
+};
+const sendScenario = () => {
+  const message = { type: 'review-scenario-change', requestId: pendingScenario.id };
+  sendPhone(message);
+  sendDevice(message);
+};
+const applyScenario = () => {
+  if (!pendingScenario || pendingScenario.ready.size < 2) return;
+  const status = pendingScenario.status;
+  pendingScenario = null;
+  commerce.setScenario(status);
+  sendDevice({ type: 'device-navigate', mode: 'world' });
+  updateReviewControls();
+  notice(status === 'active' ? 'VIP 在期' : 'VIP 已到期', status === 'active'
+    ? 'VIP 内容可直接播放；手机点播后，设备同步进入播放器。'
+    : '选择 VIP 内容后，设备显示二维码；家长可在左侧手机扫码续费。');
+  flushCast();
+};
+
+membershipScenarios.forEach((button) => button.addEventListener('click', () => {
+  // Scenario changes cancel pending demo actions before a different account state is applied.
+  const requestId = globalThis.crypto?.randomUUID?.() || `scenario-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  pendingScenario = { id: requestId, status: button.dataset.scenario, ready: new Set() };
+  updateReviewControls();
+  notice('正在切换会员状态', '正在结束上一场景的操作……');
+  sendScenario();
+}));
+phoneShortcuts.forEach((button) => button.addEventListener('click', () => sendPhone({ type: 'phone-navigate', screen: button.dataset.phoneScreen })));
+unbind.addEventListener('click', () => {
+  sendPhone({ type: 'phone-navigate', screen: 'home' });
+  sendDevice({ type: 'device-start-binding' });
+});
+networkToggle.addEventListener('click', () => sendDevice({ type: 'device-set-network', online: !deviceStatus.network }));
+restartSetup.addEventListener('click', () => {
+  sendDevice({ type: 'device-set-network', online: true });
+  sendDevice({ type: 'device-start-binding' });
+  sendPhone({ type: 'phone-setup' });
+});
+
+window.addEventListener('message', (event) => {
+  if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+  if (pendingScenario && event.data?.type === 'review-scenario-ready' && event.data.requestId === pendingScenario.id) {
+    if (event.source === phone.contentWindow) pendingScenario.ready.add('phone');
+    if (event.source === device.contentWindow) pendingScenario.ready.add('device');
+    applyScenario();
+    return;
+  }
+  if (event.source === phone.contentWindow) {
+    if (event.data?.type === 'phone-demo-ready' && !device.hasAttribute('src')) {
+      const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
+      device.src = `./device.html?embedded=1&v=linked-setup&binding=${binding}`;
+    }
+    if (event.data?.type === 'phone-demo-stage') {
+      phoneStep = event.data.step;
+      updateReviewControls();
+      const hint = pairingHints[phoneStep];
+      if (hint) notice(...hint);
+      else if (phoneStep === 'app' && deviceStatus) {
+        if (deviceStatus.activated && deviceStatus.online) notice('设备已连接', '可在手机守护页查看位置和使用记录。');
+        else if (!deviceStatus.activated) notice('设备待绑定', '点「连接我的啵啵」开始绑定。');
+        else notice('设备离线', '守护页保留上次同步的位置和记录。');
+        flushCast();
+      }
+    }
+    if (event.data?.type === 'phone-forget-binding') sendDevice({ type: 'device-start-binding' });
+    if (['device-incoming-call', 'device-call-end', 'device-call-answer', 'device-set-disabled', 'device-set-camera-enabled', 'device-set-volume', 'device-set-brightness', 'device-binding-scan', 'device-bind-complete', 'device-voice-message', 'device-ota-available', 'device-status-request', 'device-location-request', 'device-set-daily-limit'].includes(event.data?.type)) {
+      sendDevice(event.data);
+      if (event.data.type === 'device-incoming-call') notice('家长正在呼叫', '请在设备上短按 AI 键接听。');
+      if (event.data.type === 'device-set-disabled') notice('上课设置已下发', '等待设备确认。');
+      if (event.data.type === 'device-voice-message') notice('语音消息已送达', '设备上出现妈妈的语音提醒。');
+      if (event.data.type === 'device-bind-complete') notice('正在连接设备', '等待设备确认绑定。');
+    }
+    if (event.data?.type === 'cast-album' && typeof event.data.albumId === 'string') {
+      castAlbum(event.data.albumId);
+    }
+    if (event.data?.type === 'purchase-completed') {
+      if (event.data.albumId) notice('购买成功 · 权益已同步', '设备已解锁。孩子点击设备上的「开始听」，继续刚才选中的内容。');
+      else notice('续费成功 · 权益已同步', '手机和设备的会员有效期已更新。');
+    }
+  }
+  if (event.source === device.contentWindow) {
+    if (['device-call-state', 'device-camera-result', 'device-sos', 'device-binding-scan-result', 'device-bind-state', 'device-bind-result', 'device-command-result', 'device-status'].includes(event.data?.type)) sendPhone(event.data);
+    if (event.data?.type === 'device-status') {
+      syncConnection(event.data);
+      updateReviewControls();
+    }
+    if (event.data?.type === 'device-bind-result' && event.data.ok === false) notice('连接未完成', event.data.reason);
+    if (event.data?.type === 'device-call-state') notice(event.data.state === 'active' ? '通话已接通' : event.data.state === 'incoming' ? '设备正在响铃' : '通话已结束', event.data.state === 'active' ? '短按返回键或点击挂断结束。' : '设备会恢复来电前的播放状态。');
+    if (event.data?.type === 'device-camera-result') notice('拍照识别完成', `设备认出了：${event.data.label}`);
+    if (event.data?.type === 'device-sos') {
+      const { phase, call, location } = event.data;
+      const result = { connected: '妈妈已接听', unanswered: '妈妈未接通', unavailable: '暂时无法呼叫' };
+      if (phase === 'result') notice(result[call], location === 'sent' ? '位置已发给家长。' : '位置发送失败。');
+      if (phase === 'countdown') notice('SOS 倒计时', '倒计时内可以在设备上取消。');
+      if (phase === 'calling') notice('正在呼叫妈妈', '等待接听。');
+      if (phase === 'canceled') notice('已取消 SOS', '设备已返回原来的页面。');
+    }
+    if (event.data?.type === 'device-size' && Number.isFinite(event.data.height) && event.data.height >= 200 && event.data.height <= 3000) device.style.height = `${event.data.height}px`;
+    if (event.data?.type === 'open-purchase') {
+      sendPhone({ type: 'open-purchase', albumId: event.data.albumId, renewal: event.data.renewal === true });
+      notice('已打开家长会员页', '家长确认后，设备同步解锁。');
+    }
+    if (event.data?.type === 'device-paywall') notice('需要家长开启', `孩子可以请家长看看《${event.data.title}》，也可以听别的故事。`);
+    if (event.data?.type === 'device-membership') {
+      if (event.data.phase === 'renewing') notice('等待扫码续费', '手机扫码续费后，手机和设备的会员有效期自动延长。');
+      else {
+        const membership = membershipStatus(commerce.getState());
+        if (membership.active) notice('VIP 在期', `会员有效期至 ${expiryDate(membership.expiresAt)}，VIP 内容可以直接播放。`);
+        else notice('VIP 已到期', '请扫码续费，续费后可继续收听 VIP 内容。');
+      }
+    }
+    if (event.data?.type === 'device-playing') notice('设备开始播放', `《${event.data.title}》已同步到设备，可在设备上暂停、选集或使用 AI问问。`);
+  }
+});
+
+const phoneEntry = new URL('./index.html?embedded=1&v=concise-copy-2', location.href);
+const setupRequested = params.get('setup') === '1';
+if (setupRequested) phoneEntry.searchParams.set('setup', '1');
+phoneEntry.hash = location.hash || params.get('phoneScreen') || 'home';
+// Entry actions are consumed once so refreshing starts a new walkthrough.
+const entryUrl = new URL(location.href);
+entryUrl.searchParams.delete('cast');
+entryUrl.searchParams.delete('phoneScreen');
+entryUrl.searchParams.delete('setup');
+entryUrl.hash = '';
+history.replaceState(history.state, '', entryUrl);
+phone.addEventListener('load', () => {
+  if (pendingScenario) sendScenario();
+  if (deviceStatus) sendPhone(deviceStatus);
+});
+device.addEventListener('load', () => {
+  if (pendingScenario) sendScenario();
+  sendDevice({ type: 'device-status-request' });
+});
+updateReviewControls();
+phone.src = phoneEntry.href;

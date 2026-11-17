@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" width="240" height="240">
+    <defs>
+      <linearGradient id="catalog-figma-growth-gold" x1=".2" y1="0" x2=".75" y2="1"><stop stop-color="#FFF09D"/><stop offset=".45" stop-color="#FFD25D"/><stop offset="1" stop-color="#DA9628"/></linearGradient>
+      <linearGradient id="catalog-figma-growth-bamboo" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#FFE397"/><stop offset=".48" stop-color="#F8CE74"/><stop offset="1" stop-color="#DFA844"/></linearGradient>
+      <linearGradient id="catalog-figma-growth-paper" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#FFFFF4"/><stop offset="1" stop-color="#F4DCAD"/></linearGradient>
+      <linearGradient id="catalog-figma-growth-page" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#EDD8BB"/><stop offset=".45" stop-color="#FFFFF6"/><stop offset="1" stop-color="#E5F0FF"/></linearGradient>
+      <linearGradient id="catalog-figma-growth-green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B6E99C"/><stop offset="1" stop-color="#439564"/></linearGradient>
+      <linearGradient id="catalog-figma-growth-coral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFC3C6"/><stop offset="1" stop-color="#ED7497"/></linearGradient>
+      <radialGradient id="catalog-figma-growth-planet" cx=".3" cy=".22" r=".86"><stop stop-color="#A2E8FF"/><stop offset=".5" stop-color="#59B6F1"/><stop offset="1" stop-color="#4E66C9"/></radialGradient>
+      <linearGradient id="catalog-figma-growth-aqua" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#BBF4D9"/><stop offset="1" stop-color="#53C9B4"/></linearGradient>
+      <linearGradient id="catalog-figma-growth-orbit" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#B6A7F0"/><stop offset=".45" stop-color="#E6D7FD"/><stop offset="1" stop-color="#FFDE93"/></linearGradient>
+      <linearGradient id="catalog-figma-growth-purple" x1=".2" y1="0" x2=".85" y2="1"><stop stop-color="#DDC2FF"/><stop offset=".4" stop-color="#B18AED"/><stop offset="1" stop-color="#7957CC"/></linearGradient>
+    </defs>
+
+      <path d="M75 87Q46 95 44 159L48 181M165 87Q194 95 196 159L192 181" stroke="url(#catalog-figma-growth-green)" stroke-width="15" stroke-linecap="round"/>
+      <path d="M97 63V48Q97 30 120 30Q143 30 143 48V63" stroke="url(#catalog-figma-growth-purple)" stroke-width="12"/>
+      <rect x="58" y="53" width="124" height="151" rx="36" fill="url(#catalog-figma-growth-planet)"/>
+      <path d="M58 91Q58 52 96 52H144Q182 52 182 91V113Q120 139 58 113Z" fill="url(#catalog-figma-growth-purple)"/>
+      <path d="M77 78Q80 68 94 67H145" stroke="#EFE1FF" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+      <rect x="78" y="142" width="84" height="50" rx="17" fill="url(#catalog-figma-growth-gold)"/>
+      <path d="M90 155H151" stroke="#FFF2B3" stroke-width="4" stroke-linecap="round"/>
+      <path d="M146 155V167" stroke="#C99137" stroke-width="5" stroke-linecap="round"/>
+      <rect x="109" y="103" width="22" height="28" rx="8" fill="url(#catalog-figma-growth-gold)"/>
+      <path d="M117 114H123" stroke="#FFF4CA" stroke-width="3" stroke-linecap="round"/>
+
+  </svg>

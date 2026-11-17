@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>Kid Buddy · 手机与设备联动</title>
+  <link rel="stylesheet" href="./shared/interaction.css?v=linked-setup">
+  <script type="module" src="./shared/interaction.js?v=concise-copy-2"></script>
+</head>
+<body>
+  <main class="review-page">
+    <header class="review-header">
+      <div><p class="review-eyebrow">KID BUDDY</p><h1>手机与设备联动</h1><p class="review-description">从登录、绑定到守护，左右两端同步演示。</p></div>
+      <div class="scenario-panel">
+        <div class="scenario-switch" role="group" aria-label="切换会员演示状态">
+          <button type="button" data-scenario="active" aria-pressed="false">VIP 在期</button>
+          <button type="button" data-scenario="expired" aria-pressed="false">VIP 已到期</button>
+        </div>
+        <p id="scenario-expiry"></p>
+      </div>
+    </header>
+    <nav class="review-tools" aria-label="联动预览辅助">
+      <span class="connection" data-state="waiting"><i></i><span id="connection-status">等待设备同步</span></span>
+      <div>
+        <button type="button" id="demo-unbind" disabled>模拟设备未绑定</button>
+        <button type="button" id="demo-network-toggle" disabled>断开设备网络</button>
+        <button type="button" id="demo-phone-setup" disabled>重走新手引导</button>
+        <button type="button" data-phone-screen="home" disabled>手机守护页</button>
+        <button type="button" data-phone-screen="resources" disabled>手机资源页</button>
+        <button type="button" data-phone-screen="messages" disabled>家长消息 <b id="pending-count" hidden></b></button>
+      </div>
+    </nav>
+    <div class="interaction-notice" role="status" aria-live="polite"><span id="interaction-step">启动演示设备</span><p id="interaction-detail">等待设备开机并同步状态。</p></div>
+    <section class="linked-panels" aria-label="手机与设备联动原型">
+      <article class="phone-panel">
+        <header class="panel-heading"><h2>家长 App</h2><span>手机端</span></header>
+        <div class="phone-viewport">
+          <iframe id="phone-preview" title="家长手机交互原型"></iframe>
+        </div>
+      </article>
+      <article class="device-panel">
+        <header class="panel-heading"><h2>Kid Buddy</h2><span>设备端</span></header>
+        <iframe id="device-preview" title="Kid Buddy 设备交互原型"></iframe>
+      </article>
+    </section>
+    <footer class="review-footer">联动 Demo · 定位、语音和支付使用演示数据。</footer>
+  </main>
+</body>
+</html>

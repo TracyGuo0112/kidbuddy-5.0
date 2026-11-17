@@ -1,0 +1,51 @@
+.resource-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.resource-page { height: 100%; overflow-y: auto; overflow-x: hidden; background: #fafaf6; color: #262d25; padding: 0 20px calc(110px + env(safe-area-inset-bottom)); scrollbar-width: none; }
+.resource-page::-webkit-scrollbar,.resource-categories::-webkit-scrollbar { display: none; }
+.resource-page h1,.resource-page h2,.resource-page h3,.resource-page p { margin: 0; }
+.resource-page svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.resource-status { height: 44px; padding: 14px 4px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 650; }
+.resource-status span:last-child { font-size: 10px; letter-spacing: .3px; }
+.resource-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 2px 22px; }
+.resource-head h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.6px; font-weight: 750; }
+.resource-history { background: none; color: #6e775e; display: flex; align-items: center; gap: 6px; padding: 10px 0 10px 5px; font-size: 11px; white-space: nowrap; }
+.resource-history svg { width: 17px; height: 17px; }
+.resource-search { display: flex; align-items: center; gap: 10px; height: 47px; border-radius: 14px; background: #eeefe7; padding: 0 14px; color: #929b84; }
+.resource-search>svg { width: 19px; height: 19px; }
+.resource-search input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; color: #39432e; font: inherit; font-size: 12px; padding: 8px 0; }
+.resource-search input::placeholder { color: #9aA18e; }
+.resource-search input::-webkit-search-cancel-button { display: none; }
+.resource-search button { width: 30px; height: 32px; background: none; color: #899578; display: grid; place-items: center; margin-right: -8px; }
+.resource-search button svg { width: 16px; height: 16px; }
+.resource-member { width: 100%; min-height: 82px; margin-top: 17px; display: flex; gap: 11px; align-items: center; padding: 16px 14px; background: #ffe14d; border-radius: 19px; color: #67551c; text-align: left; }
+.resource-member-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #fff3a6; color: #786314; flex: none; }
+.resource-member-mark svg { width: 23px; height: 23px; }
+.resource-member-copy { flex: 1; min-width: 0; }
+.resource-member-copy b { display: block; font-size: 13px; font-weight: 700; letter-spacing: -.2px; }
+.resource-member-copy small { display: block; font-size: 10px; color: #8b782f; margin-top: 6px; line-height: 1.4; }
+.resource-member-arrow { flex: none; }
+.resource-categories { display: flex; gap: 8px; margin: 24px -20px 0; padding: 0 20px 5px; overflow-x: auto; scrollbar-width: none; }
+.resource-categories button { background: #eeefe7; color: #8a927d; padding: 8px 13px; white-space: nowrap; border-radius: 10px; font-size: 12px; flex: none; }
+.resource-categories button[aria-pressed="true"] { background: #2d3527; color: #fff8d4; font-weight: 600; }
+.resource-library { margin-top: 25px; }
+.resource-library-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 17px; }
+.resource-library-head h2 { font-size: 18px; font-weight: 650; white-space: nowrap; letter-spacing: -.3px; }
+.resource-sort { display: flex; align-items: center; position: relative; flex: none; }
+.resource-sort select { background: none; border: none; font-family: inherit; font-size: 11px; color: #858f77; appearance: none; padding: 7px 20px 7px 3px; cursor: pointer; }
+.resource-sort>svg { position: absolute; pointer-events: none; width: 15px; height: 15px; right: 0; }
+.resource-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; align-items: start; }
+.resource-column { display: grid; gap: 21px; min-width: 0; }
+.resource-card { display: block; width: 100%; text-align: left; background: none; color: inherit; min-width: 0; }
+.resource-card-cover { position: relative; overflow: hidden; border-radius: 17px; background: #e8eadf; }
+.resource-card-cover img { width: 100%; height: auto; min-height: 100px; display: block; }
+.resource-card-badge { position: absolute; top: 9px; left: 9px; border-radius: 5px; padding: 4px 6px; line-height: 1; background: #ffefb8; color: #866928; font-size: 9px; font-weight: 650; box-shadow: 0 2px 8px #2931260c; }
+.resource-card-badge.is-free { background: #fffef3ee; color: #698154; }
+.resource-card-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; line-height: 1.5; font-weight: 650; margin-top: 10px; letter-spacing: -.2px; }
+.resource-card-footer { margin-top: 8px; display: flex; align-items: center; gap: 4px; color: #7c896b; font-size: 10px; }
+.resource-card-footer>svg { width: 13px; height: 13px; stroke-width: 1.6; }
+.resource-card-footer.is-locked { color: #a89a66; }
+.resource-empty { text-align: center; padding: 52px 10px; color: #929b84; }
+.resource-empty>svg { width: 30px; height: 30px; margin-bottom: 15px; }
+.resource-empty h3 { font-size: 16px; color: #657056; font-weight: 600; }
+.resource-empty button { padding: 11px 18px; border-radius: 11px; font-size: 12px; color: #695721; background: #ffe14d; margin-top: 21px; }
+.resource-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip: rect(0,0,0,0); overflow: hidden; white-space: nowrap; border: 0; }
+@media(max-width:350px) { .resource-page { padding-inline: 16px; }.resource-head { gap: 4px; }.resource-history { font-size: 10px; gap: 4px; }.resource-member { gap: 9px; padding: 15px 12px; }.resource-member-copy b { font-size: 12px; }.resource-member-copy small { font-size: 9px; }.resource-categories { margin-inline: -16px; padding-inline: 16px; }.resource-grid { gap: 11px; }.resource-library-head h2 { font-size: 17px; }.resource-card-title { font-size: 13px; }.resource-card-cover { border-radius: 14px; }.resource-card-badge { top: 7px; left: 7px; }.resource-card-footer { font-size: 9px; } }

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>资源 · Kid Buddy</title>
+  <link rel="stylesheet" href="./shared/kidbuddy.css?v=v7">
+  <link rel="stylesheet" href="./phone/resources.css?v=clean-copy">
+</head>
+<body>
+<svg class="resource-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="resource-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="resource-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="resource-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></symbol>
+  <symbol id="resource-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+  <symbol id="resource-headphones" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v8H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Zm16 0h-3v8h3a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2Z"/></symbol>
+  <symbol id="resource-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+  <symbol id="resource-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-6 4 6 5-4-2 12H5L3 7Zm2 9h14"/></symbol>
+</defs></svg>
+<main class="resource-page" aria-label="Kid Buddy 有声资源">
+  <div class="resource-status" aria-hidden="true"><span>9:41</span><span>●●●　5G ▰</span></div>
+  <header class="resource-head"><h1>资源</h1><button class="resource-history" id="resource-history" type="button"><svg aria-hidden="true"><use href="#resource-headphones"/></svg><span>最近收听</span></button></header>
+  <div class="resource-search"><svg aria-hidden="true"><use href="#resource-search"/></svg><input type="search" id="resource-query" placeholder="搜索故事、儿歌、百科…" aria-label="搜索专辑" autocomplete="off"><button id="resource-clear" type="button" aria-label="清空搜索" hidden><svg aria-hidden="true"><use href="#resource-close"/></svg></button></div>
+  <button class="resource-member" id="resource-member" type="button"><span class="resource-member-mark" aria-hidden="true"><svg><use href="#resource-crown"/></svg></span><span class="resource-member-copy"><b id="resource-member-title">会员权益</b><small id="resource-member-detail"></small></span><svg class="resource-member-arrow" aria-hidden="true"><use href="#resource-arrow"/></svg></button>
+  <div class="resource-categories" id="resource-categories" role="group" aria-label="专辑分类"></div>
+  <section class="resource-library" aria-labelledby="resource-library-title">
+    <div class="resource-library-head"><h2 id="resource-library-title">专辑</h2><span class="resource-sr-only" id="resource-count" role="status"></span><label class="resource-sort"><span class="resource-sr-only">专辑排序</span><select id="resource-sort"><option value="recommended">默认推荐</option><option value="free">免费优先</option><option value="name">名称排序</option></select><svg aria-hidden="true"><use href="#resource-chevron"/></svg></label></div>
+    <div class="resource-grid" id="resource-grid"></div>
+    <div class="resource-empty" id="resource-empty" hidden><svg aria-hidden="true"><use href="#resource-search"/></svg><h3>没有找到专辑</h3><button id="resource-reset" type="button">查看全部资源</button></div>
+  </section>
+</main>
+<script type="module" src="./phone/resources.js?v=clean-copy"></script>
+</body>
+</html>

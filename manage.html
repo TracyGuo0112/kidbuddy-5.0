@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>我的 · Kid Buddy</title>
+  <link rel="stylesheet" href="./shared/kidbuddy.css?v=v7">
+
+  <link rel="stylesheet" href="./phone/parent-device.css?v=v7">
+  <link rel="stylesheet" href="./phone/my.css?v=clean-copy">
+</head>
+<body class="my-app">
+<main class="kb-page my-page" aria-label="Kid Buddy 我的">
+  <div class="kb-status" aria-hidden="true">
+    <span>9:41</span>
+    <span class="kb-status-icons">
+      <svg viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="12" width="3" height="6" rx="1"/><rect x="6" y="9" width="3" height="9" rx="1"/><rect x="11" y="5" width="3" height="13" rx="1"/><rect x="16" y="1" width="3" height="17" rx="1"/></svg>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7a12 12 0 0 1 16 0M5 10a7.5 7.5 0 0 1 10 0M8 13a3 3 0 0 1 4 0"/><circle cx="10" cy="16" r="1" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 28 16" fill="none"><rect x="1" y="2" width="23" height="12" rx="3" stroke="currentColor" stroke-opacity=".4"/><rect x="3" y="4" width="19" height="8" rx="1.5" fill="currentColor" stroke="none"/><path d="M26 6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+
+  <header class="mg-head">
+    <h1>我的</h1>
+    <button class="kb-icon-btn" type="button" id="account" data-open-account aria-label="账号管理">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l5 8-5 8H8l-5-8Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+    </button>
+  </header>
+
+  <button class="my-profile" type="button" data-open-account aria-label="查看账号与宝贝资料">
+    <span class="my-avatar" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="14" cy="10" r="4"/><path d="M6 24v-2a8 8 0 0 1 16 0v2"/></svg></span>
+    <span class="my-profile-copy"><strong><span data-baby-name>朵朵</span>的家长</strong></span>
+    <svg class="my-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
+  <section class="my-device-block" aria-labelledby="my-device-title">
+    <div class="my-section-heading"><h2 id="my-device-title">我的设备</h2></div>
+    <div class="parent-device-card" id="parent-device-card" aria-label="设备绑定与状态" aria-live="polite"></div>
+  </section>
+
+  <section class="kb-section" aria-labelledby="my-controls-title">
+    <div class="kb-card">
+      <div class="kb-card-head"><b id="my-controls-title">使用设置</b></div>
+      <div class="kb-row"><span>上课禁用</span><button class="kb-toggle" type="button" data-toggle="focus" aria-label="上课禁用"></button></div>
+      <div id="schedule-control"></div>
+      <div class="kb-row"><span>拍照识物</span><button class="kb-toggle is-on" type="button" data-toggle="camera" aria-label="拍照识物" aria-pressed="true"></button></div>
+      <div class="kb-row"><span>音量</span><div class="mg-slider"><input type="range" min="0" max="100" value="70" data-range="volume" aria-label="音量"><b data-out="volume">70%</b></div></div>
+      <div class="kb-row"><span>亮度</span><div class="mg-slider"><input type="range" min="0" max="100" value="60" data-range="brightness" aria-label="亮度"><b data-out="brightness">60%</b></div></div>
+    </div>
+  </section>
+
+  <section class="kb-section" id="family-control" aria-label="家庭成员管理"></section>
+
+  <section class="kb-section" aria-labelledby="my-services-title">
+    <div class="kb-card my-services">
+      <div class="kb-card-head"><b id="my-services-title">账号与服务</b></div>
+      <button class="my-service-row" type="button" data-parent-action="messages"><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span><span>消息中心</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+      <button class="my-service-row" type="button" data-open-account><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span>账号管理</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+      <button class="my-service-row" type="button" id="member"><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 6 5 4 4-6 4 6 5-4-2 13H5L3 6Z"/><path d="M5 16h14"/></svg></span><span>会员与服务</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+    </div>
+  </section>
+
+</main>
+
+<div class="kb-call" id="call-overlay" role="dialog" aria-modal="true" aria-label="呼叫设备" hidden>
+  <div class="kb-call-avatar"><img src="./assets/children-mascot-transparent.png" alt=""></div>
+  <h3 data-baby-name>朵朵</h3>
+  <p id="call-status">正在呼叫 Kid Buddy…</p>
+  <div class="kb-call-actions">
+    <button type="button" class="hang" id="hangup"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.4 3.4l3.1 3.1-1.9 2.3a12.2 12.2 0 0 0 5.6 5.6l2.3-1.9 3.1 3.1-1.8 1.8a2.2 2.2 0 0 1-2.3.5A16.4 16.4 0 0 1 4.1 6.5a2.2 2.2 0 0 1 .5-2.3l1.8-1.8Z"/><path d="M3 3l18 18" stroke-linecap="round"/></svg></span>挂断</button>
+    <button type="button" class="answer" id="answer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.4 3.4l3.1 3.1-1.9 2.3a12.2 12.2 0 0 0 5.6 5.6l2.3-1.9 3.1 3.1-1.8 1.8a2.2 2.2 0 0 1-2.3.5A16.4 16.4 0 0 1 4.1 6.5a2.2 2.2 0 0 1 .5-2.3l1.8-1.8Z"/></svg></span>设备接听</button>
+  </div>
+</div>
+
+<div class="kb-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const embedded = window.parent !== window;
+  const $ = (selector) => document.querySelector(selector);
+  const post = (type, detail = {}) => {
+    if (embedded) { window.parent.postMessage({ type, ...detail }, location.origin); return true; }
+    return false;
+  };
+
+  document.querySelectorAll('[data-open-account]').forEach((button) => button.addEventListener('click', () => {
+    if (!post('open-account')) window.location.href = './index.html#account';
+  }));
+  $('#member').addEventListener('click', () => { if (!post('open-membership')) window.location.href = './index.html#membership'; });
+
+</script>
+  <script type="module" src="./phone/parent-device.js?v=clean-copy"></script>
+</body>
+</html>

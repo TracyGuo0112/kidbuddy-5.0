@@ -1,0 +1,586 @@
+import { createHardwarePress } from './hardware-press.js?v=v7';
+import { normalizeAgeGroup } from './config.js?v=v7';
+import { stepQuickLevel, quickLevelLabel } from './quick-levels.js?v=v7.2';
+import { guardDate, hasReachedDailyLimit, isDailyLimit, saveGuardUsage } from '../shared/guard-activity.js';
+
+export function createSystemController({ state, render, syncModeControls, announce, postReview, pausePlayers,
+  voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, loadAudio, startAlbum, settings }) {
+  const timers = new Map();
+  let quickSwipe;
+  const quickDirection = { volume: 1, brightness: 1 };
+  const pressedKeys = new Map();
+  let sosChord;
+  let sosOrigin;
+  const stop = (key) => { clearTimeout(timers.get(key)); timers.delete(key); };
+  const later = (key, delay, effect) => {
+    stop(key);
+    const timer = setTimeout(() => { if (timers.get(key) !== timer) return; timers.delete(key); effect(); }, delay);
+    timers.set(key, timer);
+  };
+  const stopAll = () => { for (const key of timers.keys()) stop(key); };
+  const refresh = () => { syncModeControls(); render(); };
+  const activity = () => { state.device.lastActivity = Date.now(); };
+  const updating = () => state.overlay?.type === 'ota' && state.overlay.payload.phase !== 'prompt';
+  const restrictionNotice = () => state.device.disabled ? '现在在上课哦，下课再聊' : state.device.limitReached ? '今天的使用时间到啦，明天再玩吧' : '';
+  const unavailable = () => !state.device.powered || state.device.locked || state.mode === 'bind' || Boolean(state.overlay) || Boolean(restrictionNotice());
+  function toast(text, tone = '', duration = 1500) {
+    state.toast = { text, tone };
+    announce(text);
+    render();
+    later('toast', duration, () => { state.toast = null; render(); });
+  }
+  function blocked() {
+    activity();
+    if (!state.device.powered || state.device.locked || state.mode === 'bind' || state.overlay) return true;
+    const notice = restrictionNotice();
+    if (notice) { toast(notice); return true; }
+    return false;
+  }
+  function finishBoot() {
+    if (!state.device.booting) return;
+    stop('boot');
+    Object.assign(state.device, { powered: true, booting: false, locked: false });
+    if (state.bind.step === 'done') return showBindingSuccess();
+    state.mode = state.device.activated ? 'home' : 'bind';
+    activity();
+    refresh();
+  }
+  function boot(bindStep = state.device.activated ? 'sim' : state.bind.step) {
+    stopAll();
+    cancelStoryReturn();
+    clearHold();
+    pausePlayers();
+    state.overlay = null;
+    state.paywall = null;
+    state.toast = null;
+    state.interrupted = null;
+    sosOrigin = null;
+    state.call.state = 'idle';
+    state.device.fading = false;
+    Object.assign(state.device, { powered: false, booting: true, shuttingDown: false, locked: false });
+    state.mode = 'boot';
+    state.bind.step = bindStep;
+    resetChatSession();
+    voice.reset();
+    refresh();
+    later('boot', 2000, finishBoot);
+  }
+  function setActivation(activated) {
+    state.device.activated = activated;
+    document.querySelector('#demo-activated').value = String(activated);
+    postReview({ type: 'device-bind-state', activated });
+  }
+  function restartWithActivation(activated, step = 'sim') {
+    if (state.call.state !== 'idle') endCall();
+    setActivation(activated);
+    boot(step);
+  }
+  function showBindingSuccess() {
+    state.mode = 'bind';
+    activity();
+    refresh();
+    later('bind', 1500, () => { state.mode = 'home'; refresh(); });
+  }
+  function bindingUnavailable() {
+    const { booting, powered, network } = state.device;
+    if (booting) return '设备正在开机，请稍后重试。';
+    if (!powered) return '设备未开机，请开机后重试。';
+    if (!network) return '设备已断网，请恢复联网后重试。';
+    if (updating()) return '设备正在升级，请稍后重试。';
+    return '';
+  }
+  function scanBinding({ requestId, code }) {
+    const reason = bindingUnavailable()
+      || (state.device.activated ? '设备已经绑定。请在手机上查看守护页。' : '')
+      || (state.mode !== 'bind' || !['qr', 'scanned'].includes(state.bind.step) ? '设备还未显示绑定二维码，请稍后重试。' : '')
+      || (code !== state.bind.code ? '二维码与当前设备不匹配，请重新扫码。' : '');
+    if (reason) return postReview({ type: 'device-binding-scan-result', requestId, ok: false, reason });
+    state.bind.step = 'scanned';
+    render();
+    postReview({ type: 'device-binding-scan-result', requestId, ok: true, code: state.bind.code });
+  }
+  function completeBinding({ requestId } = {}) {
+    const reason = bindingUnavailable()
+      || (state.bind.linked && !state.device.activated && state.bind.step !== 'scanned' ? '请先扫描当前设备的绑定二维码。' : '');
+    if (reason) {
+      postReview({ type: 'device-bind-result', requestId, ok: false, reason });
+      if (state.device.powered) toast(reason);
+      return;
+    }
+    if (state.device.activated) {
+      postReview({ type: 'device-bind-state', activated: true });
+    } else {
+      state.bind.step = 'done';
+      setActivation(true);
+      showBindingSuccess();
+    }
+    postReview({ type: 'device-bind-result', requestId, ok: true });
+  }
+  function shutdown() {
+    if (updating()) return;
+    if (state.call.state !== 'idle') postReview({ type: 'device-call-state', state: 'ended', duration: callDuration() });
+    stopAll();
+    clearHold();
+    cancelStoryReturn();
+    pausePlayers();
+    state.overlay = null;
+    state.paywall = null;
+    state.interrupted = null;
+    sosOrigin = null;
+    state.toast = null;
+    state.call.state = 'idle';
+    state.camera.phase = 'idle';
+    state.device.fading = false;
+    Object.assign(state.device, { powered: false, booting: false, shuttingDown: true, locked: false });
+    voice.reset();
+    render();
+    later('shutdown', 1000, () => { state.device.shuttingDown = false; render(); });
+  }
+  function toggleLock() {
+    if (!state.device.powered || state.overlay || state.mode === 'bind') return;
+    if (state.mode === 'camera') return exitCamera();
+    clearHold();
+    cancelStoryReturn();
+    if (state.mode === 'chat') voice.reset();
+    state.device.locked = !state.device.locked;
+    activity();
+    refresh();
+  }
+  function setBattery(value) {
+    state.device.battery = value;
+    stop('low-battery');
+    if (value <= 3 && !state.device.charging && state.device.powered) {
+      toast('马上要关机啦', 'danger', 1500);
+      later('low-battery', 1500, shutdown);
+    } else if (value <= 20) toast(value <= 10 ? '电量很低啦，记得充电哦' : '电量不多了，记得充电哦', value <= 10 ? 'danger' : 'warning', 3000);
+    else render();
+  }
+  function setNetwork(value) {
+    state.device.network = value;
+    const control = document.querySelector('#demo-network');
+    if (control) control.value = value ? 'true' : 'false';
+    if (!value && state.mode === 'chat' && ['recording', 'thinking', 'speaking', 'announcing'].includes(state.chat)) {
+      voice.reset(); voice.start(); voice.release('offline');
+    }
+    render();
+  }
+  function setDisabled(value) {
+    state.device.disabled = value;
+    state.device.disabledUntil = value ? '11:30' : null;
+    document.querySelector('#demo-disabled').checked = value;
+    if (restrictionNotice()) restrictUse(!state.device.limitReached);
+    else { stop('fade'); state.device.fading = false; }
+    refresh();
+  }
+  function restrictUse(fade) {
+    stop('fade');
+    state.device.fading = fade && Object.values(state.players).some((player) => player.playing);
+    cancelStoryReturn(); clearHold();
+    if (state.mode === 'chat') voice.reset();
+    if (state.mode === 'camera' || state.overlay?.type === 'camera-result') exitCamera();
+    if (state.device.fading) later('fade', 3000, () => { pausePlayers(); state.device.fading = false; render(); });
+    else pausePlayers();
+  }
+  function updateUsage(dailyLimit, active = false) {
+    const previous = state.device.usage;
+    const date = guardDate();
+    const usedSeconds = (previous.date === date ? previous.usedSeconds : 0) + Number(active);
+    const usage = { date, usedSeconds, dailyLimit };
+    if (date !== previous.date || usedSeconds !== previous.usedSeconds || dailyLimit !== previous.dailyLimit) {
+      state.device.usage = usage;
+      saveGuardUsage(usage);
+    }
+    const reached = hasReachedDailyLimit(usage);
+    if (reached === state.device.limitReached) return;
+    state.device.limitReached = reached;
+    if (reached) restrictUse(false);
+    render();
+  }
+  function suspend() {
+    if (!state.interrupted) state.interrupted = { players: structuredClone(state.players) };
+    clearHold(); cancelStoryReturn(); pausePlayers();
+    if (['recording', 'thinking', 'speaking', 'announcing'].includes(state.chat)) voice.reset();
+    stop('camera-shoot'); stop('camera-recognize'); stop('camera-result');
+    state.camera.phase = 'idle';
+    state.device.locked = false;
+  }
+  function resume() {
+    const snapshot = state.interrupted;
+    state.interrupted = null;
+    state.overlay = null;
+    if (snapshot && state.device.powered && !restrictionNotice()) {
+      state.players = snapshot.players;
+      for (const [mode, player] of Object.entries(state.players)) {
+        if (player.mediaStatus === 'loading') loadAudio(mode, { autoplay: player.resumeAfterLoad });
+      }
+    }
+    activity();
+    render();
+  }
+  function openCamera() {
+    if (blocked()) return;
+    if (!state.camera.enabled) return toast('爸爸妈妈关闭了拍照');
+    if (state.device.battery <= 10) return toast('先充会儿电再拍吧');
+    stop('camera-shoot'); stop('camera-recognize'); stop('camera-result');
+    if (state.mode === 'chat' && state.chatReturn?.mode === 'camera') {
+      state.camera.phase = 'idle';
+      return goBack();
+    }
+    clearHold(); cancelStoryReturn(); pausePlayers();
+    if (state.mode !== 'camera') state.camera.origin = state.mode;
+    state.mode = 'camera';
+    state.camera.phase = 'idle';
+    voice.reset();
+    refresh();
+  }
+  function exitCamera(destination = state.camera.origin || 'home') {
+    stop('camera-shoot'); stop('camera-recognize'); stop('camera-result');
+    if (state.overlay?.type === 'camera-result') state.overlay = null;
+    state.camera.phase = 'idle';
+    state.camera.origin = null;
+    state.mode = destination;
+    if (destination === 'home') { state.chatReturn = null; resetChatSession(); }
+    refresh();
+  }
+  function cameraAgain() {
+    stop('camera-result'); state.overlay = null; state.camera.phase = 'idle'; render();
+  }
+  function shoot() {
+    if (blocked() || state.camera.phase !== 'idle') return;
+    if (!state.device.network) { exitCamera(); return toast('网络不太好，等会儿再试试'); }
+    state.camera.phase = 'shooting'; render();
+    later('camera-shoot', 400, () => {
+      if (state.mode !== 'camera' || state.overlay) return;
+      state.camera.phase = 'recognizing'; render();
+      later('camera-recognize', 1200, () => {
+        if (state.mode !== 'camera' || state.overlay) return;
+        if (!state.device.network) { exitCamera(); return toast('网络不太好，等会儿再试试'); }
+        state.camera.phase = 'idle';
+        state.overlay = { type: 'camera-result', payload: { item: state.camera.item } };
+        postReview({ type: 'device-camera-result', label: { dino: '霸王龙', apple: '苹果', dog: '小狗', book: '图画书', unclear: '看不清' }[state.camera.item] });
+        render();
+        later('camera-result', 3000, cameraAgain);
+      });
+    });
+  }
+  const callDuration = () => state.call.startedAt ? Math.floor((Date.now() - state.call.startedAt) / 1000) : 0;
+  function startCall(caller = '妈妈', outgoing = false) {
+    if (!state.device.powered || updating() || state.overlay?.type === 'sos' || state.call.state !== 'idle') return;
+    if (!['妈妈', '爸爸', '奶奶'].includes(caller)) return toast(`${caller}不在通讯录里，不能拨打哦`);
+    if (!state.device.network) return toast('没有网络，等会儿再打吧');
+    suspend();
+    state.call = { state: outgoing ? 'outgoing' : 'incoming', caller, startedAt: 0 };
+    state.overlay = { type: 'incoming-call', payload: { caller, outgoing } };
+    postReview({ type: 'device-call-state', state: 'incoming', duration: 0 });
+    render();
+    later('call', outgoing ? 3000 : 30000, () => outgoing ? answerCall() : endCall(true));
+  }
+  function answerCall() {
+    if (!['incoming', 'outgoing'].includes(state.call.state)) return;
+    stop('call');
+    state.call.state = 'active'; state.call.startedAt = Date.now();
+    state.overlay = { type: 'call-active', payload: { caller: state.call.caller } };
+    postReview({ type: 'device-call-state', state: 'active', duration: 0 });
+    render();
+  }
+  function endCall(missed = false) {
+    if (state.call.state === 'idle') return;
+    stop('call');
+    postReview({ type: 'device-call-state', state: 'ended', duration: callDuration() });
+    state.call.state = 'idle';
+    resume();
+    if (missed) later('missed', 1000, () => toast('未接来电', '', 3000));
+  }
+  function cancelSOS() {
+    if (state.overlay?.type !== 'sos' || state.sos.phase !== 'countdown') return;
+    stop('sos'); postReview({ type: 'device-sos', phase: 'canceled' }); finishSOS();
+  }
+  function finishSOS() {
+    if (state.overlay?.type !== 'sos') return;
+    state.device.locked = Boolean(sosOrigin?.locked);
+    const settingsPanel = sosOrigin?.settingsPanel;
+    sosOrigin = null;
+    resume();
+    if (settingsPanel) { state.overlay = settingsPanel; render(); }
+    syncModeControls();
+  }
+  function reportSOSResult(call, location) {
+    Object.assign(state.sos, { phase: 'result', call, location });
+    state.overlay.payload.phase = 'result';
+    postReview({ type: 'device-sos', phase: 'result', call, location });
+    render();
+  }
+  function startSOS() {
+    if (!state.device.powered || updating() || (state.overlay?.type === 'sos' && state.sos.phase !== 'result')) return;
+    if (state.call.state !== 'idle') endCall();
+    sosOrigin ??= { locked: state.device.locked, settingsPanel: state.overlay?.type === 'quick-settings' ? state.overlay : null };
+    suspend();
+    state.sos = { phase: 'countdown', countdown: 5 };
+    state.overlay = { type: 'sos', payload: { phase: 'countdown' } };
+    postReview({ type: 'device-sos', phase: 'countdown' });
+    render();
+    const count = () => {
+      state.sos.countdown -= 1;
+      if (state.sos.countdown > 0) { render(); return later('sos', 1000, count); }
+      if (!state.device.network) return reportSOSResult('unavailable', 'failed');
+      state.sos.phase = 'calling'; state.overlay.payload.phase = 'calling'; render();
+      postReview({ type: 'device-sos', phase: 'calling' });
+      later('sos', 2000, () => {
+        if (!state.device.network) return reportSOSResult('unavailable', 'failed');
+        const scenario = document.querySelector('#demo-sos-result').value;
+        reportSOSResult(scenario === 'connected' ? 'connected' : 'unanswered', scenario === 'location-failed' ? 'failed' : 'sent');
+      });
+    };
+    later('sos', 1000, count);
+  }
+  function powerShort() {
+    if (updating() || !state.device.powered) return;
+    if (state.device.locked) { state.device.locked = false; refresh(); }
+    else goBack();
+  }
+  const powerPress = createHardwarePress({ delay: 900, onShortPress: powerShort,
+    onLongPressStart: () => {
+      if (!updating() && state.overlay?.type !== 'sos') later('power-long', 2100, () => state.device.powered ? shutdown() : boot());
+    },
+    onLongPressEnd: () => stop('power-long'), onLongPressCancel: () => stop('power-long') });
+  function otaPrompt() {
+    if (!state.device.powered || state.overlay || state.mode === 'bind') return;
+    suspend(); state.ota.available = true;
+    state.overlay = { type: 'ota', payload: { phase: 'prompt', progress: 0 } }; render();
+  }
+  function otaStart() {
+    if (state.overlay?.type !== 'ota' || state.overlay.payload.phase !== 'prompt') return;
+    state.overlay.payload.phase = 'downloading'; state.ota.progress = 0; render();
+    const advance = () => {
+      state.ota.progress = Math.min(100, state.ota.progress + 2.5);
+      state.overlay.payload.progress = state.ota.progress;
+      if (state.ota.progress === 100) {
+        state.overlay.payload.phase = 'done'; state.ota.version = 'v1.0.4'; state.ota.available = false;
+        render(); later('ota', 1000, boot);
+      } else { render(); later('ota', 100, advance); }
+    };
+    later('ota', 100, advance);
+  }
+  function receiveVoice() {
+    state.voiceMessage = { playing: false }; render();
+  }
+  function playVoice() {
+    if (blocked()) return;
+    state.voiceMessage.playing = true; render();
+    later('voice-message', 3000, () => { state.voiceMessage = null; render(); });
+  }
+  function beforeAI() {
+    activity();
+    if (state.device.locked && !state.overlay) { state.device.locked = false; render(); return true; }
+    if (!state.device.powered || state.mode === 'bind' || updating()) return true;
+    const notice = restrictionNotice();
+    if (!state.overlay && notice) { toast(notice); return true; }
+    return false;
+  }
+  function aiShort() {
+    if (state.overlay?.type === 'sos') return true;
+    if (state.call.state === 'incoming') { answerCall(); return true; }
+    if (['active', 'outgoing'].includes(state.call.state)) { endCall(); return true; }
+    if (blocked()) return true;
+    if (state.mode === 'camera') { shoot(); return true; }
+    return false;
+  }
+  function back() {
+    if (state.overlay?.type === 'quick-settings') { closeSettings(); return true; }
+    if (state.overlay?.type === 'sos') {
+      if (state.sos.phase === 'result') finishSOS();
+      else cancelSOS();
+      return true;
+    }
+    if (state.call.state !== 'idle') { endCall(); return true; }
+    if (state.overlay?.type === 'camera-result') { cameraAgain(); return true; }
+    if (state.overlay?.type === 'ota' && !updating()) { resume(); return true; }
+    if (blocked()) return true;
+    if (state.mode === 'camera') { exitCamera(); return true; }
+    return false;
+  }
+  function closeSettings() {
+    if (state.overlay?.type !== 'quick-settings') return;
+    state.overlay = null;
+    onSettingsClose?.();
+    render();
+  }
+  function adjustSetting(name) {
+    if (state.overlay?.type !== 'quick-settings') return;
+    const previous = state.device[name];
+    let next = stepQuickLevel(name, previous, quickDirection[name]);
+    if (next === undefined) {
+      quickDirection[name] *= -1;
+      next = stepQuickLevel(name, previous, quickDirection[name]);
+    }
+    const label = name === 'volume' ? '声音' : '亮度';
+    state.device[name] = next;
+    announce(`${label} ${quickLevelLabel(name, next)}`);
+    render();
+  }
+  function handleAction(action) {
+    if (!action) return false;
+    if (['push-to-talk', 'power'].includes(action)) return true;
+    if (updating()) return true;
+    const actions = {
+      'quick-volume': () => adjustSetting('volume'),
+      'quick-brightness': () => adjustSetting('brightness'),
+      'quick-settings-open': () => { if (state.device.powered && !state.overlay && state.mode !== 'bind') { if (state.mode === 'camera') { stop('camera-shoot'); stop('camera-recognize'); state.camera.phase = 'idle'; } state.overlay = { type: 'quick-settings', payload: {} }; render(); } },
+      'quick-settings-close': closeSettings,
+      'boot-skip': finishBoot, 'demo-power': () => state.device.powered ? shutdown() : boot(), 'demo-lock': toggleLock,
+      'demo-incoming-call': () => startCall(), 'demo-ota': otaPrompt, 'demo-voice-message': receiveVoice, 'demo-sos': startSOS,
+      'demo-schedule': () => { if (!blocked()) startAlbum({ albumId: settings.worldCollections.flatMap((c) => c.albums).find((a) => a.access !== 'vip')?.id }); },
+      'bind-sim': () => { state.bind.step = 'qr'; render(); },
+      'bind-complete': completeBinding,
+      'camera-shutter': shoot, 'camera-again': cameraAgain, 'camera-home': () => exitCamera('home'),
+      'call-answer': answerCall, 'call-end': () => endCall(), 'sos-cancel': cancelSOS, 'sos-retry': startSOS, 'sos-done': finishSOS,
+      'ota-start': otaStart, 'overlay-close': () => state.overlay?.type === 'camera-result' ? cameraAgain() : resume(),
+      'voice-message-play': playVoice,
+    };
+    if (!actions[action]) return false;
+    activity(); actions[action](); return true;
+  }
+  function handleMessage(message) {
+    const commandNames = {
+      'device-set-disabled': 'focus', 'device-set-camera-enabled': 'camera',
+      'device-set-volume': 'volume', 'device-set-brightness': 'brightness',
+      'device-set-daily-limit': 'dailyLimit',
+    };
+    const name = commandNames[message?.type];
+    const commandId = typeof message?.commandId === 'string' ? message.commandId : '';
+    if (name && commandId && (!state.device.powered || !state.device.network || updating())) {
+      const offline = !state.device.powered || !state.device.network;
+      postReview({ type: 'device-command-result', commandId, name, status: 'rejected', reasonCode: offline ? 'offline' : 'updating',
+        reason: offline ? '设备离线' : '正在升级，请稍后重试' });
+      return true;
+    }
+    if (name === 'dailyLimit' && (!state.device.activated || !isDailyLimit(message.value))) {
+      if (commandId) postReview({ type: 'device-command-result', commandId, name, status: 'rejected',
+        reason: state.device.activated ? '无效的使用时长' : '请先绑定设备' });
+      return true;
+    }
+    const handlers = {
+      'device-set-volume': () => { state.device.volume = Math.max(0, Math.min(100, Number(message.value) || 0)); render(); },
+      'device-set-brightness': () => { state.device.brightness = Math.max(0, Math.min(100, Number(message.value) || 0)); render(); },
+      'device-set-daily-limit': () => { updateUsage(message.value); render(); },
+      'device-incoming-call': () => startCall(message.caller), 'device-call-end': () => endCall(), 'device-call-answer': answerCall,
+      'device-set-disabled': () => setDisabled(Boolean(message.value)), 'device-voice-message': receiveVoice, 'device-ota-available': otaPrompt,
+      'device-set-camera-enabled': () => { state.camera.enabled = Boolean(message.value); document.querySelector('#demo-camera-enabled').checked = state.camera.enabled; if (!state.camera.enabled && state.mode === 'camera') exitCamera(); render(); },
+      'device-binding-scan': () => scanBinding(message),
+      'device-bind-complete': () => completeBinding(message),
+      'device-start-binding': () => restartWithActivation(false, 'qr'),
+      'device-set-network': () => { if (typeof message.online === 'boolean') setNetwork(message.online); },
+    };
+    if (!handlers[message?.type]) return false;
+    handlers[message.type]();
+    if (name && commandId) {
+      const value = name === 'focus' ? state.device.disabled : name === 'camera' ? state.camera.enabled : name === 'dailyLimit' ? state.device.usage.dailyLimit : state.device[name];
+      postReview({ type: 'device-command-result', commandId, name, value, status: 'applied', appliedAt: Date.now() });
+    }
+    return true;
+  }
+  document.addEventListener('change', (event) => {
+    if (updating()) { render(); return; }
+    const { id, value, checked } = event.target;
+    const changes = {
+      'demo-signal': () => { state.device.signal = Number(value); },
+      'demo-battery': () => setBattery(Number(value)),
+      'demo-charging': () => { state.device.charging = checked; setBattery(state.device.battery); },
+      'demo-activated': () => {
+        if (state.bind.linked && value === 'true' && !state.device.activated) return refresh();
+        restartWithActivation(value === 'true', state.bind.linked ? 'qr' : 'sim');
+      },
+      'demo-network': () => setNetwork(value === 'true'), 'demo-disabled': () => setDisabled(checked),
+      'demo-camera-item': () => { state.camera.item = value; }, 'demo-age': () => { state.ageGroup = normalizeAgeGroup(value); },
+      'demo-auto-lock': () => { state.device.autoLock = checked; activity(); },
+      'demo-camera-enabled': () => { state.camera.enabled = checked; if (!checked && state.mode === 'camera') exitCamera(); },
+    };
+    if (changes[id]) { changes[id](); render(); }
+  });
+  function beginPhysicalPress(id, key) {
+    pressedKeys.set(id, key);
+    if (sosChord) return true;
+    if (!state.device.powered || updating() || ![...pressedKeys.values()].includes('power') || ![...pressedKeys.values()].includes('ai')) return false;
+    sosChord = true;
+    powerPress.cancel();
+    clearHold();
+    later('sos-chord', 2000, startSOS);
+    return true;
+  }
+  function endPhysicalPress(id) {
+    const consumed = sosChord && pressedKeys.has(id);
+    pressedKeys.delete(id);
+    if (consumed) stop('sos-chord');
+    if (!pressedKeys.size) sosChord = false;
+    return consumed;
+  }
+  // A two-key hold must suppress both single-key actions, including the first key released.
+  document.addEventListener('pointerdown', (event) => {
+    const key = event.target.closest?.('#device-shell .hardware-key');
+    if (!key || event.button !== 0) return;
+    if (!beginPhysicalPress(event.pointerId, key.dataset.action === 'power' ? 'power' : 'ai')) return;
+    event.preventDefault();
+    key.setPointerCapture(event.pointerId);
+    event.stopImmediatePropagation();
+  }, true);
+  for (const name of ['pointerup', 'pointercancel']) document.addEventListener(name, (event) => {
+    if (endPhysicalPress(event.pointerId)) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener('pointerdown', (event) => {
+    activity();
+    const key = event.target.closest?.('[data-action="power"]');
+    if (key && event.button === 0 && event.isPrimary) { event.preventDefault(); key.setPointerCapture(event.pointerId); powerPress.start(); }
+    if (event.target.closest?.('.camera-result-screen')) stop('camera-result');
+    const screen = event.target.closest?.('.round-screen');
+    if (!screen || !event.isPrimary || event.button !== 0 || !state.device.powered || state.mode === 'bind' || event.target.closest?.('input')) return;
+    const panel = state.overlay?.type === 'quick-settings';
+    if (state.overlay && !panel) return;
+    if (!panel && event.clientY > screen.getBoundingClientRect().top + screen.clientHeight * .22) return;
+    const target = event.target.closest?.('button') || screen;
+    quickSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, screen, target, panel };
+    target.setPointerCapture(event.pointerId);
+    event.stopImmediatePropagation();
+  });
+  document.addEventListener('pointerup', (event) => {
+    if (quickSwipe?.id !== event.pointerId) return;
+    const swipe = quickSwipe;
+    quickSwipe = null;
+    if (swipe.target.hasPointerCapture(event.pointerId)) swipe.target.releasePointerCapture(event.pointerId);
+    const dy = event.clientY - swipe.y;
+    if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(event.clientX - swipe.x) * 1.5) handleAction(swipe.panel && dy < 0 ? 'quick-settings-close' : !swipe.panel && dy > 0 ? 'quick-settings-open' : null);
+    event.stopImmediatePropagation();
+  });
+  for (const name of ['pointercancel', 'lostpointercapture']) document.addEventListener(name, (event) => { if (quickSwipe?.id === event.pointerId) quickSwipe = null; });
+  document.addEventListener('focusin', (event) => { if (event.target.closest?.('.camera-result-screen')) stop('camera-result'); });
+  document.addEventListener('pointerup', (event) => { if (event.target.closest?.('[data-action="power"]')) powerPress.release(); });
+  for (const name of ['pointercancel', 'lostpointercapture']) document.addEventListener(name, (event) => { if (event.target.closest?.('[data-action="power"]')) powerPress.cancel(); });
+  window.addEventListener('blur', () => { pressedKeys.clear(); sosChord = false; stop('sos-chord'); powerPress.cancel(); });
+  const keyboardKey = (event) => event.code === 'KeyP' || (event.target.matches('[data-action="power"]') && ['Space', 'Enter'].includes(event.code)) ? 'power'
+    : (['Space', 'Enter'].includes(event.code) && (event.target.matches('#device-shell [data-action="push-to-talk"]') || pressedKeys.get('KeyP') === 'power')) ? 'ai' : null;
+  const handleKeyDown = (event) => {
+    activity();
+    if (event.target.matches('input,textarea,select')) return false;
+    const key = keyboardKey(event);
+    if (!key) return false;
+    const consumed = event.repeat ? sosChord : beginPhysicalPress(event.code, key);
+    if (consumed || key === 'power') { event.preventDefault(); if (!consumed && !event.repeat) powerPress.start(); return true; }
+    return false;
+  };
+  const handleKeyUp = (event) => {
+    const key = pressedKeys.get(event.code);
+    if (endPhysicalPress(event.code)) { event.preventDefault(); return true; }
+    if (key !== 'power') return false;
+    event.preventDefault(); powerPress.release(); return true;
+  };
+  function tick() {
+    const activeChat = state.mode === 'chat' && ['recording', 'thinking', 'speaking', 'announcing'].includes(state.chat);
+    const activePlayback = Object.values(state.players).some((player) => player.playing);
+    updateUsage(state.device.usage.dailyLimit,
+      state.device.powered && state.device.activated && !restrictionNotice() && (activeChat || activePlayback));
+    if (state.device.autoLock && state.device.powered && !state.device.locked && !state.overlay && state.mode !== 'bind' && Date.now() - state.device.lastActivity >= 30000) toggleLock();
+    if (state.chatSession.id && Date.now() - state.chatSession.lastTurnAt >= 600000) resetChatSession();
+    document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
+  }
+  return { boot, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
+    openCamera, startCall, setNetwork, tick };
+}

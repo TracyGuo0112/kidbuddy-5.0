@@ -1,0 +1,26 @@
+.call-screen { padding-top: 15cqw; justify-content: flex-start; }
+.call-avatar { position: relative; width: 30cqw; height: 24cqw; margin: 2cqw 0 0; border-radius: 50%; background: radial-gradient(circle, #ffdf2229, #ffdf2200 70%); }
+.call-avatar svg { position: relative; width: 100%; height: 100%; }
+.call-ringing .call-avatar::before, .call-ringing .call-avatar::after { position: absolute; content: ''; inset: 2cqw; border: .5cqw solid var(--accent-color); border-radius: 50%; animation: call-ring 1.6s ease-out infinite; }
+.call-ringing .call-avatar::after { animation-delay: -.8s; }
+.call-screen h3 { font-size: 7cqw; }
+.call-screen .call-status { margin: 1.5cqw 0 0; color: #ece9d3; font-size: 5cqw; }
+.call-duration { font-size: 7cqw; font-variant-numeric: tabular-nums; letter-spacing: .3cqw; }
+.call-screen .call-caption { font-size: 3cqw; margin: 2cqw 0; color: #98998c; }
+.call-screen .system-wave { height: 7cqw; margin-top: 1cqw; }
+.call-actions { margin-top: 3cqw; width: 67cqw; gap: 7cqw; }
+.call-actions .system-button { min-width: 27cqw; min-height: 12cqw; font-size: 4.6cqw; }
+.call-answer { background: #77b687; color: #102817; }
+.call-end { background: #ed665f; color: #fff; }
+.call-screen .call-key-hint { margin-top: 2.5cqw; font-size: 3cqw; }
+.sos-screen { justify-content: flex-start; padding: 17cqw 12cqw 10cqw; background: radial-gradient(circle at 50% 40%, #702c27, #240d0c 80%); }
+.sos-tag { padding: 1.3cqw 4cqw; border: .4cqw solid #ed665f; border-radius: 4cqw; color: #ffa29c; font-size: 3.8cqw; }
+.sos-countdown { height: 28cqw; font-size: 27cqw; line-height: 1.1; color: #ffaca3; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sos-screen h3 { margin-top: 1cqw; font-size: 6cqw; }
+.sos-screen p { margin: 1.5cqw 0 0; color: #f9c7c0; font-size: 4cqw; }
+.sos-cancel { min-width: 47cqw; min-height: 13cqw; margin-top: 4cqw; color: #4c1d19; background: #fff0e9; font-size: 5cqw; }
+.sos-screen small { margin-top: 2cqw; color: #c9948f; font-size: 3cqw; }
+.sos-screen .system-symbol { margin-top: 7cqw; margin-bottom: 4cqw; color: #ffaca3; border-color: #c5554f; background: #ed665f22; }
+.sos-screen .system-wave { margin-top: 5cqw; color: #ffaca3; }
+@keyframes call-ring { from { opacity: .65; transform: scale(.8); } to { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .call-ringing .call-avatar::before, .call-ringing .call-avatar::after { animation: none; } }

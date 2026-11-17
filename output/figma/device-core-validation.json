@@ -1,0 +1,310 @@
+{
+  "frameCount": 21,
+  "counts": {
+    "FRAME": 148,
+    "INSTANCE": 141,
+    "VECTOR": 233,
+    "ELLIPSE": 30,
+    "RECTANGLE": 178,
+    "TEXT": 123,
+    "GROUP": 4
+  },
+  "fonts": [
+    "Noto Sans SC Bold",
+    "Noto Sans SC Regular"
+  ],
+  "missingFonts": [],
+  "screens": [
+    {
+      "id": "6:4334",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4370",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4402",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4427",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4452",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4475",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4506",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4537",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4600",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4630",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4665",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4705",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4740",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4780",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4820",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4850",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4870",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4911",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4952",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:4993",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    },
+    {
+      "id": "6:5034",
+      "width": 480,
+      "height": 480,
+      "screen": 150
+    }
+  ],
+  "images": [
+    {
+      "id": "6:4345",
+      "image": true
+    },
+    {
+      "id": "I6:4415;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4420;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4440;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4445;6:4325",
+      "image": true
+    },
+    {
+      "id": "6:4488",
+      "image": true
+    },
+    {
+      "id": "6:4519",
+      "image": true
+    },
+    {
+      "id": "I6:4613;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4618;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4623;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4643;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4648;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4653;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4658;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4678;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4683;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4688;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4693;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4698;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4718;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4723;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4728;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4733;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4753;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4758;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4763;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4768;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4773;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4793;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4798;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4803;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4808;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4813;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4833;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4838;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4843;6:4325",
+      "image": true
+    },
+    {
+      "id": "I6:4863;6:4325",
+      "image": true
+    }
+  ],
+  "hotspotsWithReactions": 127,
+  "visualReviewed": [
+    "home",
+    "world",
+    "player",
+    "catalog",
+    "albums_science",
+    "mine"
+  ],
+  "notes": [
+    "Every screen is a native 480×480 top-level frame with a 300 px circular clipping frame.",
+    "All 37 wallpaper/cover nodes have valid image fills; full UI screenshots are not used.",
+    "Original category SVGs remain editable vectors; source album covers are raster content.",
+    "Hierarchical side-key navigation and source-aware player return have been verified structurally."
+  ]
+}

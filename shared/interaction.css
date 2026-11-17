@@ -1,0 +1,60 @@
+:root { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #252b28; background: #f8f6ef; font-synthesis: none; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at 80% 40%, #fff2bb80, transparent 50%), #f8f6ef; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #9a7ac6; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.review-page { max-width: 1280px; margin: auto; padding: 22px 36px 16px; }
+.review-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.review-eyebrow { font-size: 10px; letter-spacing: 2px; color: #a58c49; margin: 0 0 8px; font-weight: 650; }
+h1 { font-size: 29px; letter-spacing: -.6px; margin: 0; }
+.review-description { font-size: 13px; color: #8a8e86; margin: 9px 0 0; }
+.scenario-panel { text-align: right; }
+.scenario-switch { display: flex; gap: 4px; padding: 5px; border: 1px solid #e7e2d6; border-radius: 15px; background: #eeebe3; }
+.scenario-switch button { border: 0; padding: 12px 23px; border-radius: 10px; background: transparent; color: #8b8d82; font-size: 14px; font-weight: 650; }
+.scenario-switch button[aria-pressed='true'] { background: #ffdf22; color: #625117; box-shadow: 0 3px 8px #26372b17; }
+.scenario-switch button[data-scenario='expired'][aria-pressed='true'] { background: #f5d65c; color: #625117; }
+#scenario-expiry { font-size: 11px; color: #929383; margin: 8px 4px 0; }
+.review-tools { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 18px; padding-bottom: 10px; border-bottom: 1px solid #e8e3d8; }
+.connection { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: #8b9487; }
+.connection i { width: 6px; height: 6px; border-radius: 50%; background: #74a475; box-shadow: 0 0 0 3px #74a47516; }
+.connection[data-state='offline'] i, .connection[data-state='unbound'] i, .connection[data-state='waiting'] i { background: #ac9460; box-shadow: 0 0 0 3px #ac946024; }
+.review-tools > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.review-tools button { border: 1px solid #e5dfd1; border-radius: 8px; padding: 8px 11px; background: #fffdf8; font-size: 11px; color: #777c6f; }
+.review-tools button:disabled { opacity: .45; cursor: default; }
+.review-tools b { border-radius: 20px; margin-left: 4px; background: #e77964; color: white; padding: 1px 4px; font-size: 9px; }
+.interaction-notice { display: flex; align-items: center; gap: 12px; padding: 9px 16px; margin: 10px 0 12px; background: #f0eee5; border-radius: 11px; min-height: 36px; }
+.interaction-notice > span { color: #6f794e; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.interaction-notice p { margin: 0; font-size: 12px; color: #8b8d7d; line-height: 1.6; }
+.linked-panels { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 36px; align-items: start; }
+.phone-panel, .device-panel { min-width: 0; }
+.panel-heading { display: flex; align-items: center; justify-content: center; gap: 10px; height: 30px; margin-bottom: 8px; }
+.panel-heading h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.panel-heading > span { font-size: 10px; color: #9d9b8c; border: 1px solid #e5dfd3; border-radius: 20px; padding: 3px 8px; }
+iframe { display: block; width: 100%; border: 0; background: transparent; }
+.phone-viewport {
+  --phone-width: 390;
+  --phone-height: 844;
+  position: relative;
+  width: min(100%, calc(var(--phone-width) * 1px));
+  aspect-ratio: var(--phone-width) / var(--phone-height);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: calc(32px * var(--phone-scale, 1));
+  background: #fffefa;
+  box-shadow: 0 12px 36px #423c2518;
+}
+#phone-preview {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--phone-width) * 1px);
+  height: calc(var(--phone-height) * 1px);
+  transform: scale(var(--phone-scale, 1));
+  transform-origin: top left;
+}
+#device-preview { height: 830px; }
+.review-footer { text-align: center; font-size: 10px; color: #a4a395; line-height: 1.6; margin-top: 8px; }
+@media (min-width: 1450px) { .review-page { max-width: 1360px; } .linked-panels { gap: 64px; } }
+@media (max-width: 1000px) { .review-page { padding: 24px 16px; } .linked-panels { grid-template-columns: minmax(220px, .8fr) minmax(300px, 1.2fr); gap: 12px; } .review-tools { flex-wrap: wrap; } #device-preview { height: calc((100vw - 44px) * .6 + 250px); } }
+@media (max-width: 740px) { .review-header { align-items: flex-start; flex-direction: column; } h1 { font-size: 25px; } .scenario-panel { text-align: left; } .interaction-notice { align-items: flex-start; } .review-tools > div { flex-wrap: wrap; } }
+@media (max-width: 580px) { .linked-panels { grid-template-columns: 1fr; } .phone-panel { max-width: 400px; width: 100%; margin: auto; } #device-preview { height: 700px; } }

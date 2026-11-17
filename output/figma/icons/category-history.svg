@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" width="240" height="240">
+    <defs>
+      <linearGradient id="catalog-figma-history-gold" x1=".2" y1="0" x2=".75" y2="1"><stop stop-color="#FFF09D"/><stop offset=".45" stop-color="#FFD25D"/><stop offset="1" stop-color="#DA9628"/></linearGradient>
+      <linearGradient id="catalog-figma-history-bamboo" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#FFE397"/><stop offset=".48" stop-color="#F8CE74"/><stop offset="1" stop-color="#DFA844"/></linearGradient>
+      <linearGradient id="catalog-figma-history-paper" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#FFFFF4"/><stop offset="1" stop-color="#F4DCAD"/></linearGradient>
+      <linearGradient id="catalog-figma-history-page" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#EDD8BB"/><stop offset=".45" stop-color="#FFFFF6"/><stop offset="1" stop-color="#E5F0FF"/></linearGradient>
+      <linearGradient id="catalog-figma-history-green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B6E99C"/><stop offset="1" stop-color="#439564"/></linearGradient>
+      <linearGradient id="catalog-figma-history-coral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFC3C6"/><stop offset="1" stop-color="#ED7497"/></linearGradient>
+      <radialGradient id="catalog-figma-history-planet" cx=".3" cy=".22" r=".86"><stop stop-color="#A2E8FF"/><stop offset=".5" stop-color="#59B6F1"/><stop offset="1" stop-color="#4E66C9"/></radialGradient>
+      <linearGradient id="catalog-figma-history-aqua" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#BBF4D9"/><stop offset="1" stop-color="#53C9B4"/></linearGradient>
+      <linearGradient id="catalog-figma-history-orbit" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#B6A7F0"/><stop offset=".45" stop-color="#E6D7FD"/><stop offset="1" stop-color="#FFDE93"/></linearGradient>
+      <linearGradient id="catalog-figma-history-purple" x1=".2" y1="0" x2=".85" y2="1"><stop stop-color="#DDC2FF"/><stop offset=".4" stop-color="#B18AED"/><stop offset="1" stop-color="#7957CC"/></linearGradient>
+    </defs>
+
+      <path d="M25 135L83 119L157 119L215 135V203H25Z" fill="url(#catalog-figma-history-bamboo)"/>
+      <path d="M25 121H40V136H55V120H70V136H85V153H25ZM155 136H170V120H185V136H200V121H215V153H155Z" fill="url(#catalog-figma-history-gold)"/>
+      <path d="M75 75H91V91H108V75H132V91H149V75H165V119H75Z" fill="url(#catalog-figma-history-gold)"/>
+      <path d="M83 117H157V203H83Z" fill="url(#catalog-figma-history-gold)"/>
+      <path d="M102 203V168Q102 145 120 145Q138 145 138 168V203Z" fill="#A67337"/>
+      <path d="M113 197V168Q113 156 121 154Q109 150 107 167V197Z" fill="#7B573B" opacity=".5"/>
+      <path d="M84 119H157M91 134H148M31 166H76M164 166H208M31 185H76M164 185H208M53 154V165M187 154V165M43 168V183M197 168V183" stroke="#BE8D46" stroke-width="3" opacity=".55"/>
+      <path d="M74 208H166" stroke="#FFDC8C" stroke-width="7" stroke-linecap="round"/>
+      <path d="M120 74V33" stroke="#B88942" stroke-width="5" stroke-linecap="round"/>
+      <path d="M123 34Q144 25 160 37L153 48Q139 43 123 52Z" fill="url(#catalog-figma-history-coral)"/>
+
+  </svg>

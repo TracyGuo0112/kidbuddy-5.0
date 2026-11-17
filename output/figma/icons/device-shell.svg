@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 640 640" xmlns="http://www.w3.org/2000/svg" width="640" height="640">
+    <defs>
+      <radialGradient id="shell-gold" cx=".36" cy=".27" r=".76">
+        <stop stop-color="#ffea7c"/>
+        <stop offset=".3" stop-color="#ffdc25"/>
+        <stop offset=".76" stop-color="#ffdc25"/>
+        <stop offset=".94" stop-color="#f9d422"/>
+        <stop offset="1" stop-color="#e7c21e"/>
+      </radialGradient>
+      <radialGradient id="shell-soft-rim" cx=".5" cy=".5" r=".5">
+        <stop offset=".83" stop-color="#fffad1" stop-opacity="0"/>
+        <stop offset=".95" stop-color="#fffad1" stop-opacity=".04"/>
+        <stop offset=".985" stop-color="#fffad1" stop-opacity=".34"/>
+        <stop offset="1" stop-color="#d6a51a" stop-opacity=".12"/>
+      </radialGradient>
+      <linearGradient id="shell-edge" x1="0" y1="0" x2=".8" y2="1">
+        <stop stop-color="#fff5ae"/><stop offset=".42" stop-color="#e8b61c"/><stop offset="1" stop-color="#be870b"/>
+      </linearGradient>
+      <filter id="shell-soften"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <circle cx="320" cy="320" r="285" fill="url(#shell-gold)" stroke="url(#shell-edge)" stroke-width="2"/>
+    <circle cx="320" cy="320" r="283" fill="url(#shell-soft-rim)"/>
+    <path d="M68 278 A259 259 0 0 1 380 67" fill="none" stroke="#fffbd6" stroke-width="11" stroke-linecap="round" opacity=".37" filter="url(#shell-soften)"/>
+    <path d="M115 482 A257 257 0 0 0 532 462" fill="none" stroke="#d9980a" stroke-width="7" stroke-linecap="round" opacity=".16" filter="url(#shell-soften)"/>
+  </svg>

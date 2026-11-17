@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>亲子 · Kid Buddy</title>
+  <link rel="stylesheet" href="./shared/kidbuddy.css?v=v7">
+  <link rel="stylesheet" href="./phone/play.css?v=clean-copy">
+</head>
+<body>
+<svg class="play-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="play-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="play-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="play-sound" viewBox="0 0 24 24"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></symbol>
+  <symbol id="play-spark" viewBox="0 0 24 24"><path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7Z"/></symbol>
+  <symbol id="play-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+</defs></svg>
+<main class="play-page" aria-label="Kid Buddy 亲子互动">
+  <div class="play-status" aria-hidden="true"><span>9:41</span><span>●●●　5G ▰</span></div>
+  <header class="play-head"><h1>亲子</h1><span class="play-head-mark" aria-hidden="true"><svg><use href="#play-spark"/></svg></span></header>
+  <section class="play-games" aria-labelledby="games-title">
+    <div class="play-hero"><h2 id="games-title">亲子游戏</h2><img src="./assets/bobo-modes/play.webp" alt="" class="play-mascot"></div>
+    <article class="play-game-main">
+      <div class="play-game-title"><div><h3>你演，我来猜</h3><small>2 人 · 5 张词卡</small></div><div class="play-word-stack" aria-hidden="true"><span></span><b>喵</b></div></div>
+      <button class="play-start" type="button" data-game="guess">一起玩一局<svg aria-hidden="true"><use href="#play-arrow"/></svg></button>
+    </article>
+    <button class="play-game-secondary" type="button" data-game="sound"><span class="play-game-symbol"><svg aria-hidden="true"><use href="#play-sound"/></svg></span><b>谁的声音？</b><svg aria-hidden="true"><use href="#play-arrow"/></svg></button>
+  </section>
+  <section class="play-events" aria-labelledby="events-title"><h2 id="events-title">亲子活动</h2><div class="play-event-preview"><span class="play-event-icon"><svg aria-hidden="true"><use href="#play-spark"/></svg></span><span>筹备中</span></div></section>
+</main>
+<dialog class="play-dialog" id="game-dialog" aria-labelledby="game-title">
+  <div class="play-dialog-top"><button class="play-close" type="button" data-game-action="close" aria-label="关闭游戏"><svg aria-hidden="true"><use href="#play-close"/></svg></button></div>
+  <div id="game-content" aria-live="polite"></div>
+</dialog>
+<script type="module" src="./phone/play.js?v=clean-copy"></script>
+</body>
+</html>

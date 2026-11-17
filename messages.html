@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>消息 · Kid Buddy</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: #292d29; --nav-height: clamp(75px, 20.56vw, 88px); --yellow: #ffe128; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    button { border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 3px solid #9b7d00; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .messages-page { display: flex; height: 100%; flex-direction: column; padding-bottom: var(--nav-height); container-type: inline-size; background: radial-gradient(ellipse at 15% 9%, #f3ffe3 0, transparent 45%), radial-gradient(ellipse at 98% 3%, #ffffda 0, transparent 43%), radial-gradient(ellipse at 86% 43%, #fcf5ec 0, transparent 49%), #f3f8ff; }
+    .status-bar { display: flex; height: 9cqw; flex: none; justify-content: space-between; align-items: center; padding: 0 5.6cqw; color: #51574c; font-size: 3.4cqw; font-weight: 600; }
+    .status-icons { display: flex; gap: 1.5cqw; align-items: center; }
+    .status-icons svg { width: 4.6cqw; height: 4.6cqw; }
+    .battery { position: relative; width: 5.8cqw; height: 2.8cqw; border: .3cqw solid currentColor; border-radius: .7cqw; font-size: 2.2cqw; line-height: 2.2cqw; text-align: center; }
+    .battery::after { position: absolute; top: .55cqw; right: -.9cqw; width: .45cqw; height: 1cqw; border-radius: .2cqw; background: currentColor; content: ""; }
+    .conversation-header { display: grid; height: 11cqw; flex: none; grid-template-columns: 11cqw minmax(0, 1fr) 11cqw; align-items: center; padding: 0 3cqw; }
+    .conversation-header h1 { margin: 0; color: #10150e; font-size: 4.5cqw; font-weight: 750; text-align: center; }
+    .message-membership { display: flex; flex: none; align-items: center; gap: 2cqw; margin: 2cqw 6cqw 3cqw; padding: 2.5cqw 3cqw; border-radius: 3cqw; background: #ffffffad; }
+    .message-membership strong { color: #9b7130; font-size: 3cqw; white-space: nowrap; }
+    .message-membership[data-status="active"] strong { color: #548040; }
+    .message-membership span { flex: 1; color: #8b907f; font-size: 2.6cqw; }
+    .message-membership button { flex: none; padding: 1.4cqw 2.3cqw; border-radius: 999px; background: #ffed8d; font-size: 2.8cqw; }
+    .icon-button { display: grid; width: 10cqw; height: 10cqw; place-items: center; background: transparent; border-radius: 50%; }
+    .icon-button svg { width: 5.9cqw; height: 5.9cqw; }
+    .conversation { min-height: 0; flex: 1; overflow-y: auto; padding: 2.2cqw 6cqw 5cqw; scrollbar-width: none; overscroll-behavior: contain; }
+    .conversation::-webkit-scrollbar { display: none; }
+    .timestamp { margin: 0 0 4.7cqw; color: #7d8475; font-size: 3.2cqw; text-align: center; }
+    .message-row { display: flex; justify-content: flex-end; align-items: flex-start; gap: 2cqw; margin-bottom: 4cqw; }
+    .avatar { display: block; position: relative; flex: 0 0 10cqw; height: 10cqw; overflow: hidden; border-radius: 50%; background: #b8f1db; }
+    .avatar img { position: static; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+    .voice-message { display: flex; min-width: 20.5cqw; min-height: 12.2cqw; justify-content: center; align-items: center; gap: 2cqw; padding: 2.4cqw 3.3cqw; border-radius: 4.8cqw; background: #fff; font-size: 3.8cqw; }
+    .voice-play { display: grid; width: 6.2cqw; height: 6.2cqw; flex: none; place-items: center; border-radius: 50%; background: #ffe000; }
+    .voice-play svg { width: 3.1cqw; height: 3.1cqw; stroke-width: 0; fill: #292d29; }
+    .pause-symbol { display: none; }
+    .voice-message[aria-pressed="true"] .play-symbol { display: none; }
+    .voice-message[aria-pressed="true"] .pause-symbol { display: block; }
+    .composer { display: flex; flex: none; gap: 2cqw; padding: 3cqw 6cqw 4.2cqw; }
+    .hold-button, .call-button { display: flex; min-height: 12.2cqw; align-items: center; justify-content: center; border-radius: 999px; font-size: 4cqw; font-weight: 650; }
+    .hold-button { flex: 1; background: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .hold-button[aria-pressed="true"] { background: #e2ebdd; }
+    .call-button { width: 24.4cqw; flex: none; gap: 1.6cqw; background: var(--yellow); }
+    .call-button svg { width: 4.5cqw; height: 4.5cqw; fill: currentColor; stroke-width: 0; }
+    .recording-card { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--nav-height) + 22cqw); display: grid; gap: 2cqw; width: 59cqw; padding: 6cqw 4cqw; border-radius: 5cqw; background: #293429ed; color: #fff; text-align: center; transform: translateX(-50%); }
+    .recording-card svg { width: 10cqw; height: 10cqw; margin: auto; color: #ffe128; }
+    .recording-card strong { font-size: 4cqw; }
+    .recording-card span { font-size: 3.1cqw; color: #e0e6dc; }
+    .toast { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--nav-height) + 21cqw); width: max-content; max-width: 85%; padding: 2.6cqw 4cqw; border-radius: 99px; color: #fff; background: #293429ed; font-size: 3.1cqw; text-align: center; transform: translateX(-50%); }
+    .call-dialog { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 24cqw 6cqw calc(var(--nav-height) + 8cqw); border: 0; background: linear-gradient(155deg, #f2ffde, #f3f8ff 74%); color: #292d29; text-align: center; }
+    .call-dialog::backdrop { background: transparent; }
+    .call-dialog .avatar { width: 22cqw; height: 22cqw; margin: 0 auto 4cqw; }
+    .call-dialog h2 { margin: 0 0 3cqw; font-size: 5.5cqw; }
+    .call-dialog p { margin: 2cqw 0; color: #7d8475; font-size: 3.7cqw; }
+    .hangup-button { position: absolute; bottom: calc(var(--nav-height) + 10cqw); left: 50%; min-width: 34cqw; min-height: 13cqw; border-radius: 999px; background: #ed665f; color: #fff; font-size: 4cqw; font-weight: 600; transform: translateX(-50%); }
+    .content-reminder { margin: 0 0 4cqw; padding: 3.6cqw; border: 1px solid #fff; border-radius: 4.4cqw; background: #ffffffeb; }
+    .reminder-summary { display: flex; align-items: center; gap: 3cqw; }
+    .reminder-summary img { width: 12cqw; height: 12cqw; flex: none; border-radius: 2cqw; object-fit: cover; }
+    .reminder-cover { position: relative; display: block; width: 12cqw; height: 12cqw; flex: none; overflow: hidden; border-radius: 2cqw; }
+    .reminder-cover img { position: absolute; max-width: none; height: auto; border-radius: 0; }
+    .reminder-summary h2 { min-width: 0; margin: 0; font-size: 3.5cqw; line-height: 1.5; }
+    .reminder-action { width: 100%; min-height: 9cqw; margin-top: 3cqw; border-radius: 999px; background: var(--yellow); font-size: 3.3cqw; font-weight: 650; }
+    .sos-notice { background:#fff0de; border-color:#e9c392; }.sos-notice h2 { margin:0 0 2cqw; color:#8c4d20; font-size:3.7cqw; }.sos-notice p { margin:0; font-size:3.2cqw; line-height:1.7; color:#805d3e; }
+  </style>
+</head>
+<body>
+  <main class="messages-page" aria-label="语音消息会话">
+    <div class="status-bar" aria-hidden="true">
+      <span>11:59</span>
+      <span class="status-icons"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a4 4 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/></svg><span class="battery">77</span></span>
+    </div>
+    <header class="conversation-header">
+      <button class="icon-button" id="back-home" type="button" aria-label="返回主页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+      <h1><span id="messages-baby-name">朵朵</span>的 Kid Buddy</h1>
+      <button class="icon-button" id="message-settings" type="button" aria-label="消息设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.8 3-2.1 1.2L4 5.5 2 9l2.3 2.1v2L2 15l2 3.5 3.1-.7L9.2 19l.8 3h4l.8-3 2.1-1.2 3.1.7 2-3.5-2.3-1.9v-2L22 9l-2-3.5-3.1.7L14.8 5 14 2Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
+    </header>
+    <div class="message-membership" id="message-membership" data-status="expired" aria-label="会员状态"><strong id="message-member-status">VIP已到期</strong><span id="message-member-expiry">到期：2026-09-30</span><button id="message-member-action" type="button">立即续费</button></div>
+    <section class="conversation" id="conversation" aria-label="语音消息和内容提醒">
+      <p class="timestamp">11:15</p>
+      <div class="message-row">
+        <button class="voice-message" type="button" data-duration="2" aria-label="播放2秒语音" aria-pressed="false">
+          <span class="voice-play" aria-hidden="true"><svg class="play-symbol" viewBox="0 0 24 24"><path d="M7 3.5v17L21 12Z"/></svg><svg class="pause-symbol" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></span><span>2″</span>
+        </button>
+        <span class="avatar"><img src="./assets/children-mascot-transparent.png" alt="啵啵头像" draggable="false"></span>
+      </div>
+    </section>
+    <div class="composer" aria-label="发送语音或发起通话">
+      <button class="hold-button" id="hold-to-talk" type="button" aria-pressed="false">按住说话</button>
+      <button class="call-button" id="start-call" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.5 3 4.1C1 5 3 11.4 7.1 15.7s10.2 6.6 11.3 4.8l2-3.5c.4-.8.2-1.7-.6-2.1l-3.4-1.8c-.7-.4-1.5-.2-1.9.4l-1.2 1.6a16.3 16.3 0 0 1-5.2-5.5l1.7-1.1c.6-.4.9-1.2.5-1.9L8.6 3.4c-.4-.9-1.2-1.2-2-.9Z"/></svg>通话</button>
+    </div>
+    <div class="recording-card" id="recording-card" role="status" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+      <strong id="recording-label">正在说话…</strong><span>松开发送，上滑取消</span>
+    </div>
+    <p class="toast" id="message-toast" role="status" hidden></p>
+    <dialog class="call-dialog" id="call-dialog" aria-labelledby="call-title">
+      <span class="avatar" aria-hidden="true"><img src="./assets/children-mascot-transparent.png" alt="" draggable="false"></span>
+      <h2 id="call-title">Kid Buddy</h2><p>正在呼叫…</p>
+      <button class="hangup-button" id="hang-up" type="button">挂断</button>
+    </dialog>
+  </main>
+  <script type="module" src="./phone/messages.js?v=copy"></script>
+</body>
+</html>
