@@ -4,8 +4,9 @@ import { flowerShell, mascot, icon } from './illustrations.js?v=v7';
 import { createVoiceSession } from './voice-session.js?v=v7';
 import { createMediaSession } from './media-session.js?v=v7';
 import { createHardwarePress } from './hardware-press.js';
-import { backDestination, childPages, childPageDestination } from './navigation.js?v=v7.3';
-import { boboModes, isBoboMode, renderBoboLanding } from './bobo-carousel.js?v=v7.3';
+import { backDestination, childPages, childPageDestination, canNavigateWhileRestricted } from './navigation.js?v=device-utilities';
+import { boboModes, isBoboMode, renderBoboLanding } from './bobo-carousel.js?v=device-utilities';
+import { renderDeviceSettings, renderFamilyContacts } from './utility-view.js?v=device-utilities';
 import { formatHomeClock, formatHomeDate, renderHomeInfo } from './home-clock.js?v=v7';
 import { categoryArtwork } from './catalog-art.js';
 import { renderWorldHome, renderCategoryIcon } from './world-home.js?v=v7';
@@ -17,8 +18,8 @@ import { renderVoiceView } from './voice-view.js?v=v7';
 import { createCommerceStore, contentAccess, membershipStatus } from '../shared/commerce.js';
 import { purchaseLink } from '../shared/purchase-link.js';
 
-import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderLock, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js?v=final-9';
-import { createSystemController } from './system-controller.js?v=final-9';
+import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderLock, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js?v=device-utilities';
+import { createSystemController } from './system-controller.js?v=device-utilities';
 import { hasReachedDailyLimit, readGuardUsage, rememberChat } from '../shared/guard-activity.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -95,7 +96,7 @@ const state = {
   }])), album: { index: 0, elapsed: 0, playing: false, repeatMode: 'list', queueOpen: false } },
 };
 const screenModes = { 'device-screen': () => state.mode, 'world-screen': () => state.libraryView, 'chat-screen': () => state.chat === 'playing' && state.voiceAlbum ? 'story' : 'chat' };
-const modeLabels = { boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
+const modeLabels = { boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
 const screenPositions = new Map();
 let activeHold;
 let suppressCatalogClick = false;
@@ -413,7 +414,10 @@ function renderMine() {
     { label: '我的收藏', symbol: 'star', mode: 'subscriptions' },
   ];
   return `<section class="mine-view" aria-label="我的">
-    <h3 class="queue-title device-title page-title">我的</h3>
+    <header class="utility-header">
+      <button class="utility-back" type="button" data-action="device-back" aria-label="返回设置">${icon('back')}</button>
+      <h3 class="device-title">我的</h3>
+    </header>
     <div class="mine-scroll queue-scroll" role="region" aria-label="我的功能列表"><ul class="mine-items">${entries.map((entry) => `<li><button class="mine-row" type="button" data-mode="${entry.mode}" aria-label="${entry.label}"><span class="mine-icon" aria-hidden="true">${icon(entry.symbol)}</span><span>${entry.label}</span></button></li>`).join('')}</ul></div>
   </section>`;
 }
@@ -549,6 +553,7 @@ function renderScreens() {
   const focusSelector = activeElement?.matches('.progress-input') ? '.progress-input'
     : activeElement?.dataset.childPage ? `[data-child-page="${activeElement.dataset.childPage}"]`
     : activeElement?.dataset.collectionId ? `[data-collection-id="${activeElement.dataset.collectionId}"]`
+    : activeElement?.dataset.contact ? `[data-contact="${CSS.escape(activeElement.dataset.contact)}"]`
     : activeElement?.dataset.action ? `[data-action="${activeElement.dataset.action}"]${activeElement.dataset.trackIndex !== undefined ? `[data-track-index="${activeElement.dataset.trackIndex}"]` : ''}${activeElement.dataset.albumId ? `[data-album-id="${activeElement.dataset.albumId}"]` : ''}`
     : activeElement?.dataset.mode ? `[data-mode="${activeElement.dataset.mode}"]` : null;
   Object.entries(screenModes).forEach(([id, getMode]) => {
@@ -575,6 +580,8 @@ function renderScreens() {
       : mode === 'world' ? renderWorld(id)
       : isBoboMode(mode) ? renderBoboLanding(mode, { clock: formatClock(), escapeHTML })
       : ['home', 'children-entry'].includes(mode) ? renderHome()
+      : mode === 'settings' ? renderDeviceSettings()
+      : mode === 'family' ? renderFamilyContacts(system.familyContacts())
       : mode === 'mine' ? renderMine()
       : mode === 'chat' ? renderChat() : renderPlayerSurface(mode);
     if (isChildPage(screen) && mode !== 'home') screen.insertAdjacentHTML('beforeend', renderChildPagination(mode));
@@ -625,7 +632,8 @@ function syncModeControls() {
   activationControl.value = String(state.device.activated);
   activationControl.querySelector('[value="true"]').disabled = state.bind.linked && !state.device.activated;
   $('#device-state-label').textContent = state.device.booting ? '正在开机' : !state.device.powered ? '已关机' : state.device.locked ? '锁屏' : modeLabels[state.mode];
-  const activeMode = ['album', 'albums', 'catalog', 'recent', 'subscriptions'].includes(state.mode) ? 'world' : state.mode;
+  const activeMode = ['settings', 'mine', 'recent', 'subscriptions'].includes(state.mode) ? 'bobo-settings'
+    : state.mode === 'family' ? 'bobo-family' : ['album', 'albums', 'catalog'].includes(state.mode) ? 'world' : state.mode;
   $$('.mode-switcher [data-mode]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === activeMode)));
 }
 
@@ -678,7 +686,7 @@ function returnFromChat() {
 }
 
 function selectMode(mode, { origin = state.mode, originScreen, intent = 'talk' } = {}) {
-  if (system?.blocked()) return;
+  if (system?.blocked({ allowRestricted: canNavigateWhileRestricted(mode) })) return;
   if (mode === 'children-entry') mode = 'world';
   if (mode === 'camera') return system.openCamera();
   cancelStoryReturn();
@@ -837,7 +845,7 @@ function isChildPage(screen) {
 }
 
 function canSwipeChildPage(screen) {
-  if (system.unavailable()) return false;
+  if (system.unavailable({ allowRestricted: canNavigateWhileRestricted(screen.dataset.mode) })) return false;
   return isChildPage(screen) && !state.paywall && !activeHold
     && !(screen.dataset.mode === 'chat' && ['recording', 'thinking', 'announcing'].includes(state.chat));
 }
@@ -904,7 +912,7 @@ document.addEventListener('pointerup', (event) => {
 
 document.addEventListener('pointerdown', (event) => {
   const screen = event.target.closest?.('.round-screen');
-  if (!screen || system.unavailable() || isChildPage(screen) || state.paywall || ['home', 'children-entry'].includes(screen.dataset.mode) || event.target.closest?.('button, input, .queue-scroll') || !event.isPrimary || event.button !== 0) return;
+  if (!screen || system.unavailable({ allowRestricted: screen.dataset.mode === 'family' }) || isChildPage(screen) || state.paywall || ['home', 'children-entry'].includes(screen.dataset.mode) || event.target.closest?.('button, input, .queue-scroll') || !event.isPrimary || event.button !== 0) return;
   if (event.clientX > screen.getBoundingClientRect().left + screen.clientWidth * .2) return;
   edgeSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, screen };
   screen.setPointerCapture(event.pointerId);
@@ -927,7 +935,7 @@ document.addEventListener('pointerup', (event) => {
 // Native touch scrolling stays intact; mouse dragging mirrors the same vertical gesture on desktop.
 document.addEventListener('pointerdown', (event) => {
   const scroller = event.target.closest?.('.queue-scroll');
-  if (system.unavailable() || !scroller || event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
+  if (!scroller || system.unavailable({ allowRestricted: scroller.closest('.round-screen')?.dataset.mode === 'family' }) || event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
   if (isChildPage(scroller.closest('.round-screen'))) return;
   const target = event.target.closest?.('button') || scroller;
   queueDrag = { id: event.pointerId, y: event.clientY, top: scroller.scrollTop, scroller, target, moved: false };
@@ -985,20 +993,21 @@ document.addEventListener('click', (event) => {
     event.preventDefault();
     return;
   }
-  const systemAction = event.target.closest?.('button[data-action]')?.dataset.action;
-  if (system.handleAction(systemAction)) return;
-  if (event.target.closest?.('button[data-child-page],button[data-collection-id],button[data-mode],button[data-action]') && system.blocked()) return;
+  const actionButton = event.target.closest?.('button[data-action]');
+  if (system.handleAction(actionButton?.dataset.action, actionButton?.dataset)) return;
   const pageButton = event.target.closest?.('button[data-child-page]');
   if (pageButton) return selectChildPage(pageButton.closest('.round-screen'), pageButton.dataset.childPage);
   const collectionButton = event.target.closest?.('button[data-collection-id]');
-  if (collectionButton) return selectCollection(collectionButton.dataset.collectionId, collectionButton.dataset.collectionOrigin || 'world');
+  if (collectionButton) {
+    if (!system.blocked()) selectCollection(collectionButton.dataset.collectionId, collectionButton.dataset.collectionOrigin || 'world');
+    return;
+  }
   const modeButton = event.target.closest?.('button[data-mode]');
   if (modeButton) {
     const originScreen = modeButton.closest('.round-screen');
     return selectMode(modeButton.dataset.mode, { origin: originScreen?.dataset.mode || state.mode, originScreen });
   }
-  const actionButton = event.target.closest?.('button[data-action]');
-  if (!actionButton) return;
+  if (!actionButton || system.blocked()) return;
   const action = actionButton.dataset.action;
   if (action === 'continue-listening') {
     const { album, resume } = worldListeningEntry();

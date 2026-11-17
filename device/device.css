@@ -206,7 +206,7 @@ h1 { margin: 0; font-size: clamp(24px, 3vw, 45px); font-weight: 750; letter-spac
 .hearing-ripple { position: absolute; top: 28%; width: 5%; height: 16%; border: 1.05cqw solid #9aecff; filter: drop-shadow(0 0 1.4cqw #71d7ff88); border-top-color: transparent; border-bottom-color: transparent; border-radius: 50%; opacity: .9; }
 .hearing-ripple.left { left: 18%; border-right: 0; }
 .hearing-ripple.right { right: 18%; border-left: 0; }
-.mode-switcher { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr .8fr 1.2fr 1fr; gap: 4px; width: min(100%, 460px); margin: 24px auto 0; padding: 6px; border-radius: 30px; border: 1px solid #e9e2d3; background: #f4f0e5; }
+.mode-switcher { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.35fr 1fr 1fr 1fr; gap: 4px; width: min(100%, 460px); margin: 24px auto 0; padding: 6px; border-radius: 30px; border: 1px solid #e9e2d3; background: #f4f0e5; }
 .mode-switcher button { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; border-radius: 24px; padding: 10px 4px; color: #817765; font-size: 12px; white-space: nowrap; touch-action: manipulation; }
 .mode-switcher button:hover { background: #fffdfa99; }
 .mode-switcher button:active { background: #ffe779; }

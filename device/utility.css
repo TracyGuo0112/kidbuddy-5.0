@@ -1,0 +1,117 @@
+.utility-screen {
+  position: absolute;
+  inset: 0;
+  background: #0e0f0e;
+  touch-action: pan-y;
+}
+
+.utility-header {
+  position: absolute;
+  inset: 13cqw 15cqw auto;
+  display: grid;
+  min-height: 11cqw;
+  place-items: center;
+}
+
+.utility-header h3 {
+  padding-inline: 12cqw;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.utility-back {
+  position: absolute;
+  left: 3cqw;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 11cqw;
+  height: 11cqw;
+  border-radius: 50%;
+  background: #242622;
+  color: #f4f4ef;
+}
+
+.utility-back svg { width: 6cqw; height: 6cqw; }
+
+.utility-scroll.queue-scroll {
+  top: 28cqw;
+  left: 14cqw;
+  width: 72cqw;
+  height: 51cqw;
+  border-radius: 5cqw;
+}
+
+.utility-items {
+  display: grid;
+  gap: 2cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.utility-row {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  width: 100%;
+  min-height: 15.6cqw;
+  padding: 2cqw 3cqw;
+  border: .3cqw solid #2e312a;
+  border-radius: 5cqw;
+  background: #212320;
+  color: #f7f7ef;
+  font-size: 5.5cqw;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
+  touch-action: pan-y;
+}
+
+.utility-row:hover,
+.utility-back:hover { background: var(--accent-surface-hover); }
+.utility-row:active,
+.utility-back:active { background: var(--accent-surface); }
+.utility-row:focus-visible,
+.utility-back:focus-visible { outline: .75cqw solid var(--accent-color); outline-offset: -.8cqw; }
+
+.utility-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.utility-symbol,
+.utility-call {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 10.7cqw;
+  height: 10.7cqw;
+  border-radius: 50%;
+  background: var(--accent-surface);
+  color: var(--accent-color);
+}
+
+.utility-call {
+  width: 9cqw;
+  height: 9cqw;
+  background: var(--accent-color);
+  color: var(--accent-ink);
+}
+
+.utility-symbol svg,
+.utility-call svg,
+.utility-chevron svg { width: 5.5cqw; height: 5.5cqw; }
+.utility-avatar { overflow: hidden; }
+.utility-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.utility-chevron { flex: none; color: #acada3; transform: rotate(180deg); }
+
+.utility-empty {
+  margin: 15cqw 0 0;
+  color: #bfc1b8;
+  font-size: 5cqw;
+  text-align: center;
+}

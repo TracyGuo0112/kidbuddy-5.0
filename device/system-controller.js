@@ -22,17 +22,17 @@ export function createSystemController({ state, render, syncModeControls, announ
   const activity = () => { state.device.lastActivity = Date.now(); };
   const updating = () => state.overlay?.type === 'ota' && state.overlay.payload.phase !== 'prompt';
   const restrictionNotice = () => state.device.disabled ? '现在在上课哦，下课再聊' : state.device.limitReached ? '今天的使用时间到啦，明天再玩吧' : '';
-  const unavailable = () => !state.device.powered || state.device.locked || state.mode === 'bind' || Boolean(state.overlay) || Boolean(restrictionNotice());
+  const unavailable = ({ allowRestricted = false } = {}) => !state.device.powered || state.device.locked || state.mode === 'bind' || Boolean(state.overlay) || (!allowRestricted && Boolean(restrictionNotice()));
   function toast(text, tone = '', duration = 1500) {
     state.toast = { text, tone };
     announce(text);
     render();
     later('toast', duration, () => { state.toast = null; render(); });
   }
-  function blocked() {
+  function blocked({ allowRestricted = false } = {}) {
     activity();
-    if (!state.device.powered || state.device.locked || state.mode === 'bind' || state.overlay) return true;
-    const notice = restrictionNotice();
+    if (unavailable({ allowRestricted: true })) return true;
+    const notice = !allowRestricted && restrictionNotice();
     if (notice) { toast(notice); return true; }
     return false;
   }
@@ -67,6 +67,7 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function setActivation(activated) {
     state.device.activated = activated;
+    if (!activated) state.family = [];
     document.querySelector('#demo-activated').value = String(activated);
     postReview({ type: 'device-bind-state', activated });
   }
@@ -265,17 +266,18 @@ export function createSystemController({ state, render, syncModeControls, announ
     });
   }
   const callDuration = () => state.call.startedAt ? Math.floor((Date.now() - state.call.startedAt) / 1000) : 0;
-  // 联动时通讯录完全跟随手机下发；单独打开设备时保留演示联系人，方便体验。
-  const familyContacts = () => (state.family?.length ? state.family : state.bind?.linked ? ['家长'] : ['妈妈', '爸爸', '奶奶']);
-  const primaryContact = () => familyContacts()[0];
-  // 通讯录跟随家长端设置的家人身份，不再写死「妈妈/爸爸/奶奶」。
+  // A linked device only shows contacts supplied by the parent app.
+  const familyContacts = () => state.bind.linked ? state.family : ['妈妈', '爸爸', '奶奶'];
+  const primaryContact = () => familyContacts()[0] || '家长';
   function setFamily(members) {
-    if (!Array.isArray(members)) return;
+    if (!state.device.activated || !Array.isArray(members)) return;
     const list = members
       .filter((name) => typeof name === 'string' && name.trim())
       .map((name) => name.trim())
       .slice(0, 8);
-    state.family = [...new Set(list)];
+    const next = [...new Set(list)];
+    if (next.length === state.family.length && next.every((name, index) => name === state.family[index])) return;
+    state.family = next;
     render();
   }
   function startCall(caller, outgoing = false) {
@@ -422,7 +424,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (state.mode === 'bind' && state.bind.step === 'scanned' && !state.device.activated) { state.bind.step = 'qr'; render(); return true; }
     if (state.overlay?.type === 'camera-result') { cameraAgain(); return true; }
     if (state.overlay?.type === 'ota' && !updating()) { resume(); return true; }
-    if (blocked()) return true;
+    if (blocked({ allowRestricted: true })) return true;
     if (state.mode === 'camera') { exitCamera(); return true; }
     return false;
   }
@@ -445,11 +447,13 @@ export function createSystemController({ state, render, syncModeControls, announ
     announce(`${label} ${quickLevelLabel(name, next)}`);
     render();
   }
-  function handleAction(action) {
+  function handleAction(action, details = {}) {
     if (!action) return false;
     if (['push-to-talk', 'power'].includes(action)) return true;
     if (updating()) return true;
     const actions = {
+      'device-back': () => goBack(),
+      'family-call': () => { if (state.mode === 'family' && details.contact && !blocked({ allowRestricted: true })) startCall(details.contact, true); },
       'quick-volume': () => adjustSetting('volume'),
       'quick-brightness': () => adjustSetting('brightness'),
       'quick-settings-open': () => { if (state.device.powered && !state.device.locked && !state.overlay && state.mode !== 'bind') { if (state.mode === 'camera') { stop('camera-shoot'); stop('camera-recognize'); state.camera.phase = 'idle'; } state.overlay = { type: 'quick-settings', payload: {} }; render(); } },
@@ -610,5 +614,5 @@ export function createSystemController({ state, render, syncModeControls, announ
     document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
   }
   return { boot, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
-    openCamera, startCall, setNetwork, tick };
+    openCamera, startCall, familyContacts, setNetwork, tick };
 }

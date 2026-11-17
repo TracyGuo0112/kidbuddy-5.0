@@ -1,6 +1,7 @@
 import { createParentCommands, initialParentState } from './parent-commands.js?v=audit-5';
 import { worldCollections } from '../device/world-library.js';
 import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
+import { familyMemberLimit, familyMembersKey, familyRoster, normalizeFamilyMembers, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
 import {
   clearPendingDailyLimit, guardChatKey, guardUsageKey, isDailyLimit, readChatHistory, readGuardUsage,
   readPendingDailyLimit, savePendingDailyLimit,
@@ -8,6 +9,7 @@ import {
 
 const origin = location.origin;
 const frames = [...document.querySelectorAll('.screen-panel iframe')];
+const manageFrame = document.querySelector('#screen-manage iframe');
 const linked = () => window.parent !== window;
 const usage = readGuardUsage();
 const scheduleKey = 'kidbuddy.parent-schedule.v1';
@@ -25,6 +27,8 @@ let session = { ...initialParentState(), bound: false, powered: null, babyName: 
   usedTodayMinutes: Math.floor(usage.usedSeconds / 60), limitReached: usage.dailyLimit !== null && usage.usedSeconds >= usage.dailyLimit * 60 };
 let profile = null;
 let deviceActivated = false;
+let familyMembers = readFamilyMembers();
+let lastSyncedFamily = null;
 let pairingSequence = 0;
 const pairingRequests = new Map();
 const albums = new Map(worldCollections.flatMap((collection) => collection.albums.map((album) => [album.id, album])));
@@ -44,13 +48,33 @@ const library = createPersonalLibraryStore({
 let listeningHistory = toHistory(library.getState().recent);
 let chatHistory = readChatHistory();
 function stateForFrames() {
-  if (!session.bound) return { ...session, usedTodayMinutes: 0, limitReached: false, listeningHistory: [], chatHistory: [] };
-  return { ...session, listeningHistory, chatHistory };
+  if (!session.bound) return { ...session, usedTodayMinutes: 0, limitReached: false, listeningHistory: [], chatHistory: [], familyMembers: [] };
+  return { ...session, listeningHistory, chatHistory, familyMembers };
 }
 const send = (frame, message) => frame.contentWindow.postMessage(message, origin);
 const broadcast = (message) => frames.forEach((frame) => send(frame, message));
 const publish = () => broadcast({ type: 'parent-device-state', state: stateForFrames() });
 const update = (patch) => { session = { ...session, ...patch }; publish(); };
+
+function syncFamily() {
+  if (!linked() || session.online !== true) {
+    lastSyncedFamily = null;
+    return;
+  }
+  const members = session.bound ? familyRoster(session.familyRole, familyMembers) : [];
+  const signature = JSON.stringify(members);
+  if (signature === lastSyncedFamily) return;
+  lastSyncedFamily = signature;
+  window.parent.postMessage({ type: 'device-family', members }, origin);
+}
+
+function replaceFamilyMembers(members, persist = false) {
+  if (JSON.stringify(members) === JSON.stringify(familyMembers)) return;
+  familyMembers = members;
+  if (persist) saveFamilyMembers(familyMembers);
+  publish();
+  syncFamily();
+}
 
 export function setParentProfile(nextProfile) {
   profile = nextProfile;
@@ -59,8 +83,7 @@ export function setParentProfile(nextProfile) {
     babyName: profile?.name || null,
     familyRole: profile?.role || null,
   });
-  // 把家长的家庭身份同步给设备，设备通讯录与来电称谓跟随这里；清除资料时下发空表。
-  if (linked()) window.parent.postMessage({ type: 'device-family', members: profile?.role ? [profile.role] : [] }, origin);
+  syncFamily();
   restorePendingLimit();
 }
 
@@ -106,6 +129,7 @@ function refreshGuardUsage() {
 }
 
 window.addEventListener('storage', (event) => {
+  if (event.key === familyMembersKey || event.key === null) replaceFamilyMembers(readFamilyMembers());
   if (session.online !== true) return;
   if (event.key === guardChatKey || event.key === null) {
     chatHistory = readChatHistory();
@@ -131,8 +155,6 @@ window.addEventListener('message', (event) => {
       pendingLimit = null;
     }
     if (message?.type === 'device-status') {
-      // 设备上线后补发一次家庭身份，避免手机先于设备初始化时丢失。
-      if (linked()) window.parent.postMessage({ type: 'device-family', members: profile?.role ? [profile.role] : [] }, origin);
       const patch = {};
       if (typeof message.activated === 'boolean') {
         deviceActivated = message.activated;
@@ -161,6 +183,7 @@ window.addEventListener('message', (event) => {
         if (typeof message.limitReached === 'boolean') patch.limitReached = message.limitReached;
       }
       update(patch);
+      syncFamily();
       restorePendingLimit();
     }
     if (message?.type === 'device-bind-state' && typeof message.activated === 'boolean') {
@@ -169,6 +192,7 @@ window.addEventListener('message', (event) => {
       if (!deviceActivated) {
         pairingRequests.forEach((request) => request.complete(false, '设备已回到待绑定状态，请重新扫码。'));
       }
+      syncFamily();
       restorePendingLimit();
     }
     const request = pairingRequests.get(message?.type);
@@ -182,6 +206,14 @@ window.addEventListener('message', (event) => {
     event.source.postMessage({ type: 'parent-device-state', state: stateForFrames() }, origin);
     event.source.postMessage({ type: 'parent-device-linked', value: linked() }, origin);
     if (linked()) window.parent.postMessage({ type: 'device-status-request' }, origin);
+  }
+  if (message?.type === 'parent-family-change' && event.source === manageFrame?.contentWindow && session.bound) {
+    const [member] = normalizeFamilyMembers([message.member]);
+    if (!member || member === session.familyRole) return;
+    if (message.action === 'add' && familyRoster(session.familyRole, familyMembers).length < familyMemberLimit) {
+      replaceFamilyMembers(normalizeFamilyMembers([...familyMembers, member]), true);
+    }
+    if (message.action === 'remove') replaceFamilyMembers(familyMembers.filter((name) => name !== member), true);
   }
   if (message?.type === 'parent-device-update') {
     const patch = message.patch || {};

@@ -150,7 +150,7 @@ window.addEventListener('message', (event) => {
       const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
       phoneBinding = binding;
       updateReviewControls();
-      device.src = `./device.html?embedded=1&v=final-9&binding=${binding}`;
+      device.src = `./device.html?embedded=1&v=device-utilities&binding=${binding}`;
     }
     if (event.data?.type === 'phone-demo-stage') {
       phoneStep = event.data.step;
@@ -220,7 +220,7 @@ window.addEventListener('message', (event) => {
   }
 });
 
-const phoneEntry = new URL('./index.html?embedded=1&v=final-7', location.href);
+const phoneEntry = new URL('./index.html?embedded=1&v=device-utilities', location.href);
 const setupRequested = params.get('setup') === '1';
 if (setupRequested) phoneEntry.searchParams.set('setup', '1');
 phoneEntry.hash = location.hash || params.get('phoneScreen') || 'home';

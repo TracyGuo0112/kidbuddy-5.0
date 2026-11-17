@@ -1,6 +1,7 @@
 import qrcode from '../shared/vendor/qrcode-generator.mjs';
 import { createParentCommands, initialParentState } from './parent-commands.js?v=audit-5';
 import { createCommerceStore, visibleReminders } from '../shared/commerce.js';
+import { familyMemberLimit, familyMembersKey, familyRoster, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
 import { watchCommerce } from './commerce-watch.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -160,22 +161,25 @@ if ($('#schedule-control')) {
   });
 }
 
-const familyKey = 'kidbuddy.parent-family.v1';
-const readMembers = () => {
-  try { const saved = JSON.parse(localStorage.getItem(familyKey)); return Array.isArray(saved) ? saved.filter((name) => typeof name === 'string') : []; } catch { return []; }
-};
-const saveMembers = () => { try { localStorage.setItem(familyKey, JSON.stringify(members)); } catch { /* 预览环境可能禁用存储 */ } };
-let members = readMembers();
+const familyControl = $('#family-control');
+let members = embedded ? [] : readFamilyMembers();
+function changeMember(action, member) {
+  members = action === 'add' ? [...members, member] : members.filter((name) => name !== member);
+  if (embedded) post('parent-family-change', { action, member });
+  else saveFamilyMembers(members);
+  renderFamily();
+}
 function renderFamily() {
-  if (!$('#family-control')) return;
-  const family = [...new Set([session.familyRole, ...members].filter(Boolean))];
-  $('#family-control').innerHTML = `<div class="kb-card"><div class="kb-card-head"><b>家庭成员</b><span>仅家庭联系人可来电</span></div>${family.map((member) => {
+  if (!familyControl) return;
+  const family = session.bound || !embedded ? familyRoster(session.familyRole, members) : [];
+  familyControl.innerHTML = `<div class="kb-card"><div class="kb-card-head"><b>家庭成员</b><span>仅家庭联系人可来电</span></div>${family.map((member) => {
     const name = escapeHTML(member);
     const admin = member === session.familyRole;
     return `<div class="family-row"><span>${name}<small>${admin ? '管理员' : '成员'}</small></span>${admin ? '' : `<details><summary aria-label="管理${name}" role="button">⋯</summary><button type="button" data-remove-member="${name}" aria-label="移除${name}">移除</button></details>`}</div>`;
   }).join('')}<button class="parent-button family-invite" type="button" data-parent-action="invite" aria-label="邀请家庭成员">邀请成员</button></div>`;
 }
 function inviteMember() {
+  if (!session.bound) return openBinding();
   const code = qrcode(0, 'M');
   code.addData('Kid Buddy demo family KB20261113');
   code.make();
@@ -183,12 +187,12 @@ function inviteMember() {
   $('#family-dialog').showModal();
 }
 function joinDemoMember() {
+  if (!session.bound) return openBinding();
+  if (familyRoster(session.familyRole, members).length >= familyMemberLimit) return showToast('家庭成员已满');
   const pool = ['爸爸', '妈妈', '爷爷', '奶奶', '外公', '外婆'];
   const next = pool.find((name) => name !== session.familyRole && !members.includes(name));
   if (!next) return showToast('演示成员都已加入');
-  members = [...members, next];
-  saveMembers();
-  renderFamily();
+  changeMember('add', next);
   $('#family-dialog').close();
   showToast(`已加入家庭成员：${next}（演示）`);
 }
@@ -270,7 +274,11 @@ document.addEventListener('click', (event) => {
   const retry = event.target.closest('[data-retry-command]');
   if (retry) return sendCommand(retry.dataset.retryCommand, session.commands[retry.dataset.retryCommand]?.value);
   const remove = event.target.closest('[data-remove-member]');
-  if (remove) { members = members.filter((name) => name !== remove.dataset.removeMember); saveMembers(); renderFamily(); return showToast('已移除家庭成员'); }
+  if (remove) {
+    if (!session.bound) return openBinding();
+    changeMember('remove', remove.dataset.removeMember);
+    return showToast('已移除家庭成员');
+  }
   const action = event.target.closest('[data-parent-action]')?.dataset.parentAction;
   if (action === 'bind') openBinding();
   if (action === 'invite') inviteMember();
@@ -294,19 +302,29 @@ document.addEventListener('click', (event) => {
 window.addEventListener('message', (event) => {
   if (event.source !== window.parent || event.origin !== location.origin) return;
   if (event.data?.type === 'parent-device-state') {
-    const previousRole = session.familyRole;
+    const previous = session;
     session = { ...session, ...event.data.state };
-    if (session.familyRole !== previousRole) renderFamily();
+    if (familyControl) {
+      const nextMembers = session.familyMembers || [];
+      const membersChanged = JSON.stringify(members) !== JSON.stringify(nextMembers);
+      if (membersChanged) members = nextMembers;
+      if (membersChanged || session.familyRole !== previous.familyRole || session.bound !== previous.bound) renderFamily();
+    }
     renderDevice();
   }
   if (event.data?.type === 'parent-device-linked') linked = Boolean(event.data.value);
   if (event.data?.type === 'device-call-state') {
-    if (event.data.state === 'outgoing' && $('#call-overlay').hidden) openIncomingCall();
+    if (event.data.state === 'outgoing' && session.bound && !familyControl && $('#call-overlay').hidden) openIncomingCall();
     if (!$('#call-overlay').hidden) {
       if (event.data.state === 'active') acceptCall(Number(event.data.duration) || 0);
       if (event.data.state === 'ended') { endCall(false); showToast('通话已结束'); }
     }
   }
+});
+window.addEventListener('storage', (event) => {
+  if (embedded || !familyControl || (event.key !== familyMembersKey && event.key !== null)) return;
+  members = readFamilyMembers();
+  renderFamily();
 });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !$('#call-overlay').hidden) endCall(); });
 window.addEventListener('pagehide', () => { if (!$('#call-overlay').hidden) endCall(); });

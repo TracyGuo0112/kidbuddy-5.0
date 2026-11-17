@@ -68,8 +68,9 @@ function renderCall(state) {
   const active = state.call.state === 'active';
   const incoming = state.call.state === 'incoming';
   const seconds = active ? Math.max(0, Math.floor((Date.now() - state.call.startedAt) / 1000)) : 0;
-  const caller = state.call.caller || '家长';
-  return `<section class="system-overlay call-screen ${active ? 'call-active' : 'call-ringing'}" role="dialog" aria-modal="true" aria-label="${active ? '通话中' : `${escapeHTML(caller)}来电`}"><div class="call-avatar">${mascot({ mood: active ? 'speaking' : 'happy', id: 'call-mascot' })}</div><h3>${escapeHTML(caller)}</h3><p class="call-status" role="status">${active ? `<time class="call-duration">${duration(seconds)}</time>` : incoming ? `${escapeHTML(caller)}来电` : `正在呼叫${escapeHTML(caller)}…`}</p>${active ? wave() : ''}<div class="system-actions call-actions">${incoming ? button('call-answer', '接听', 'call-answer') : ''}${button('call-end', '挂断', 'call-end')}</div></section>`;
+  const caller = escapeHTML(state.call.caller || '家长');
+  const label = active ? '通话中' : incoming ? `${caller}来电` : `正在呼叫${caller}…`;
+  return `<section class="system-overlay call-screen ${active ? 'call-active' : 'call-ringing'}" role="dialog" aria-modal="true" aria-label="${label}"><div class="call-avatar">${mascot({ mood: active ? 'speaking' : 'happy', id: 'call-mascot' })}</div><h3>${caller}</h3><p class="call-status" role="status">${active ? `<time class="call-duration">${duration(seconds)}</time>` : label}</p>${active ? wave() : ''}<div class="system-actions call-actions">${incoming ? button('call-answer', '接听', 'call-answer') : ''}${button('call-end', '挂断', 'call-end')}</div></section>`;
 }
 
 function renderSos(state) {
