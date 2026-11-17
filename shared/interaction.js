@@ -28,10 +28,12 @@ const render = (state) => {
   document.querySelector('#scenario-expiry').textContent = membership.expiresAt
     ? `${membership.label} · ${expiryDate(membership.expiresAt)} 到期`
     : 'VIP未开通';
-  const count = visibleReminders(state).length;
   const badge = document.querySelector('#pending-count');
-  badge.hidden = !count;
-  badge.textContent = count > 9 ? '9+' : String(count);
+  if (badge) {
+    const count = visibleReminders(state).length;
+    badge.hidden = !count;
+    badge.textContent = count > 9 ? '9+' : String(count);
+  }
 };
 const commerce = createCommerceStore({ onChange: render });
 render(commerce.getState());
@@ -83,7 +85,7 @@ function updateReviewControls() {
   const viewingApp = phoneStep === 'app' || phoneStep === 'account';
   phoneShortcuts.forEach((button) => {
     // 未绑定时家长消息、资源页还不可用，按钮直接置灰而不是点了跳回守护。
-    const gated = phoneBinding !== 'bound' && ['messages', 'resources'].includes(button.dataset.phoneScreen);
+    const gated = phoneBinding !== 'bound' && button.dataset.phoneScreen === 'resources';
     button.disabled = !viewingApp || gated;
   });
   membershipScenarios.forEach((button) => {
@@ -207,7 +209,7 @@ window.addEventListener('message', (event) => {
       sendPhone({ type: 'open-purchase', albumId: event.data.albumId, renewal: event.data.renewal === true });
       notice('已打开家长会员页', '家长确认后，设备同步解锁。');
     }
-    if (event.data?.type === 'device-paywall') notice('需要家长开启', `孩子可以请家长看看《${event.data.title}》，也可以听别的故事。`);
+    if (event.data?.type === 'device-paywall') notice('设备等待家长扫码', `《${event.data.title}》需要 VIP。点击设备下方「模拟扫码」打开手机会员页，也可以到家长消息查看对应专辑提醒。`);
     if (event.data?.type === 'device-membership') {
       if (event.data.phase === 'renewing') notice('等待扫码续费', '手机扫码续费后，手机和设备的会员有效期自动延长。');
       else {

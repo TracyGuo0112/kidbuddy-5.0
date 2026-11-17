@@ -31,7 +31,6 @@ const update = (patch) => {
   post('parent-device-update', { patch });
 };
 
-if (!$('#parent-device-card')) $('.kb-head, .mg-head').insertAdjacentHTML('afterend', '<section class="parent-device-card" id="parent-device-card" aria-label="设备绑定与状态" aria-live="polite"></section>');
 document.body.insertAdjacentHTML('beforeend', '<dialog class="parent-dialog" id="family-dialog" aria-labelledby="family-title"></dialog>');
 
 function renderDevice() {
@@ -45,7 +44,7 @@ function renderDevice() {
   const syncLabel = session.lastSync ? `${session.online === false ? '最后在线' : '最后同步'} ${clock(session.lastSync)}` : '等待设备同步';
   const playback = session.playback;
   const cardKey = JSON.stringify([session.bound, onlineLabel, battery, syncLabel, playback?.title, playback?.chapter, playback?.playing, requestCount]);
-  if (card.dataset.renderKey !== cardKey) {
+  if (card && card.dataset.renderKey !== cardKey) {
     card.dataset.renderKey = cardKey;
     card.innerHTML = session.bound ? `<div class="parent-device-heading"><h2>Kid Buddy</h2><span class="parent-online" data-online="${session.online}">${onlineLabel} · 电量 ${battery}</span></div>
       <p class="parent-sync">${syncLabel}</p>

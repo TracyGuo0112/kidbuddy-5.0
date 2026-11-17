@@ -42,7 +42,7 @@ export function renderDeviceSettings() {
   `);
 }
 
-export function renderFamilyContacts(contacts = []) {
+export function renderFamilyContacts(contacts = [], { messages = [], clock = '' } = {}) {
   const rows = contacts.map((name) => {
     const label = escapeHTML(name);
     const avatar = contactAvatars.get(name);
@@ -53,5 +53,24 @@ export function renderFamilyContacts(contacts = []) {
       <span class="utility-call">${callIcon}</span>
     </button></li>`;
   }).join('');
-  return renderUtilityScreen('家庭通讯录', rows, '请家长添加联系人');
+  const fromParents = messages.filter((message) => message.from === 'parent').slice().reverse();
+  const latest = fromParents[0];
+  const unread = fromParents.filter((message) => !message.played).length;
+  const avatar = latest ? contactAvatars.get(latest.sender) : null;
+  const portrait = avatar ? `<img src="./assets/onboarding/${avatar}.webp" alt="" draggable="false">` : icon('person');
+  const bubble = `<button class="utility-voice-bubble" type="button" data-action="family-voice-inbox" aria-label="家长语音${unread ? `，${unread}条未听` : ''}">
+      <span class="utility-voice-avatar">${portrait}</span>
+      <span class="utility-voice-copy"><strong>${latest ? `${escapeHTML(latest.sender || '家长')}的语音` : '家长的语音'}</strong><small>${latest ? `${fromParents.length} 条${clock ? ` · 最近 ${clock}` : ''}` : '还没有语音'}</small></span>
+      ${unread ? `<i class="utility-voice-dot">${unread}</i>` : ''}
+    </button>`;
+  return `<section class="utility-screen" aria-label="家庭通讯录">
+    <header class="utility-header">
+      <button class="utility-back" type="button" data-action="device-back" aria-label="返回">${icon('back')}</button>
+      <h3 class="device-title">家庭通讯录</h3>
+    </header>
+    <div class="utility-scroll queue-scroll" role="region" aria-label="家庭通讯录列表">
+      ${bubble}
+      ${rows ? `<ul class="utility-items">${rows}</ul>` : `<p class="utility-empty">请家长添加联系人</p>`}
+    </div>
+  </section>`;
 }

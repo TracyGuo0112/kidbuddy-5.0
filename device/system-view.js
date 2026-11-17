@@ -124,6 +124,28 @@ function renderQuickSettings(state, { clock }) {
   </section>`;
 }
 
+function renderVoiceInbox(state) {
+  const messages = [...(state.voiceThread || [])].sort((first, second) => second.at - first.at);
+  const clockFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
+  const rows = messages.map((message) => {
+    const who = message.from === 'child' ? '我' : message.sender || '家长';
+    const playing = state.voicePlaying === message.id;
+    return `<li><button class="voice-inbox-item${message.played ? ' is-played' : ''}${playing ? ' is-playing' : ''}" type="button" data-action="voice-inbox-play" data-id="${escapeHTML(message.id)}" aria-label="播放${escapeHTML(who)}的语音，${message.seconds}秒">
+      <span class="voice-inbox-avatar" data-from="${message.from}">${escapeHTML(who.slice(0, 1))}</span>
+      <span class="voice-inbox-copy"><strong>${escapeHTML(who)}</strong><small>${message.seconds}″ · ${clockFormat.format(message.at)}</small></span>
+      <span class="voice-inbox-state" aria-hidden="true">${playing ? '◼' : '▶'}</span>
+    </button></li>`;
+  }).join('');
+  return `<section class="system-overlay voice-inbox" role="dialog" aria-modal="true" aria-label="语音消息">
+    <h3 class="voice-inbox-title">语音消息</h3>
+    ${rows ? `<ul class="voice-inbox-list" role="region" aria-label="语音消息列表">${rows}</ul>` : '<p class="voice-inbox-empty">还没有语音消息</p>'}
+    <div class="voice-inbox-actions">
+      <button class="system-button voice-inbox-reply" type="button" data-action="voice-inbox-reply">说一句</button>
+      <button class="system-button system-secondary" type="button" data-action="overlay-close">收起</button>
+    </div>
+  </section>`;
+}
+
 export function renderOverlay(state, { clock = '' } = {}) {
   switch (state.overlay?.type) {
     case 'quick-settings': return renderQuickSettings(state, { clock });
@@ -132,6 +154,7 @@ export function renderOverlay(state, { clock = '' } = {}) {
     case 'sos': return renderSos(state);
     case 'camera-result': return renderCameraResult(state);
     case 'ota': return renderOta(state);
+    case 'voice-inbox': return renderVoiceInbox(state);
     case 'disabled': return `<section class="system-overlay disabled-screen" role="dialog" aria-modal="true" aria-label="上课时间"><span class="system-symbol">${icon('book')}</span><h3>现在在上课哦</h3>${button('overlay-close', '知道了')}</section>`;
     default: return '';
   }

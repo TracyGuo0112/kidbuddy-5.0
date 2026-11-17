@@ -1,4 +1,5 @@
 import { createHardwarePress } from './hardware-press.js?v=v7';
+import { appendVoiceMessage } from '../shared/voice-thread.js';
 import { normalizeAgeGroup } from './config.js?v=family-1';
 import { stepQuickLevel, quickLevelLabel } from './quick-levels.js?v=v7.2';
 import { guardDate, hasReachedDailyLimit, isDailyLimit, saveGuardUsage } from '../shared/guard-activity.js';
@@ -390,6 +391,9 @@ export function createSystemController({ state, render, syncModeControls, announ
   function receiveVoice(message) {
     if (!state.device.activated || !state.device.powered) return;
     state.voiceMessage = { playing: false, duration: Math.max(1, Number(message?.duration) || 3), sender: message?.caller || message?.sender || primaryContact() };
+    // 家长端已经写进语音线程的，不重复写；演示控制台直接发的，补一条。
+    const known = message?.id && state.voiceThread.some((item) => item.id === message.id);
+    if (!known) state.voiceThread = appendVoiceMessage({ from: 'parent', sender: state.voiceMessage.sender, seconds: state.voiceMessage.duration }).thread.messages;
     render();
   }
   function playVoice() {
@@ -424,6 +428,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (state.mode === 'bind' && state.bind.step === 'scanned' && !state.device.activated) { state.bind.step = 'qr'; render(); return true; }
     if (state.overlay?.type === 'camera-result') { cameraAgain(); return true; }
     if (state.overlay?.type === 'ota' && !updating()) { resume(); return true; }
+    if (state.overlay?.type === 'voice-inbox') { state.overlay = null; state.voicePlaying = null; render(); return true; }
     if (blocked({ allowRestricted: true })) return true;
     if (state.mode === 'camera') { exitCamera(); return true; }
     return false;

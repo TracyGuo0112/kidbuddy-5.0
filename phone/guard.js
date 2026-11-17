@@ -106,7 +106,8 @@ function render() {
   $('#child-initial').textContent = babyName.slice(0, 1);
   $('.guard-avatar').hidden = !babyName;
   // 未绑定前没有家庭通讯录，先收起消息入口。
-  $('.guard-icon').hidden = !session.bound;
+  const messageBubble = $('.guard-icon');
+  if (messageBubble) messageBubble.hidden = !session.bound;
   $('#connection-label').textContent = state === 'unbound' ? '尚未绑定设备'
     : poweredOff ? '设备未开机'
     : state === 'online' ? '设备在线'

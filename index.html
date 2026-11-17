@@ -192,7 +192,7 @@
         background: #fff;
       }
 
-      .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="messages"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
+      .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
         aspect-ratio: 1320 / 2868;
       }
 
@@ -219,7 +219,7 @@
         inset: auto 0 0;
         display: grid;
         height: clamp(75px, 20.56cqw, 88px);
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         padding: 9px 10px 5px;
         border-radius: clamp(14px, 3.9cqw, 17px) clamp(14px, 3.9cqw, 17px) 0 0;
         background: #fff;
@@ -230,6 +230,19 @@
       .bottom-nav[data-nav-count="2"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      /* 中间的消息 Tab 稍微抬起 */
+      .nav-item[data-nav="messages"] .nav-icon {
+        width: 40px;
+        height: 40px;
+        margin-top: -15px;
+        color: #2a2a12;
+        background: #ffe14d;
+        box-shadow: 0 6px 14px rgba(214, 183, 0, 0.35);
+      }
+
+      .nav-item[data-nav="messages"] .nav-icon svg { width: 21px; height: 21px; }
+      .nav-item[data-nav="messages"][aria-pressed="true"] .nav-icon { color: #ffe14d; background: #2a2a22; }
 
       .bottom-nav .nav-item[hidden] {
         display: none;
@@ -392,7 +405,7 @@
         }
 
         .device-content,
-        .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="messages"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
+        .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
           flex: 1;
           min-height: 0;
           aspect-ratio: auto;
@@ -431,7 +444,7 @@
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:first-child { fill:none; }
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:last-child { stroke:currentColor; }
       .bottom-nav::after { width:112px; bottom:8px; background:#2f352b; }
-      .nav-badge { right:13px; top:-4px; }
+      .nav-item[data-nav="messages"] .nav-badge { top: -6px; right: 0; border: 2px solid #fffefa; }
       html[data-embedded="true"] .device-frame { border-radius:0; border:0; }
     </style>
     <script>
@@ -530,10 +543,10 @@
             <iframe title="我的" src="./account.html?v=final-4"></iframe>
           </section>
           <section class="screen-panel" id="screen-messages" aria-label="消息" hidden>
-            <iframe title="语音消息" src="./messages.html?v=final-9"></iframe>
+            <iframe title="消息" src="./messages.html?v=tab-1&tab=1"></iframe>
           </section>
           <section class="screen-panel" id="screen-membership" aria-label="会员中心" hidden>
-            <iframe title="会员中心" src="./membership.html?v=final-4"></iframe>
+            <iframe title="会员中心" src="./membership.html?v=membership-4-0"></iframe>
           </section>
           <nav class="bottom-nav" aria-label="主导航">
             <button class="nav-item" type="button" data-nav="home" aria-pressed="true" aria-controls="screen-home">
@@ -548,6 +561,12 @@
               </span>
               <span class="nav-label">资源</span>
             </button>
+            <button class="nav-item" type="button" data-nav="messages" aria-pressed="false" aria-controls="screen-messages">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M27 16.6a9.3 9.3 0 0 1-10 9.3 10.6 10.6 0 0 1-4-1L5 27l2-4.7a9.3 9.3 0 0 1-1-4A9.3 9.3 0 0 1 16 9a9.3 9.3 0 0 1 11 7.6Z"/></svg>
+              </span>
+              <span class="nav-label">消息</span><span class="nav-badge" id="messages-badge" hidden></span>
+            </button>
             <button class="nav-item" type="button" data-nav="play" aria-pressed="false" aria-controls="screen-play">
               <span class="nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 32 32"><path d="M9 8h14a5 5 0 0 1 5 4l2 10a4 4 0 0 1-7 3l-3-3h-8l-3 3a4 4 0 0 1-7-3l2-10a5 5 0 0 1 5-4Z"/><path d="M8 15h7m-3.5-3.5v7M22 14v.1M25 18v.1"/></svg>
@@ -558,7 +577,7 @@
               <span class="nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="6"/><path d="M5 28v-3a11 8 0 0 1 22 0v3"/></svg>
               </span>
-              <span class="nav-label">我的</span><span class="nav-badge" id="message-badge" hidden></span>
+              <span class="nav-label">我的</span>
             </button>
           </nav>
           <p class="nav-status" role="status" aria-live="polite"></p>
@@ -676,7 +695,7 @@
           tab.tabIndex = selected ? 0 : -1;
         });
         navigationItems.forEach((item) => {
-          const destination = isListening || screen === "resources" ? "listen" : screen === "messages" ? "home" : screen === "profile" ? "manage" : screen;
+          const destination = isListening || screen === "resources" ? "listen" : screen === "profile" ? "manage" : screen;
           item.setAttribute("aria-pressed", String(item.dataset.nav === destination));
         });
         status.textContent = `当前页面：${screenLabels[screen]}`;
@@ -707,6 +726,7 @@
           const destination = button.dataset.nav;
           if (destination === "home") return switchScreen("home");
           if (destination === "listen") return switchScreen("resources");
+          if (destination === "messages") return switchScreen("messages");
           if (destination === "play") return switchScreen("play");
           if (destination === "manage") return switchScreen("manage");
           clearNavigationStatus();
@@ -747,7 +767,7 @@
           }
           if (event.data?.type === "review-scenario-change") {
             pendingScenarioRequest = event.data.requestId;
-            ["children", "messages", "membership"].forEach((screen) => screens[screen].querySelector("iframe").contentWindow.postMessage(event.data, targetOrigin));
+            ["children", "membership"].forEach((screen) => screens[screen].querySelector("iframe").contentWindow.postMessage(event.data, targetOrigin));
             if (device.dataset.screen === "membership") switchScreen(membershipReturn);
           }
           return;
@@ -767,6 +787,7 @@
             event.data?.type === "open-membership") openMembership("membership");
         if ((event.source === screens.home.querySelector("iframe").contentWindow || event.source === screens.manage.querySelector("iframe").contentWindow) &&
             event.data?.type === "open-messages") switchScreen("messages");
+        if (event.source === screens.home.querySelector("iframe").contentWindow && event.data?.type === "open-purchase") openMembership(event.data.albumId);
         if (event.source === screens.manage.querySelector("iframe").contentWindow &&
             !screens.manage.hidden && event.data?.type === "open-account") switchScreen("profile");
         if (event.source === screens.profile.querySelector("iframe").contentWindow &&
@@ -783,34 +804,27 @@
           switchScreen("manage");
           if (event.data.section === "growth") setTimeout(() => screens.manage.querySelector("iframe").contentWindow.postMessage({ type: "scroll-growth" }, targetOrigin), 420);
         }
-        if (event.source === screens.messages.querySelector("iframe").contentWindow &&
-            !screens.messages.hidden && event.data?.type === "open-home") switchScreen("home");
-        const childScreen = ["children", "resources", "messages", "membership"].find((name) => event.source === screens[name].querySelector("iframe").contentWindow && !screens[name].hidden);
+        const childScreen = ["children", "resources", "membership"].find((name) => event.source === screens[name].querySelector("iframe").contentWindow && !screens[name].hidden);
         if (childScreen && event.data?.type === "open-purchase") openMembership(event.data.albumId);
         if (["children", "resources"].includes(childScreen) && event.data?.type === "cast-album") {
           if (embedded) window.parent.postMessage({ type: "cast-album", albumId: event.data.albumId }, targetOrigin);
         }
         if (childScreen === "membership" && event.data?.type === "membership-back") switchScreen(event.data.screen === "children" ? "children" : membershipReturn, event.data.screen === "children" ? "replace" : "push");
         if (childScreen === "membership" && event.data?.type === "purchase-completed" && embedded) window.parent.postMessage(event.data, targetOrigin);
+        if (event.source === screens.messages.querySelector("iframe").contentWindow && event.data?.type === "commerce-state") {
+          const count = Math.max(0, Number(event.data.pendingCount) || 0);
+          const badge = document.querySelector("#messages-badge");
+          badge.hidden = count === 0;
+          badge.textContent = count > 9 ? "9+" : String(count);
+        }
         if (event.source === screens.membership.querySelector("iframe").contentWindow && event.data?.type === "review-scenario-ready" && event.data.requestId === pendingScenarioRequest) {
           pendingScenarioRequest = null;
           if (embedded) window.parent.postMessage(event.data, targetOrigin);
-        }
-        if (event.source === screens.messages.querySelector("iframe").contentWindow && event.data?.type === "commerce-state") {
-          const count = Math.max(0, Number(event.data.pendingCount) || 0);
-          const badge = document.querySelector("#message-badge");
-          badge.hidden = count === 0;
-          badge.textContent = count > 9 ? "9+" : String(count);
-          navigationItems.find((item) => item.dataset.nav === "manage").setAttribute("aria-label", count ? `我的，${count}条待处理提醒` : "我的");
         }
       });
 
       const screenFromHash = () => {
         const screen = location.hash.slice(1).split("?")[0];
-        if (screen === "messages" && location.hash.includes("?purchase=")) {
-          history.replaceState(null, "", location.hash.replace("#messages?", "#membership?"));
-          return "membership";
-        }
         return Object.hasOwn(screens, screen) ? screen : "home";
       };
       const followLocation = (historyMode = "none") => {
@@ -822,10 +836,10 @@
       };
       window.addEventListener("popstate", () => followLocation());
       window.addEventListener("hashchange", () => followLocation());
-      screens.messages.querySelector("iframe").addEventListener("load", () => { lastPurchaseRoute = ""; syncMessages(); });
       screens.manage.querySelector("iframe").addEventListener("load", () => {
         if (location.hash.includes("section=growth")) screens.manage.querySelector("iframe").contentWindow.postMessage({ type: "scroll-growth" }, targetOrigin);
       });
+      screens.messages.querySelector("iframe").addEventListener("load", () => { syncMessages(); });
       screens.membership.querySelector("iframe").addEventListener("load", () => {
         lastPurchaseRoute = ""; syncMessages();
         if (pendingScenarioRequest) screens.membership.querySelector("iframe").contentWindow.postMessage({ type: "review-scenario-change", requestId: pendingScenarioRequest }, targetOrigin);

@@ -67,6 +67,9 @@ const renderReminders = (state) => {
   publishCommerceState(state);
 };
 
+const setup = (() => { try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1') || 'null'); } catch { return null; } })();
+if (setup?.profile?.name) document.querySelector('#messages-baby-name').textContent = setup.profile.name;
+if (typeof setup?.profile?.role === 'string') familyRole = setup.profile.role;
 const commerce = createCommerceStore({ onChange: renderReminders });
 syncEmpty();
 // 主动握手一次，拿到当前的宝贝名与绑定状态，避免页面晚于广播加载时信息为空。

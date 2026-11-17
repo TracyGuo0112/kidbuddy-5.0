@@ -1,0 +1,26 @@
+/* 家庭通讯录顶部的家长语音气泡 */
+.utility-voice-bubble { display: flex; align-items: center; gap: 3cqw; width: 100%; margin: 0 0 3.2cqw; padding: 3.2cqw 3.4cqw; border-radius: 5cqw; color: #3a3208; background: linear-gradient(120deg, #fff3bd, #ffe14d); text-align: left; }
+.utility-voice-avatar { display: grid; width: 11cqw; height: 11cqw; flex: none; place-items: center; border-radius: 50%; background: #fff8d6; overflow: hidden; }
+.utility-voice-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.utility-voice-copy { display: grid; min-width: 0; gap: .6cqw; }
+.utility-voice-copy strong { font-size: 4cqw; font-weight: 650; }
+.utility-voice-copy small { font-size: 3.1cqw; color: #7c6c1e; }
+.utility-voice-dot { display: grid; min-width: 5.6cqw; height: 5.6cqw; margin-left: auto; place-items: center; border-radius: 50%; color: #fff; background: #e2543d; font-size: 3cqw; font-style: normal; font-weight: 700; }
+
+/* 语音消息抽屉 */
+.voice-inbox { justify-content: center; gap: 2.4cqw; padding: 0; }
+.voice-inbox-title { font-size: 4.8cqw !important; }
+.voice-inbox-list { display: grid; width: 76cqw; max-height: 46cqw; margin: 0; padding: 0; gap: 2.2cqw; overflow-y: auto; overscroll-behavior: contain; list-style: none; scrollbar-width: none; }
+.voice-inbox-list::-webkit-scrollbar { display: none; }
+.voice-inbox-item { display: flex; width: 100%; align-items: center; gap: 2.4cqw; padding: 2.2cqw 2.6cqw; border-radius: 4cqw; color: #f0efe6; background: #232320; text-align: left; }
+.voice-inbox-item.is-playing { background: #3a3413; box-shadow: inset 0 0 0 .4cqw var(--accent-color); }
+.voice-inbox-item.is-played { opacity: .7; }
+.voice-inbox-avatar { display: grid; width: 8cqw; height: 8cqw; flex: none; place-items: center; border-radius: 50%; background: #3a3a30; font-size: 3.4cqw; }
+.voice-inbox-avatar[data-from="child"] { color: var(--accent-ink); background: var(--accent-color); }
+.voice-inbox-copy { display: grid; min-width: 0; flex: 1; gap: .4cqw; }
+.voice-inbox-copy strong { font-size: 3.6cqw; }
+.voice-inbox-copy small { font-size: 2.9cqw; color: #a9a89c; }
+.voice-inbox-state { color: var(--accent-color); font-size: 3.4cqw; }
+.voice-inbox-actions { display: flex; width: 76cqw; justify-content: center; gap: 2.6cqw; margin-top: .8cqw; }
+.voice-inbox-actions .system-button { min-width: 21cqw; min-height: 9cqw; padding: 1.6cqw 2.6cqw; font-size: 3.4cqw; }
+.voice-inbox-empty { margin: 0; color: #9a9a90; font-size: 3.4cqw; }

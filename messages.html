@@ -65,9 +65,11 @@
     .reminder-action { width: 100%; min-height: 9cqw; margin-top: 3cqw; border-radius: 999px; background: var(--yellow); font-size: 3.3cqw; font-weight: 650; }
     .message-empty { margin: 16cqw 0; color: #9aa094; font-size: 3.4cqw; line-height: 1.8; text-align: center; }
     .sos-notice { background:#fff0de; border-color:#e9c392; }.sos-notice h2 { margin:0 0 2cqw; color:#8c4d20; font-size:3.7cqw; }.sos-notice p { margin:0; font-size:3.2cqw; line-height:1.7; color:#805d3e; }
+    html.tab-mode #back-home { visibility: hidden; pointer-events: none; }
   </style>
 </head>
 <body>
+  <script>if (new URLSearchParams(location.search).get('tab') === '1') document.documentElement.classList.add('tab-mode');</script>
   <main class="messages-page" aria-label="语音消息会话">
     <div class="status-bar" aria-hidden="true">
       <span>11:59</span>

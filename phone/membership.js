@@ -3,7 +3,7 @@ import { phoneAlbums } from './catalog.js';
 import { watchCommerce } from './commerce-watch.js';
 
 const planNames = { annual: '年卡', monthly: '月卡', quarterly: '季卡' };
-const confirmation = document.querySelector('#membership-confirmation');
+const referenceOriginalPrices = { annual: 358, monthly: 30, quarterly: 88 };
 const expiryDate = (value) => new Intl.DateTimeFormat('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', timeZone:'Asia/Shanghai' }).format(value).replaceAll('/', '-');
 const parentMessage = (message) => {
   if (window.parent !== window) window.parent.postMessage(message, location.protocol === 'file:' ? '*' : location.origin);
@@ -23,11 +23,8 @@ const render = () => {
   const plan = membershipPlans.find((item) => item.id === selectedPlanId) || membershipPlans[0];
   const busy = phase === 'paying' || phase === 'syncing';
   const album = phoneAlbums.find((item) => item.id === selectedAlbumId);
-  document.querySelector('#membership-state').textContent = membership.expiresAt
-    ? `${membership.label} · ${membership.active ? '有效期至' : '到期日'} ${expiryDate(membership.expiresAt)}`
-    : 'VIP未开通 · 开通后解锁全部会员内容';
-  document.querySelector('#membership-request').hidden = !album;
-  document.querySelector('#membership-request-title').textContent = album ? `孩子想听《${album.title}》` : '';
+  const validity = Number.isFinite(membership.expiresAt) ? `，有效期至${expiryDate(membership.expiresAt)}` : '，开通后即可收听会员内容';
+  document.querySelector('#membership-state').textContent = `${album ? `为《${album.title}》开通会员。` : ''}${membership.label}${validity}。本页为购买和设备同步交互演示，不产生真实扣款。`;
   document.querySelectorAll('[data-membership-plan]').forEach((button) => {
     const item = membershipPlans.find((item) => item.id === button.dataset.membershipPlan);
     button.setAttribute('aria-pressed', String(item.id === selectedPlanId));
@@ -35,19 +32,26 @@ const render = () => {
     button.disabled = busy;
   });
   document.querySelector('#checkout-price').textContent = `¥${plan.price}`;
-  document.querySelector('#checkout-term').textContent = `${planNames[plan.id]} · ${plan.durationDays}天`;
-  const action = phase === 'paying' ? '处理中…' : phase === 'syncing' ? '同步中…' : phase === 'done' ? '完成，返回' : membership.active ? '查看并续费' : '查看并确认';
+  document.querySelector('#checkout-saving').textContent = `累计已省${(referenceOriginalPrices[plan.id] - plan.price).toFixed(1)}元`;
+  const action = phase === 'paying' ? '处理中…' : phase === 'syncing' ? '同步中…' : phase === 'done' ? '完成，返回' : '确认协议并支付';
+  const hero = document.querySelector('#hero-checkout');
+  hero.dataset.paint = String(selectedPlanId !== 'annual' || phase !== 'idle');
+  hero.disabled = busy;
+  hero.setAttribute('aria-label', phase === 'idle' ? `模拟确认协议并支付${plan.price}元` : action);
+  document.querySelector('#hero-price').textContent = `¥${plan.price}`;
+  document.querySelector('#hero-price').hidden = phase !== 'idle';
+  document.querySelector('#hero-label').textContent = action;
   const payment = document.querySelector('#membership-pay');
   payment.disabled = busy;
-  payment.textContent = action;
-  payment.setAttribute('aria-label', phase === 'idle' ? `查看${planNames[plan.id]} ${plan.price}元并确认` : action);
+  payment.dataset.paint = String(phase !== 'idle');
+  payment.textContent = phase === 'idle' ? '' : action;
+  payment.setAttribute('aria-label', phase === 'idle' ? `模拟确认协议并支付${plan.price}元` : action);
   parentMessage({ type:'commerce-state', pendingCount:visibleReminders(state).length });
 };
 
 const cancelPending = () => {
   revision += 1;
   clearTimeout(purchaseTimer);
-  confirmation.close();
   // A committed payment stays complete until an explicit new checkout begins.
   phase = paidReturnPending || phase === 'done' ? 'done' : 'idle';
 };
@@ -108,31 +112,9 @@ const purchase = () => {
     }, 700);
   }, 900);
 };
-const reviewPurchase = () => {
-  if (paidReturnPending || phase === 'done') return returnAfterPayment();
-  if (phase !== 'idle' || !pageActive || document.hidden) return;
-  const plan = membershipPlans.find((item) => item.id === selectedPlanId);
-  const membership = membershipStatus(commerce.getState());
-  const album = phoneAlbums.find((item) => item.id === selectedAlbumId);
-  document.querySelector('#confirmation-title').textContent = membership.active ? '确认续费会员' : '确认开通会员';
-  const context = document.querySelector('#confirmation-context');
-  context.hidden = !album;
-  context.textContent = album ? `开通后可听《${album.title}》` : '';
-  document.querySelector('#confirmation-plan').textContent = `${planNames[plan.id]} · ${plan.durationDays}天`;
-  document.querySelector('#confirmation-price').textContent = `¥${plan.price}`;
-  document.querySelector('#confirmation-expiry').textContent = expiryDate(Math.max(Date.now(), membership.active ? membership.expiresAt : 0) + plan.durationDays * 86400000);
-  document.querySelector('#confirmation-submit').textContent = membership.active ? '确认续费' : '确认开通';
-  confirmation.showModal();
-};
 
 document.querySelector('#membership-back').addEventListener('click', goBack);
-document.querySelector('#membership-pay').addEventListener('click', reviewPurchase);
-document.querySelector('#confirmation-cancel').addEventListener('click', () => confirmation.close());
-document.querySelector('#confirmation-submit').addEventListener('click', () => {
-  if (!confirmation.open) return;
-  confirmation.close();
-  purchase();
-});
+for (const selector of ['#membership-pay','#hero-checkout']) document.querySelector(selector).addEventListener('click', purchase);
 document.querySelector('#membership-plans').addEventListener('click', (event) => {
   const button = event.target.closest('[data-membership-plan]');
   if (!button || phase !== 'idle') return;
