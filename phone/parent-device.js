@@ -1,6 +1,6 @@
 import qrcode from '../shared/vendor/qrcode-generator.mjs';
 import { createParentCommands, initialParentState } from './parent-commands.js';
-import { createCommerceStore, visibleReminders } from '../shared/commerce.js';
+import { createCommerceStore, membershipStatus, visibleReminders } from '../shared/commerce.js';
 import { familyMemberLimit, familyMembersKey, familyRoster, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
 import { watchCommerce } from './commerce-watch.js';
 import { readNotifySettings, saveNotifySettings } from '../shared/notify-settings.js';
@@ -109,9 +109,16 @@ $('#age-group')?.addEventListener('click', (event) => {
 
 function renderDeviceCard() {
   const card = $('#device-card');
+  const bound = Boolean(session.bound);
+  // 绑定前后是两套「我的」：未绑定只剩账号与帮助，绑定后才是设备、家庭与开关。
+  ['#my-profile', '#device-card', '#identity-card', '#device-prefs', '#traffic-card', '#parent-controls', '#family-control']
+    .forEach((selector) => { const section = $(selector); if (section) section.hidden = !bound; });
+  ['#my-empty', '#account-entry']
+    .forEach((selector) => { const section = $(selector); if (section) section.hidden = bound; });
+  const role = $('[data-family-role]');
+  if (role) role.textContent = session.familyRole || '家长';
   if (!card) return;
-  card.hidden = !session.bound;
-  if (!session.bound) return;
+  if (!bound) return;
   const state = session.online === true ? '已连接' : session.online === false ? '离线' : '已绑定';
   card.querySelector('[data-device-state]').textContent = state;
   card.querySelector('[data-device-name]').textContent = session.babyName ? `${session.babyName}的啵啵` : '已绑定';
@@ -361,7 +368,7 @@ function changeMember(action, member) {
 function renderFamily() {
   if (!familyControl) return;
   const family = session.bound || !embedded ? familyRoster(session.familyRole, members) : [];
-  familyControl.innerHTML = `<div class="kb-card"><div class="kb-card-head"><b>家庭成员</b><span>仅家庭联系人可来电</span></div>${family.map((member) => {
+  familyControl.innerHTML = `<div class="kb-card"><div class="kb-card-head"><b>设备好友管理</b><span>同步到设备通讯录</span></div>${family.map((member) => {
     const name = escapeHTML(member);
     const admin = member === session.familyRole;
     return `<div class="family-row"><span>${name}<small>${admin ? '管理员' : '成员'}</small></span>${admin ? '' : `<details><summary aria-label="管理${name}" role="button">⋯</summary><button type="button" data-remove-member="${name}" aria-label="移除${name}">移除</button></details>`}</div>`;
@@ -519,8 +526,19 @@ document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && 
 window.addEventListener('pagehide', () => { if (!$('#call-overlay').hidden) endCall(); });
 renderFamily();
 renderDevice();
-const parentCommerce = createCommerceStore({ onChange: (state) => { requestCount = visibleReminders(state).length; renderDevice(); } });
+const parentCommerce = createCommerceStore({ onChange: (state) => { requestCount = visibleReminders(state).length; renderDevice(); renderTraffic(); } });
 requestCount = visibleReminders(parentCommerce.getState()).length;
+
+// 流量专区承担会员入口：到期日放在副标题里，点进去是收银台。
+function renderTraffic() {
+  const summary = $('#traffic-summary');
+  if (!summary) return;
+  const { status, expiresAt } = membershipStatus(parentCommerce.getState());
+  const expiry = expiresAt ? new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai' }).format(new Date(expiresAt)) : '';
+  const member = status === 'active' ? `会员在期至 ${expiry}` : status === 'expired' ? '会员已到期' : '会员未开通';
+  summary.textContent = `${member} · 流量套餐至 2029-09-25`;
+}
+renderTraffic();
 renderDevice();
 watchCommerce(parentCommerce);
 post('parent-device-ready');

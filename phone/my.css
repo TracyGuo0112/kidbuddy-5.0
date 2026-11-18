@@ -120,3 +120,28 @@
   .my-app .parent-online { padding-inline: 6px; }
 }
 .my-app .kb-row-hint { display: block; margin-top: 2px; color: #969b8d; font-size: 11px; line-height: 1.4; }
+
+/* 我的页重构：宝贝档案 / 设备卡 / 身份 / 设备开关 / 流量专区 / 帮助与退出 */
+.my-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.my-profile-copy small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.my-empty-card b { display: block; font-size: 17px; font-weight: 650; }
+.my-empty-card p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+.my-app .my-device { display: flex; align-items: center; gap: 13px; padding: 16px; background: linear-gradient(135deg, #f7fbe9, #ffffff 58%); }
+.my-device-art { display: grid; width: 54px; height: 54px; flex: none; place-items: center; overflow: hidden; border-radius: 17px; background: #f7faec; box-shadow: inset 0 0 0 1px #eef2dd; }
+.my-device-art img { width: 94%; height: 94%; object-fit: contain; }
+.my-device-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.my-device-copy b { font-size: 16px; font-weight: 650; }
+.my-device-copy span { color: var(--muted); font-size: 11px; }
+.my-device-sn { color: var(--ink-soft); letter-spacing: .04em; }
+.my-device-manage { flex: none; align-self: flex-start; padding: 8px 12px; border-radius: 999px; background: var(--my-yellow); color: #33391f; font-size: 12px; font-weight: 650; }
+.my-manage-panel { margin-top: 10px; }
+
+.my-link-card { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; }
+.my-link-icon { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 12px; background: #f2f7dd; color: #5f6e34; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.my-link-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.my-link-copy b { font-size: 15px; font-weight: 650; }
+.my-link-copy small { color: var(--muted); font-size: 11px; }
+.my-muted { color: #9aa094; font-size: 12px; }
+.my-signout { display: block; width: calc(100% - 36px); margin: 22px auto 0; padding: 14px; border-radius: 16px; background: #fff; color: #b4544c; font-size: 14px; font-weight: 600; }
+.my-app .my-help .my-service-row:last-child { padding-bottom: 4px; }

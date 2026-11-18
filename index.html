@@ -689,6 +689,7 @@
         // 切页后把焦点交给新页面，键盘用户不会掉回 body。
         screens[screen].querySelector("iframe")?.focus({ preventScroll: true });
         if (screen === "profile") screens.profile.querySelector("iframe").contentWindow.postMessage({ type: "account-refresh" }, targetOrigin);
+        else { try { sessionStorage.removeItem("kidbuddy.account-route"); } catch { /* 预览环境可能禁用存储 */ } }
         tabs.forEach((tab) => {
           const selected = tab.dataset.screen === lastListeningScreen;
           tab.setAttribute("aria-selected", String(selected));
@@ -795,9 +796,15 @@
           switchScreen("home", "replace");
         }
         if (event.source === screens.manage.querySelector("iframe").contentWindow &&
-            !screens.manage.hidden && event.data?.type === "open-account") switchScreen("profile");
-        if (event.source === screens.profile.querySelector("iframe").contentWindow &&
-            !screens.profile.hidden && event.data?.type === "account-signout") {
+            !screens.manage.hidden && event.data?.type === "open-account") {
+          // 「我的」里的使用指南/上传日志等行直接落到对应子页，不再经过账号主页。
+          // 用 sessionStorage 传路由：账号页刷新/重绘都不影响，比 postMessage 更稳。
+          const route = typeof event.data.route === "string" ? event.data.route : null;
+          try { if (route) sessionStorage.setItem("kidbuddy.account-route", route); } catch { /* 预览环境可能禁用存储 */ }
+          switchScreen("profile");
+        }
+        if ([screens.profile, screens.manage].some((frame) => event.source === frame.querySelector("iframe").contentWindow) &&
+            event.data?.type === "account-signout") {
           onboarding.signOut(Boolean(event.data.remove));
           openOnboarding("login", { historyMode: "replace" });
         }

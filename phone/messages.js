@@ -278,7 +278,6 @@ callDialog.addEventListener('close', () => {
   remoteCallEnded = false;
 });
 document.querySelector('#message-member-action').addEventListener('click', () => openPurchase());
-document.querySelector('#message-settings').addEventListener('click', () => showToast('消息设置暂未接入'));
 document.querySelector('#back-home').addEventListener('click', () => {
   stopInteractions();
   if (window.parent === window) {

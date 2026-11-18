@@ -4,7 +4,7 @@ const caret = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7
 const back = '<button class="onboard-icon-button" data-account-back type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>';
 const titles = {
   settings: '账号管理', guide: '产品使用指南', topic: '产品使用指南', about: '关于我们',
-  privacy: '隐私政策', agreement: '用户协议', support: '联系客服', reminder: '来电提醒指引', fallback: '在线客服',
+  privacy: '隐私政策', agreement: '用户协议', support: '联系客服', reminder: '来电提醒指引', fallback: '在线客服', log: '上传日志',
 };
 const icons = {
   settings: 'M5 4h14v16H5zM12 8v8m-4-4h8m-7-3 6 6m0-6-6 6',
@@ -102,6 +102,9 @@ export function mountAccount(root, { account, babyName, avatar = '', onLogout, o
       case 'fallback':
         return `${list(row('使用攻略', 'guide') + row('来电提醒指引', 'reminder'))}
           <footer class="setup-account-footer"><p>在线客服暂未接入（演示）。服务时间 09:00–22:00。</p></footer>`;
+      case 'log':
+        return `<article class="setup-account-document"><h2>上传日志</h2><p>上传最近 7 天的设备与 App 日志，帮助客服定位问题。日志不包含录音和照片，客服收到后会在 09:00–22:00 内回复。</p></article>
+          <footer class="setup-account-footer"><button class="onboard-primary" type="button" data-account-upload>上传日志</button></footer>`;
     }
   }
 
@@ -189,6 +192,14 @@ export function mountAccount(root, { account, babyName, avatar = '', onLogout, o
       topic = guideData[model][Number(accountTopic)];
       return navigate('topic');
     }
+    if (Object.hasOwn(button.dataset, 'accountUpload')) {
+      const toast = root.querySelector('.setup-account-toast');
+      toast.textContent = '日志上传成功 · 演示';
+      toast.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { toast.hidden = true; }, 1800);
+      return;
+    }
     if (Object.hasOwn(decisions, accountRoute)) return showDecision(accountRoute, button);
     if (Object.hasOwn(titles, accountRoute)) navigate(accountRoute);
   }, { signal: controller.signal });
@@ -207,5 +218,14 @@ export function mountAccount(root, { account, babyName, avatar = '', onLogout, o
     else goBack();
   }, { signal: controller.signal });
   render();
-  return () => { clearTimeout(timer); controller.abort(); };
+  const destroy = () => { clearTimeout(timer); controller.abort(); };
+  // 供「我的」直接跳到某个子页（使用指南/上传日志/关于我们/联系客服）。
+  destroy.navigate = (route) => {
+    if (!Object.hasOwn(titles, route)) return false;
+    stack.length = 1;
+    stack.push(route);
+    render();
+    return true;
+  };
+  return destroy;
 }

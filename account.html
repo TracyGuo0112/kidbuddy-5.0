@@ -44,7 +44,14 @@
     });
   };
 
+  // 路由放在 sessionStorage 里传：来自「我的」的入口点，或 account.html?route=guide 深链。
+  // 只读不清：账号页切过来时可能重绘两次，离开账号页时由 index.html 清掉。
+  const takeRoute = () => {
+    try { return sessionStorage.getItem('kidbuddy.account-route'); } catch { return null; }
+  };
   let cleanup = mount();
+  const initialRoute = new URLSearchParams(location.search).get('route') || takeRoute();
+  if (initialRoute) cleanup?.navigate?.(initialRoute);
 
   window.addEventListener('message', (event) => {
     if (location.protocol !== 'file:' && event.origin !== location.origin) return;
@@ -52,6 +59,12 @@
     if (event.data?.type === 'account-refresh') {
       cleanup?.();
       cleanup = mount();
+      const route = takeRoute();
+      if (route) cleanup?.navigate?.(route);
+      return;
+    }
+    if (event.data?.type === 'account-route') {
+      cleanup?.navigate?.(event.data.route);
       return;
     }
     if (event.data?.type === 'parent-device-state' && typeof event.data.state?.babyName === 'string') {

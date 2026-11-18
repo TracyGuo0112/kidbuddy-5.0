@@ -22,26 +22,71 @@
 
   <header class="mg-head">
     <h1>我的</h1>
-    <button class="kb-icon-btn" type="button" id="account" data-open-account aria-label="账号管理">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l5 8-5 8H8l-5-8Z"/><circle cx="12" cy="12" r="2.8"/></svg>
-    </button>
   </header>
 
-  <button class="my-profile" type="button" data-open-account aria-label="查看账号与宝贝资料">
-    <span class="my-avatar" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="14" cy="10" r="4"/><path d="M6 24v-2a8 8 0 0 1 16 0v2"/></svg></span>
-    <span class="my-profile-copy"><strong><span data-baby-name>宝贝</span>的家长</strong></span>
-    <svg class="my-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-  </button>
+  <!-- 已绑定：宝贝档案 -->
+  <div class="my-profile" id="my-profile" hidden>
+    <span class="my-avatar" id="my-avatar" aria-hidden="true">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="14" cy="10" r="4"/><path d="M6 24v-2a8 8 0 0 1 16 0v2"/></svg>
+    </span>
+    <span class="my-profile-copy">
+      <strong data-baby-name>宝贝</strong>
+      <small id="my-profile-meta">还没有填写生日</small>
+    </span>
+  </div>
 
-  <section class="kb-section" id="device-card" aria-label="设备" hidden>
-    <div class="kb-card">
-      <div class="kb-card-head"><b>设备</b><span data-device-state>已连接</span></div>
-      <div class="kb-row"><span>Kid Buddy 圆屏设备</span><b data-device-name>已绑定</b></div>
+  <!-- 未绑定：没有宝贝信息 -->
+  <section class="kb-section" id="my-empty" hidden>
+    <div class="kb-card my-empty-card">
+      <b>没有宝贝信息</b>
+      <p>设备还没有连接。连接后，这里会显示宝贝资料、家庭设置和使用记录。</p>
+    </div>
+  </section>
+
+  <!-- 已绑定：设备卡 -->
+  <section class="kb-section" id="device-card" hidden>
+    <div class="kb-card my-device">
+      <span class="my-device-art"><img src="./assets/onboarding-device.webp" alt="" draggable="false"></span>
+      <div class="my-device-copy">
+        <b>Kid Buddy 圆屏设备</b>
+        <span>SN <span class="my-device-sn">A5100A0A003459</span></span>
+        <span id="my-device-plan">流量套餐至 2029-09-25</span>
+      </div>
+      <button class="my-device-manage" id="device-manage" type="button" aria-expanded="false" aria-controls="device-manage-panel">设备管理</button>
+    </div>
+    <div class="kb-card my-manage-panel" id="device-manage-panel" hidden>
+      <div class="kb-row"><span>连接状态<small class="kb-row-hint" data-device-state>已连接</small></span><b data-device-name>已绑定</b></div>
       <button class="parent-button" type="button" id="unbind-device" aria-label="解绑设备">解绑设备</button>
       <p class="kb-row-hint" id="unbind-hint">解绑后设备回到待绑定，会员与收听记录会保留</p>
     </div>
   </section>
 
+  <!-- 已绑定：家庭身份 / 微信授权 -->
+  <section class="kb-section" id="identity-card" hidden>
+    <div class="kb-card">
+      <div class="kb-row"><span>家庭身份<small class="kb-row-hint">管理员</small></span><b data-family-role>家长</b></div>
+      <div class="kb-row"><span>微信授权</span><span class="my-muted">未授权</span></div>
+    </div>
+  </section>
+
+  <!-- 已绑定：设备行为开关 -->
+  <section class="kb-section" id="device-prefs" hidden>
+    <div class="kb-card">
+      <div class="kb-row"><span>自动接听<small class="kb-row-hint">家长拨打语音通话时设备自动接听</small></span><button class="kb-toggle" type="button" data-pref="autoAnswer" aria-label="自动接听"></button></div>
+      <div class="kb-row"><span>点播自动播放<small class="kb-row-hint">孩子点播内容后立即开始播放</small></span><button class="kb-toggle" type="button" data-pref="autoPlay" aria-label="点播自动播放"></button></div>
+    </div>
+  </section>
+
+  <!-- 已绑定：流量专区（会员入口合并到这里） -->
+  <section class="kb-section" id="traffic-card" hidden>
+    <button class="kb-card my-link-card" id="traffic" type="button">
+      <span class="my-link-icon" aria-hidden="true">4G</span>
+      <span class="my-link-copy"><b>流量专区</b><small id="traffic-summary">会员未开通 · 流量套餐至 2029-09-25</small></span>
+      <span class="my-row-arrow" aria-hidden="true">›</span>
+    </button>
+  </section>
+
+  <!-- 已绑定：使用设置 -->
   <section class="kb-section" id="parent-controls" aria-label="使用设置" hidden>
     <div class="kb-card">
       <div class="kb-card-head"><b>使用设置</b></div>
@@ -54,16 +99,28 @@
     </div>
   </section>
 
-  <section class="kb-section" id="family-control" aria-label="家庭成员管理"></section>
+  <!-- 已绑定：设备好友（复用家庭成员） -->
+  <section class="kb-section" id="family-control" aria-label="设备好友管理"></section>
 
-  <section class="kb-section" aria-labelledby="my-services-title">
-    <div class="kb-card my-services">
-      <div class="kb-card-head"><b id="my-services-title">账号与服务</b></div>
+  <!-- 未绑定：账号管理 -->
+  <section class="kb-section" id="account-entry" hidden>
+    <div class="kb-card">
       <button class="my-service-row" type="button" data-open-account><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span>账号管理</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
-      <button class="my-service-row" type="button" id="member"><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 6 5 4 4-6 4 6 5-4-2 13H5L3 6Z"/><path d="M5 16h14"/></svg></span><span>会员与服务</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
     </div>
   </section>
 
+  <!-- 帮助与服务 -->
+  <section class="kb-section" aria-labelledby="my-help-title">
+    <div class="kb-card my-services">
+      <div class="kb-card-head"><b id="my-help-title">帮助与服务</b></div>
+      <button class="my-service-row" type="button" data-account-route="guide"><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 5h16v14H4zM8 9h8m-8 4h4"/></svg></span><span>使用指南</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+      <button class="my-service-row" type="button" data-account-route="log"><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M13 20H5V4h14v8M8 9h7m-7 4h4m2 4 4-4 4 4m-4-4v8"/></svg></span><span>上传日志</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+      <button class="my-service-row" type="button" data-account-route="about"><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m-4 10a4 4 0 0 0 8 0"/></svg></span><span>关于我们</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+      <button class="my-service-row" type="button" data-account-route="support"><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2m-16 0h4v5H4zm12 0h4v4l-3 3h-4"/></svg></span><span>联系客服</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+    </div>
+  </section>
+
+  <button class="my-signout" id="signout" type="button">退出登录</button>
 </main>
 
 <div class="kb-call" id="call-overlay" role="dialog" aria-modal="true" aria-label="呼叫设备" hidden>
@@ -86,11 +143,84 @@
     return false;
   };
 
-  document.querySelectorAll('[data-open-account]').forEach((button) => button.addEventListener('click', () => {
-    if (!post('open-account')) window.location.href = './index.html#account';
-  }));
-  $('#member').addEventListener('click', () => { if (!post('open-membership')) window.location.href = './index.html#membership'; });
+  // 宝贝档案：资料来自新手引导写下的本地 setup，没有资料就整块不显示。
+  const setup = (() => { try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1') || 'null'); } catch { return null; } })();
+  const profile = setup?.profile || null;
+  const ageText = (birthday) => {
+    const born = new Date(birthday);
+    if (!birthday || Number.isNaN(born.getTime())) return '';
+    const now = new Date();
+    let months = (now.getFullYear() - born.getFullYear()) * 12 + (now.getMonth() - born.getMonth());
+    if (now.getDate() < born.getDate()) months -= 1;
+    if (months < 0) return '';
+    const years = Math.floor(months / 12);
+    const rest = months % 12;
+    if (!years) return `${rest}个月`;
+    return rest ? `${years}岁${rest}个月` : `${years}岁`;
+  };
+  if (profile) {
+    const avatar = $('#my-avatar');
+    const src = profile.gender === 'boy' ? './assets/onboarding/account-avatar.webp'
+      : profile.gender === 'girl' ? './assets/onboarding/child.webp' : '';
+    if (src) avatar.innerHTML = `<img src="${src}" alt="" draggable="false">`;
+    const gender = profile.gender === 'boy' ? ' ♂' : profile.gender === 'girl' ? ' ♀' : '';
+    const bits = [ageText(profile.birthday), gender.trim()].filter(Boolean);
+    $('#my-profile-meta').textContent = bits.length ? bits.join(' · ') : '还没有填写生日';
+  }
 
+  $('#device-manage')?.addEventListener('click', (event) => {
+    const panel = $('#device-manage-panel');
+    const open = panel.hidden;
+    panel.hidden = !open;
+    event.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+
+  // 自动接听 / 点播自动播放：演示版只存本机，不下发设备。
+  const prefsKey = 'kidbuddy-device-prefs.v1';
+  const readPrefs = () => {
+    try { return { autoAnswer: false, autoPlay: false, ...(JSON.parse(localStorage.getItem(prefsKey) || 'null') || {}) }; }
+    catch { return { autoAnswer: false, autoPlay: false }; }
+  };
+  const savePrefs = (patch) => {
+    const next = { ...readPrefs(), ...patch };
+    try { localStorage.setItem(prefsKey, JSON.stringify(next)); } catch { /* 预览环境可能禁用存储 */ }
+    return next;
+  };
+  const syncPrefs = () => {
+    const prefs = readPrefs();
+    document.querySelectorAll('[data-pref]').forEach((button) => {
+      const on = Boolean(prefs[button.dataset.pref]);
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
+  };
+  document.querySelectorAll('[data-pref]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = !readPrefs()[button.dataset.pref];
+      savePrefs({ [button.dataset.pref]: next });
+      syncPrefs();
+    });
+  });
+  syncPrefs();
+
+  // 未绑定时「账号管理」直接进账号页主页（主页上就是账号与帮助）。
+  document.querySelectorAll('[data-open-account]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!post('open-account')) window.location.href = './account.html';
+    });
+  });
+  $('#traffic')?.addEventListener('click', () => {
+    if (!post('open-membership')) window.location.href = './index.html#membership';
+  });
+  document.querySelectorAll('[data-account-route]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const route = button.dataset.accountRoute;
+      if (!post('open-account', { route })) window.location.href = `./account.html?route=${route}`;
+    });
+  });
+  $('#signout')?.addEventListener('click', () => {
+    if (!post('account-signout', { remove: false })) window.location.href = './index.html';
+  });
 </script>
   <script type="module" src="./phone/parent-device.js"></script>
 </body>
