@@ -6,7 +6,8 @@ import { createMediaSession } from './media-session.js';
 import { createHardwarePress } from './hardware-press.js';
 import { backDestination, childPages, childPageDestination, canNavigateWhileRestricted } from './navigation.js';
 import { boboModes, isBoboMode, renderBoboLanding } from './bobo-carousel.js';
-import { englishWords, quizQuestions, renderEnglish, renderExplore, renderFeelings, renderGames } from './activity-pages.js';
+import { englishWords, quizQuestions, renderEnglish, renderExplore, renderGames } from './activity-pages.js';
+import { renderStudy } from './study-view.js';
 import { renderDeviceSettings, renderFamilyContacts } from './utility-view.js';
 import { formatHomeClock, formatHomeDate, renderHomeInfo } from './home-clock.js';
 import { categoryArtwork } from './catalog-art.js';
@@ -24,7 +25,8 @@ import { purchaseLink, purchaseQR } from '../shared/purchase-link.js';
 import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js';
 import { createSystemController } from './system-controller.js';
 import { guardDate, hasReachedDailyLimit, readGuardUsage, rememberChat } from '../shared/guard-activity.js';
-import { deviceScheduleKey, readSchedule, scheduleClock, scheduleWeekday } from '../shared/listening-schedule.js';
+import { deviceScheduleKey, nextScheduleLabel, readSchedule, scheduleClock, scheduleWeekday } from '../shared/listening-schedule.js';
+import { markStudyDone, nextStudyItem, readStudyList, studyListKey } from '../shared/study-list.js';
 import { deviceFocusKey, readFocusPlan } from '../shared/focus-plan.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -67,7 +69,7 @@ const state = {
   english: { index: 0, heard: false, scored: false },
   explore: { open: null },
   quiz: { index: 0, picked: null, score: 0 },
-  feelings: { mood: null },
+  study: readStudyList(),
   searchQuery: '',
   aiIntroSeen: hasSeenAIIntroduction(),
   chatSession: { id: null, turns: [], startedAt: 0, lastTurnAt: 0 },
@@ -115,7 +117,7 @@ const state = {
   }])), album: { index: 0, elapsed: 0, playing: false, repeatMode: 'list', queueOpen: false } },
 };
 const screenModes = { 'device-screen': () => state.mode, 'world-screen': () => state.libraryView, 'chat-screen': () => state.chat === 'playing' && state.voiceAlbum ? 'story' : 'chat' };
-const modeLabels = { english: '学英语', explore: '爱探索', games: '陪你玩', feelings: '心里话', search: '找故事', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
+const modeLabels = { english: '学英语', explore: '爱探索', games: '陪你玩', study: '陪你学', search: '找故事', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
 const screenPositions = new Map();
 let activeHold;
 let suppressCatalogClick = false;
@@ -814,7 +816,7 @@ function renderScreens({ restartBoot = false } = {}) {
       : mode === 'english' ? renderEnglish(state, { escapeHTML })
       : mode === 'explore' ? renderExplore(state, { escapeHTML })
       : mode === 'games' ? renderGames(state, { escapeHTML })
-      : mode === 'feelings' ? renderFeelings(state, { escapeHTML })
+      : mode === 'study' ? renderStudy({ schedule: state.schedule, scheduleLabel: nextScheduleLabel(state.schedule), list: state.study, albumTitle: (albumId) => findAlbum(albumId)?.title || '内容已下架' })
       : isBoboMode(mode) ? renderBoboLanding(mode, { clock: formatClock(), escapeHTML })
       : ['home', 'children-entry'].includes(mode) ? renderHome()
       : mode === 'settings' ? renderDeviceSettings()
@@ -1054,6 +1056,22 @@ function beginAIPress(hold) {
 }
 
 // 定时熏听：设备自己按本地时间起播，不依赖家长端在线；关机/错过就跳过。
+// 学习清单：点一项就算学过，写回同一个键，家长端能看到进度。
+window.addEventListener('storage', (event) => {
+  if (event.key !== studyListKey) return;
+  state.study = readStudyList();
+  if (state.mode === 'study') renderScreens();
+});
+
+function playStudyItem(albumId) {
+  if (!albumId) return;
+  const album = findAlbum(albumId);
+  if (!album) return system.toast('这个内容已经不在了');
+  state.study = markStudyDone(state.study, album.id);
+  renderScreens();
+  startAlbum({ albumId: album.id, origin: 'study', source: '学习计划', notifyParent: true });
+}
+
 function checkSchedule(now = new Date()) {
   const schedule = state.schedule;
   if (!schedule?.enabled || !state.device.powered || state.device.locked) return;
@@ -1148,7 +1166,6 @@ function factoryReset() {
   state.quiz = { index: 0, picked: null, score: 0 };
   state.english = { index: 0, heard: false, scored: false };
   state.explore = { open: null };
-  state.feelings = { mood: null };
   state.listeningSession = null;
   announce('已恢复出厂设置');
   system.handleMessage({ type: 'device-start-binding' });
@@ -1348,7 +1365,7 @@ document.addEventListener('click', (event) => {
   if (action === 'english-next') { state.english = { index: (state.english.index + 1) % englishWords.length, heard: false, scored: false }; renderScreens(); return; }
   if (action === 'explore-open') { state.explore.open = Number(actionButton.dataset.index); renderScreens(); return; }
   if (action === 'explore-back') { state.explore.open = null; renderScreens(); return; }
-  if (action === 'explore-listen' || action === 'mood-listen') {
+  if (action === 'explore-listen') {
     const album = findAlbum(actionButton.dataset.album);
     if (album) startAlbum({ albumId: album.id, origin: 'world', source: '探索推荐' });
     return;
@@ -1363,9 +1380,8 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'quiz-next') { state.quiz.index += 1; state.quiz.picked = null; renderScreens(); return; }
   if (action === 'quiz-restart') { state.quiz = { index: 0, picked: null, score: 0 }; renderScreens(); return; }
-  if (action === 'mood-pick') { state.feelings.mood = actionButton.dataset.mood; renderScreens(); return; }
-  if (action === 'mood-reset') { state.feelings.mood = null; renderScreens(); return; }
-  if (action === 'mood-chat') { return selectMode('chat'); }
+  if (action === 'study-play') return playStudyItem(actionButton.dataset.album);
+  if (action === 'study-start') return playStudyItem(nextStudyItem(state.study)?.albumId);
   if (action === 'open-search') { state.searchQuery = ''; return selectMode('search'); }
   if (action === 'search-query') { state.searchQuery = actionButton.dataset.query || ''; renderScreens(); return; }
   if (action === 'search-clear') { state.searchQuery = ''; renderScreens(); return; }

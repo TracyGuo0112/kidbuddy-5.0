@@ -19,12 +19,6 @@ export const quizQuestions = [
   { q: '什么房子没有门也没有窗？', options: ['蘑菇', '积木', '鸡蛋'], answer: 2 },
 ];
 
-export const moods = [
-  { id: 'happy', emoji: '😄', label: '开心', reply: '开心的时候，听个故事会更开心。', albumId: 'stories-sleeping-beauty' },
-  { id: 'tired', emoji: '😴', label: '有点累', reply: '累了就躺好，啵啵给你放一个晚安故事。', albumId: 'stories-sleeping-beauty' },
-  { id: 'angry', emoji: '😤', label: '生气', reply: '生气没关系，先深呼吸三次，再跟我说说发生了什么。', albumId: null },
-  { id: 'sad', emoji: '🥺', label: '难过', reply: '难过的时候，啵啵陪着你。想聊聊，还是听个故事？', albumId: 'stories-sleeping-beauty' },
-];
 
 const stars = (count) => '⭐'.repeat(count);
 
@@ -100,26 +94,3 @@ export function renderGames(state, { escapeHTML }) {
   </section>`;
 }
 
-export function renderFeelings(state, { escapeHTML }) {
-  const picked = moods.find((mood) => mood.id === state.feelings.mood);
-  if (picked) {
-    return `<section class="act-page" aria-label="心里话">
-      <h3 class="device-title page-title">心里话</h3>
-      <div class="act-card">
-        <span class="act-emoji" aria-hidden="true">${picked.emoji}</span>
-        <strong class="act-word">${escapeHTML(picked.label)}</strong>
-        <p class="act-answer">${escapeHTML(picked.reply)}</p>
-      </div>
-      <div class="act-actions">
-        <button type="button" data-action="mood-chat" aria-label="和啵啵聊聊">和啵啵聊聊</button>
-        ${picked.albumId ? `<button type="button" data-action="mood-listen" data-album="${picked.albumId}" aria-label="听个故事">听个故事</button>` : ''}
-      </div>
-      <button class="act-next" type="button" data-action="mood-reset" aria-label="重新选">换个心情</button>
-    </section>`;
-  }
-  return `<section class="act-page" aria-label="心里话">
-    <h3 class="device-title page-title">心里话</h3>
-    <p class="act-question">今天的心情怎么样？</p>
-    <div class="act-moods">${moods.map((mood) => `<button type="button" data-action="mood-pick" data-mood="${mood.id}" aria-label="${mood.label}"><span aria-hidden="true">${mood.emoji}</span>${mood.label}</button>`).join('')}</div>
-  </section>`;
-}

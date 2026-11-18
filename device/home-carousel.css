@@ -34,7 +34,7 @@
 .bobo-mode-page { background: #000; color: #f5f5ef; }
 .bobo-mode-clock { position: absolute; top: 8cqw; left: 30cqw; width: 40cqw; text-align: center; font-size: 6.3cqw; font-weight: 550; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .bobo-mode-art { position: absolute; top: 18.5cqw; left: 17cqw; width: 66cqw; height: 53cqw; border-radius: 18cqw; }
-.bobo-mode-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.bobo-mode-art img, .bobo-mode-art svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .bobo-mode-title { position: absolute; top: 74cqw; left: 15cqw; width: 70cqw; margin: 0; text-align: center; color: #f5f5ef; font-size: 6.3cqw; font-weight: 600; line-height: 1.3; white-space: nowrap; }
 .bobo-mode-open { position: absolute; top: 18.5cqw; left: 16cqw; width: 68cqw; height: 65cqw; border-radius: 18cqw; }
 .bobo-mode-open .bobo-mode-art { top: 0; left: 0; width: 100%; }

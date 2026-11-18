@@ -49,3 +49,28 @@
 .resource-empty button { padding: 11px 18px; border-radius: 11px; font-size: 12px; color: #695721; background: #ffe14d; margin-top: 21px; }
 .resource-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip: rect(0,0,0,0); overflow: hidden; white-space: nowrap; border: 0; }
 @media(max-width:350px) { .resource-page { padding-inline: 16px; }.resource-head { gap: 4px; }.resource-history { font-size: 10px; gap: 4px; }.resource-member { gap: 9px; padding: 15px 12px; }.resource-member-copy b { font-size: 12px; }.resource-member-copy small { font-size: 9px; }.resource-categories { margin-inline: -16px; padding-inline: 16px; }.resource-grid { gap: 11px; }.resource-library-head h2 { font-size: 17px; }.resource-card-title { font-size: 13px; }.resource-card-cover { border-radius: 14px; }.resource-card-badge { top: 7px; left: 7px; }.resource-card-footer { font-size: 9px; } }
+
+/* 学习清单：资源卡片右上角加入，头部入口打开清单面板 */
+.resource-head-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.resource-plan { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px; background: #fff; color: #5b6a45; font-size: 11px; font-weight: 600; }
+.resource-plan svg { width: 14px; height: 14px; }
+.resource-plan b { min-width: 16px; padding: 0 4px; border-radius: 999px; background: #ffe14d; color: #4b4318; font-size: 10px; line-height: 16px; text-align: center; }
+.resource-card-wrap { position: relative; }
+.resource-add { position: absolute; top: 6px; right: 6px; display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #ffffffeb; color: #4f5c3c; font-size: 17px; line-height: 1; box-shadow: 0 2px 8px #2931261f; }
+.resource-add.is-added { background: #ffe14d; color: #4b4318; font-size: 13px; }
+.resource-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: #293429ed; color: #fff; font-size: 12px; white-space: nowrap; }
+.plan-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: 72%; margin: 0; padding: 0 0 18px; border: 0; border-radius: 22px 22px 0 0; background: #fffdf6; color: #292d29; }
+.plan-sheet::backdrop { background: #1c241c40; }
+.plan-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px; }
+.plan-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.plan-head button { padding: 6px 14px; border-radius: 999px; background: #ffe14d; color: #3b3517; font-size: 12px; font-weight: 650; }
+.plan-hint { margin: 0 20px 10px; color: #969b8d; font-size: 11px; line-height: 1.6; }
+.plan-items { list-style: none; margin: 0; padding: 0 20px; overflow-y: auto; }
+.plan-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eff0e8; }
+.plan-item:last-child { border-bottom: 0; }
+.plan-item img { width: 40px; height: 40px; flex: none; border-radius: 10px; object-fit: cover; }
+.plan-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.plan-copy b { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.plan-copy small { color: #969b8d; font-size: 10px; }
+.plan-remove { flex: none; padding: 6px 10px; border-radius: 999px; background: #f2f3ec; color: #7c8474; font-size: 11px; }
+.plan-empty { padding: 26px 0 34px; color: #969b8d; font-size: 12px; text-align: center; line-height: 1.7; }

@@ -15,11 +15,12 @@
   <symbol id="resource-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
   <symbol id="resource-headphones" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v8H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Zm16 0h-3v8h3a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2Z"/></symbol>
   <symbol id="resource-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
-  <symbol id="resource-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-6 4 6 5-4-2 12H5L3 7Zm2 9h14"/></symbol>
+  <symbol id="resource-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h7v15H4zM13 5h7v15h-7zM4 5l7 2 7-2"/></symbol>
+<symbol id="resource-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-6 4 6 5-4-2 12H5L3 7Zm2 9h14"/></symbol>
 </defs></svg>
 <main class="resource-page" aria-label="Kid Buddy 有声资源">
   <div class="resource-status" aria-hidden="true"><span>9:41</span><span>●●●　5G ▰</span></div>
-  <header class="resource-head"><h1>资源</h1><button class="resource-history" id="resource-history" type="button"><svg aria-hidden="true"><use href="#resource-headphones"/></svg><span>最近收听</span></button></header>
+  <header class="resource-head"><h1>资源</h1><div class="resource-head-actions"><button class="resource-plan" id="resource-plan" type="button"><svg aria-hidden="true"><use href="#resource-book"/></svg><span>学习清单</span><b id="resource-plan-count" hidden>0</b></button><button class="resource-history" id="resource-history" type="button"><svg aria-hidden="true"><use href="#resource-headphones"/></svg><span>最近收听</span></button></div></header>
   <div class="resource-search"><svg aria-hidden="true"><use href="#resource-search"/></svg><input type="search" id="resource-query" placeholder="搜索故事、儿歌、百科…" aria-label="搜索专辑" autocomplete="off"><button id="resource-clear" type="button" aria-label="清空搜索" hidden><svg aria-hidden="true"><use href="#resource-close"/></svg></button></div>
   <button class="resource-member" id="resource-member" type="button"><span class="resource-member-mark" aria-hidden="true"><svg><use href="#resource-crown"/></svg></span><span class="resource-member-copy"><b id="resource-member-title">会员权益</b><small id="resource-member-detail"></small></span><svg class="resource-member-arrow" aria-hidden="true"><use href="#resource-arrow"/></svg></button>
   <div class="resource-categories" id="resource-categories" role="group" aria-label="专辑分类"></div>
@@ -29,6 +30,12 @@
     <div class="resource-empty" id="resource-empty" hidden><svg aria-hidden="true"><use href="#resource-search"/></svg><h3>没有找到专辑</h3><button id="resource-reset" type="button">查看全部资源</button></div>
   </section>
 </main>
+<p class="resource-toast" id="resource-toast" role="status" aria-live="polite" hidden></p>
+<dialog class="plan-sheet" id="plan-sheet" aria-labelledby="plan-sheet-title">
+  <header class="plan-head"><h2 id="plan-sheet-title">学习清单</h2><button id="plan-close" type="button">完成</button></header>
+  <p class="plan-hint">加进清单的内容会出现在设备的「陪你学」里，孩子按顺序学。</p>
+  <ul class="plan-items" id="plan-items"></ul>
+</dialog>
 <script type="module" src="./phone/resources.js"></script>
 </body>
 </html>

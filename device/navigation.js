@@ -24,7 +24,7 @@ export function backDestination({ mode, queueOpen = false, playerOrigin = 'world
   if (mode === 'english') return 'bobo-english';
   if (mode === 'explore') return 'bobo-explore';
   if (mode === 'games') return 'bobo-play';
-  if (mode === 'feelings') return 'bobo-feelings';
+  if (mode === 'study') return 'bobo-study';
   if (mode === 'search') return 'catalog';
   return 'home';
 }
