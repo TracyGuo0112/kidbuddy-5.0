@@ -172,9 +172,8 @@ export function renderOverlay(state, { clock = '' } = {}) {
 export function renderSystemNotices(state) {
   if (state.overlay?.type === 'quick-settings') return '';
   const offline = state.device.network ? '' : '无网络';
-  const restriction = state.device.disabled
-    ? (offline ? '上课中' : state.device.disabledUntil ? `上课中 ${state.device.disabledUntil} 结束` : '上课中')
-    : state.device.limitReached ? '时长已用完' : '';
+  // 上课禁用时整屏已经是「现在在上课哦」，不再叠一条「上课中 xx:xx 结束」的提示条。
+  const restriction = !state.device.disabled && state.device.limitReached ? '时长已用完' : '';
   const ribbon = [restriction, offline].filter(Boolean).join(' · ');
   const voiceShortcut = state.voiceMessage && !state.overlay && (state.mode === 'home' || String(state.mode).startsWith('bobo-') || state.mode === 'world' || state.mode === 'children-entry');
   return `${ribbon ? `<div class="system-ribbon" role="status">${ribbon}</div>` : ''}${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${voiceShortcut ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : `播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音消息`}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? `正在播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音` : `${escapeHTML(state.voiceMessage.sender || '家长')}发来语音`}</span></button>` : ''}`;
