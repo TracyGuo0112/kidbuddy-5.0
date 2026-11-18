@@ -29,10 +29,8 @@
 .lock-clock { font-size: 19cqw; line-height: 1.2; font-weight: 450; font-variant-numeric: tabular-nums; letter-spacing: -.8cqw; }
 .lock-screen .lock-date { font-size: 4.5cqw; color: #94948a; }
 .lock-hint { position: absolute; top: 77cqw; font-size: 3.7cqw; color: #7e7e76; }
-.system-ribbon { position: absolute; z-index: 42; top: 3.4cqw; left: 50%; transform: translateX(-50%); width: auto; max-width: 34cqw; padding: .6cqw 2.2cqw; border-radius: 3cqw; background: #2b2918ed; color: #dfd399; font-size: 2.3cqw; line-height: 1.35; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .system-toast { position: absolute; z-index: 50; left: 14cqw; top: 62cqw; width: 72cqw; padding: 4cqw 5cqw; border: .4cqw solid #63624b; border-radius: 5cqw; background: #26251bf5; box-shadow: 0 2cqw 5cqw #0007; color: #ffed9b; font-size: 4.4cqw; line-height: 1.5; text-align: center; pointer-events: none; animation: system-appear .15s ease-out; }
 .system-toast.critical, .system-toast.danger { border-color: #ed665f; color: #ffa39d; background: #352220f5; }
-.round-screen:has(.system-ribbon) > .quick-settings-open::before,
 .round-screen:has(.disabled-screen) > .quick-settings-open::before { opacity: 0; }
 .voice-message-notice { position: absolute; z-index: 43; top: 17.5cqw; left: 17cqw; width: 66cqw; display: flex; justify-content: center; align-items: center; gap: 2cqw; padding: 2.6cqw; border: .4cqw solid var(--accent-border); border-radius: 6cqw; color: var(--accent-color); background: #292717f5; font-size: 3.5cqw; }
 .round-screen[data-mode='home'] .voice-message-notice { top: 36cqw; }
