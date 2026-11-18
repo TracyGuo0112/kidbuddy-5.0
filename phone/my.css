@@ -119,3 +119,4 @@
   .my-app .parent-device-card h2 { font-size: 19px; }
   .my-app .parent-online { padding-inline: 6px; }
 }
+.my-app .kb-row-hint { display: block; margin-top: 2px; color: #969b8d; font-size: 11px; line-height: 1.4; }

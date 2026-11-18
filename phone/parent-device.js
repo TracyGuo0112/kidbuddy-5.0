@@ -1,8 +1,13 @@
 import qrcode from '../shared/vendor/qrcode-generator.mjs';
-import { createParentCommands, initialParentState } from './parent-commands.js?v=audit-5';
+import { createParentCommands, initialParentState } from './parent-commands.js';
 import { createCommerceStore, visibleReminders } from '../shared/commerce.js';
 import { familyMemberLimit, familyMembersKey, familyRoster, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
 import { watchCommerce } from './commerce-watch.js';
+import { readNotifySettings, saveNotifySettings } from '../shared/notify-settings.js';
+import { worldCollections } from '../device/world-library.js';
+import { describeSchedule, durationOptions, nextScheduleLabel, normalizeSchedule } from '../shared/listening-schedule.js';
+import { defaultFocusPlan, focusPlanSummary, maxFocusSlots, normalizeFocusPlan, parentFocusKey, readFocusPlan } from '../shared/focus-plan.js';
+import { ageGroupLabels, ageGroups, normalizeAgeGroup } from '../shared/age-groups.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -55,7 +60,8 @@ function renderDevice() {
       : '<button class="add-device" type="button" data-parent-action="bind" aria-label="添加并绑定设备">＋ 添加设备</button>';
   }
   $$('[data-toggle]').forEach((button) => {
-    const on = button.dataset.toggle === 'camera' ? session.cameraEnabled : session.disabled;
+    const on = button.dataset.toggle === 'camera' ? session.cameraEnabled
+      : button.dataset.toggle === 'ai' ? session.aiEnabled !== false : button.dataset.toggle === 'focus' ? currentFocusPlan().enabled : session.disabled;
     button.classList.toggle('is-on', on);
     button.setAttribute('aria-pressed', String(on));
   });
@@ -66,14 +72,63 @@ function renderDevice() {
   });
   const scheduleSet = Boolean(session.schedule.time && session.schedule.days?.length);
   if ($('#schedule-summary')) $('#schedule-summary').innerHTML = scheduleSet
-    ? `定时熏听 <b>${escapeHTML(session.schedule.time)} · ${escapeHTML(session.schedule.content)} ›</b>`
+    ? `定时熏听 <b>${escapeHTML(describeSchedule(session.schedule))} ›</b>`
     : '定时熏听 <b>未设置 ›</b>';
-  if ($('#schedule-next')) $('#schedule-next').textContent = nextScheduleLabel(session.schedule);
-  if ($('#home-schedule')) $('#home-schedule').textContent = scheduleSet ? `${session.schedule.time} · ${session.schedule.content}` : '未设置';
+  renderDeviceCard();
+  if ($('#age-group')) renderAgeGroup();
+  if ($('#focus-plan')) renderFocusPlan();
+  if ($('#schedule-next')) {
+    $('#schedule-next').textContent = scheduleSet ? nextScheduleLabel(session.schedule) : '';
+    $('#schedule-next').hidden = !scheduleSet;
+  }
+  if ($('#home-schedule')) $('#home-schedule').textContent = scheduleSet ? describeSchedule(session.schedule) : '未设置';
   $$('[data-command-status]').forEach((element) => {
     const status = session.commands[element.dataset.commandStatus];
     showCommandStatus(element.dataset.commandStatus, status?.text || '未修改', status?.phase || 'idle');
   });
+}
+
+function renderAgeGroup() {
+  const host = $('#age-group');
+  if (!host) return;
+  const current = normalizeAgeGroup(session.ageGroup);
+  host.innerHTML = ageGroups.map((group) => `<button type="button" data-age-group="${group}" aria-pressed="${group === current}">${ageGroupLabels[group]}</button>`).join('');
+}
+
+$('#age-group')?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-age-group]');
+  if (!button) return;
+  if (!session.bound) return openBinding();
+  sendCommand('ageGroup', button.dataset.ageGroup);
+});
+
+function renderDeviceCard() {
+  const card = $('#device-card');
+  if (!card) return;
+  card.hidden = !session.bound;
+  if (!session.bound) return;
+  const state = session.online === true ? '已连接' : session.online === false ? '离线' : '已绑定';
+  card.querySelector('[data-device-state]').textContent = state;
+  card.querySelector('[data-device-name]').textContent = session.babyName ? `${session.babyName}的啵啵` : '已绑定';
+}
+
+let unbindTimer;
+function requestUnbind(button) {
+  if (button.dataset.confirm === 'true') {
+    clearTimeout(unbindTimer);
+    button.dataset.confirm = 'false';
+    button.textContent = '解绑设备';
+    post('unbind-device');
+    showToast('已解绑，设备回到待绑定');
+    return;
+  }
+  button.dataset.confirm = 'true';
+  button.textContent = '再点一次确认解绑';
+  clearTimeout(unbindTimer);
+  unbindTimer = setTimeout(() => {
+    button.dataset.confirm = 'false';
+    button.textContent = '解绑设备';
+  }, 4000);
 }
 
 function openBinding() {
@@ -82,15 +137,18 @@ function openBinding() {
 }
 
 const commandNames = { focus: '上课禁用', camera: '拍照识物', volume: '音量', brightness: '亮度', schedule: '定时熏听' };
-const commandField = { focus: 'disabled', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule' };
+const commandField = { focus: 'disabled', ai: 'aiEnabled', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule' };
 function statusFor(name) { return $(`[data-command-status="${name}"]`); }
+// 只有需要家长处理的状态才占用一行文字：待联网下发、离线待生效、未收到回执、设备未执行。
+const noticePhases = ['saved', 'offline', 'unconfirmed', 'rejected'];
 function showCommandStatus(name, text, phase = '') {
   const status = statusFor(name);
+  const notice = noticePhases.includes(phase) ? text : '';
   if (status) {
-    status.innerHTML = `${escapeHTML(text)}${['unconfirmed', 'rejected'].includes(phase) ? `<button type="button" class="command-retry" data-retry-command="${name}" aria-label="重试${commandNames[name]}">重试</button>` : ''}`;
+    status.innerHTML = `${escapeHTML(notice)}${['unconfirmed', 'rejected'].includes(phase) ? `<button type="button" class="command-retry" data-retry-command="${name}" aria-label="重试${commandNames[name]}">重试</button>` : ''}`;
     status.dataset.phase = phase;
   }
-  const control = $(`[data-toggle="${name}"]`);
+  const control = $(`[data-toggle="${name === 'focusPlan' ? 'focus' : name}"]`);
   if (control) control.setAttribute('aria-busy', String(phase === 'pending'));
 }
 
@@ -110,6 +168,7 @@ $$('[data-toggle], [data-range]').forEach((control) => {
   row.insertAdjacentHTML('beforeend', `<span class="command-status" data-command-status="${name}" role="status" aria-live="polite"></span>`);
   if (control.dataset.toggle) control.addEventListener('click', () => {
     if (!session.bound) return openBinding();
+    if (name === 'focus') return toggleFocusPlan();
     sendCommand(name, !session[commandField[name]]);
   });
   else {
@@ -118,6 +177,23 @@ $$('[data-toggle], [data-range]').forEach((control) => {
   }
 });
 
+// 「内容提醒」是家长端本地设置，不经过设备命令队列：设备端在发购买请求前直接读同一个键。
+const reminderToggle = $('#reminder-toggle');
+function syncReminderToggle() {
+  if (!reminderToggle) return;
+  const on = readNotifySettings().remindersEnabled;
+  reminderToggle.classList.toggle('is-on', on);
+  reminderToggle.setAttribute('aria-pressed', String(on));
+}
+$('#unbind-device')?.addEventListener('click', (event) => requestUnbind(event.currentTarget));
+reminderToggle?.addEventListener('click', () => {
+  const next = !readNotifySettings().remindersEnabled;
+  saveNotifySettings({ remindersEnabled: next });
+  syncReminderToggle();
+  showToast(next ? '已开启内容提醒' : '已关闭内容提醒，设备不会再发请求');
+});
+syncReminderToggle();
+
 function requestUpdate() {
   if (!session.online) return showToast('设备离线，联网后再升级');
   post('device-ota-available');
@@ -125,40 +201,131 @@ function requestUpdate() {
 }
 
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-function nextScheduleLabel(schedule) {
-  if (!schedule.time || !schedule.days?.length) return '还没有设置定时熏听';
-  const now = new Date();
-  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Shanghai' }).format(now);
-  const day = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[weekday];
-  const currentClock = clock(now);
-  for (let offset = 0; offset < 8; offset += 1) {
-    if (!schedule.days.includes((day + offset) % 7) || (!offset && schedule.time <= currentClock)) continue;
-    const label = offset === 0 ? '今天' : offset === 1 ? '明天' : `周${weekDays[(day + offset) % 7]}`;
-    return `${label} ${schedule.time} 播放《${schedule.content}》`;
-  }
-  return '选择重复日期后保存';
-}
 if ($('#schedule-control')) {
-  $('#schedule-control').innerHTML = `<button class="schedule-summary" id="schedule-summary" type="button" aria-expanded="false" aria-controls="schedule-fields" aria-label="设置定时熏听"></button><p class="schedule-next" id="schedule-next"></p><div class="schedule-fields" id="schedule-fields" hidden><label>播放时间<input id="schedule-time" type="time" value="20:30" aria-label="定时熏听时间" required></label><label>播放内容<select id="schedule-content" aria-label="定时熏听内容"><option>睡前故事</option><option>西游记</option><option>儿歌</option><option>英语故事</option></select></label><fieldset class="schedule-days"><legend>重复星期</legend>${weekDays.map((day, index) => `<label><input type="checkbox" name="schedule-day" value="${index}" checked>周${day}</label>`).join('')}</fieldset><button class="parent-button" id="save-schedule" type="button" aria-label="保存定时熏听">保存</button></div><span class="command-status" data-command-status="schedule" role="status" aria-live="polite"></span>`;
+  const albumChoices = worldCollections.map((collection) => `<optgroup label="${escapeHTML(collection.title)}">${collection.albums.map((album) => `<option value="${album.id}">${escapeHTML(album.title)}</option>`).join('')}</optgroup>`).join('');
+  const albumTitle = (id) => worldCollections.flatMap((collection) => collection.albums).find((album) => album.id === id)?.title || id;
+  const defaultAlbumId = worldCollections.flatMap((collection) => collection.albums).some((album) => album.id === 'stories-sleeping-beauty')
+    ? 'stories-sleeping-beauty' : worldCollections[0].albums[0].id;
+  $('#schedule-control').innerHTML = `<button class="schedule-summary" id="schedule-summary" type="button" aria-expanded="false" aria-controls="schedule-fields" aria-label="设置定时熏听"></button><p class="schedule-next" id="schedule-next" hidden></p><div class="schedule-fields" id="schedule-fields" hidden><label>播放时间<input id="schedule-time" type="time" value="20:30" aria-label="定时熏听时间" required></label><label>播放内容<select id="schedule-content" aria-label="定时熏听内容">${albumChoices}</select></label><label>播放时长<select id="schedule-duration" aria-label="定时熏听时长">${durationOptions.map((minutes) => `<option value="${minutes}">${minutes} 分钟</option>`).join('')}</select></label><fieldset class="schedule-days"><legend>重复星期</legend>${weekDays.map((day, index) => `<label><input type="checkbox" name="schedule-day" value="${index}">周${day}</label>`).join('')}</fieldset><button class="parent-button" id="save-schedule" type="button" aria-label="保存定时熏听">保存</button></div><span class="command-status" data-command-status="schedule" role="status" aria-live="polite"></span>`;
   $('#schedule-summary').addEventListener('click', () => {
     const open = $('#schedule-fields').hidden;
     $('#schedule-fields').hidden = !open;
     $('#schedule-summary').setAttribute('aria-expanded', String(open));
-    if (open) {
-      $('#schedule-time').value = session.schedule.time || '20:30';
-      $('#schedule-content').value = session.schedule.content || '睡前故事';
-      $$('[name="schedule-day"]').forEach((input) => { input.checked = session.schedule.days.includes(Number(input.value)); });
-    }
+    if (!open) return;
+    const schedule = normalizeSchedule(session.schedule);
+    $('#schedule-time').value = schedule?.time || '20:30';
+    $('#schedule-content').value = schedule?.albumId || defaultAlbumId;
+    $('#schedule-duration').value = String(schedule?.duration || 30);
+    const days = schedule?.days?.length ? schedule.days : [0, 1, 2, 3, 4, 5, 6];
+    $$('[name="schedule-day"]').forEach((input) => { input.checked = days.includes(Number(input.value)); });
   });
   $('#save-schedule').addEventListener('click', () => {
     const time = $('#schedule-time').value;
     const days = $$('[name="schedule-day"]:checked').map((input) => Number(input.value));
-    if (!time || !days.length) return showToast('选好时间和重复日期再保存');
-    sendCommand('schedule', { time, days, content: $('#schedule-content').value });
+    const albumId = $('#schedule-content').value;
+    const value = normalizeSchedule({ time, days, albumId, content: albumTitle(albumId), duration: Number($('#schedule-duration').value) });
+    if (!value) return showToast('选好时间和重复日期再保存');
+    sendCommand('schedule', value);
     $('#schedule-fields').hidden = true;
     $('#schedule-summary').setAttribute('aria-expanded', 'false');
   });
 }
+
+// 上课禁用：总开关 + 多时段（行内编辑）。保存后整份计划下发给设备。
+let focusDraft = null;
+let focusOpen = false;
+let focusSignature = '';
+
+const currentFocusPlan = () => (session.focusPlan
+  ? normalizeFocusPlan(session.focusPlan)
+  : { enabled: false, slots: defaultFocusPlan().slots });
+
+function focusPlanForEdit() {
+  if (focusDraft) return focusDraft;
+  return currentFocusPlan();
+}
+
+function readFocusDraft() {
+  return [...document.querySelectorAll('[data-focus-start]')].map((input) => {
+    const index = input.dataset.focusStart;
+    return {
+      start: input.value,
+      end: document.querySelector(`[data-focus-end="${index}"]`)?.value || '',
+      days: [...document.querySelectorAll(`[data-focus-day="${index}"]:checked`)].map((box) => Number(box.value)),
+    };
+  });
+}
+
+function submitFocusPlan(plan) {
+  const value = normalizeFocusPlan(plan);
+  if (value.enabled && !value.slots.length) return showToast('至少保留一个时段再开启');
+  sendCommand('focusPlan', value);
+  focusDraft = null;
+  focusSignature = '';
+}
+
+function toggleFocusPlan() {
+  const plan = currentFocusPlan();
+  const slots = focusDraft?.slots?.length ? focusDraft.slots : plan.slots;
+  submitFocusPlan({ enabled: !plan.enabled, slots });
+}
+
+function renderFocusPlan(force = false) {
+  const plan = focusPlanForEdit();
+  const enabled = currentFocusPlan().enabled;
+  const signature = JSON.stringify([plan, enabled, focusOpen]);
+  if (!force && signature === focusSignature) return;
+  focusSignature = signature;
+  const slots = plan.slots.length ? plan.slots : defaultFocusPlan().slots;
+  $('#focus-plan').innerHTML = `
+    <div class="focus-plan${enabled ? '' : ' is-off'}">
+      <button class="focus-plan-summary" type="button" aria-expanded="${focusOpen}">${escapeHTML(focusPlanSummary({ enabled, slots }))} ›</button>
+      <div class="focus-slots" ${focusOpen ? '' : 'hidden'}>
+        ${slots.map((slot, index) => `
+          <div class="focus-slot">
+            <div class="focus-slot-head">
+              <input type="time" data-focus-start="${index}" value="${slot.start}" aria-label="禁用开始时间">
+              <span>–</span>
+              <input type="time" data-focus-end="${index}" value="${slot.end}" aria-label="禁用结束时间">
+              <button type="button" class="focus-remove" data-remove-focus="${index}" aria-label="删除这个时段">删除</button>
+            </div>
+            <div class="focus-slot-days">${weekDays.map((day, dayIndex) => `<label><input type="checkbox" data-focus-day="${index}" value="${dayIndex}" ${slot.days.includes(dayIndex) ? 'checked' : ''}>周${day}</label>`).join('')}</div>
+          </div>`).join('')}
+        <div class="focus-actions">
+          <button type="button" class="focus-add" id="add-focus-slot" ${slots.length >= maxFocusSlots ? 'disabled' : ''}>＋ 新增时段</button>
+          <button class="parent-button" type="button" id="save-focus-plan">保存</button>
+        </div>
+      </div>
+    </div>
+    <span class="command-status" data-command-status="focusPlan" role="status" aria-live="polite"></span>`;
+}
+
+$('#focus-plan')?.addEventListener('click', (event) => {
+  if (event.target.closest('.focus-plan-summary')) {
+    focusOpen = !focusOpen;
+    const slots = $('#focus-plan .focus-slots');
+    slots.hidden = !focusOpen;
+    $('#focus-plan .focus-plan-summary').setAttribute('aria-expanded', String(focusOpen));
+    return;
+  }
+  const remove = event.target.closest('[data-remove-focus]');
+  if (remove) {
+    const slots = readFocusDraft().filter((_, index) => index !== Number(remove.dataset.removeFocus));
+    focusDraft = { ...currentFocusPlan(), slots };
+    renderFocusPlan(true);
+    return;
+  }
+  if (event.target.closest('#add-focus-slot')) {
+    focusDraft = { ...currentFocusPlan(), slots: [...readFocusDraft(), { start: '08:00', end: '12:00', days: [1, 2, 3, 4, 5] }].slice(0, maxFocusSlots) };
+    renderFocusPlan(true);
+    return;
+  }
+  if (event.target.closest('#save-focus-plan')) {
+    if (!session.bound) return openBinding();
+    submitFocusPlan({ enabled: true, slots: readFocusDraft() });
+    return;
+  }
+});
 
 const familyControl = $('#family-control');
 let members = embedded ? [] : readFamilyMembers();

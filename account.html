@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我的 · Kid Buddy</title>
-  <link rel="stylesheet" href="./shared/kidbuddy.css?v=v7">
-  <link rel="stylesheet" href="./phone/onboarding.css?v=unbound-3">
-  <link rel="stylesheet" href="./phone/onboarding-account.css?v=unbound-1">
-  <link rel="stylesheet" href="./phone/my-account.css?v=unbound-1">
+  <link rel="stylesheet" href="./shared/kidbuddy.css">
+  <link rel="stylesheet" href="./phone/onboarding.css">
+  <link rel="stylesheet" href="./phone/onboarding-account.css">
+  <link rel="stylesheet" href="./phone/my-account.css">
 </head>
 <body class="my-account-body">
 <main class="onboard my-account" aria-label="我的">
@@ -22,7 +22,7 @@
 </main>
 
 <script type="module">
-  import { mountAccount } from './phone/onboarding-account.js?v=final-5';
+  import { mountAccount } from './phone/onboarding-account.js';
 
   const readSetup = () => {
     try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1')) || {}; } catch { return {}; }

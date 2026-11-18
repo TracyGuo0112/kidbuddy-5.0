@@ -1,3 +1,6 @@
+import { isReminderFresh, reminderDecision } from './membership-rules.js';
+import { readNotifySettings } from './notify-settings.js';
+
 export const commerceKey = 'qiduoduo-commerce-v4';
 
 // These prices describe the prototype flow and are not a real commercial offer.
@@ -45,11 +48,13 @@ const isDeviceReminder = (reminder) => {
   return reminder.origin === 'device' || (!Object.hasOwn(reminder, 'origin') && /设备|语音|AI/i.test(reminder.source || ''));
 };
 
+export const unreadReminders = (state, now = Date.now()) => visibleReminders(state, now).filter((reminder) => !reminder.readAt);
+
 export function visibleReminders(state, now = Date.now()) {
   // An old active snapshot must not bring its previous reminders back after expiry.
   if (membershipStatus(state, now).active || state?.vipStatus === 'active' || (!Object.hasOwn(state || {}, 'vipStatus') && state?.vipActive === true)) return [];
   const reminders = (Array.isArray(state?.reminders) ? state.reminders : [])
-    .filter((reminder) => isDeviceReminder(reminder) && reminder.status === 'pending' && validString(reminder.id) && validString(reminder.albumId) && validString(reminder.title) && validTime(reminder.createdAt))
+    .filter((reminder) => isDeviceReminder(reminder) && reminder.status === 'pending' && validString(reminder.id) && validString(reminder.albumId) && validString(reminder.title) && validTime(reminder.createdAt) && isReminderFresh(reminder, now))
     .sort((first, second) => second.createdAt - first.createdAt);
   const byAlbum = reminders.reduce((selected, reminder) => {
     if (!selected.has(reminder.albumId)) selected.set(reminder.albumId, { ...reminder });
@@ -68,6 +73,8 @@ const normalizeState = (value) => {
     benefit: typeof reminder.benefit === 'string' ? reminder.benefit : '',
     source: validString(reminder.source) ? reminder.source : '设备点播',
     origin: 'device', createdAt: reminder.createdAt, status: 'pending',
+    // 已读只影响红点，不影响卡片是否展示（卡片仍保留到 24 小时过期或购买）。
+    readAt: validTime(reminder.readAt) ? reminder.readAt : null,
   }));
   const orders = (Array.isArray(value.orders) ? value.orders : []).filter((order) => order && validString(order.id) &&
     (order.albumId === null || validString(order.albumId)) && membershipPlans.some((plan) => plan.id === order.planId) && validTime(order.createdAt)
@@ -148,22 +155,42 @@ export function createCommerceStore({ storage = availableStorage(), eventTarget 
 
   return {
     getState: () => { refresh(); return copy(state); },
-    request(album, { origin, source = '设备点播' } = {}) {
+    // 返回 { status, reminder? }：created / duplicate / daily-limit / quiet / disabled / not-needed / invalid。
+    // 设备端按 status 决定对孩子说什么，不再只有"成功/失败"两种结果。
+    request(album, { origin, source = '设备点播', now = Date.now() } = {}) {
       refresh();
-      if (origin !== 'device' || /家长|手机|App/i.test(source)) return null;
-      if (!validString(album?.id) || !validString(album?.title)) return null;
-      const access = contentAccess(album, state);
-      if (access.kind !== 'vip' || access.allowed) return null;
-      const existing = visibleReminders(state).find((reminder) => reminder.albumId === album.id);
-      if (existing) return copy(existing);
+      if (origin !== 'device' || /家长|手机|App/i.test(source)) return { status: 'invalid' };
+      if (!validString(album?.id) || !validString(album?.title)) return { status: 'invalid' };
+      const access = contentAccess(album, state, now);
+      if (access.kind !== 'vip' || access.allowed) return { status: 'not-needed' };
+      const reminders = visibleReminders(state, now);
+      const existing = reminders.find((reminder) => reminder.albumId === album.id);
+      if (existing) return { status: 'duplicate', reminder: copy(existing) };
+      const decision = reminderDecision({ settings: readNotifySettings(), now });
+      if (!decision.ok) return { status: decision.reason };
       const reminder = {
         id: identifier('reminder'), albumId: album.id, title: album.title,
         cover: typeof album.cover === 'string' ? album.cover : '',
         benefit: typeof album.benefit === 'string' ? album.benefit : '',
-        source: validString(source) ? source : '设备点播', origin: 'device', createdAt: Date.now(), status: 'pending',
+        source: validString(source) ? source : '设备点播', origin: 'device', createdAt: now, status: 'pending', readAt: null,
       };
       commit({ ...state, reminders: [reminder, ...state.reminders] });
-      return copy(reminder);
+      return { status: 'created', reminder: copy(reminder) };
+    },
+    // 标记「孩子想听」已读：传 albumId 只标记单条，不传则全部标记。
+    markRead(albumIds = null, now = Date.now()) {
+      refresh();
+      const ids = albumIds === null ? null : new Set(Array.isArray(albumIds) ? albumIds : [albumIds]);
+      let touched = false;
+      const reminders = state.reminders.map((reminder) => {
+        if (reminder.status !== 'pending' || reminder.readAt) return reminder;
+        if (ids && !ids.has(reminder.albumId)) return reminder;
+        touched = true;
+        return { ...reminder, readAt: now };
+      });
+      if (!touched) return copy(state);
+      commit({ ...state, reminders });
+      return copy(state);
     },
     purchase({ albumId = null, planId = 'monthly', renew = false } = {}) {
       refresh();

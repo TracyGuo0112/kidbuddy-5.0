@@ -23,3 +23,9 @@
 .parent-purchase-preview[hidden] { display: none; }
 .membership-tts { max-width: 420px; margin: 13px auto 0; color: #72796f; font-size: 12px; line-height: 1.7; }
 .membership-demo-reset { border: 1px solid #dce0d4; border-radius: 999px; padding: 8px 14px; color: #57604c; background: #fff; font: inherit; font-size: 12px; }
+
+/* 付费墙补充说明：试听结束或已通知家长 */
+.paywall-note {
+  position: absolute; top: 75%; left: 12%; width: 76%; margin: 0;
+  color: #ffe27b; font-size: 3.3cqw; line-height: 1.5;
+}

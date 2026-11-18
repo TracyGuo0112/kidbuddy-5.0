@@ -1,4 +1,6 @@
-import { createCommerceStore, membershipStatus, visibleReminders } from '../shared/commerce.js';
+import { createCommerceStore, membershipStatus, unreadReminders, visibleReminders } from '../shared/commerce.js';
+import { readVoiceThread, subscribeVoiceThread } from '../shared/voice-thread.js';
+import { formatCallDuration, formatCallTime, readCallLog } from '../shared/call-log.js';
 import { phoneAlbums } from './catalog.js';
 import { watchCommerce } from './commerce-watch.js';
 const conversation = document.querySelector('#conversation');
@@ -14,11 +16,37 @@ const reminderList = document.createElement('div');
 reminderList.className = 'content-reminders';
 reminderList.setAttribute('aria-label', '孩子的内容提醒');
 conversation.append(reminderList);
+
+// 孩子发来的语音与通话流水：都读共享的本地记录，刷新不丢。
+const childVoiceList = document.createElement('div');
+childVoiceList.className = 'child-voices';
+childVoiceList.setAttribute('aria-label', '孩子发来的语音');
+conversation.append(childVoiceList);
+const callLogList = document.createElement('div');
+callLogList.className = 'call-log';
+callLogList.setAttribute('aria-label', '通话记录');
+conversation.append(callLogList);
+
+const shortClock = (at) => new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(at);
+const renderChildVoices = () => {
+  const messages = readVoiceThread().messages.filter((message) => message.from === 'child').slice(-5).reverse();
+  childVoiceList.innerHTML = messages.length
+    ? `<h3 class="log-title">孩子的语音</h3>${messages.map((message) => `<button class="child-voice" type="button" data-child-voice="${message.id}" aria-label="播放孩子的语音，${message.seconds}秒"><span class="cv-icon" aria-hidden="true">▶</span><span class="cv-copy"><b>孩子</b><small>${message.seconds}″ · ${shortClock(message.at)}</small></span></button>`).join('')}`
+    : '';
+};
+const renderCallLog = () => {
+  const entries = readCallLog().slice(0, 5);
+  callLogList.innerHTML = entries.length
+    ? `<h3 class="log-title">通话</h3><ul class="call-items">${entries.map((entry) => `<li class="call-row"><span class="call-icon${entry.missed ? ' is-missed' : ''}" aria-hidden="true">${entry.direction === 'out' ? '↗' : '↙'}</span><span class="call-copy"><b>${entry.direction === 'out' ? '孩子打给你' : '你打给孩子'}${entry.missed ? ' · 未接' : ''}</b><small>${formatCallTime(entry.at)}${entry.missed ? '' : ` · ${formatCallDuration(entry.duration)}`}</small></span></li>`).join('')}</ul>`
+    : '';
+};
+
 const syncEmpty = () => {
   if (!emptyState) return;
   const hasRows = [...conversation.querySelectorAll('.message-row')].some((row) => !row.hidden);
   const hasReminders = reminderList.children.length > 0;
-  emptyState.hidden = hasRows || hasReminders;
+  const hasExtra = Boolean(childVoiceList?.children.length || callLogList?.children.length);
+  emptyState.hidden = hasRows || hasReminders || hasExtra;
   if (timeLabel) timeLabel.hidden = !hasRows;
 };
 const albums = phoneAlbums;
@@ -52,7 +80,21 @@ const renderMembership = (state) => {
   document.querySelector('#message-member-expiry').textContent = membership.expiresAt ? `到期：${expiryDate(membership.expiresAt)}` : '还没有开通会员';
   document.querySelector('#message-member-action').textContent = membership.active ? '续费VIP' : membership.status === 'none' ? '立即开通' : '立即续费';
 };
-const publishCommerceState = (state) => parentMessage({ type: 'commerce-state', pendingCount: visibleReminders(state).length });
+let screenActive = false;
+let reminderSignature = '';
+const signatureOf = (state) => JSON.stringify(visibleReminders(state).map((reminder) => [reminder.albumId, reminder.status, reminder.readAt]));
+const publishCommerceState = (state) => parentMessage({
+  type: 'commerce-state',
+  pendingCount: visibleReminders(state).length,
+  unreadCount: unreadReminders(state).length,
+});
+// 打开消息页即视为已读：红点跟着消失，但卡片保留到 24 小时过期或购买。
+const markRemindersRead = (albumId = null) => {
+  const unread = unreadReminders(commerce.getState()).filter((reminder) => !albumId || reminder.albumId === albumId);
+  if (!unread.length) return false;
+  commerce.markRead(albumId === null ? null : [albumId]);
+  return true;
+};
 const renderReminders = (state) => {
   renderMembership(state);
   reminderList.innerHTML = visibleReminders(state).reverse().map((reminder) => {
@@ -64,7 +106,10 @@ const renderReminders = (state) => {
   }).join('');
   conversation.scrollTop = conversation.scrollHeight;
   syncEmpty();
+  reminderSignature = signatureOf(state);
   publishCommerceState(state);
+  // 家长正看着消息页时，新到的提醒直接算已读，不再追加红点。
+  if (screenActive && document.visibilityState !== 'hidden') markRemindersRead();
 };
 
 const setup = (() => { try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1') || 'null'); } catch { return null; } })();
@@ -190,8 +235,20 @@ holdButton.addEventListener('keyup', (event) => {
 });
 holdButton.addEventListener('blur', resetRecording);
 conversation.addEventListener('click', (event) => {
+  const childVoice = event.target.closest('[data-child-voice]');
+  if (childVoice) {
+    const seconds = Number(childVoice.querySelector('small')?.textContent?.match(/\d+/)?.[0]) || 4;
+    const label = childVoice.querySelector('.cv-icon');
+    if (label) label.textContent = '❚❚';
+    childVoice.classList.add('is-playing');
+    setTimeout(() => { if (label) label.textContent = '▶'; childVoice.classList.remove('is-playing'); }, seconds * 1000);
+    return;
+  }
   const purchaseButton = event.target.closest('[data-purchase-album]');
-  if (purchaseButton) return openPurchase(purchaseButton.dataset.purchaseAlbum);
+  if (purchaseButton) {
+    markRemindersRead(purchaseButton.dataset.purchaseAlbum);
+    return openPurchase(purchaseButton.dataset.purchaseAlbum);
+  }
   const button = event.target.closest('.voice-message');
   if (!button) return;
   const wasPlaying = activeVoice === button;
@@ -257,7 +314,9 @@ window.addEventListener('message', (event) => {
     if (event.data.state === 'ended') { remoteCallEnded = true; callDialog.close(); showToast('通话已结束'); }
   }
   if (event.data?.type === 'phone-screen-active') {
+    screenActive = Boolean(event.data.active);
     if (!event.data.active) stopInteractions();
+    else markRemindersRead();
     // The parent's load handshake recovers an initial badge message sent before its listener was ready.
     publishCommerceState(commerce.getState());
   }
@@ -272,6 +331,24 @@ window.addEventListener('blur', resetRecording);
 window.addEventListener('pagehide', stopInteractions);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopInteractions(); });
 renderReminders(commerce.getState());
+renderChildVoices();
+renderCallLog();
+syncEmpty();
+subscribeVoiceThread(() => { renderChildVoices(); syncEmpty(); });
+window.addEventListener('storage', (event) => {
+  if (![null, 'kidbuddy.call-log.v1', 'kidbuddy.voice-thread.v1'].includes(event.key)) return;
+  renderChildVoices();
+  renderCallLog();
+  syncEmpty();
+});
 const requestedAlbum = new URLSearchParams(location.search).get('purchase');
 if (requestedAlbum) openPurchase(requestedAlbum);
 watchCommerce(commerce);
+// 提醒 24 小时后自动失效，红点不能靠下一次业务变更才更新。
+setInterval(() => {
+  if (document.hidden) return;
+  const state = commerce.getState();
+  // 24 小时过期后卡片要真的消失，不能等下一次业务变更。
+  if (signatureOf(state) !== reminderSignature) renderReminders(state);
+  else publishCommerceState(state);
+}, 30000);

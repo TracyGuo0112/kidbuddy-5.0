@@ -8,8 +8,8 @@ export const initialParentState = () => ({
   schedule: { time: '', content: '', days: [] },
 });
 
-const fields = { focus: 'disabled', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit' };
-const messageTypes = { focus: 'device-set-disabled', camera: 'device-set-camera-enabled', volume: 'device-set-volume', brightness: 'device-set-brightness', dailyLimit: 'device-set-daily-limit' };
+const fields = { focus: 'disabled', focusPlan: 'focusPlan', ai: 'aiEnabled', ageGroup: 'ageGroup', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit' };
+const messageTypes = { focus: 'device-set-disabled', focusPlan: 'device-set-focus', ai: 'device-set-ai', ageGroup: 'device-set-age', camera: 'device-set-camera-enabled', volume: 'device-set-volume', brightness: 'device-set-brightness', schedule: 'device-set-schedule', dailyLimit: 'device-set-daily-limit' };
 
 export function createParentCommands({ getState, update, send, linked, schedule = setTimeout, cancel = clearTimeout }) {
   const pending = new Map();
@@ -44,10 +44,6 @@ export function createParentCommands({ getState, update, send, linked, schedule 
       cancel(timers.get(name));
       const command = { name, value, commandId: `parent-${Date.now()}-${++sequence}` };
       update({ [fields[name]]: value });
-      if (name === 'schedule') {
-        setStatus(command, 'saved', '已保存，待设备支持定时播放');
-        return;
-      }
       pending.set(name, command);
       if (!linked()) return setStatus(command, 'saved', '已保存，连接设备后下发');
       dispatch(command);
@@ -58,7 +54,8 @@ export function createParentCommands({ getState, update, send, linked, schedule 
       cancel(timers.get(message.name));
       if (message.status === 'applied') {
         pending.delete(message.name);
-        setStatus(command, 'applied', '已生效 · 设备已确认');
+        // 成功不追加小字回执：开关/滑块本身就是结果，避免每行都挂一条状态。
+        setStatus(command, 'applied', '');
       } else if (message.name === 'dailyLimit' && message.reasonCode === 'offline') {
         waitForOnline(command);
       } else {

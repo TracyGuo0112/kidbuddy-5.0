@@ -1,4 +1,4 @@
-import { initialParentState } from './parent-commands.js?v=audit-5';
+import { initialParentState } from './parent-commands.js';
 
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
@@ -75,11 +75,11 @@ function historyRows(kind, limit = Infinity) {
   return items.slice(0, limit).map((item, index) => {
     const details = listening
       ? [item.episodeTitle, item.playedAt && clock(item.playedAt)].filter(Boolean).join(' · ')
-      : item.askedAt && clock(item.askedAt);
+      : [item.tags?.join(' · '), item.askedAt && clock(item.askedAt)].filter(Boolean).join(' · ');
     const artwork = listening
       ? `<img src="${escapeHTML(item.cover || './assets/bobo-modes/stories.webp')}" alt="">`
       : `<span class="guard-chat-icon">${icon('message-circle')}</span>`;
-    return `<button class="guard-history-item" type="button" data-record-kind="${kind}" data-record-index="${index}">${artwork}<span><strong>${escapeHTML(listening ? item.title : item.question)}</strong>${details ? `<small>${escapeHTML(details)}</small>` : ''}</span>${icon('chevron-right')}</button>`;
+    return `<button class="guard-history-item" type="button" data-record-kind="${kind}" data-record-index="${index}">${artwork}<span><strong>${escapeHTML(listening ? item.title : item.summary)}</strong>${details ? `<small>${escapeHTML(details)}</small>` : ''}</span>${icon('chevron-right')}</button>`;
   }).join('');
 }
 function renderHistory() {
@@ -136,7 +136,11 @@ function render() {
   $('.guard-progress').setAttribute('aria-valuemax', max);
   $('.guard-progress').setAttribute('aria-valuenow', Math.min(used, max));
   $('.guard-progress span').style.width = `${Math.min(100, used / max * 100)}%`;
-  const usageCaption = session.commands?.dailyLimit?.text || (session.limitReached ? '已达今日限额' : '');
+  // 限额回执同样只在需要处理时提示（离线待生效 / 未收到回执），成功不挂小字。
+  const limitCommand = session.commands?.dailyLimit;
+  const usageCaption = ['saved', 'offline', 'unconfirmed', 'rejected'].includes(limitCommand?.phase)
+    ? limitCommand.text
+    : (session.limitReached ? '已达今日限额' : '');
   if ($('#usage-caption').textContent !== usageCaption) $('#usage-caption').textContent = usageCaption;
   renderHistory();
 }
@@ -168,7 +172,16 @@ function openBinding() {
 function openRecord(kind, index) {
   const record = (kind === 'listen' ? session.listeningHistory : session.chatHistory)?.[index];
   if (!record || !session.bound) return;
-  if (kind === 'chat') openDialog('和啵啵聊了什么', `<p>${dateTime(record.askedAt)}</p><div class="guard-transcript"><strong>${escapeHTML(session.babyName)}问</strong><p>${escapeHTML(record.question)}</p></div><div class="guard-transcript"><strong>啵啵回答</strong><p>${escapeHTML(record.answer)}</p></div>`);
+  if (kind === 'chat') openDialog('和啵啵聊了什么', `
+    <div class="guard-chat-summary">
+      <strong>${escapeHTML(record.summary)}</strong>
+      <div class="guard-tags">${(record.tags || []).map((tag) => `<span>${escapeHTML(tag)}</span>`).join('')}</div>
+      <small>${dateTime(record.askedAt)} · 原始对话</small>
+    </div>
+    <div class="guard-chat-thread" role="log" aria-label="和啵啵的原始对话">
+      <div class="chat-bubble is-child"><span>${escapeHTML(session.babyName || '宝贝')}</span><p>${escapeHTML(record.question)}</p></div>
+      <div class="chat-bubble is-bobo"><span>啵啵</span><p>${escapeHTML(record.answer)}</p></div>
+    </div>`);
   else openDialog(escapeHTML(record.title), `<p>${escapeHTML(record.episodeTitle || '最近收听')}</p><div class="guard-transcript"><strong>收听足迹</strong><p>${dateTime(record.playedAt)}<br>上次听到 ${Math.floor((record.progressSeconds || 0) / 60)} 分 ${(record.progressSeconds || 0) % 60} 秒</p></div><button class="guard-primary" type="button" data-guard-action="resources">去资源页找故事${icon('arrow-right')}</button>`);
 }
 

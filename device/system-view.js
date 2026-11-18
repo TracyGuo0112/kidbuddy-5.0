@@ -1,7 +1,7 @@
-import { mascot, icon } from './illustrations.js?v=v7';
-import { cameraArt, cameraItems } from './camera-art.js?v=v7';
-import { normalizeAgeGroup } from './config.js?v=v7';
-import { quickLevels, quickLevelIndex, quickLevelLabel } from './quick-levels.js?v=v7.2';
+import { mascot, icon } from './illustrations.js';
+import { cameraArt, cameraItems } from './camera-art.js';
+import { answerGroup, normalizeAgeGroup } from './config.js';
+import { quickLevels, quickLevelIndex, quickLevelLabel } from './quick-levels.js';
 import qrcode from '../shared/vendor/qrcode-generator.mjs';
 
 export const demoBindingCode = '268913';
@@ -56,7 +56,15 @@ export function renderBind(state) {
 }
 
 export function renderLock(state, { clock = '' } = {}) {
-  return `<section class="system-screen lock-screen" aria-label="已锁屏，短按侧键解锁"><time class="lock-clock">${escapeHTML(clock)}</time><p class="lock-hint">短按侧键解锁</p></section>`;
+  const battery = Number.isFinite(state?.device?.battery) ? state.device.battery : 68;
+  const signal = Number.isFinite(state?.device?.signal) ? state.device.signal : 4;
+  const date = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'Asia/Shanghai' }).format(new Date());
+  return `<section class="system-screen lock-screen" aria-label="已锁屏，短按侧键解锁">
+    <div class="lock-status"><span>信号 ${signal} 格</span><span>电量 ${battery}%</span></div>
+    <time class="lock-clock">${escapeHTML(clock)}</time>
+    <p class="lock-date">${escapeHTML(date)}</p>
+    <p class="lock-hint">短按侧键解锁</p>
+  </section>`;
 }
 
 export function renderCamera(state) {
@@ -85,14 +93,15 @@ function renderSos(state) {
 function renderCameraResult(state) {
   const item = state.overlay.payload?.item || state.camera.item;
   const result = cameraItems[item] || cameraItems.unclear;
-  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[normalizeAgeGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : '语音播报中'}">${item === 'unclear' ? '' : wave()}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-home', '回到首页', 'system-secondary')}</div></div></section>`;
+  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[answerGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : '语音播报中'}">${item === 'unclear' ? '' : wave()}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-home', '回到首页', 'system-secondary')}</div></div></section>`;
 }
 
 function renderOta(state) {
   const payload = state.overlay.payload || {};
   const phase = payload.phase || 'prompt';
   const progress = Math.round(payload.progress ?? state.ota.progress ?? 0);
-  return `<section class="system-overlay ota-screen" role="dialog" aria-modal="true" aria-label="系统升级"><span class="system-symbol ota-symbol">${icon(phase === 'done' ? 'check' : 'arrow')}</span><h3>${phase === 'prompt' ? '有新的小本领啦' : phase === 'done' ? '升级完成' : '正在升级…'}</h3>${phase === 'prompt' ? `<p class="ota-version">${escapeHTML(state.ota.version)} → v1.0.4</p><div class="system-actions">${button('ota-start', '立即升级')}${button('overlay-close', '稍后', 'system-secondary')}</div>` : `<div class="ota-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="升级进度"><i style="width:${progress}%"></i></div><strong class="ota-percent">${progress}%</strong>${phase === 'done' ? '<p role="status">正在重启</p>' : ''}`}</section>`;
+  return `<section class="system-overlay ota-screen" role="dialog" aria-modal="true" aria-label="系统升级"><span class="system-symbol ota-symbol">${icon(phase === 'done' ? 'check' : 'arrow')}</span><h3>${phase === 'prompt' ? '有新的小本领啦' : phase === 'done' ? '升级完成' : phase === 'failed' ? '升级没完成' : '正在升级…'}</h3>${phase === 'prompt' ? `<p class="ota-version">${escapeHTML(state.ota.version)} → v1.0.4</p><p class="ota-note">本次更新：语音唤醒更稳，修复偶发无声</p><div class="system-actions">${button('ota-start', '立即升级')}${button('overlay-close', '稍后', 'system-secondary')}</div>`
+      : phase === 'failed' ? `<p class="ota-note">下载没完成，检查一下网络再试</p><div class="system-actions">${button('ota-start', '重试')}${button('overlay-close', '稍后', 'system-secondary')}</div>` : `<div class="ota-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="升级进度"><i style="width:${progress}%"></i></div><strong class="ota-percent">${progress}%</strong>${phase === 'done' ? '<p role="status">正在重启</p>' : ''}`}</section>`;
 }
 
 export function renderQuickSettingsHandle() {
@@ -162,7 +171,7 @@ export function renderOverlay(state, { clock = '' } = {}) {
 
 export function renderSystemNotices(state) {
   if (state.overlay?.type === 'quick-settings') return '';
-  const restriction = state.device.disabled ? '上课时间 · 11:30 结束' : state.device.limitReached ? '今日使用时长已用完' : '';
+  const restriction = state.device.disabled ? (state.device.disabledUntil ? `上课时间 · ${state.device.disabledUntil} 结束` : '上课时间') : state.device.limitReached ? '今日使用时长已用完' : '';
   const ribbons = [restriction, !state.device.network ? '没有网络' : ''].filter(Boolean);
   return `${ribbons.length ? `<div class="system-ribbon" role="status">${ribbons.join(' · ')}</div>` : ''}${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${state.voiceMessage && !state.overlay ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : `播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音消息`}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? `正在播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音` : `${escapeHTML(state.voiceMessage.sender || '家长')}发来语音`}</span></button>` : ''}`;
 }

@@ -1,11 +1,14 @@
-import { createHardwarePress } from './hardware-press.js?v=v7';
+import { createHardwarePress } from './hardware-press.js';
 import { appendVoiceMessage } from '../shared/voice-thread.js';
-import { normalizeAgeGroup } from './config.js?v=family-1';
-import { stepQuickLevel, quickLevelLabel } from './quick-levels.js?v=v7.2';
+import { normalizeAgeGroup } from './config.js';
+import { stepQuickLevel, quickLevelLabel } from './quick-levels.js';
 import { guardDate, hasReachedDailyLimit, isDailyLimit, saveGuardUsage } from '../shared/guard-activity.js';
+import { commandNameOf } from '../shared/protocol.js';
+import { deviceScheduleKey, normalizeSchedule, writeSchedule } from '../shared/listening-schedule.js';
+import { currentFocusSlot, deviceFocusKey, writeFocusPlan } from '../shared/focus-plan.js';
 
 export function createSystemController({ state, render, syncModeControls, announce, postReview, pausePlayers,
-  voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, loadAudio, startAlbum, settings }) {
+  voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, loadAudio, startAlbum, settings, endListening }) {
   const timers = new Map();
   let quickSwipe;
   const quickDirection = { volume: 1, brightness: 1 };
@@ -166,13 +169,26 @@ export function createSystemController({ state, render, syncModeControls, announ
     }
     render();
   }
-  function setDisabled(value) {
+  function applyDisabled(value, until = null) {
     state.device.disabled = value;
-    state.device.disabledUntil = value ? '11:30' : null;
+    state.device.disabledUntil = value ? until : null;
     document.querySelector('#demo-disabled').checked = value;
     if (restrictionNotice()) restrictUse(!state.device.limitReached);
     else { stop('fade'); state.device.fading = false; }
     refresh();
+  }
+  // 手动开关（演示控制台）与作息时段取并集：任一生效就算上课时间。
+  function syncRestriction() {
+    const slot = currentFocusSlot(state.focusPlan);
+    const next = Boolean(slot) || state.device.manualDisabled;
+    const until = slot?.end || null;
+    if (next === state.device.disabled && until === state.device.disabledUntil) return;
+    applyDisabled(next, until);
+  }
+  function setManualDisabled(value) {
+    state.device.manualDisabled = value;
+    document.querySelector('#demo-disabled').checked = value;
+    syncRestriction();
   }
   function restrictUse(fade) {
     stop('fade');
@@ -289,7 +305,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (outgoing && !familyContacts().includes(contact)) return toast(`${contact}不在通讯录里，不能拨打哦`);
     if (!state.device.network) return toast('没有网络，等会儿再打吧');
     suspend();
-    state.call = { state: outgoing ? 'outgoing' : 'incoming', caller: contact, startedAt: 0 };
+    state.call = { state: outgoing ? 'outgoing' : 'incoming', outgoing, caller: contact, startedAt: 0 };
     state.overlay = { type: 'incoming-call', payload: { caller, outgoing } };
     postReview({ type: 'device-call-state', state: outgoing ? 'outgoing' : 'incoming', duration: 0 });
     render();
@@ -306,7 +322,7 @@ export function createSystemController({ state, render, syncModeControls, announ
   function endCall(missed = false) {
     if (state.call.state === 'idle') return;
     stop('call');
-    postReview({ type: 'device-call-state', state: 'ended', duration: callDuration() });
+    postReview({ type: 'device-call-state', state: 'ended', duration: callDuration(), direction: state.call.outgoing ? 'out' : 'in', caller: state.call.caller, missed });
     state.call.state = 'idle';
     resume();
     if (missed) later('missed', 1000, () => toast('未接来电', '', 3000));
@@ -375,12 +391,14 @@ export function createSystemController({ state, render, syncModeControls, announ
     state.overlay = { type: 'ota', payload: { phase: 'prompt', progress: 0 } }; render();
   }
   function otaStart() {
-    if (state.overlay?.type !== 'ota' || state.overlay.payload.phase !== 'prompt') return;
+    const phase = state.overlay?.payload?.phase;
+    if (state.overlay?.type !== 'ota' || !['prompt', 'failed'].includes(phase)) return;
     if (!state.device.network) return toast('网络不太好，等会儿再升级');
     state.overlay.payload.phase = 'downloading'; state.ota.progress = 0; render();
     const advance = () => {
       state.ota.progress = Math.min(100, state.ota.progress + 2.5);
       state.overlay.payload.progress = state.ota.progress;
+      if (!state.device.network) { state.overlay.payload.phase = 'failed'; render(); return; }
       if (state.ota.progress === 100) {
         state.overlay.payload.phase = 'done'; state.ota.version = 'v1.0.4'; state.ota.available = false;
         render(); later('ota', 1000, boot);
@@ -407,6 +425,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (!state.device.powered || state.mode === 'bind' || updating()) return true;
     const notice = restrictionNotice();
     if (!state.overlay && notice) { toast(notice); return true; }
+    if (!state.device.aiEnabled && !state.overlay) { toast('爸爸妈妈把 AI 对话关掉了'); return true; }
     return false;
   }
   function aiShort() {
@@ -415,6 +434,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (['active', 'outgoing'].includes(state.call.state)) { endCall(); return true; }
     if (blocked()) return true;
     if (state.mode === 'camera') { shoot(); return true; }
+    if (!state.device.aiEnabled) { toast('爸爸妈妈把 AI 对话关掉了'); return true; }
     return false;
   }
   function back() {
@@ -464,7 +484,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       'quick-settings-open': () => { if (state.device.powered && !state.device.locked && !state.overlay && state.mode !== 'bind') { if (state.mode === 'camera') { stop('camera-shoot'); stop('camera-recognize'); state.camera.phase = 'idle'; } state.overlay = { type: 'quick-settings', payload: {} }; render(); } },
       'quick-settings-close': closeSettings,
       'boot-skip': finishBoot, 'demo-power': () => state.device.powered ? shutdown() : boot(), 'demo-lock': toggleLock,
-      'demo-incoming-call': () => startCall(primaryContact()), 'demo-outgoing-call': () => startCall(primaryContact(), true), 'demo-ota': otaPrompt, 'demo-voice-message': receiveVoice, 'demo-sos': startSOS,
+      'demo-incoming-call': () => startCall(primaryContact()), 'demo-outgoing-call': () => startCall(primaryContact(), true), 'demo-ota': otaPrompt, 'demo-voice-message': receiveVoice, 'demo-sos': startSOS, 'demo-end-listening': () => endListening?.(),
       'demo-schedule': () => { if (!blocked()) startAlbum({ albumId: settings.worldCollections.flatMap((c) => c.albums).find((a) => a.access !== 'vip')?.id }); },
       'bind-sim': () => { state.bind.step = 'qr'; render(); },
       'bind-reset': () => { state.bind.step = 'qr'; render(); },
@@ -478,17 +498,19 @@ export function createSystemController({ state, render, syncModeControls, announ
     activity(); actions[action](); return true;
   }
   function handleMessage(message) {
-    const commandNames = {
-      'device-set-disabled': 'focus', 'device-set-camera-enabled': 'camera',
-      'device-set-volume': 'volume', 'device-set-brightness': 'brightness',
-      'device-set-daily-limit': 'dailyLimit',
-    };
-    const name = commandNames[message?.type];
+    // 命令表来自 shared/protocol.js，不再本地维护第二份。
+    const name = commandNameOf(message?.type);
     const commandId = typeof message?.commandId === 'string' ? message.commandId : '';
+    // 命令没带 commandId 时家长端永远等不到回执，这里显式告警而不是静默忽略。
+    if (name && !commandId) console.warn(`[kidbuddy] 命令缺少 commandId，无法回执：${message.type}`, message);
     if (name && commandId && (!state.device.powered || !state.device.network || updating())) {
       const offline = !state.device.powered || !state.device.network;
       postReview({ type: 'device-command-result', commandId, name, status: 'rejected', reasonCode: offline ? 'offline' : 'updating',
         reason: offline ? '设备离线' : '正在升级，请稍后重试' });
+      return true;
+    }
+    if (name === 'schedule' && !normalizeSchedule(message.value)) {
+      if (commandId) postReview({ type: 'device-command-result', commandId, name, status: 'rejected', reason: '定时设置不完整' });
       return true;
     }
     if (name === 'dailyLimit' && (!state.device.activated || !isDailyLimit(message.value))) {
@@ -500,8 +522,12 @@ export function createSystemController({ state, render, syncModeControls, announ
       'device-set-volume': () => { state.device.volume = Math.max(0, Math.min(100, Number(message.value) || 0)); render(); },
       'device-set-brightness': () => { state.device.brightness = Math.max(0, Math.min(100, Number(message.value) || 0)); render(); },
       'device-set-daily-limit': () => { updateUsage(message.value); render(); },
+      'device-set-schedule': () => { state.schedule = writeSchedule(deviceScheduleKey, message.value); state.scheduleFiredOn = null; render(); },
       'device-incoming-call': () => startCall(message.caller), 'device-call-end': () => endCall(), 'device-call-answer': answerCall, 'device-family': () => setFamily(message.members),
-      'device-set-disabled': () => setDisabled(Boolean(message.value)), 'device-voice-message': () => receiveVoice(message), 'device-ota-available': otaPrompt,
+      'device-set-disabled': () => setManualDisabled(Boolean(message.value)), 'device-voice-message': () => receiveVoice(message), 'device-ota-available': otaPrompt,
+      'device-set-focus': () => { state.focusPlan = writeFocusPlan(deviceFocusKey, message.value); syncRestriction(); render(); },
+      'device-set-ai': () => { state.device.aiEnabled = Boolean(message.value); render(); },
+      'device-set-age': () => { state.ageGroup = normalizeAgeGroup(message.value); try { localStorage.setItem('kidbuddy.device-age-group.v1', state.ageGroup); } catch { /* 预览环境可能禁用存储 */ } render(); },
       'device-set-camera-enabled': () => { state.camera.enabled = Boolean(message.value); document.querySelector('#demo-camera-enabled').checked = state.camera.enabled; if (!state.camera.enabled && state.mode === 'camera') exitCamera(); render(); },
       'device-binding-scan': () => scanBinding(message),
       'device-bind-complete': () => completeBinding(message),
@@ -511,7 +537,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (!handlers[message?.type]) return false;
     handlers[message.type]();
     if (name && commandId) {
-      const value = name === 'focus' ? state.device.disabled : name === 'camera' ? state.camera.enabled : name === 'dailyLimit' ? state.device.usage.dailyLimit : state.device[name];
+      const value = name === 'focusPlan' ? state.focusPlan : name === 'focus' ? state.device.disabled : name === 'camera' ? state.camera.enabled : name === 'dailyLimit' ? state.device.usage.dailyLimit : name === 'schedule' ? state.schedule : name === 'ai' ? state.device.aiEnabled : name === 'age' ? state.ageGroup : state.device[name];
       postReview({ type: 'device-command-result', commandId, name, value, status: 'applied', appliedAt: Date.now() });
     }
     return true;
@@ -527,7 +553,7 @@ export function createSystemController({ state, render, syncModeControls, announ
         if (state.bind.linked && value === 'true' && !state.device.activated) return refresh();
         restartWithActivation(value === 'true', state.bind.linked ? 'qr' : 'sim');
       },
-      'demo-network': () => setNetwork(value === 'true'), 'demo-disabled': () => setDisabled(checked),
+      'demo-network': () => setNetwork(value === 'true'), 'demo-disabled': () => setManualDisabled(checked),
       'demo-camera-item': () => { state.camera.item = value; }, 'demo-age': () => { state.ageGroup = normalizeAgeGroup(value); },
       'demo-auto-lock': () => { state.device.autoLock = checked; activity(); },
       'demo-camera-enabled': () => { state.camera.enabled = checked; if (!checked && state.mode === 'camera') exitCamera(); },
@@ -592,11 +618,11 @@ export function createSystemController({ state, render, syncModeControls, announ
   document.addEventListener('pointerup', (event) => { if (event.target.closest?.('[data-action="power"]')) powerPress.release(); });
   for (const name of ['pointercancel', 'lostpointercapture']) document.addEventListener(name, (event) => { if (event.target.closest?.('[data-action="power"]')) powerPress.cancel(); });
   window.addEventListener('blur', () => { pressedKeys.clear(); sosChord = false; stop('sos-chord'); powerPress.cancel(); });
-  const keyboardKey = (event) => event.code === 'KeyP' || (event.target.matches('[data-action="power"]') && ['Space', 'Enter'].includes(event.code)) ? 'power'
-    : (['Space', 'Enter'].includes(event.code) && (event.target.matches('#device-shell [data-action="push-to-talk"]') || pressedKeys.get('KeyP') === 'power')) ? 'ai' : null;
+  const keyboardKey = (event) => event.code === 'KeyP' || (event.target.matches?.('[data-action="power"]') && ['Space', 'Enter'].includes(event.code)) ? 'power'
+    : (['Space', 'Enter'].includes(event.code) && (event.target.matches?.('#device-shell [data-action="push-to-talk"]') || pressedKeys.get('KeyP') === 'power')) ? 'ai' : null;
   const handleKeyDown = (event) => {
     activity();
-    if (event.target.matches('input,textarea,select')) return false;
+    if (event.target.matches?.('input,textarea,select')) return false;
     const key = keyboardKey(event);
     if (!key) return false;
     const consumed = event.repeat ? sosChord : beginPhysicalPress(event.code, key);
@@ -610,6 +636,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     event.preventDefault(); powerPress.release(); return true;
   };
   function tick() {
+    syncRestriction();
     const activeChat = state.mode === 'chat' && ['recording', 'thinking', 'speaking', 'announcing'].includes(state.chat);
     const activePlayback = Object.values(state.players).some((player) => player.playing);
     updateUsage(state.device.usage.dailyLimit,
@@ -619,5 +646,5 @@ export function createSystemController({ state, render, syncModeControls, announ
     document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
   }
   return { boot, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
-    openCamera, startCall, familyContacts, setNetwork, tick };
+    openCamera, startCall, familyContacts, setNetwork, toast, tick };
 }

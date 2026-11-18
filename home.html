@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>守护 · Kid Buddy</title>
-  <link rel="stylesheet" href="./shared/kidbuddy.css?v=v7">
-  <link rel="stylesheet" href="./phone/parent-device.css?v=v7">
-  <link rel="stylesheet" href="./phone/guard.css?v=audit-1">
+  <link rel="stylesheet" href="./shared/kidbuddy.css">
+  <link rel="stylesheet" href="./phone/parent-device.css">
+  <link rel="stylesheet" href="./phone/guard.css">
 </head>
 <body>
 <main class="guard-page" data-state="unbound" aria-label="宝贝守护">
@@ -46,6 +46,23 @@
       <div class="guard-progress" role="progressbar" aria-label="今日使用时长" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><span></span></div>
       <p class="guard-usage-caption" id="usage-caption" role="status"></p>
     </section>
+  <section class="kb-section guard-settings" aria-labelledby="guard-controls-title">
+    <div class="kb-card">
+      <div class="kb-card-head"><b id="guard-controls-title">使用设置</b></div>
+      <div class="kb-row"><span>上课禁用<small class="kb-row-hint">按时段自动拦截</small></span><button class="kb-toggle" type="button" data-toggle="focus" aria-label="上课禁用"></button></div>
+      <div id="focus-plan"></div>
+      <div id="schedule-control"></div>
+      <div class="kb-row"><span>AI 分龄<small class="kb-row-hint">决定回答的深度和用词</small></span></div>
+      <div class="age-group" id="age-group" role="group" aria-label="AI 分龄"></div>
+      <span class="command-status" data-command-status="ageGroup" role="status" aria-live="polite"></span>
+      <div class="kb-row"><span>AI 对话<small class="kb-row-hint">关掉后按 AI 键只提示</small></span><button class="kb-toggle is-on" type="button" data-toggle="ai" aria-label="AI 对话" aria-pressed="true"></button></div>
+      <div class="kb-row"><span>拍照识物</span><button class="kb-toggle is-on" type="button" data-toggle="camera" aria-label="拍照识物" aria-pressed="true"></button></div>
+      <div class="kb-row"><span>内容提醒<small class="kb-row-hint">孩子想听时通知我</small></span><button class="kb-toggle is-on" type="button" id="reminder-toggle" aria-label="内容提醒" aria-pressed="true"></button></div>
+      <div class="kb-row"><span>音量</span><div class="mg-slider"><input type="range" min="0" max="100" value="70" data-range="volume" aria-label="音量"><b data-out="volume">70%</b></div></div>
+      <div class="kb-row"><span>亮度</span><div class="mg-slider"><input type="range" min="0" max="100" value="60" data-range="brightness" aria-label="亮度"><b data-out="brightness">60%</b></div></div>
+    </div>
+  </section>
+
     <section class="guard-discover" aria-label="孩子的收听与对话">
       <div class="guard-section-top"><h2>活动记录</h2></div>
       <div class="guard-history-tabs" role="tablist" aria-label="活动记录"><button id="listen-history-tab" type="button" role="tab" aria-selected="true" aria-controls="guard-history-list" data-history="listen"><i data-icon="headphones"></i>听了什么</button><button id="chat-history-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="guard-history-list" data-history="chat"><i data-icon="message-circle"></i>聊了什么</button></div>
@@ -69,7 +86,7 @@
 
 <div class="kb-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="./phone/parent-device.js?v=device-utilities"></script>
-<script type="module" src="./phone/guard.js?v=tab-1"></script>
+<script type="module" src="./phone/parent-device.js"></script>
+<script type="module" src="./phone/guard.js"></script>
 </body>
 </html>

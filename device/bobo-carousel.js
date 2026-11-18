@@ -5,10 +5,10 @@ const utilityModes = [
 
 const activityModes = [
   { mode: 'bobo-stories', asset: 'stories', title: '啵啵讲故事', destination: 'world' },
-  { mode: 'bobo-english', asset: 'english', title: '啵啵学英语' },
-  { mode: 'bobo-explore', asset: 'explore', title: '啵啵爱探索' },
-  { mode: 'bobo-play', asset: 'play', title: '啵啵陪你玩' },
-  { mode: 'bobo-feelings', asset: 'feelings', title: '啵啵心里话' },
+  { mode: 'bobo-english', asset: 'english', title: '啵啵学英语', destination: 'english' },
+  { mode: 'bobo-explore', asset: 'explore', title: '啵啵爱探索', destination: 'explore' },
+  { mode: 'bobo-play', asset: 'play', title: '啵啵陪你玩', destination: 'games' },
+  { mode: 'bobo-feelings', asset: 'feelings', title: '啵啵心里话', destination: 'feelings' },
 ];
 
 export const boboModes = [...utilityModes, ...activityModes];

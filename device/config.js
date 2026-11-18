@@ -1,6 +1,6 @@
-import { worldCollections } from './world-library.js?v=v7';
+import { worldCollections } from './world-library.js';
 
-export const normalizeAgeGroup = (value) => ['6-9', '9-12'].includes(value) ? '6-9' : '3-5';
+export { answerGroup, normalizeAgeGroup } from '../shared/age-groups.js';
 
 export const deviceConfig = {
   title: 'Kid Buddy · 圆屏设备原型',
@@ -29,8 +29,10 @@ export const deviceConfig = {
   media: { loadingMs: 650, slowMs: 4000 },
   voice: { thinkingMs: 1600, speakingMs: 3500, ttsMs: 3000, timeoutMs: 5000, defaultOutcome: 'talk' },
   aiIntroduction: {
-    '3-5': '我是啵啵，一个 AI。\n我有时会答错，重要的事问问爸爸妈妈。',
-    '6-9': '我是 AI 啵啵，不是真人。\n回答可能有错，重要的事请和家长确认。',
+    '0-3': '我是啵啵，会讲故事，也会陪你说话。',
+    '3-6': '我是啵啵，一个 AI。我有时会答错，重要的事问问爸爸妈妈。',
+    '6-9': '我是 AI 啵啵，不是真人。回答可能有错，重要的事请和家长确认。',
+    '9-12': '我是 AI 啵啵，不是真人。回答可能有错，重要的事情请自己再确认一次。',
   },
   voiceExamples: [
     { id: 'audio', label: '我想听科普故事' },

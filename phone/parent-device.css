@@ -24,11 +24,9 @@
 .parent-device-card .add-device { width: 100%; background: var(--yellow); color: var(--ink); }
 .parent-phase { margin-left: 1.2cqw; padding: .4cqw 1.2cqw; border-radius: 1cqw; background: #eee8dc; color: var(--muted); font-size: 2cqw; font-weight: 500; }
 .command-row { flex-wrap: wrap; }
-.command-status { width: 100%; min-height: 0; font-size: 2.3cqw; line-height: 1.5; color: var(--green); }
+/* 只在需要处理时出现：离线待生效、未收到回执、设备未执行；成功后不留状态小字。 */
+.command-status { width: 100%; min-height: 0; font-size: 2.3cqw; line-height: 1.5; color: #907021; }
 .command-status:empty { display: none; }
-.command-status[data-phase="pending"] { color: #907021; }
-.command-status[data-phase="offline"] { color: #a45843; }
-.command-status[data-phase="idle"], .command-status[data-phase="saved"] { color: var(--muted); }
 .command-status[data-phase="unconfirmed"], .command-status[data-phase="rejected"] { color: #a45843; }
 .command-retry { margin-left: 2cqw; padding: .6cqw 1.8cqw; border-radius: 1.5cqw; background: #f9e9d2; color: #785722; font-size: 2.4cqw; }
 .kb-toggle[aria-busy="true"] { opacity: .5; }

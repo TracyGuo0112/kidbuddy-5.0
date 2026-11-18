@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f6ef">
   <title>Kid Buddy · 手机与设备联动</title>
-  <link rel="stylesheet" href="./shared/interaction.css?v=linked-setup">
-  <script type="module" src="./shared/interaction.js?v=device-utilities"></script>
+  <link rel="stylesheet" href="./shared/interaction.css">
+  <script type="module" src="./shared/interaction.js"></script>
 </head>
 <body>
   <main class="review-page">
@@ -23,6 +23,8 @@
     <nav class="review-tools" aria-label="联动预览辅助">
       <span class="connection" data-state="waiting"><i></i><span id="connection-status">等待设备同步</span></span>
       <div>
+        <button type="button" id="demo-stage">一键布景</button>
+        <button type="button" id="demo-reset">重置演示数据</button>
         <button type="button" id="demo-unbind" disabled>模拟设备未绑定</button>
         <button type="button" id="demo-network-toggle" disabled>断开设备网络</button>
         <button type="button" id="demo-phone-setup" disabled>重走新手引导</button>

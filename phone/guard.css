@@ -46,3 +46,74 @@
 /* 没有宝贝资料 / 未绑定时，收起依赖身份的控件。 */
 .guard-avatar[hidden],
 .guard-icon[hidden] { display: none; }
+
+/* 使用设置从「我的」搬到守护页：用守护页的 px 尺度重排，避免 cqw 混用 */
+.guard-settings { margin: 27px 0 0; }
+.guard-settings .kb-card { padding: 16px 16px 6px; border: 0; border-radius: 20px; background: #f6f6ed; box-shadow: none; }
+.guard-settings .kb-card-head { margin-bottom: 4px; }
+.guard-settings .kb-card-head b { font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+.guard-settings .kb-row { min-height: 0; padding: 13px 0; font-size: 13px; border-bottom: 1px solid #e6e8da; }
+.guard-settings .kb-row:last-child { padding-bottom: 10px; }
+.guard-settings .kb-row > span { color: #303729; }
+.guard-settings .kb-row-hint { display: block; margin-top: 3px; color: #929788; font-size: 11px; line-height: 1.4; }
+.guard-settings .kb-toggle { width: 42px; height: 25px; background: #e4e7dd; }
+.guard-settings .kb-toggle::after { width: 19px; height: 19px; left: 3px; top: 3px; box-shadow: 0 1px 3px #47532b25; }
+.guard-settings .kb-toggle.is-on { background: var(--guard-yellow); }
+.guard-settings .kb-toggle.is-on::after { left: 20px; }
+.guard-settings .mg-slider { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
+.guard-settings .mg-slider input { width: 118px; height: 4px; margin: 0; accent-color: #d6b22c; }
+.guard-settings .mg-slider b { min-width: 34px; font-size: 11px; font-weight: 500; color: #7c8474; text-align: right; }
+.guard-settings .command-status { font-size: 11px; line-height: 1.5; }
+
+/* 定时熏听：卡片内联展开 */
+.guard-settings .schedule-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; width: 100%; padding: 13px 0 5px; font-size: 13px; text-align: left; }
+.guard-settings .schedule-summary b { font-size: 11px; font-weight: 500; color: #6c765d; overflow-wrap: anywhere; }
+.guard-settings .schedule-next { margin: 0; padding: 3px 0 13px; font-size: 11px; color: #848c78; border-bottom: 1px solid #e6e8da; }
+.guard-settings .schedule-fields { padding: 13px 0; font-size: 13px; }
+.guard-settings .schedule-fields > label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+.guard-settings .schedule-fields input,
+.guard-settings .schedule-fields select { min-width: 0; max-width: 62%; padding: 8px; border: 1px solid #e2e5d8; border-radius: 9px; background: #fff; font: inherit; font-size: 13px; }
+.guard-settings .schedule-days { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 15px 0; }
+.guard-settings .schedule-days legend { margin-bottom: 10px; font-size: 12px; color: #7c8474; }
+.guard-settings .schedule-days label { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.guard-settings .schedule-days input { width: 15px; height: 15px; margin: 0; accent-color: #c5a52a; }
+
+.guard-settings .command-status[data-phase="idle"] { display: none; }
+.guard-settings .schedule-next[hidden] { display: none; }
+
+/* 上课禁用：总开关 + 多时段 */
+.guard-settings .focus-plan.is-off .focus-plan-summary { color: #9aa091; }
+.guard-settings .focus-plan-summary { width: 100%; padding: 4px 0 12px; font-size: 11px; color: #6c765d; text-align: left; border-bottom: 1px solid #e6e8da; }
+.guard-settings .focus-slots { padding: 12px 0 4px; }
+.guard-settings .focus-slot { padding: 10px 0; border-bottom: 1px dashed #e2e5d8; }
+.guard-settings .focus-slot-head { display: flex; align-items: center; gap: 8px; }
+.guard-settings .focus-slot-head input { padding: 6px; border: 1px solid #e2e5d8; border-radius: 8px; background: #fff; font: inherit; font-size: 12px; }
+.guard-settings .focus-slot-head span { color: #9aa091; }
+.guard-settings .focus-remove { margin-left: auto; font-size: 11px; color: #a45843; }
+.guard-settings .focus-slot-days { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
+.guard-settings .focus-slot-days label { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #5f6857; }
+.guard-settings .focus-slot-days input { width: 14px; height: 14px; margin: 0; accent-color: #c5a52a; }
+.guard-settings .focus-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.guard-settings .focus-add { font-size: 12px; color: #6c765d; }
+.guard-settings .focus-add[disabled] { opacity: .4; }
+
+/* 聊天记录：一级摘要 + 二级消息对话框 */
+.guard-chat-summary { padding-bottom: 14px; border-bottom: 1px solid var(--guard-line); }
+.guard-chat-summary strong { display: block; font-size: 15px; font-weight: 650; line-height: 1.5; color: #22271f; }
+.guard-chat-summary small { display: block; margin-top: 8px; font-size: 11px; color: #8d9385; }
+.guard-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.guard-tags span { padding: 3px 9px; border-radius: 999px; background: #f1f2e6; color: #6d755c; font-size: 11px; }
+.guard-chat-thread { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.chat-bubble { max-width: 86%; }
+.chat-bubble span { display: block; margin-bottom: 4px; font-size: 10px; color: #9aa091; }
+.chat-bubble p { margin: 0; padding: 10px 13px; border-radius: 15px; font-size: 13px; line-height: 1.6; }
+.chat-bubble.is-child { align-self: flex-end; text-align: right; }
+.chat-bubble.is-child span { text-align: right; }
+.chat-bubble.is-child p { background: #2c3229; color: #f6f5ec; border-bottom-right-radius: 5px; }
+.chat-bubble.is-bobo { align-self: flex-start; }
+.chat-bubble.is-bobo p { background: #f1f2e6; color: #303729; border-bottom-left-radius: 5px; }
+
+/* AI 分龄：四档分段按钮 */
+.guard-settings .age-group { display: flex; gap: 8px; padding: 4px 0 14px; }
+.guard-settings .age-group button { flex: 1; min-height: 34px; border-radius: 10px; background: #eceee2; color: #5f6857; font-size: 12px; }
+.guard-settings .age-group button[aria-pressed="true"] { background: var(--guard-yellow); color: #33391f; font-weight: 650; }

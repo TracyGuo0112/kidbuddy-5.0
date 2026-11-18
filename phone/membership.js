@@ -1,4 +1,4 @@
-import { createCommerceStore, membershipStatus, membershipPlans, visibleReminders } from '../shared/commerce.js';
+import { createCommerceStore, membershipStatus, membershipPlans, unreadReminders, visibleReminders } from '../shared/commerce.js';
 import { phoneAlbums } from './catalog.js';
 import { watchCommerce } from './commerce-watch.js';
 
@@ -46,7 +46,8 @@ const render = () => {
   payment.dataset.paint = String(phase !== 'idle');
   payment.textContent = phase === 'idle' ? '' : action;
   payment.setAttribute('aria-label', phase === 'idle' ? `模拟确认协议并支付${plan.price}元` : action);
-  parentMessage({ type:'commerce-state', pendingCount:visibleReminders(state).length });
+  // 红点用未读数：别的页面只回传 pendingCount 会让已读的提醒把红点顶回来。
+  parentMessage({ type:'commerce-state', pendingCount:visibleReminders(state).length, unreadCount:unreadReminders(state).length });
 };
 
 const cancelPending = () => {
@@ -56,7 +57,9 @@ const cancelPending = () => {
   phase = paidReturnPending || phase === 'done' ? 'done' : 'idle';
 };
 const goBack = (screen) => {
-  const destination = screen === 'children' || paidReturnPending ? 'children' : null;
+  // 只有从听故事页进来时才固定回听故事；其余情况交给 index.html 用 membershipReturn 决定，
+  // 否则从「消息 → 查看价格与权益」付完款会被甩到听故事页。
+  const destination = screen === 'children' ? 'children' : null;
   paidReturnPending = false;
   if (destination) phase = 'done';
   cancelPending();
@@ -69,7 +72,7 @@ const goBack = (screen) => {
 };
 const returnAfterPayment = () => {
   if (!paidReturnPending || !pageActive || document.hidden) return false;
-  goBack('children');
+  goBack();
   return true;
 };
 const resume = () => {

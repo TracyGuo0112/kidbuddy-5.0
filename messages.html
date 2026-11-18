@@ -66,6 +66,24 @@
     .message-empty { margin: 16cqw 0; color: #9aa094; font-size: 3.4cqw; line-height: 1.8; text-align: center; }
     .sos-notice { background:#fff0de; border-color:#e9c392; }.sos-notice h2 { margin:0 0 2cqw; color:#8c4d20; font-size:3.7cqw; }.sos-notice p { margin:0; font-size:3.2cqw; line-height:1.7; color:#805d3e; }
     html.tab-mode #back-home { visibility: hidden; pointer-events: none; }
+
+    /* 孩子的语音与通话记录 */
+    .log-title { margin: 12cqw 0 2cqw; font-size: 3.4cqw; font-weight: 700; color: #10150e; }
+    .child-voices:empty, .call-log:empty { display: none; }
+    .child-voice { display: flex; align-items: center; gap: 3.4cqw; width: 100%; margin-bottom: 2.4cqw; padding: 3.4cqw 4cqw; border-radius: 5cqw; background: #fff; box-shadow: 0 1cqw 3cqw #0000000d; text-align: left; }
+    .child-voice .cv-icon { flex: none; display: grid; place-items: center; width: 9cqw; height: 9cqw; border-radius: 50%; background: #ffe14d; color: #3a3a2c; font-size: 3.4cqw; }
+    .child-voice .cv-copy { display: flex; flex-direction: column; gap: .6cqw; }
+    .child-voice b { font-size: 3.6cqw; font-weight: 650; color: #10150e; }
+    .child-voice small { font-size: 2.9cqw; color: #969b8d; }
+    .child-voice.is-playing { background: #fff8da; }
+    .call-items { list-style: none; margin: 0; padding: 0; }
+    .call-row { display: flex; align-items: center; gap: 3.4cqw; padding: 2.8cqw 0; border-bottom: 1px solid #efefe8; }
+    .call-row:last-child { border-bottom: 0; }
+    .call-icon { display: grid; place-items: center; width: 8cqw; height: 8cqw; border-radius: 50%; background: #eef3e2; color: #4b5b39; font-size: 3.6cqw; }
+    .call-icon.is-missed { background: #fdeceb; color: #c4574a; }
+    .call-copy { display: flex; flex-direction: column; gap: .4cqw; }
+    .call-copy b { font-size: 3.4cqw; font-weight: 600; color: #22271f; }
+    .call-copy small { font-size: 2.9cqw; color: #969b8d; }
   </style>
 </head>
 <body>
@@ -106,6 +124,6 @@
       <button class="hangup-button" id="hang-up" type="button">挂断</button>
     </dialog>
   </main>
-  <script type="module" src="./phone/messages.js?v=final-4"></script>
+  <script type="module" src="./phone/messages.js"></script>
 </body>
 </html>

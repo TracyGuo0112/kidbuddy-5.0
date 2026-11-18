@@ -1,4 +1,4 @@
-import { boboPageOrder } from './bobo-carousel.js?v=device-utilities';
+import { boboPageOrder } from './bobo-carousel.js';
 
 export const childPages = boboPageOrder;
 export const canNavigateWhileRestricted = (mode) => ['home', 'bobo-family', 'family'].includes(mode);
@@ -21,5 +21,10 @@ export function backDestination({ mode, queueOpen = false, playerOrigin = 'world
   if (mode === 'settings') return 'bobo-settings';
   if (mode === 'family') return 'bobo-family';
   if (mode === 'world') return 'bobo-stories';
+  if (mode === 'english') return 'bobo-english';
+  if (mode === 'explore') return 'bobo-explore';
+  if (mode === 'games') return 'bobo-play';
+  if (mode === 'feelings') return 'bobo-feelings';
+  if (mode === 'search') return 'catalog';
   return 'home';
 }

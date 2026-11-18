@@ -1,27 +1,31 @@
-// Version the static module graph together so cached previews cannot mix interaction contracts.
-import { deviceConfig, normalizeAgeGroup } from './config.js?v=final-3';
-import { flowerShell, mascot, icon } from './illustrations.js?v=v7';
-import { createVoiceSession } from './voice-session.js?v=v7';
-import { createMediaSession } from './media-session.js?v=v7';
+// 静态模块不再挂 ?v= 缓存参数：统一用 dev-server.py 发 no-store，改完刷新即生效。
+import { answerGroup, deviceConfig, normalizeAgeGroup } from './config.js';
+import { flowerShell, mascot, icon } from './illustrations.js';
+import { createVoiceSession } from './voice-session.js';
+import { createMediaSession } from './media-session.js';
 import { createHardwarePress } from './hardware-press.js';
-import { backDestination, childPages, childPageDestination, canNavigateWhileRestricted } from './navigation.js?v=device-utilities';
-import { boboModes, isBoboMode, renderBoboLanding } from './bobo-carousel.js?v=device-utilities';
-import { renderDeviceSettings, renderFamilyContacts } from './utility-view.js?v=device-utilities';
-import { formatHomeClock, formatHomeDate, renderHomeInfo } from './home-clock.js?v=v7';
+import { backDestination, childPages, childPageDestination, canNavigateWhileRestricted } from './navigation.js';
+import { boboModes, isBoboMode, renderBoboLanding } from './bobo-carousel.js';
+import { englishWords, quizQuestions, renderEnglish, renderExplore, renderFeelings, renderGames } from './activity-pages.js';
+import { renderDeviceSettings, renderFamilyContacts } from './utility-view.js';
+import { formatHomeClock, formatHomeDate, renderHomeInfo } from './home-clock.js';
 import { categoryArtwork } from './catalog-art.js';
-import { renderWorldHome, renderCategoryIcon } from './world-home.js?v=v7';
-import { advancePlayback, selectTrack, stepTrack, seekPlayback } from './player-state.js?v=v7';
-import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
+import { renderWorldHome, renderCategoryIcon } from './world-home.js';
+import { advancePlayback, selectTrack, stepTrack, seekPlayback } from './player-state.js';
+import { createPersonalLibraryStore, personalLibraryKey } from '../shared/personal-library-store.js';
 
-import { captureChatReturn, restoreChatReturn } from './chat-return.js?v=v7';
-import { renderVoiceView } from './voice-view.js?v=v7';
+import { captureChatReturn, restoreChatReturn } from './chat-return.js';
+import { renderVoiceView } from './voice-view.js';
 import { createCommerceStore, contentAccess, membershipStatus } from '../shared/commerce.js';
+import { FREE_EPISODE_COUNT, isPreviewEpisode, isMembershipCacheFresh, membershipCacheKey } from '../shared/membership-rules.js';
 import { readVoiceThread, markVoicePlayed, appendVoiceMessage, subscribeVoiceThread } from '../shared/voice-thread.js';
 import { purchaseLink, purchaseQR } from '../shared/purchase-link.js';
 
-import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderLock, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js?v=device-utilities';
-import { createSystemController } from './system-controller.js?v=device-utilities';
-import { hasReachedDailyLimit, readGuardUsage, rememberChat } from '../shared/guard-activity.js';
+import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderLock, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js';
+import { createSystemController } from './system-controller.js';
+import { guardDate, hasReachedDailyLimit, readGuardUsage, rememberChat } from '../shared/guard-activity.js';
+import { deviceScheduleKey, readSchedule, scheduleClock, scheduleWeekday } from '../shared/listening-schedule.js';
+import { deviceFocusKey, readFocusPlan } from '../shared/focus-plan.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -56,10 +60,15 @@ const guardUsage = readGuardUsage();
 const state = {
   mode: 'boot',
   device: { powered: false, booting: true, shuttingDown: false, locked: false, activated: !embedded || initialBinding === 'bound',
-    signal: 4, battery: 68, charging: false, volume: 70, brightness: 60, disabled: false, disabledUntil: null, network: true,
+    signal: 4, battery: 68, charging: false, volume: 70, brightness: 60, disabled: false, disabledUntil: null, aiEnabled: true, network: true,
     autoLock: false, lastActivity: Date.now(), fading: false, usage: guardUsage, limitReached: hasReachedDailyLimit(guardUsage) },
   bind: { linked: embedded, step: embedded ? initialBinding === 'scanned' ? 'scanned' : 'qr' : 'sim', code: demoBindingCode },
-  ageGroup: '3-5',
+  ageGroup: (() => { try { return normalizeAgeGroup(localStorage.getItem('kidbuddy.device-age-group.v1')); } catch { return '3-6'; } })(),
+  english: { index: 0, heard: false, scored: false },
+  explore: { open: null },
+  quiz: { index: 0, picked: null, score: 0 },
+  feelings: { mood: null },
+  searchQuery: '',
   aiIntroSeen: hasSeenAIIntroduction(),
   chatSession: { id: null, turns: [], startedAt: 0, lastTurnAt: 0 },
   overlay: null,
@@ -82,6 +91,13 @@ const state = {
   voiceAlbum: null,
   voiceTracks: [],
   paywall: null,
+  pendingLock: null,
+  schedule: readSchedule(deviceScheduleKey),
+  focusPlan: readFocusPlan(deviceFocusKey),
+  manualDisabled: false,
+  scheduleFiredOn: null,
+  listeningSession: null,
+  fadeReason: null,
   feedback: null,
   worldIndex: 0,
   collectionOrigin: 'world',
@@ -99,7 +115,7 @@ const state = {
   }])), album: { index: 0, elapsed: 0, playing: false, repeatMode: 'list', queueOpen: false } },
 };
 const screenModes = { 'device-screen': () => state.mode, 'world-screen': () => state.libraryView, 'chat-screen': () => state.chat === 'playing' && state.voiceAlbum ? 'story' : 'chat' };
-const modeLabels = { boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
+const modeLabels = { english: '啵啵学英语', explore: '啵啵爱探索', games: '啵啵陪你玩', feelings: '啵啵心里话', search: '找故事', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
 const screenPositions = new Map();
 let activeHold;
 let suppressCatalogClick = false;
@@ -141,7 +157,105 @@ const closeQueues = () => Object.values(state.players).forEach((player) => { pla
 const findAlbum = (id) => settings.worldCollections.flatMap((collection) => collection.albums).find((album) => album.id === id);
 const playerAlbum = (mode) => mode === 'album' ? state.playingAlbum : mode === 'story' ? state.voiceAlbum : null;
 const accessFor = (album) => contentAccess(album, commerceState);
-const canPlay = (album) => contentAccess(album, commerce.getState()).allowed;
+
+const readMembershipCache = () => {
+  try {
+    const value = JSON.parse(localStorage.getItem(membershipCacheKey));
+    return Number.isFinite(value?.verifiedAt) ? value : null;
+  } catch { return null; }
+};
+function rememberMembershipCheck(state) {
+  try {
+    localStorage.setItem(membershipCacheKey, JSON.stringify({ verifiedAt: Date.now(), active: membershipStatus(state).active }));
+  } catch { /* 预览环境可能禁用存储 */ }
+}
+// 已缓存内容 = 听过的 + 收藏过的专辑；离线时只放行这些。
+const cachedAlbumIds = () => new Set([...personalLibrary.recent.map((item) => item.albumId), ...personalLibrary.subscriptions]);
+
+// 起播前的拦截原因；null 表示可以播。付费专辑的前 2 集算免费试听。
+function playbackBlock(album, episodeIndex = 0) {
+  const access = contentAccess(album, commerce.getState());
+  const preview = !access.allowed && access.kind === 'vip' && isPreviewEpisode(episodeIndex);
+  if (!access.allowed && !preview) return 'vip';
+  if (state.device.network === false && access.kind === 'vip' && !preview) {
+    if (!cachedAlbumIds().has(album.id)) return 'offline-uncached';
+    if (!isMembershipCacheFresh(readMembershipCache())) return 'offline-stale';
+  }
+  return null;
+}
+const canPlayEpisode = (album, episodeIndex = 0) => playbackBlock(album, episodeIndex) === null;
+const canPlay = (album) => canPlayEpisode(album, 0);
+const episodeAccessTag = (album, index) => {
+  const access = contentAccess(album, commerce.getState());
+  if (access.allowed || access.kind !== 'vip') return '';
+  return isPreviewEpisode(index) ? '<span class="episode-access is-preview">试听</span>' : '<span class="episode-access">VIP</span>';
+};
+const previewLabel = (album, episodeIndex = 0) => {
+  const access = contentAccess(album, commerce.getState());
+  return !access.allowed && access.kind === 'vip' && isPreviewEpisode(episodeIndex);
+};
+
+const offlineCopy = {
+  'offline-uncached': '没有网络，这段内容还没缓存，连上网再听吧',
+  'offline-stale': '离线时间有点久，联网校验会员后再听吧',
+};
+const reminderCopy = {
+  created: '已经告诉爸爸妈妈啦',
+  duplicate: '刚才已经告诉过爸爸妈妈啦',
+  quiet: '太晚啦，明天再告诉爸爸妈妈吧',
+  disabled: '爸爸妈妈现在不收这种提醒',
+  'not-needed': '',
+  invalid: '',
+};
+let autoResumeTimer;
+let seekHold = null;
+
+function startSeekHold() {
+  const hold = seekHold;
+  if (!hold) return;
+  hold.started = true;
+  const screen = document.querySelector(`.round-screen[data-mode="${hold.mode}"]`);
+  hold.el = document.createElement('span');
+  hold.el.className = 'seek-hud';
+  screen?.querySelector('.player-surface')?.append(hold.el);
+  const step = () => {
+    if (!seekHold?.started || seekHold !== hold) return;
+    const player = state.players[hold.mode];
+    const track = currentTrack(hold.mode);
+    player.elapsed = Math.max(0, Math.min(track.duration, player.elapsed + hold.direction * 3));
+    updatePlayerProgress();
+    if (hold.el) hold.el.textContent = `${hold.direction > 0 ? '快进' : '快退'} ${formatTime(player.elapsed)}`;
+    hold.interval = setTimeout(step, 200);
+  };
+  step();
+}
+
+function endSeekHold(pointerId) {
+  const hold = seekHold;
+  if (!hold || (pointerId !== undefined && hold.id !== pointerId)) return;
+  clearTimeout(hold.timer);
+  clearTimeout(hold.interval);
+  hold.el?.remove();
+  seekHold = null;
+  if (!hold.started) return;
+  recordPlayback(hold.mode);
+  announce(`已${hold.direction > 0 ? '快进' : '快退'}到 ${formatTime(state.players[hold.mode].elapsed)}`);
+}
+
+// 返回 true 表示这次起播已被拦下，调用方不要再走播放流程。
+function blockedPlayback(album, { intent = null, source = '设备点播', screenId = 'device-screen', notifyParent = false, episodeIndex = 0 } = {}) {
+  const block = playbackBlock(album, episodeIndex);
+  if (!block) return false;
+  if (block !== 'vip') {
+    pausePlayers();
+    system.toast(offlineCopy[block] || '这段内容暂时听不了');
+    announce(offlineCopy[block] || '这段内容暂时听不了');
+    return true;
+  }
+  // 孩子点到了收费集：既弹二维码，也把「想听」推给家长。
+  openPaywall(album, { intent, source, screenId, notifyParent: true, episodeLimited: Number(episodeIndex) >= FREE_EPISODE_COUNT });
+  return true;
+}
 const accessBadge = (item) => accessFor(findAlbum(item.id) || item).kind === 'vip' ? '<span class="content-access content-access-vip">VIP</span>' : '';
 
 let lastDeviceStatus = '';
@@ -161,7 +275,7 @@ function publishDeviceStatus(force = false, refreshLocation = false) {
     ? { title: album.title, chapter: currentTrack(mode)?.title, playing: player.playing, elapsed: Math.floor(player.elapsed) } : null;
   const status = {
     online, network: device.network, powered: device.powered, battery: device.battery, playback, activated: device.activated,
-    disabled: device.disabled, cameraEnabled: state.camera.enabled, volume: device.volume, brightness: device.brightness,
+    disabled: device.disabled, cameraEnabled: state.camera.enabled, ageGroup: normalizeAgeGroup(state.ageGroup), volume: device.volume, brightness: device.brightness,
     bindingStep: device.activated ? 'bound' : mode === 'bind' ? state.bind.step : 'waiting',
     dailyLimit: device.usage.dailyLimit, usedTodayMinutes: Math.floor(device.usage.usedSeconds / 60), limitReached: device.limitReached,
     ...(reportedLocation && { location: reportedLocation }),
@@ -176,22 +290,39 @@ function handleCommerceChange(next) {
   const wasActive = commerceState.vipActive;
   const previousExpiry = commerceState.vipExpiresAt;
   commerceState = next;
+  if (membershipStatus(next).active) {
+    rememberMembershipCheck(next);
+    state.pendingLock = null;
+  }
   const wall = state.paywall;
   if (wall && next.vipActive && (!wasActive || (!wall.albumId && next.vipExpiresAt > previousExpiry))) {
     wall.phase = wall.albumId ? 'unlocked' : 'benefits';
-    speakPaywall(wall.albumId ? '爸爸妈妈已经开通啦！这个故事可以听了，点开始听吧。' : `会员权益已更新，有效期至 ${formatMembershipDate(next.vipExpiresAt)}。`);
+    wall.episodeLimited = false;
+    state.pendingLock = null;
+    clearTimeout(autoResumeTimer);
+    speakPaywall(wall.albumId ? '爸爸妈妈已经开通啦！马上接着播。' : `会员权益已更新，有效期至 ${formatMembershipDate(next.vipExpiresAt)}。`);
     postReview({ type: 'device-membership', phase: wall.phase, expiresAt: next.vipExpiresAt });
+    // 支付成功自动续播：不再让孩子多点一次「开始听」。
+    if (wall.intent) {
+      autoResumeTimer = setTimeout(() => {
+        if (state.paywall !== wall) return;
+        wall.autoStarted = true;
+        continueUnlocked();
+      }, 900);
+    }
   } else if (wasActive && !next.vipActive) {
     if (wall) {
       if (!['benefits', 'renewing'].includes(wall.phase)) wall.phase = 'asking';
-      wall.parentNotified = false;
+      wall.reminderStatus = null;
       speakPaywall(wall.albumId ? '这个故事需要会员。请爸爸妈妈来扫码，一起了解一下吧。' : '会员已到期，请爸爸妈妈来续费吧。');
     }
+    // 到期不打断正在播的这一集：只记账，等这集播完再锁。
     const mode = state.mode;
     const player = state.players[mode];
     const album = playerAlbum(mode);
-    if (album && !canPlay(album) && (player.playing || player.mediaStatus === 'loading')) {
-      openPaywall(album, { intent: { kind: 'player', mode, autoplay: player.playing || player.resumeAfterLoad }, source: '继续收听' });
+    if (album && playbackBlock(album, player.index) === 'vip' && (player.playing || player.mediaStatus === 'loading')) {
+      state.pendingLock = { mode, albumId: album.id, episodeId: currentTrack(mode)?.id || null };
+      if (player.playing) announce('会员已到期，这一集听完后需要家长续费');
     }
   }
   renderScreens();
@@ -212,6 +343,7 @@ function speakPaywall(text) {
 
 function dismissPaywall({ render = true } = {}) {
   clearTimeout(paywallTimer);
+  clearTimeout(autoResumeTimer);
   state.paywall = null;
   if (render) renderScreens();
 }
@@ -233,7 +365,7 @@ function renewMembership() {
   postReview({ type: 'device-membership', phase: 'renewing', expiresAt: commerceState.vipExpiresAt });
 }
 
-function openPaywall(album = null, { intent = null, source = '设备点播', screenId = 'device-screen', notifyParent = false } = {}) {
+function openPaywall(album = null, { intent = null, source = '设备点播', screenId = 'device-screen', notifyParent = false, episodeLimited = false } = {}) {
   commerceState = commerce.getState();
   voice.cancelSelection();
   pausePlayers();
@@ -241,11 +373,12 @@ function openPaywall(album = null, { intent = null, source = '设备点播', scr
   const url = purchaseLink(location.href, album?.id);
   const membership = membershipStatus(commerceState);
   const phase = membership.active ? (album ? 'unlocked' : 'benefits') : 'asking';
-  state.paywall = { albumId: album?.id || null, intent, screenId, phase, url, qr: purchaseQR(url), ttsText: '' };
-  state.paywall.parentNotified = Boolean(album && notifyParent && commerce.request(album, { origin: 'device', source }));
+  const requested = album && notifyParent ? commerce.request(album, { origin: 'device', source }) : null;
+  const reminderStatus = requested?.status || null;
+  state.paywall = { albumId: album?.id || null, intent, screenId, phase, url, qr: purchaseQR(url), ttsText: '', reminderStatus, episodeLimited };
   if (phase === 'benefits') announce(`VIP在期，有效期至 ${formatMembershipDate(membership.expiresAt)}`);
   else speakPaywall(phase === 'unlocked' ? '会员已经开通啦，快去发现更多好故事吧！' : album
-    ? `这个故事需要会员。请爸爸妈妈来扫码，开通后就能听啦。${state.paywall.parentNotified ? '我也把你想听的故事告诉爸爸妈妈了。' : ''}`
+    ? `这个故事需要会员。请爸爸妈妈来扫码，开通后就能听啦。${reminderCopy[reminderStatus] ? `${reminderCopy[reminderStatus]}。` : ''}`
     : '想听更多好故事吗？请爸爸妈妈来扫码，一起了解会员吧。');
   renderScreens();
   postReview({ type: ['unlocked', 'benefits'].includes(phase) ? 'device-membership' : 'device-paywall', phase, expiresAt: membership.expiresAt, albumId: album?.id || 'membership', title: album?.title || '儿童会员', source });
@@ -262,9 +395,14 @@ function renderPaywall() {
   </section>`;
   const unlocked = wall.phase === 'unlocked';
   const renewing = wall.phase === 'renewing';
+  const title = unlocked ? '这个故事可以听' : wall.episodeLimited ? '免费试听结束' : '请爸爸妈妈来扫码';
+  const note = unlocked ? '' : wall.episodeLimited
+    ? '<p class="paywall-note">前 2 集可以免费听，后面需要会员</p>'
+    : reminderCopy[wall.reminderStatus] ? `<p class="paywall-note">${reminderCopy[wall.reminderStatus]}</p>` : '';
   return `<section class="device-paywall${unlocked ? ' is-unlocked' : renewing ? ' is-renewing' : ' is-asking'}" role="dialog" aria-modal="true" aria-label="${unlocked ? '内容已解锁' : renewing ? '请家长扫码续费会员' : '请家长扫码开通会员'}">
-    <h3 class="device-title page-title">${unlocked ? '这个故事可以听' : '请爸爸妈妈来扫码'}</h3>
+    <h3 class="device-title page-title">${title}</h3>
     ${unlocked ? '<span class="paywall-check" aria-hidden="true">✓</span>' : `<div class="paywall-qr">${wall.qr}</div>`}
+    ${note}
     ${unlocked ? '<button class="paywall-primary" data-action="continue-unlocked" type="button">开始听</button>' : ''}
   </section>`;
 }
@@ -302,8 +440,9 @@ const mediaSessions = Object.fromEntries(Object.keys(state.players).map((mode) =
     const player = state.players[mode];
     player.mediaStatus = status;
     const album = playerAlbum(mode);
-    if (status === 'ready' && album && !canPlay(album)) {
-      return openPaywall(album, { intent: { kind: 'player', mode, autoplay: player.resumeAfterLoad }, source: '继续收听' });
+    if (status === 'ready' && album && blockedPlayback(album, { episodeIndex: player.index, intent: { kind: 'player', mode, autoplay: player.resumeAfterLoad }, source: '继续收听' })) {
+      player.playing = false;
+      return;
     }
     player.playing = status === 'ready' && player.resumeAfterLoad;
     if (status === 'ready') recordPlayback(mode);
@@ -314,9 +453,7 @@ const mediaSessions = Object.fromEntries(Object.keys(state.players).map((mode) =
 
 function loadAudio(mode, { retry = false, autoplay = true, notifyParent = false } = {}) {
   const album = playerAlbum(mode);
-  if (album && !canPlay(album)) {
-    return openPaywall(album, { intent: { kind: 'player', mode, autoplay }, source: '继续收听', notifyParent });
-  }
+  if (album && blockedPlayback(album, { episodeIndex: state.players[mode].index, intent: { kind: 'player', mode, autoplay }, source: '继续收听', notifyParent })) return;
   const player = state.players[mode];
   player.resumeAfterLoad = autoplay;
   player.playing = false;
@@ -401,9 +538,9 @@ const voice = createVoiceSession({
   onAudio(payload) {
     const album = findAlbum(payload.albumId);
     if (!album) return;
-    if (!canPlay(album)) {
+    if (blockedPlayback(album, { intent: { kind: 'voice', albumId: album.id }, source: '语音找内容' })) {
       voice.browseResults();
-      return openPaywall(album, { intent: { kind: 'voice', albumId: album.id }, source: '语音找内容' });
+      return;
     }
     pausePlayers();
     state.mode = 'story';
@@ -458,10 +595,64 @@ function renderMine() {
   </section>`;
 }
 
+const searchSuggestions = ['恐龙', '西游记', '睡前', '英语', '儿歌'];
+// 孩子常说的词和专辑标题对不上，用一张小别名表兜住，避免推荐词点进去是空的。
+const searchAliases = {
+  恐龙: ['science-animals', 'science-magic-school-bus'],
+  动物: ['science-animals'],
+  睡前: ['stories-sleeping-beauty'],
+  晚安: ['stories-sleeping-beauty'],
+  英语: ['songs-english'],
+  儿歌: ['songs-english'],
+  科普: ['science-why', 'science-universe'],
+  历史: ['history-five-thousand'],
+  三国: ['classics-three-kingdoms'],
+  谜语: ['language-riddles'],
+};
+
+function searchAlbums(query) {
+  const keyword = String(query || '').trim();
+  if (!keyword) return [];
+  const collectionOf = new Map(settings.worldCollections.flatMap((collection) => collection.albums.map((album) => [album.id, collection.title])));
+  const hits = new Map();
+  settings.worldCollections.forEach((collection) => {
+    collection.albums.forEach((album) => {
+      const haystack = `${album.title} ${album.benefit || ''} ${collection.title} ${album.episodes.map((episode) => episode.title).join(' ')}`;
+      if (haystack.includes(keyword)) hits.set(album.id, { album, collection: collection.title });
+    });
+  });
+  const aliasIds = Object.entries(searchAliases)
+    .filter(([word]) => keyword.includes(word) || word.includes(keyword))
+    .flatMap(([, ids]) => ids);
+  aliasIds.forEach((id) => {
+    const album = findAlbum(id);
+    if (album && !hits.has(id)) hits.set(id, { album, collection: collectionOf.get(id) || '推荐' });
+  });
+  return [...hits.values()].slice(0, 8);
+}
+
+function renderSearch() {
+  const keyword = state.searchQuery;
+  const results = searchAlbums(keyword);
+  return `<section class="mine-view search-view" aria-label="找故事">
+    <h3 class="queue-title device-title page-title">找故事</h3>
+    <button class="search-voice" type="button" data-mode="chat" aria-label="用语音找故事">${icon('mic')}<span>直接说出想听的故事</span></button>
+    <p class="search-label">大家都在搜</p>
+    <div class="search-chips">${searchSuggestions.map((word) => `<button type="button" data-action="search-query" data-query="${word}" aria-label="搜索${word}">${word}</button>`).join('')}</div>
+    ${keyword ? `<p class="search-label">「${escapeHTML(keyword)}」的结果</p>` : ''}
+    ${keyword
+      ? results.length
+        ? `<div class="personal-scroll queue-scroll"><ul class="personal-items">${results.map(({ album, collection }) => `<li><button class="personal-album" type="button" data-action="play-library" data-album-id="${album.id}" aria-label="播放${escapeHTML(album.title)}"><span class="personal-album-art"><img src="${escapeHTML(album.cover)}" alt="" draggable="false">${accessBadge(album)}</span><span class="personal-album-copy"><strong class="album-name">${escapeHTML(album.title)}</strong><small>${escapeHTML(collection)}</small></span><span class="personal-play" aria-hidden="true">${icon('play')}</span></button></li>`).join('')}</ul></div>`
+        : `<div class="personal-empty"><span aria-hidden="true">${icon('book')}</span><h3 class="device-subtitle">没找到「${escapeHTML(keyword)}」</h3><button type="button" data-action="search-clear" aria-label="清空搜索">换个词试试</button></div>`
+      : ''}
+  </section>`;
+}
+
 function renderCatalog(screenId) {
   return `<section class="mine-view catalog-view" aria-label="找故事">
     <h3 class="queue-title device-title page-title">找故事</h3>
-    <div class="catalog-list mine-scroll queue-scroll" role="region" aria-label="故事分类列表"><ul class="mine-items">${settings.worldCollections.map((collection) => `<li><button class="mine-row catalog-row" type="button" data-collection-id="${collection.id}" data-collection-origin="catalog" aria-label="${escapeHTML(collection.title)}"><span class="catalog-row-art" aria-hidden="true">${renderCategoryIcon(collection, `${screenId}-more`, categoryArtwork)}</span><span class="catalog-row-label">${escapeHTML(collection.title)}</span></button></li>`).join('')}</ul></div>
+    <div class="catalog-list mine-scroll queue-scroll" role="region" aria-label="故事分类列表"><button class="search-entry" type="button" data-action="open-search" aria-label="搜索故事">${icon('book')}<span>搜索故事</span><i aria-hidden="true">›</i></button>
+    <ul class="mine-items">${settings.worldCollections.map((collection) => `<li><button class="mine-row catalog-row" type="button" data-collection-id="${collection.id}" data-collection-origin="catalog" aria-label="${escapeHTML(collection.title)}"><span class="catalog-row-art" aria-hidden="true">${renderCategoryIcon(collection, `${screenId}-more`, categoryArtwork)}</span><span class="catalog-row-label">${escapeHTML(collection.title)}</span></button></li>`).join('')}</ul></div>
   </section>`;
 }
 
@@ -495,11 +686,11 @@ function startAlbum({ albumId, resume = false, origin = 'world', screenId = 'dev
   const collection = settings.worldCollections.find((item) => item.albums.some((album) => album.id === albumId));
   const album = findAlbum(albumId);
   if (!album?.episodes.length) return;
-  if (!canPlay(album)) return openPaywall(album, { intent: { kind: 'album', options: { albumId, resume, origin, screenId, source } }, screenId, source, notifyParent });
-  pausePlayers();
-  updateLibrary((store) => store.refresh());
   const saved = resume ? personalLibrary.recent.find((item) => item.albumId === album.id) : null;
   const index = Math.max(0, album.episodes.findIndex((episode) => episode.id === saved?.episodeId));
+  if (blockedPlayback(album, { episodeIndex: index, intent: { kind: 'album', options: { albumId, resume, origin, screenId, source } }, screenId, source, notifyParent })) return;
+  pausePlayers();
+  updateLibrary((store) => store.refresh());
   const duration = album.episodes[index].duration ?? settings.albumPlaybackDemoSeconds;
   state.playerOrigin = origin;
   state.playingCollectionId = collection.id;
@@ -533,7 +724,9 @@ function renderPlayer(mode) {
       <p class="device-subtitle">${loading ? '音频加载中……' : interrupted ? '已暂停加载' : player.mediaStatus === 'offline' ? '没有网络' : '加载失败'}</p>
       ${loading ? '' : `<button data-action="retry-audio" type="button">${interrupted ? '继续加载' : '重试'}</button>`}</div>`;
   }
+  const previewing = album && previewLabel(album, player.index);
   return `${header}
+    ${previewing ? `<p class="preview-note" role="status">免费试听第 ${player.index + 1}/${FREE_EPISODE_COUNT} 集</p>` : ''}
     <div class="progress-control">
       <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path class="progress-track" d="M 5 12 H 295"/><path class="progress-track progress-current" d="M 5 12 H 295" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - player.elapsed / track.duration * 100}"/></svg>
       <input class="progress-input" type="range" min="0" max="${track.duration}" value="${player.elapsed}" step="1" aria-label="${escapeHTML(track.title)}播放进度" aria-valuetext="${formatTime(player.elapsed)} / ${formatTime(track.duration)}">
@@ -554,7 +747,7 @@ function renderQueue(mode) {
   return `<div class="queue-content">
     <h3 class="queue-title device-title page-title${album ? ' queue-album-title' : ''}" title="${album ? escapeHTML(album.title) : '播放列表'}">${album ? escapeHTML(album.title) : '播放列表'}</h3>
     <div class="queue-scroll" role="region" aria-label="上下滑动浏览音频">
-      <ol class="queue-items">${tracks.map((track, index) => `<li><button class="queue-track${album ? ' episode-track' : ''}" data-action="select-track" data-track-index="${index}" type="button" ${index === player.index ? 'aria-current="true"' : ''} aria-label="${escapeHTML(track.title)}${index === player.index ? '，当前音频' : ''}">${album ? `<span class="track-title">${String(track.number).padStart(2, '0')}集</span>` : `<span class="track-number">${String(index + 1).padStart(3, '0')}</span><span class="track-title">${escapeHTML(track.title)}</span>`}</button></li>`).join('')}</ol>
+      <ol class="queue-items">${tracks.map((track, index) => `<li><button class="queue-track${album ? ' episode-track' : ''}" data-action="select-track" data-track-index="${index}" type="button" ${index === player.index ? 'aria-current="true"' : ''} aria-label="${escapeHTML(track.title)}${index === player.index ? '，当前音频' : ''}">${album ? `<span class="track-title">${String(track.number).padStart(2, '0')}集</span>${episodeAccessTag(album, index)}` : `<span class="track-number">${String(index + 1).padStart(3, '0')}</span><span class="track-title">${escapeHTML(track.title)}</span>`}</button></li>`).join('')}</ol>
     </div>
   </div>`;
 }
@@ -614,6 +807,11 @@ function renderScreens() {
       : mode === 'camera' ? renderCamera(state) : queueOpen ? renderQueue(mode) : ['albums', 'recent', 'subscriptions'].includes(mode) ? renderChildrenLibrary(mode)
       : mode === 'catalog' ? renderCatalog(id)
       : mode === 'world' ? renderWorld(id)
+      : mode === 'search' ? renderSearch()
+      : mode === 'english' ? renderEnglish(state, { escapeHTML })
+      : mode === 'explore' ? renderExplore(state, { escapeHTML })
+      : mode === 'games' ? renderGames(state, { escapeHTML })
+      : mode === 'feelings' ? renderFeelings(state, { escapeHTML })
       : isBoboMode(mode) ? renderBoboLanding(mode, { clock: formatClock(), escapeHTML })
       : ['home', 'children-entry'].includes(mode) ? renderHome()
       : mode === 'settings' ? renderDeviceSettings()
@@ -630,6 +828,7 @@ function renderScreens() {
     if (overlay) screen.innerHTML = `<div class="overlay-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${overlay}`;
     if (state.device.powered) screen.insertAdjacentHTML('beforeend', `${!state.overlay && mode !== 'bind' && !state.device.locked ? renderQuickSettingsHandle() : ''}${renderSystemNotices(state)}`);
     screen.classList.toggle('is-fading', state.device.fading);
+    screen.dataset.fade = state.fadeReason || '';
     const scroller = $('.queue-scroll', screen);
     if (scroller) {
       const current = $('.queue-track[aria-current="true"]', scroller);
@@ -712,9 +911,10 @@ function returnFromChat() {
   if (state.mode === 'home') resetChatSession();
   syncModeControls();
   const album = playerAlbum(state.mode);
-  if (album && !canPlay(album) && (state.players[state.mode].playing || state.players[state.mode].mediaStatus === 'loading')) {
-    const player = state.players[state.mode];
-    return openPaywall(album, { intent: { kind: 'player', mode: state.mode, autoplay: player.playing || player.resumeAfterLoad === true }, source: '继续收听' });
+  if (state.pendingLock?.mode === state.mode) {
+    // 到期已记账：让这一集自然播完，这里不打断。
+  } else if (album && (state.players[state.mode].playing || state.players[state.mode].mediaStatus === 'loading') && blockedPlayback(album, { episodeIndex: state.players[state.mode].index, intent: { kind: 'player', mode: state.mode, autoplay: true }, source: '继续收听' })) {
+    return;
   }
   if (snapshot?.player?.mediaStatus === 'loading') loadAudio(snapshot.mode, { autoplay: snapshot.player.resumeAfterLoad === true });
   renderScreens();
@@ -780,7 +980,7 @@ function submitVoiceDemo() {
   const results = (demo.albumIds || []).map(findAlbum).filter(Boolean).map((album) => ({ id: album.id, title: album.title, cover: album.cover, count: album.episodes.length }));
   const firstTurn = demoId === 'follow-up' && !state.chatSession.turns.some((turn) => /孙悟空/.test(turn.q + turn.a));
   const response = firstTurn ? demo.firstTurn : demo;
-  let payload = { demoId, query: response.query, answer: response.answers?.[normalizeAgeGroup(state.ageGroup)] || response.answer, results, command: demo.command };
+  let payload = { demoId, query: response.query, answer: response.answers?.[answerGroup(state.ageGroup)] || response.answer, results, command: demo.command };
   if (demo.outcome === 'seek') {
     const snapshot = state.chatReturn;
     const tracks = snapshot?.mode === 'album' ? snapshot.albumTracks : snapshot?.voiceTracks;
@@ -798,7 +998,7 @@ function runVoiceExample(id, originScreen) {
 }
 
 function chooseVoiceAlbum(album, screenId = 'device-screen', { notifyParent = false } = {}) {
-  if (!canPlay(album)) return openPaywall(album, { intent: { kind: 'voice', albumId: album.id }, source: '语音找内容', screenId, notifyParent });
+  if (blockedPlayback(album, { intent: { kind: 'voice', albumId: album.id }, source: '语音找内容', screenId, notifyParent })) return;
   voice.choose({ albumId: album.id, title: album.title, cover: album.cover, ttsText: `为你找到《${album.title}》，现在播放。` });
 }
 
@@ -849,10 +1049,63 @@ function beginAIPress(hold) {
   hardwarePress.start();
 }
 
+// 定时熏听：设备自己按本地时间起播，不依赖家长端在线；关机/错过就跳过。
+function checkSchedule(now = new Date()) {
+  const schedule = state.schedule;
+  if (!schedule || !state.device.powered || state.device.locked) return;
+  if (scheduleClock(now) !== schedule.time || !schedule.days.includes(scheduleWeekday(now))) return;
+  const dateKey = guardDate(now);
+  if (state.scheduleFiredOn === dateKey) return;
+  state.scheduleFiredOn = dateKey;
+  if (state.device.disabled || state.device.limitReached) {
+    system.toast(state.device.disabled ? '上课禁用中，今天先不熏听了' : '今天的时间用完啦，熏听先跳过');
+    postReview({ type: 'device-schedule-result', phase: 'skipped', reason: state.device.disabled ? 'focus' : 'limit' });
+    return;
+  }
+  const album = findAlbum(schedule.albumId);
+  if (!album) return;
+  startAlbum({ albumId: album.id, origin: 'world', source: '定时熏听' });
+  if (state.paywall) {
+    postReview({ type: 'device-schedule-result', phase: 'skipped', reason: 'vip' });
+    return;
+  }
+  state.listeningSession = { albumId: album.id, endsAt: Date.now() + schedule.duration * 60000, ending: false };
+  announce(`熏听时间到，播放《${album.title}》`);
+  postReview({ type: 'device-schedule-result', phase: 'started', albumId: album.id, minutes: schedule.duration });
+}
+
+// 到点不硬停：先用 3 秒把音量收到 0，再暂停并恢复音量。
+function endListeningSession() {
+  const session = state.listeningSession;
+  if (!session || session.ending) return;
+  session.ending = true;
+  const previousVolume = state.device.volume;
+  let step = 0;
+  state.fadeReason = 'schedule';
+  state.device.fading = true;
+  renderScreens();
+  const ramp = setInterval(() => {
+    step += 1;
+    state.device.volume = Math.max(0, Math.round(previousVolume * (1 - step / 3)));
+    renderScreens();
+    if (step >= 3) clearInterval(ramp);
+  }, 900);
+  setTimeout(() => {
+    pausePlayers();
+    state.device.fading = false;
+    state.fadeReason = null;
+    state.device.volume = previousVolume;
+    state.listeningSession = null;
+    renderScreens();
+    announce('熏听结束，晚安');
+    postReview({ type: 'device-schedule-result', phase: 'ended', albumId: session.albumId });
+  }, 3000);
+}
+
 system = createSystemController({ state, render: renderScreens, syncModeControls, announce, postReview,
   pausePlayers, voice, clearHold, resetChatSession, goBack, cancelStoryReturn,
   onSettingsClose: () => { if (state.storyReturnPending === state.chatReturn && state.chatReturn?.player && state.mode === 'chat' && state.chat === 'answered') restoreStory(); },
-  loadAudio, startAlbum, settings });
+  loadAudio, startAlbum, settings, endListening: endListeningSession });
 
 // Pointer capture preserves release outside the key without starting capture on a short press.
 document.addEventListener('pointerdown', (event) => {
@@ -876,6 +1129,27 @@ window.addEventListener('blur', cancelRecording);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) cancelRecording();
 });
+
+const deviceFactoryKeys = [deviceScheduleKey, deviceFocusKey, membershipCacheKey, personalLibraryKey,
+  'kidbuddy.voice-thread.v1', 'kidbuddy.ai-introduction.v1', 'kidbuddy.device-age-group.v1', 'kidbuddy.device-usage.v1', 'kidbuddy.device-chat-history.v1'];
+
+// 恢复出厂：只在本机确认（按产品口径），清本机数据后回到待绑定。
+function factoryReset() {
+  deviceFactoryKeys.forEach((key) => { try { localStorage.removeItem(key); } catch { /* 预览环境可能禁用存储 */ } });
+  personalLibrary = { subscriptions: [], recent: [] };
+  state.voiceThread = [];
+  state.schedule = null;
+  state.focusPlan = null;
+  state.aiIntroSeen = false;
+  state.quiz = { index: 0, picked: null, score: 0 };
+  state.english = { index: 0, heard: false, scored: false };
+  state.explore = { open: null };
+  state.feelings = { mood: null };
+  state.listeningSession = null;
+  announce('已恢复出厂设置');
+  system.handleMessage({ type: 'device-start-binding' });
+  renderScreens();
+}
 
 function isChildPage(screen) {
   return childPages.includes(screen.dataset.mode);
@@ -1070,6 +1344,32 @@ document.addEventListener('click', (event) => {
   }
   if (!actionButton || system.blocked()) return;
   const action = actionButton.dataset.action;
+  if (action === 'english-listen') { state.english.heard = true; renderScreens(); return announce(englishWords[state.english.index].word); }
+  if (action === 'english-repeat') { state.english.scored = true; renderScreens(); return announce('读得真棒'); }
+  if (action === 'english-next') { state.english = { index: (state.english.index + 1) % englishWords.length, heard: false, scored: false }; renderScreens(); return; }
+  if (action === 'explore-open') { state.explore.open = Number(actionButton.dataset.index); renderScreens(); return; }
+  if (action === 'explore-back') { state.explore.open = null; renderScreens(); return; }
+  if (action === 'explore-listen' || action === 'mood-listen') {
+    const album = findAlbum(actionButton.dataset.album);
+    if (album) startAlbum({ albumId: album.id, origin: 'world', source: '探索推荐' });
+    return;
+  }
+  if (action === 'quiz-pick') {
+    const question = quizQuestions[state.quiz.index];
+    const picked = Number(actionButton.dataset.option);
+    state.quiz.picked = picked;
+    if (picked === question.answer) state.quiz.score += 1;
+    renderScreens();
+    return announce(picked === question.answer ? '答对啦' : '答错啦，再试一次');
+  }
+  if (action === 'quiz-next') { state.quiz.index += 1; state.quiz.picked = null; renderScreens(); return; }
+  if (action === 'quiz-restart') { state.quiz = { index: 0, picked: null, score: 0 }; renderScreens(); return; }
+  if (action === 'mood-pick') { state.feelings.mood = actionButton.dataset.mood; renderScreens(); return; }
+  if (action === 'mood-reset') { state.feelings.mood = null; renderScreens(); return; }
+  if (action === 'mood-chat') { return selectMode('chat'); }
+  if (action === 'open-search') { state.searchQuery = ''; return selectMode('search'); }
+  if (action === 'search-query') { state.searchQuery = actionButton.dataset.query || ''; renderScreens(); return; }
+  if (action === 'search-clear') { state.searchQuery = ''; renderScreens(); return; }
   if (action === 'continue-listening') {
     const { album, resume } = worldListeningEntry();
     return startAlbum({ albumId: album.id, resume, origin: 'world', source: resume ? '继续收听' : '听一个故事', notifyParent: true });
@@ -1081,8 +1381,24 @@ document.addEventListener('click', (event) => {
   if (action === 'continue-unlocked') return continueUnlocked();
   if (action === 'recommend-world') return startAlbum({ albumId: actionButton.dataset.albumId,
     origin: 'world', screenId: actionButton.closest('.round-screen')?.id, notifyParent: true });
+  if (action === 'factory-reset') {
+    if (actionButton.dataset.confirm !== 'true') {
+      actionButton.dataset.confirm = 'true';
+      const label = actionButton.querySelector('.utility-label');
+      if (label) label.textContent = '再点一次确认恢复出厂';
+      announce('恢复出厂会清空本机内容');
+      setTimeout(() => {
+        if (!actionButton.isConnected) return;
+        actionButton.dataset.confirm = 'false';
+        if (label) label.textContent = '恢复出厂设置';
+      }, 4000);
+      return;
+    }
+    return factoryReset();
+  }
   if (action === 'reset-membership-demo') {
     dismissPaywall({ render: false });
+    state.pendingLock = null;
     commerce.reset();
     renderScreens();
     return announce('已重置会员与家长提醒演示');
@@ -1159,7 +1475,7 @@ document.addEventListener('click', (event) => {
     showFeedback(mode, player.repeatMode === 'one' ? '单集循环' : '列表播放');
   } else if (action === 'toggle-play') {
     const album = playerAlbum(mode);
-    if (!player.playing && album && !canPlay(album)) return openPaywall(album, { intent: { kind: 'player', mode, autoplay: true }, source: '继续收听', notifyParent: true });
+    if (!player.playing && album && blockedPlayback(album, { episodeIndex: player.index, intent: { kind: 'player', mode, autoplay: true }, source: '继续收听', notifyParent: true })) return;
     player.playing = !player.playing;
     if (player.playing && player.elapsed >= currentTrack(mode).duration) player.elapsed = 0;
     if (player.playing) Object.keys(state.players).filter((name) => name !== mode).forEach((name) => { state.players[name].playing = false; });
@@ -1247,6 +1563,9 @@ function applySettings() {
 }
 
 function syncSettingsInputs() {
+  // 演示控制台的分龄选择要跟随真实的 state.ageGroup，否则会显示成默认值。
+  const ageSelect = $('#demo-age');
+  if (ageSelect) ageSelect.value = normalizeAgeGroup(state.ageGroup);
   const form = $('#prototype-settings');
   form.elements.title.value = settings.title;
   form.elements.screenSize.value = settings.screenSize;
@@ -1279,20 +1598,27 @@ $('#collection-preview').addEventListener('change', (event) => {
 $('#media-scenario').addEventListener('change', (event) => { mediaScenario = event.target.value; });
 window.addEventListener('message', (event) => {
   if (!embedded || event.source !== window.parent || (location.protocol !== 'file:' && event.origin !== location.origin)) return;
-  if (event.data?.type === 'device-status-request') return publishDeviceStatus(true);
-  if (event.data?.type === 'device-location-request') return publishDeviceStatus(true, true);
-  if (system.handleMessage(event.data)) return;
-  if (event.data?.type === 'cast-album' && findAlbum(event.data.albumId)) {
+  const message = event.data;
+  const type = message?.type;
+  if (type === 'device-status-request') return publishDeviceStatus(true);
+  if (type === 'device-location-request') return publishDeviceStatus(true, true);
+  if (system.handleMessage(message)) return;
+  if (type === 'cast-album' && findAlbum(message.albumId)) {
     selectMode('world');
-    startAlbum({ albumId: event.data.albumId, resume: true, origin: 'world', source: '家长端投播' });
+    startAlbum({ albumId: message.albumId, resume: true, origin: 'world', source: '家长端投播' });
+    return;
   }
-  if (event.data?.type === 'review-scenario-change') {
+  if (type === 'review-scenario-change') {
     selectMode('home');
+    state.pendingLock = null;
     commerceState = commerce.getState();
     renderScreens();
-    postReview({ type: 'review-scenario-ready', requestId: event.data.requestId });
+    postReview({ type: 'review-scenario-ready', requestId: message.requestId });
+    return;
   }
-  if (event.data?.type === 'device-navigate') selectMode(event.data.mode);
+  if (type === 'device-navigate') { selectMode(message.mode); return; }
+  // 未处理的消息不再静默吞掉，否则协议漏改很难被发现。
+  if (typeof type === 'string' && type.startsWith('device-')) console.warn(`[kidbuddy] 设备端未处理的消息：${type}`, message);
 });
 window.addEventListener('focus', () => {
   libraryStore.refresh();
@@ -1307,7 +1633,14 @@ setInterval(() => {
   if (document.hidden) return;
   const latestCommerce = commerce.getState();
   if (JSON.stringify(latestCommerce) !== JSON.stringify(commerceState)) handleCommerceChange(latestCommerce);
+  // 在线且会员在期时定期刷新校验时间，离线 2 小时内仍可放行已缓存内容。
+  if (state.device.network !== false && membershipStatus(commerceState).active) {
+    const cache = readMembershipCache();
+    if (!cache || Date.now() - cache.verifiedAt > 5 * 60 * 1000) rememberMembershipCheck(commerceState);
+  }
   system.tick();
+  checkSchedule();
+  if (state.listeningSession && Date.now() >= state.listeningSession.endsAt) endListeningSession();
   const now = new Date();
   $$('.home-clock, .bobo-mode-clock, .status-time, .lock-clock').forEach((clock) => {
     clock.textContent = formatClock(now);
@@ -1318,11 +1651,28 @@ setInterval(() => {
   Object.entries(state.players).forEach(([mode, player]) => {
     if (!player.playing) return;
     const album = playerAlbum(mode);
-    if (album && !canPlay(album)) return openPaywall(album, { intent: { kind: 'player', mode, autoplay: true }, source: '继续收听' });
+    const deferLock = state.pendingLock?.mode === mode;
+    if (!deferLock && album && !canPlayEpisode(album, player.index) && blockedPlayback(album, { episodeIndex: player.index, intent: { kind: 'player', mode, autoplay: true }, source: '继续收听' })) return;
     const next = advancePlayback(player, tracksFor(mode));
     changedTrack ||= next.index !== player.index || next.playing !== player.playing;
     state.players[mode] = next;
-    if (next.index !== player.index) loadAudio(mode);
+    // 到期锁：这一集播完（或列表播完）才弹续费页。
+    if (state.pendingLock?.mode === mode && (next.index !== player.index || !next.playing)) {
+      const locked = state.pendingLock;
+      state.pendingLock = null;
+      recordPlayback(mode);
+      const lockedAlbum = findAlbum(locked.albumId);
+      if (lockedAlbum) openPaywall(lockedAlbum, { intent: { kind: 'player', mode, autoplay: false }, source: '到期续费' });
+      return;
+    }
+    if (next.index !== player.index) {
+      // 自动播到收费集：停在这一集，弹扫码页。
+      if (album && blockedPlayback(album, { episodeIndex: next.index, intent: { kind: 'player', mode, autoplay: true }, source: '继续收听' })) {
+        renderScreens();
+        return;
+      }
+      loadAudio(mode);
+    }
     if (next.elapsed % 5 === 0 || next.index !== player.index || !next.playing) recordPlayback(mode);
   });
   if (changedTrack) renderScreens();
@@ -1332,6 +1682,25 @@ setInterval(() => {
     if (!player?.playing || Math.floor(player.elapsed) % 5 === 0) publishDeviceStatus();
   }
 }, 1000);
+
+// 播放页长按：左半屏快退、右半屏快进（不加按钮）
+document.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || !event.isPrimary) return;
+  const surface = event.target.closest?.('.round-screen[data-mode="album"] .player-surface, .round-screen[data-mode="story"] .player-surface');
+  if (!surface || event.target.closest('button, input, .queue-content')) return;
+  if (!state.device.powered || state.overlay || state.paywall || state.device.locked) return;
+  const rect = surface.getBoundingClientRect();
+  seekHold = { id: event.pointerId, mode: state.mode, direction: event.clientX < rect.left + rect.width / 2 ? -1 : 1, started: false };
+  seekHold.timer = setTimeout(startSeekHold, 420);
+});
+document.addEventListener('pointermove', (event) => {
+  if (!seekHold || seekHold.started || event.pointerId !== seekHold.id) return;
+  seekHold.moved = true;
+  clearTimeout(seekHold.timer);
+  seekHold = null;
+});
+document.addEventListener('pointerup', (event) => endSeekHold(event.pointerId));
+document.addEventListener('pointercancel', (event) => endSeekHold(event.pointerId));
 
 window.addEventListener('pagehide', () => {
   Object.entries(state.players).forEach(([mode, player]) => { if (player.playing) recordPlayback(mode); });

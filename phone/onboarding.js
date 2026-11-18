@@ -1,12 +1,16 @@
-import { mountAuth } from './onboarding-auth.js?v=concise-copy-2';
+import { mountAuth } from './onboarding-auth.js';
 import { commerceKey } from '../shared/commerce.js';
 import { guardChatKey, guardUsageKey, pendingDailyLimitKey } from '../shared/guard-activity.js';
 import { personalLibraryKey } from '../shared/personal-library-store.js';
-import { mountAccount } from './onboarding-account.js?v=final-5';
-import { mountScan } from './onboarding-scan.js?v=concise-copy-2';
+import { membershipCacheKey } from '../shared/membership-rules.js';
+import { notifySettingsKey } from '../shared/notify-settings.js';
+import { deviceScheduleKey } from '../shared/listening-schedule.js';
+import { deviceFocusKey, parentFocusKey } from '../shared/focus-plan.js';
+import { mountAccount } from './onboarding-account.js';
+import { mountScan } from './onboarding-scan.js';
 
 const storageKey = 'kidbuddy-parent-setup-v1';
-const runtimeKeys = [commerceKey, guardChatKey, guardUsageKey, pendingDailyLimitKey, personalLibraryKey, 'kidbuddy.parent-schedule.v1', 'kidbuddy.parent-family.v1'];
+const runtimeKeys = [commerceKey, guardChatKey, guardUsageKey, pendingDailyLimitKey, personalLibraryKey, 'kidbuddy.parent-schedule.v1', deviceScheduleKey, parentFocusKey, deviceFocusKey, 'kidbuddy.parent-family.v1', notifySettingsKey, membershipCacheKey];
 // 注销账号或重走新手引导时，清掉会员、用量、聊天、收藏等运行时数据，避免新账号继承旧状态。
 const clearRuntimeData = () => {
   try { runtimeKeys.forEach((key) => localStorage.removeItem(key)); } catch { /* 预览环境可能禁用存储 */ }

@@ -1,4 +1,4 @@
-import { icon } from './illustrations.js?v=v7';
+import { icon } from './illustrations.js';
 
 const contactAvatars = new Map([
   ['妈妈', 'mother'],
@@ -37,6 +37,11 @@ export function renderDeviceSettings() {
     <li><button class="utility-row" type="button" data-mode="mine">
       <span class="utility-symbol">${icon('person')}</span>
       <span class="utility-label">我的</span>
+      <span class="utility-chevron">${icon('back')}</span>
+    </button></li>
+    <li><button class="utility-row" type="button" data-action="factory-reset">
+      <span class="utility-symbol">${icon('return')}</span>
+      <span class="utility-label">恢复出厂设置</span>
       <span class="utility-chevron">${icon('back')}</span>
     </button></li>
   `);

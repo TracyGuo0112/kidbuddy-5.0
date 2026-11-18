@@ -34,3 +34,16 @@
 .voice-rules { width: min(100%, 360px); margin: 14px auto; color: #918777; font-size: 11px; line-height: 1.8; }
 .voice-rules summary { cursor: pointer; text-align: center; }
 .voice-rules p { margin: 10px 0; }
+
+/* 免费试听提示：贴在进度条上方，不挤动播放器布局 */
+.round-screen:is([data-mode='album'], [data-mode='story']) .preview-note {
+  position: absolute; top: 19%; left: 16%; width: 68%; margin: 0;
+  color: #ffd84d; font-size: 3.6cqw; line-height: 1.4; text-align: center;
+}
+
+/* 选集列表：标出哪几集免费试听、哪几集需要会员 */
+.episode-access {
+  margin-left: auto; padding: 1cqw 2.6cqw; border-radius: 999px;
+  color: #ffe27b; background: #2a2a2a; font-size: 3cqw; line-height: 1.3;
+}
+.episode-access.is-preview { color: #33391f; background: #ffe27b; }

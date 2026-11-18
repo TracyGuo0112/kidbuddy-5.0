@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#20211f" />
     <meta name="description" content="Kid Buddy 家长端：设备管理、定位、通话、故事内容与会员。" />
     <title>守护 · Kid Buddy</title>
-    <link rel="stylesheet" href="./phone/onboarding.css?v=concise-copy-2" />
-    <link rel="stylesheet" href="./phone/onboarding-auth.css?v=concise-copy-2" />
-    <link rel="stylesheet" href="./phone/onboarding-account.css?v=concise-copy-2" />
-    <link rel="stylesheet" href="./phone/onboarding-scan.css?v=concise-copy-2" />
+    <link rel="stylesheet" href="./phone/onboarding.css" />
+    <link rel="stylesheet" href="./phone/onboarding-auth.css" />
+    <link rel="stylesheet" href="./phone/onboarding-account.css" />
+    <link rel="stylesheet" href="./phone/onboarding-scan.css" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -514,7 +514,7 @@
 
         <div class="device-content">
           <section class="screen-panel" id="screen-home" aria-label="守护">
-            <iframe title="守护" src="./home.html?v=device-utilities"></iframe>
+            <iframe title="守护" src="./home.html"></iframe>
           </section>
           <section
             class="screen-panel"
@@ -523,7 +523,7 @@
             aria-labelledby="tab-featured"
             hidden
           >
-            <iframe title="精选推荐" src="./featured.html?v=concise-copy-2"></iframe>
+            <iframe title="精选推荐" src="./featured.html"></iframe>
           </section>
           <section
             class="screen-panel"
@@ -532,21 +532,21 @@
             aria-labelledby="tab-children"
             hidden
           >
-            <iframe title="听故事" src="./children.html?v=final-4"></iframe>
+            <iframe title="听故事" src="./children.html"></iframe>
           </section>
-          <section class="screen-panel" id="screen-resources" aria-label="资源" hidden><iframe title="资源" src="./resources.html?v=concise-copy-2"></iframe></section>
-          <section class="screen-panel" id="screen-play" aria-label="亲子" hidden><iframe title="亲子" src="./play.html?v=concise-copy-2"></iframe></section>
+          <section class="screen-panel" id="screen-resources" aria-label="资源" hidden><iframe title="资源" src="./resources.html"></iframe></section>
+          <section class="screen-panel" id="screen-play" aria-label="亲子" hidden><iframe title="亲子" src="./play.html"></iframe></section>
           <section class="screen-panel" id="screen-manage" aria-label="我的" hidden>
-            <iframe title="我的" src="./manage.html?v=device-utilities"></iframe>
+            <iframe title="我的" src="./manage.html"></iframe>
           </section>
           <section class="screen-panel" id="screen-profile" aria-label="我的" hidden>
-            <iframe title="我的" src="./account.html?v=final-4"></iframe>
+            <iframe title="我的" src="./account.html"></iframe>
           </section>
           <section class="screen-panel" id="screen-messages" aria-label="消息" hidden>
-            <iframe title="消息" src="./messages.html?v=tab-1&tab=1"></iframe>
+            <iframe title="消息" src="./messages.html?tab=1"></iframe>
           </section>
           <section class="screen-panel" id="screen-membership" aria-label="会员中心" hidden>
-            <iframe title="会员中心" src="./membership.html?v=membership-4-0"></iframe>
+            <iframe title="会员中心" src="./membership.html"></iframe>
           </section>
           <nav class="bottom-nav" aria-label="主导航">
             <button class="nav-item" type="button" data-nav="home" aria-pressed="true" aria-controls="screen-home">
@@ -587,8 +587,8 @@
     </main>
 
     <script type="module">
-      import { createOnboarding } from "./phone/onboarding.js?v=final-7";
-      import { bindParentDevice, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js?v=device-utilities";
+      import { createOnboarding } from "./phone/onboarding.js";
+      import { bindParentDevice, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js";
 
       const tabs = [...document.querySelectorAll(".prototype-tab")];
       const screens = {
@@ -788,6 +788,12 @@
         if ((event.source === screens.home.querySelector("iframe").contentWindow || event.source === screens.manage.querySelector("iframe").contentWindow) &&
             event.data?.type === "open-messages") switchScreen("messages");
         if (event.source === screens.home.querySelector("iframe").contentWindow && event.data?.type === "open-purchase") openMembership(event.data.albumId);
+        if (event.source === screens.manage.querySelector("iframe").contentWindow && event.data?.type === "unbind-device") {
+          onboarding.forgetBinding();
+          setParentProfile(null);
+          sendDemo("phone-forget-binding");
+          switchScreen("home", "replace");
+        }
         if (event.source === screens.manage.querySelector("iframe").contentWindow &&
             !screens.manage.hidden && event.data?.type === "open-account") switchScreen("profile");
         if (event.source === screens.profile.querySelector("iframe").contentWindow &&
@@ -804,7 +810,8 @@
           switchScreen("manage");
           if (event.data.section === "growth") setTimeout(() => screens.manage.querySelector("iframe").contentWindow.postMessage({ type: "scroll-growth" }, targetOrigin), 420);
         }
-        const childScreen = ["children", "resources", "membership"].find((name) => event.source === screens[name].querySelector("iframe").contentWindow && !screens[name].hidden);
+        // messages 也要收：孩子在设备上点收费集后，家长在消息里点「查看价格与权益」得能进收银台。
+        const childScreen = ["children", "resources", "messages", "membership"].find((name) => event.source === screens[name].querySelector("iframe").contentWindow && !screens[name].hidden);
         if (childScreen && event.data?.type === "open-purchase") openMembership(event.data.albumId);
         if (["children", "resources"].includes(childScreen) && event.data?.type === "cast-album") {
           if (embedded) window.parent.postMessage({ type: "cast-album", albumId: event.data.albumId }, targetOrigin);
@@ -812,7 +819,8 @@
         if (childScreen === "membership" && event.data?.type === "membership-back") switchScreen(event.data.screen === "children" ? "children" : membershipReturn, event.data.screen === "children" ? "replace" : "push");
         if (childScreen === "membership" && event.data?.type === "purchase-completed" && embedded) window.parent.postMessage(event.data, targetOrigin);
         if (event.source === screens.messages.querySelector("iframe").contentWindow && event.data?.type === "commerce-state") {
-          const count = Math.max(0, Number(event.data.pendingCount) || 0);
+          // 红点只算未读；进入消息页后 messages 会回传 unreadCount=0。
+          const count = Math.max(0, Number(event.data.unreadCount ?? event.data.pendingCount) || 0);
           const badge = document.querySelector("#messages-badge");
           badge.hidden = count === 0;
           badge.textContent = count > 9 ? "9+" : String(count);

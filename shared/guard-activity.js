@@ -1,3 +1,5 @@
+import { summarizeTurn } from './chat-summary.js';
+
 export const guardUsageKey = 'kidbuddy.device-usage.v1';
 export const guardChatKey = 'kidbuddy.device-chat-history.v1';
 export const pendingDailyLimitKey = 'kidbuddy.parent-daily-limit-pending.v1';
@@ -33,15 +35,28 @@ export function saveGuardUsage(usage) {
   write(guardUsageKey, usage);
 }
 
+// 每条对话都带一句话摘要和话题标签；原始问答只用于详情里的消息对话框。
+const normalizeChat = (entry) => {
+  if (!entry || typeof entry.id !== 'string' || !Number.isFinite(entry.askedAt)) return null;
+  const question = typeof entry.question === 'string' ? entry.question : '';
+  const answer = typeof entry.answer === 'string' ? entry.answer : '';
+  if (!question && !answer) return null;
+  const { summary, tags } = entry.summary
+    ? { summary: entry.summary, tags: Array.isArray(entry.tags) && entry.tags.length ? entry.tags : ['闲聊'] }
+    : summarizeTurn({ question, answer });
+  return { id: entry.id, question, answer, askedAt: entry.askedAt, summary, tags };
+};
+
 export function readChatHistory() {
   const entries = read(guardChatKey);
   if (!Array.isArray(entries)) return [];
-  return entries.filter((entry) => typeof entry?.id === 'string' && typeof entry.question === 'string'
-    && typeof entry.answer === 'string' && Number.isFinite(entry.askedAt)).slice(0, 100);
+  return entries.map(normalizeChat).filter(Boolean).slice(0, 100);
 }
 
 export function rememberChat(entry) {
-  write(guardChatKey, [entry, ...readChatHistory()].slice(0, 100));
+  const record = normalizeChat(entry);
+  if (!record) return;
+  write(guardChatKey, [record, ...readChatHistory()].slice(0, 100));
 }
 
 export function readPendingDailyLimit() {

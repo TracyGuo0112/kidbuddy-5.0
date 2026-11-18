@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我的 · Kid Buddy</title>
-  <link rel="stylesheet" href="./shared/kidbuddy.css?v=v7">
+  <link rel="stylesheet" href="./shared/kidbuddy.css">
 
-  <link rel="stylesheet" href="./phone/parent-device.css?v=v7">
-  <link rel="stylesheet" href="./phone/my.css?v=clean-copy">
+  <link rel="stylesheet" href="./phone/parent-device.css">
+  <link rel="stylesheet" href="./phone/my.css">
 </head>
 <body class="my-app">
 <main class="kb-page my-page" aria-label="Kid Buddy 我的">
@@ -33,14 +33,12 @@
     <svg class="my-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
   </button>
 
-  <section class="kb-section" aria-labelledby="my-controls-title">
+  <section class="kb-section" id="device-card" aria-label="设备" hidden>
     <div class="kb-card">
-      <div class="kb-card-head"><b id="my-controls-title">使用设置</b></div>
-      <div class="kb-row"><span>上课禁用</span><button class="kb-toggle" type="button" data-toggle="focus" aria-label="上课禁用"></button></div>
-      <div id="schedule-control"></div>
-      <div class="kb-row"><span>拍照识物</span><button class="kb-toggle is-on" type="button" data-toggle="camera" aria-label="拍照识物" aria-pressed="true"></button></div>
-      <div class="kb-row"><span>音量</span><div class="mg-slider"><input type="range" min="0" max="100" value="70" data-range="volume" aria-label="音量"><b data-out="volume">70%</b></div></div>
-      <div class="kb-row"><span>亮度</span><div class="mg-slider"><input type="range" min="0" max="100" value="60" data-range="brightness" aria-label="亮度"><b data-out="brightness">60%</b></div></div>
+      <div class="kb-card-head"><b>设备</b><span data-device-state>已连接</span></div>
+      <div class="kb-row"><span>Kid Buddy 圆屏设备</span><b data-device-name>已绑定</b></div>
+      <button class="parent-button" type="button" id="unbind-device" aria-label="解绑设备">解绑设备</button>
+      <p class="kb-row-hint" id="unbind-hint">解绑后设备回到待绑定，会员与收听记录会保留</p>
     </div>
   </section>
 
@@ -82,6 +80,6 @@
   $('#member').addEventListener('click', () => { if (!post('open-membership')) window.location.href = './index.html#membership'; });
 
 </script>
-  <script type="module" src="./phone/parent-device.js?v=device-utilities"></script>
+  <script type="module" src="./phone/parent-device.js"></script>
 </body>
 </html>

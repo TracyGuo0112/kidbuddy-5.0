@@ -1,7 +1,12 @@
-import { createParentCommands, initialParentState } from './parent-commands.js?v=audit-5';
+import { createParentCommands, initialParentState } from './parent-commands.js';
+import { PHONE_RELAY, DEVICE_REPLY_RELAY } from '../shared/protocol.js';
 import { worldCollections } from '../device/world-library.js';
 import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
 import { familyMemberLimit, familyMembersKey, familyRoster, normalizeFamilyMembers, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
+import { parentScheduleKey, readSchedule, writeSchedule } from '../shared/listening-schedule.js';
+import { parentFocusKey, readFocusPlan } from '../shared/focus-plan.js';
+import { appendCall } from '../shared/call-log.js';
+import { ageGroupFromBirthday, normalizeAgeGroup } from '../shared/age-groups.js';
 import {
   clearPendingDailyLimit, guardChatKey, guardUsageKey, isDailyLimit, readChatHistory, readGuardUsage,
   readPendingDailyLimit, savePendingDailyLimit,
@@ -12,18 +17,15 @@ const frames = [...document.querySelectorAll('.screen-panel iframe')];
 const manageFrame = document.querySelector('#screen-manage iframe');
 const linked = () => window.parent !== window;
 const usage = readGuardUsage();
-const scheduleKey = 'kidbuddy.parent-schedule.v1';
-const readSchedule = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(scheduleKey));
-    return saved && typeof saved.time === 'string' ? saved : null;
-  } catch { return null; }
-};
-const saveSchedule = (value) => {
-  try { localStorage.setItem(scheduleKey, JSON.stringify(value)); } catch { /* 预览环境可能禁用存储 */ }
-};
+const saveSchedule = (value) => writeSchedule(parentScheduleKey, value);
 let pendingLimit = readPendingDailyLimit();
-let session = { ...initialParentState(), bound: false, powered: null, babyName: null, familyRole: null, schedule: readSchedule() || initialParentState().schedule, dailyLimit: pendingLimit ? pendingLimit.value : usage.dailyLimit,
+const parentSetup = (() => { try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1') || 'null'); } catch { return null; } })();
+// 默认按宝贝生日推断分档，推断不出来就落在 3–6。
+const inferredAgeGroup = ageGroupFromBirthday(parentSetup?.profile?.birthday) || '3-6';
+let session = { ...initialParentState(), bound: false, powered: null, babyName: null, familyRole: null, schedule: readSchedule(parentScheduleKey) || initialParentState().schedule,
+  aiEnabled: true,
+  ageGroup: inferredAgeGroup,
+  focusPlan: readFocusPlan(parentFocusKey), dailyLimit: pendingLimit ? pendingLimit.value : usage.dailyLimit,
   usedTodayMinutes: Math.floor(usage.usedSeconds / 60), limitReached: usage.dailyLimit !== null && usage.usedSeconds >= usage.dailyLimit * 60 };
 let profile = null;
 let deviceActivated = false;
@@ -142,14 +144,19 @@ window.addEventListener('focus', () => {
   library.refresh();
   refreshGuardUsage();
 });
-const commandTypes = new Set(['device-incoming-call', 'device-call-end', 'device-call-answer', 'device-set-disabled', 'device-set-camera-enabled', 'device-set-volume', 'device-set-brightness', 'device-voice-message', 'device-ota-available']);
-const replyTypes = new Set(['device-call-state', 'device-camera-result', 'device-sos', 'device-bind-state']);
+// 白名单统一在 shared/protocol.js 维护，这里只做引用。
+const commandTypes = PHONE_RELAY;
+const replyTypes = DEVICE_REPLY_RELAY;
 
 window.addEventListener('message', (event) => {
   if (event.origin !== origin) return;
   const message = event.data;
   if (linked() && event.source === window.parent) {
     if (replyTypes.has(message?.type)) broadcast(message);
+    // 通话结束就记一条流水，不管家长当时在看哪一页。
+    if (message?.type === 'device-call-state' && message.state === 'ended') {
+      appendCall({ direction: message.direction === 'out' ? 'out' : 'in', name: message.caller || '', duration: message.duration || 0, missed: Boolean(message.missed) });
+    }
     if (message?.type === 'device-command-result' && commands.receive(message) && message.name === 'dailyLimit') {
       clearPendingDailyLimit(message.value);
       pendingLimit = null;
@@ -163,9 +170,11 @@ window.addEventListener('message', (event) => {
       if (typeof message.online === 'boolean') patch.online = message.online;
       if (typeof message.powered === 'boolean') patch.powered = message.powered;
       // 设备侧也能改设置（快捷设置/演示控制台），没有待下发命令时以设备上报为准。
+      // 分龄以家长设置为准（设备上报不覆盖），其余设置仍以设备上报为准。
       [['disabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['volume', 'volume', 'number'], ['brightness', 'brightness', 'number']]
         .forEach(([key, command, type]) => {
-          if (typeof message[key] === type && session.commands?.[command]?.phase !== 'pending') patch[key] = message[key];
+          if (typeof message[key] !== type || session.commands?.[command]?.phase === 'pending') return;
+          patch[key] = message[key];
         });
       if (Number.isFinite(message.battery)) patch.battery = Math.max(0, Math.min(100, message.battery));
       if (Number.isFinite(message.lastSync)) patch.lastSync = message.lastSync;
@@ -217,7 +226,7 @@ window.addEventListener('message', (event) => {
   }
   if (message?.type === 'parent-device-update') {
     const patch = message.patch || {};
-    const controls = ['disabled', 'cameraEnabled', 'volume', 'brightness', 'schedule', 'commands'];
+    const controls = ['disabled', 'aiEnabled', 'ageGroup', 'cameraEnabled', 'volume', 'brightness', 'schedule', 'focusPlan', 'commands'];
     update(Object.fromEntries(controls.filter((key) => key in patch).map((key) => [key, patch[key]])));
     restorePendingLimit();
   }
