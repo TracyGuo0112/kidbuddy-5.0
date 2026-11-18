@@ -12,11 +12,9 @@
 .system-actions { display: flex; justify-content: center; align-items: center; gap: 3cqw; width: 76cqw; margin-top: 4cqw; }
 .system-symbol { display: grid; place-items: center; width: 20cqw; height: 20cqw; margin-bottom: 5cqw; border: .7cqw solid var(--accent-border); border-radius: 6cqw; color: var(--accent-color); background: var(--accent-surface); font-size: 15cqw; }
 .system-symbol svg { width: 12cqw; height: 12cqw; }
-.boot-screen { width: 100%; animation: boot-reveal 2s both; }
-.boot-mascot { position: relative; width: 65cqw; height: 54cqw; animation: boot-grow 1.6s .4s both; }
-.boot-mascot svg { width: 100%; height: 100%; }
-.boot-glow { position: absolute; top: 21cqw; left: 25cqw; width: 50cqw; height: 50cqw; border-radius: 50%; background: radial-gradient(circle, #ffdf2233, #ffdf2200 70%); animation: boot-glow 1.6s .4s both; }
-.boot-screen strong { margin-top: -2cqw; font-size: 6.8cqw; font-weight: 650; }
+.boot-screen { width: 100%; background: #fdfdfd; }
+/* The portrait recording needs extra room above the mascot for the golden trail. */
+.boot-video { position: absolute; top: 0; left: -4%; width: 110%; height: 100%; object-fit: cover; object-position: center 39%; pointer-events: none; }
 .system-caption { margin-top: 2cqw; color: #b7b4a0; font-size: 3.8cqw; }
 .power-off-screen p { color: #777; font-size: 4.2cqw; }
 .bind-screen { padding: 17cqw 12cqw 10cqw; justify-content: center; }
@@ -31,10 +29,12 @@
 .lock-clock { font-size: 19cqw; line-height: 1.2; font-weight: 450; font-variant-numeric: tabular-nums; letter-spacing: -.8cqw; }
 .lock-screen .lock-date { font-size: 4.5cqw; color: #94948a; }
 .lock-hint { position: absolute; top: 77cqw; font-size: 3.7cqw; color: #7e7e76; }
-.system-ribbon { position: absolute; top: 13cqw; left: 14cqw; z-index: 42; width: 72cqw; min-height: 5cqw; padding: .7cqw 2cqw; border-radius: 4cqw; background: #2b2918ed; color: #dfd399; font-size: 2.9cqw; text-align: center; pointer-events: none; }
+.system-ribbon { position: absolute; z-index: 42; top: 3.4cqw; left: 50%; transform: translateX(-50%); width: auto; max-width: 34cqw; padding: .6cqw 2.2cqw; border-radius: 3cqw; background: #2b2918ed; color: #dfd399; font-size: 2.3cqw; line-height: 1.35; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .system-toast { position: absolute; z-index: 50; left: 14cqw; top: 62cqw; width: 72cqw; padding: 4cqw 5cqw; border: .4cqw solid #63624b; border-radius: 5cqw; background: #26251bf5; box-shadow: 0 2cqw 5cqw #0007; color: #ffed9b; font-size: 4.4cqw; line-height: 1.5; text-align: center; pointer-events: none; animation: system-appear .15s ease-out; }
 .system-toast.critical, .system-toast.danger { border-color: #ed665f; color: #ffa39d; background: #352220f5; }
-.voice-message-notice { position: absolute; z-index: 43; top: 20cqw; left: 17cqw; width: 66cqw; display: flex; justify-content: center; align-items: center; gap: 2cqw; padding: 2.6cqw; border: .4cqw solid var(--accent-border); border-radius: 6cqw; color: var(--accent-color); background: #292717f5; font-size: 3.5cqw; }
+.round-screen:has(.system-ribbon) > .quick-settings-open::before { opacity: 0; }
+.voice-message-notice { position: absolute; z-index: 43; top: 17.5cqw; left: 17cqw; width: 66cqw; display: flex; justify-content: center; align-items: center; gap: 2cqw; padding: 2.6cqw; border: .4cqw solid var(--accent-border); border-radius: 6cqw; color: var(--accent-color); background: #292717f5; font-size: 3.5cqw; }
+.round-screen[data-mode='home'] .voice-message-notice { top: 36cqw; }
 .voice-message-notice svg { width: 5cqw; height: 5cqw; flex: none; }
 .system-wave { display: flex; justify-content: center; align-items: center; gap: 1.2cqw; height: 10cqw; color: var(--accent-color); }
 .system-wave i { display: block; width: 1.3cqw; height: var(--wave-height); border-radius: 2cqw; background: currentColor; animation: system-wave .75s var(--wave-delay) ease-in-out infinite alternate; }
@@ -50,14 +50,11 @@
 .ota-progress i { display: block; height: 100%; border-radius: inherit; background: var(--accent-color); transition: width .1s linear; }
 .ota-percent { font-size: 8cqw; margin-top: 3cqw; font-variant-numeric: tabular-nums; }
 .disabled-screen .system-button { margin-top: 5cqw; }
-@keyframes boot-reveal { 0%, 19% { opacity: 0; } 20%, 100% { opacity: 1; } }
-@keyframes boot-grow { from { transform: scale(.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes boot-glow { from { transform: scale(.3); opacity: 0; } to { transform: scale(1.4); opacity: 1; } }
 @keyframes system-appear { from { opacity: 0; transform: translateY(2cqw); } to { opacity: 1; transform: none; } }
 @keyframes system-wave { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
 @keyframes system-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .boot-screen, .boot-mascot, .boot-glow, .system-wave i, .system-toast { animation: none; }
+  .system-wave i, .system-toast { animation: none; }
 }
 
 /* The fading surface makes the simulated volume ramp visible before playback pauses. */

@@ -58,6 +58,9 @@
 .my-app .kb-card-head b { font-size: 16px; font-weight: 650; }
 .my-app .kb-card-head span { font-size: 11px; }
 .my-app .kb-row { min-height: 53px; padding: 12px 0; gap: 10px; font-size: 14px; }
+.my-app .age-group { display: flex; gap: 8px; padding: 2px 0 12px; }
+.my-app .age-group button { flex: 1; min-height: 34px; border-radius: 10px; background: #eef0e6; color: #5f6857; font-size: 12px; }
+.my-app .age-group button[aria-pressed="true"] { background: var(--my-yellow); color: #33391f; font-weight: 650; }
 .my-app .kb-row:last-child { padding-bottom: 8px; }
 .my-app .kb-row > span { color: var(--ink-soft); }
 .my-app .kb-toggle { width: 42px; height: 25px; background: #e4e7dd; }
@@ -70,9 +73,6 @@
 .my-app .command-status { font-size: 11px; line-height: 1.5; }
 .my-app .command-status[data-phase="idle"] { display: none; }
 .my-app .command-retry { margin-left: 8px; padding: 4px 7px; font-size: 11px; }
-.my-app .schedule-summary { align-items: center; flex-wrap: wrap; gap: 5px 12px; padding: 15px 0 5px; font-size: 14px; text-align: left; }
-.my-app .schedule-summary b { font-size: 12px; font-weight: 500; color: #6c765d; overflow-wrap: anywhere; }
-.my-app .schedule-next { margin: 0; padding: 3px 0 13px; font-size: 11px; color: #848c78; border-bottom: 1px solid var(--line); }
 .my-app .schedule-fields { padding: 13px 0; font-size: 13px; }
 .my-app .schedule-fields > label { gap: 10px; margin-bottom: 13px; }
 .my-app .schedule-fields input, .my-app .schedule-fields select { min-width: 0; max-width: 58%; padding: 8px; border-radius: 9px; font-size: 14px; }

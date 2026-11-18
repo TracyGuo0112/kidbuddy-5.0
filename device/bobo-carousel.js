@@ -1,18 +1,19 @@
 const utilityModes = [
-  { mode: 'bobo-settings', asset: 'settings', title: '设置', destination: 'settings' },
   { mode: 'bobo-family', asset: 'family', title: '家庭通讯录', destination: 'family' },
+  { mode: 'bobo-settings', asset: 'settings', title: '设置', destination: 'settings' },
 ];
 
 const activityModes = [
-  { mode: 'bobo-stories', asset: 'stories', title: '啵啵讲故事', destination: 'world' },
-  { mode: 'bobo-english', asset: 'english', title: '啵啵学英语', destination: 'english' },
-  { mode: 'bobo-explore', asset: 'explore', title: '啵啵爱探索', destination: 'explore' },
-  { mode: 'bobo-play', asset: 'play', title: '啵啵陪你玩', destination: 'games' },
-  { mode: 'bobo-feelings', asset: 'feelings', title: '啵啵心里话', destination: 'feelings' },
+  { mode: 'bobo-stories', asset: 'stories', title: '讲故事', destination: 'world' },
+  { mode: 'bobo-english', asset: 'english', title: '学英语', destination: 'english' },
+  { mode: 'bobo-explore', asset: 'explore', title: '爱探索', destination: 'explore' },
+  { mode: 'bobo-play', asset: 'play', title: '陪你玩', destination: 'games' },
+  { mode: 'bobo-feelings', asset: 'feelings', title: '心里话', destination: 'feelings' },
 ];
 
 export const boboModes = [...utilityModes, ...activityModes];
-export const boboPageOrder = [...utilityModes.map(({ mode }) => mode), 'home', ...activityModes.map(({ mode }) => mode)];
+// 分页圆点从首页开始：首页 → 五个频道 → 家庭通讯录 → 设置（最后一个）。
+export const boboPageOrder = ['home', ...activityModes.map(({ mode }) => mode), ...utilityModes.map(({ mode }) => mode)];
 export const isBoboMode = (mode) => boboModes.some((item) => item.mode === mode);
 
 export function renderBoboLanding(mode, { clock, escapeHTML }) {

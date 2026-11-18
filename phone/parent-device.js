@@ -5,7 +5,7 @@ import { familyMemberLimit, familyMembersKey, familyRoster, readFamilyMembers, s
 import { watchCommerce } from './commerce-watch.js';
 import { readNotifySettings, saveNotifySettings } from '../shared/notify-settings.js';
 import { worldCollections } from '../device/world-library.js';
-import { describeSchedule, durationOptions, nextScheduleLabel, normalizeSchedule } from '../shared/listening-schedule.js';
+import { durationOptions, normalizeSchedule } from '../shared/listening-schedule.js';
 import { defaultFocusPlan, focusPlanSummary, maxFocusSlots, normalizeFocusPlan, parentFocusKey, readFocusPlan } from '../shared/focus-plan.js';
 import { ageGroupLabels, ageGroups, normalizeAgeGroup } from '../shared/age-groups.js';
 
@@ -60,28 +60,33 @@ function renderDevice() {
       : '<button class="add-device" type="button" data-parent-action="bind" aria-label="添加并绑定设备">＋ 添加设备</button>';
   }
   $$('[data-toggle]').forEach((button) => {
-    const on = button.dataset.toggle === 'camera' ? session.cameraEnabled
-      : button.dataset.toggle === 'ai' ? session.aiEnabled !== false : button.dataset.toggle === 'focus' ? currentFocusPlan().enabled : session.disabled;
+    const name = button.dataset.toggle;
+    const on = name === 'camera' ? session.cameraEnabled
+      : name === 'ai' ? session.aiEnabled !== false
+      : name === 'focus' ? currentFocusPlan().enabled
+      : name === 'schedule' ? scheduleOn()
+      : session.disabled;
     button.classList.toggle('is-on', on);
     button.setAttribute('aria-pressed', String(on));
   });
   $$('[data-range]').forEach((input) => {
     if (document.activeElement === input) return;
     input.value = session[input.dataset.range];
-    $(`[data-out="${input.dataset.range}"]`).textContent = `${input.value}%`;
+    const out = $(`[data-out="${input.dataset.range}"]`);
+    if (out) out.textContent = `${input.value}%`;
   });
-  const scheduleSet = Boolean(session.schedule.time && session.schedule.days?.length);
-  if ($('#schedule-summary')) $('#schedule-summary').innerHTML = scheduleSet
-    ? `定时熏听 <b>${escapeHTML(describeSchedule(session.schedule))} ›</b>`
-    : '定时熏听 <b>未设置 ›</b>';
+  const schedule = scheduleOf();
+  if ($('#schedule-content')) {
+    $('#schedule-content').innerHTML = schedule
+      ? `${escapeHTML(scheduleLabel(schedule))} ›`
+      : '选择熏听时间和内容 ›';
+    $('#schedule-content').dataset.state = schedule ? (schedule.enabled ? 'on' : 'off') : 'empty';
+  }
   renderDeviceCard();
+  const controls = $('#parent-controls');
+  if (controls) controls.hidden = !session.bound;
   if ($('#age-group')) renderAgeGroup();
   if ($('#focus-plan')) renderFocusPlan();
-  if ($('#schedule-next')) {
-    $('#schedule-next').textContent = scheduleSet ? nextScheduleLabel(session.schedule) : '';
-    $('#schedule-next').hidden = !scheduleSet;
-  }
-  if ($('#home-schedule')) $('#home-schedule').textContent = scheduleSet ? describeSchedule(session.schedule) : '未设置';
   $$('[data-command-status]').forEach((element) => {
     const status = session.commands[element.dataset.commandStatus];
     showCommandStatus(element.dataset.commandStatus, status?.text || '未修改', status?.phase || 'idle');
@@ -169,6 +174,7 @@ $$('[data-toggle], [data-range]').forEach((control) => {
   if (control.dataset.toggle) control.addEventListener('click', () => {
     if (!session.bound) return openBinding();
     if (name === 'focus') return toggleFocusPlan();
+    if (name === 'schedule') return toggleSchedule();
     sendCommand(name, !session[commandField[name]]);
   });
   else {
@@ -201,33 +207,50 @@ function requestUpdate() {
 }
 
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+const allAlbums = worldCollections.flatMap((collection) => collection.albums);
+const albumTitle = (id) => allAlbums.find((album) => album.id === id)?.title || id;
+const defaultAlbumId = allAlbums.some((album) => album.id === 'stories-sleeping-beauty') ? 'stories-sleeping-beauty' : allAlbums[0].id;
+const scheduleOf = () => normalizeSchedule(session.schedule);
+const scheduleOn = () => Boolean(scheduleOf()?.enabled);
+const scheduleLabel = (schedule) => `${schedule.time} · ${schedule.content || schedule.albumId} · ${schedule.duration} 分钟`;
+
+function openScheduleFields() {
+  const fields = $('#schedule-fields');
+  if (!fields) return;
+  fields.hidden = false;
+  $('#schedule-content')?.setAttribute('aria-expanded', 'true');
+  const schedule = scheduleOf();
+  $('#schedule-time').value = schedule?.time || '20:30';
+  $('#schedule-album').value = schedule?.albumId || defaultAlbumId;
+  $('#schedule-duration').value = String(schedule?.duration || 30);
+  const days = schedule?.days?.length ? schedule.days : [0, 1, 2, 3, 4, 5, 6];
+  $$('[name="schedule-day"]').forEach((input) => { input.checked = days.includes(Number(input.value)); });
+}
+
+function toggleSchedule() {
+  const schedule = scheduleOf();
+  if (schedule) return sendCommand('schedule', { ...schedule, enabled: !schedule.enabled });
+  openScheduleFields();
+}
+
 if ($('#schedule-control')) {
   const albumChoices = worldCollections.map((collection) => `<optgroup label="${escapeHTML(collection.title)}">${collection.albums.map((album) => `<option value="${album.id}">${escapeHTML(album.title)}</option>`).join('')}</optgroup>`).join('');
-  const albumTitle = (id) => worldCollections.flatMap((collection) => collection.albums).find((album) => album.id === id)?.title || id;
-  const defaultAlbumId = worldCollections.flatMap((collection) => collection.albums).some((album) => album.id === 'stories-sleeping-beauty')
-    ? 'stories-sleeping-beauty' : worldCollections[0].albums[0].id;
-  $('#schedule-control').innerHTML = `<button class="schedule-summary" id="schedule-summary" type="button" aria-expanded="false" aria-controls="schedule-fields" aria-label="设置定时熏听"></button><p class="schedule-next" id="schedule-next" hidden></p><div class="schedule-fields" id="schedule-fields" hidden><label>播放时间<input id="schedule-time" type="time" value="20:30" aria-label="定时熏听时间" required></label><label>播放内容<select id="schedule-content" aria-label="定时熏听内容">${albumChoices}</select></label><label>播放时长<select id="schedule-duration" aria-label="定时熏听时长">${durationOptions.map((minutes) => `<option value="${minutes}">${minutes} 分钟</option>`).join('')}</select></label><fieldset class="schedule-days"><legend>重复星期</legend>${weekDays.map((day, index) => `<label><input type="checkbox" name="schedule-day" value="${index}">周${day}</label>`).join('')}</fieldset><button class="parent-button" id="save-schedule" type="button" aria-label="保存定时熏听">保存</button></div><span class="command-status" data-command-status="schedule" role="status" aria-live="polite"></span>`;
-  $('#schedule-summary').addEventListener('click', () => {
-    const open = $('#schedule-fields').hidden;
-    $('#schedule-fields').hidden = !open;
-    $('#schedule-summary').setAttribute('aria-expanded', String(open));
-    if (!open) return;
-    const schedule = normalizeSchedule(session.schedule);
-    $('#schedule-time').value = schedule?.time || '20:30';
-    $('#schedule-content').value = schedule?.albumId || defaultAlbumId;
-    $('#schedule-duration').value = String(schedule?.duration || 30);
-    const days = schedule?.days?.length ? schedule.days : [0, 1, 2, 3, 4, 5, 6];
-    $$('[name="schedule-day"]').forEach((input) => { input.checked = days.includes(Number(input.value)); });
+  $('#schedule-control').innerHTML = `<button class="schedule-content" id="schedule-content" type="button" aria-expanded="false" aria-controls="schedule-fields" aria-label="选择熏听时间和内容">选择熏听时间和内容 ›</button><div class="schedule-fields" id="schedule-fields" hidden><label>播放时间<input id="schedule-time" type="time" value="20:30" aria-label="定时熏听时间" required></label><label>播放内容<select id="schedule-album" aria-label="定时熏听内容">${albumChoices}</select></label><label>播放时长<select id="schedule-duration" aria-label="定时熏听时长">${durationOptions.map((minutes) => `<option value="${minutes}">${minutes} 分钟</option>`).join('')}</select></label><fieldset class="schedule-days"><legend>重复星期</legend>${weekDays.map((day, index) => `<label><input type="checkbox" name="schedule-day" value="${index}">周${day}</label>`).join('')}</fieldset><button class="parent-button" id="save-schedule" type="button" aria-label="保存定时熏听">保存</button></div>`;
+  $('#schedule-content').addEventListener('click', () => {
+    const fields = $('#schedule-fields');
+    if (fields.hidden) return openScheduleFields();
+    fields.hidden = true;
+    $('#schedule-content').setAttribute('aria-expanded', 'false');
   });
   $('#save-schedule').addEventListener('click', () => {
     const time = $('#schedule-time').value;
     const days = $$('[name="schedule-day"]:checked').map((input) => Number(input.value));
-    const albumId = $('#schedule-content').value;
-    const value = normalizeSchedule({ time, days, albumId, content: albumTitle(albumId), duration: Number($('#schedule-duration').value) });
+    const albumId = $('#schedule-album').value;
+    const value = normalizeSchedule({ time, days, albumId, content: albumTitle(albumId), duration: Number($('#schedule-duration').value), enabled: true });
     if (!value) return showToast('选好时间和重复日期再保存');
     sendCommand('schedule', value);
     $('#schedule-fields').hidden = true;
-    $('#schedule-summary').setAttribute('aria-expanded', 'false');
+    $('#schedule-content').setAttribute('aria-expanded', 'false');
   });
 }
 

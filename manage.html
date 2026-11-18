@@ -42,6 +42,18 @@
     </div>
   </section>
 
+  <section class="kb-section" id="parent-controls" aria-label="使用设置" hidden>
+    <div class="kb-card">
+      <div class="kb-card-head"><b>使用设置</b></div>
+      <div class="kb-row"><span>AI 分龄<small class="kb-row-hint">决定回答的深度和用词</small></span></div>
+      <div class="age-group" id="age-group" role="group" aria-label="AI 分龄"></div>
+      <span class="command-status" data-command-status="ageGroup" role="status" aria-live="polite"></span>
+      <div class="kb-row"><span>AI 对话<small class="kb-row-hint">关掉后按 AI 键只提示</small></span><button class="kb-toggle" type="button" data-toggle="ai" aria-label="AI 对话"></button></div>
+      <div class="kb-row"><span>拍照识物</span><button class="kb-toggle" type="button" data-toggle="camera" aria-label="拍照识物"></button></div>
+      <div class="kb-row"><span>内容提醒<small class="kb-row-hint">孩子想听时通知我</small></span><button class="kb-toggle" type="button" id="reminder-toggle" aria-label="内容提醒"></button></div>
+    </div>
+  </section>
+
   <section class="kb-section" id="family-control" aria-label="家庭成员管理"></section>
 
   <section class="kb-section" aria-labelledby="my-services-title">

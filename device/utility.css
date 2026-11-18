@@ -38,13 +38,13 @@
   top: 28cqw;
   left: 14cqw;
   width: 72cqw;
-  height: 51cqw;
+  height: 56cqw;
   border-radius: 5cqw;
 }
 
 .utility-items {
   display: grid;
-  gap: 2cqw;
+  gap: 1.5cqw;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -55,8 +55,8 @@
   align-items: center;
   gap: 3cqw;
   width: 100%;
-  min-height: 15.6cqw;
-  padding: 2cqw 3cqw;
+  min-height: 13.8cqw;
+  padding: 1.8cqw 3cqw;
   border: .3cqw solid #2e312a;
   border-radius: 5cqw;
   background: #212320;

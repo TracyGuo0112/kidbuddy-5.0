@@ -34,14 +34,12 @@
 .parent-demo summary { cursor: pointer; color: var(--muted); }
 .parent-demo label { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; margin-top: 3cqw; }
 .parent-demo select, .schedule-fields input, .schedule-fields select { padding: 1.5cqw 2cqw; border: 1px solid var(--line); border-radius: 2cqw; color: var(--ink); background: #fff; font: inherit; }
-.schedule-summary { display: flex; justify-content: space-between; width: 100%; padding: 2.7cqw 0; background: transparent; font-size: 2.8cqw; }
 .schedule-fields { padding: 2cqw 0; font-size: 2.7cqw; }
 .schedule-fields > label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2.5cqw; }
 .schedule-days { display: flex; flex-wrap: wrap; gap: 2cqw; margin: 3cqw 0; border: 0; padding: 0; }
 .schedule-days legend { margin-bottom: 2cqw; color: var(--muted); }
 .schedule-days label { display: flex; align-items: center; gap: .6cqw; }
 .schedule-days input { accent-color: var(--green); }
-.schedule-next { margin: 0 0 2cqw; font-size: 2.4cqw; color: var(--green); line-height: 1.6; }
 .family-row { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 2.6cqw 0; border-bottom: 1px solid var(--line); font-size: 3cqw; }
 .family-row small { margin-left: 2cqw; color: var(--muted); font-size: 2.4cqw; }
 .family-row details { position: relative; }

@@ -22,7 +22,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     timers.set(key, timer);
   };
   const stopAll = () => { for (const key of timers.keys()) stop(key); };
-  const refresh = () => { syncModeControls(); render(); };
+  const refresh = (options) => { syncModeControls(); render(options); };
   const activity = () => { state.device.lastActivity = Date.now(); };
   const updating = () => state.overlay?.type === 'ota' && state.overlay.payload.phase !== 'prompt';
   const restrictionNotice = () => state.device.disabled ? '现在在上课哦，下课再聊' : state.device.limitReached ? '今天的使用时间到啦，明天再玩吧' : '';
@@ -61,13 +61,16 @@ export function createSystemController({ state, render, syncModeControls, announ
     sosOrigin = null;
     state.call.state = 'idle';
     state.device.fading = false;
-    Object.assign(state.device, { powered: false, booting: true, shuttingDown: false, locked: false });
+    // 开屏默认最亮：每次开机都把亮度拉满，之后再按孩子自己的调整走。
+    Object.assign(state.device, { powered: false, booting: true, shuttingDown: false, locked: false, brightness: 100 });
     state.mode = 'boot';
     state.bind.step = bindStep;
     resetChatSession();
     voice.reset();
-    refresh();
-    later('boot', 2000, finishBoot);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishBoot();
+    refresh({ restartBoot: true });
+    // Keep the demo usable if autoplay is blocked or the video stalls.
+    later('boot', 5000, finishBoot);
   }
   function setActivation(activated) {
     state.device.activated = activated;
@@ -645,6 +648,6 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (state.chatSession.id && Date.now() - state.chatSession.lastTurnAt >= 600000) resetChatSession();
     document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
   }
-  return { boot, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
+  return { boot, finishBoot, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
     openCamera, startCall, familyContacts, setNetwork, toast, tick };
 }

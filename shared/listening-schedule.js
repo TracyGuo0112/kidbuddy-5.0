@@ -31,6 +31,8 @@ export function normalizeSchedule(value) {
     albumId: value.albumId,
     content: typeof value.content === 'string' ? value.content : '',
     duration,
+    // 定时熏听可整体关掉，关掉时保留已选好的时间/内容，重新打开即可继续。
+    enabled: value.enabled !== false,
   };
 }
 

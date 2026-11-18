@@ -535,7 +535,7 @@
             <iframe title="听故事" src="./children.html"></iframe>
           </section>
           <section class="screen-panel" id="screen-resources" aria-label="资源" hidden><iframe title="资源" src="./resources.html"></iframe></section>
-          <section class="screen-panel" id="screen-play" aria-label="亲子" hidden><iframe title="亲子" src="./play.html"></iframe></section>
+          <section class="screen-panel" id="screen-play" aria-label="活动" hidden><iframe title="活动" src="./play.html"></iframe></section>
           <section class="screen-panel" id="screen-manage" aria-label="我的" hidden>
             <iframe title="我的" src="./manage.html"></iframe>
           </section>
@@ -569,9 +569,9 @@
             </button>
             <button class="nav-item" type="button" data-nav="play" aria-pressed="false" aria-controls="screen-play">
               <span class="nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path d="M9 8h14a5 5 0 0 1 5 4l2 10a4 4 0 0 1-7 3l-3-3h-8l-3 3a4 4 0 0 1-7-3l2-10a5 5 0 0 1 5-4Z"/><path d="M8 15h7m-3.5-3.5v7M22 14v.1M25 18v.1"/></svg>
+                <svg viewBox="0 0 32 32"><path d="M9 4v24M9 5h15l-4.2 6.5L24 18H9"/></svg>
               </span>
-              <span class="nav-label">亲子</span>
+              <span class="nav-label">活动</span>
             </button>
             <button class="nav-item" type="button" data-nav="manage" aria-pressed="false" aria-controls="screen-manage">
               <span class="nav-icon" aria-hidden="true">
@@ -602,7 +602,7 @@
         manage: document.querySelector("#screen-manage"),
         profile: document.querySelector("#screen-profile"),
       };
-      const screenLabels = { home: "守护", resources: "资源", play: "亲子", featured: "精选推荐", children: "听故事", messages: "消息", membership: "会员中心", manage: "我的", profile: "我的" };
+      const screenLabels = { home: "守护", resources: "资源", play: "活动", featured: "精选推荐", children: "听故事", messages: "消息", membership: "会员中心", manage: "我的", profile: "我的" };
       const embedded = document.documentElement.dataset.embedded === "true";
       const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
       const device = document.querySelector(".device-frame");
@@ -634,7 +634,7 @@
         },
       });
       setParentProfile(onboarding.profile);
-      // 注册并绑定设备前，只开放“守护”和“我的”，资源/亲子先不出现。
+      // 注册并绑定设备前，只开放“守护”和“我的”，资源/活动先不出现。
       const setupComplete = () => onboarding.loggedIn && onboarding.binding === "bound";
       const limitedScreens = ["featured", "children", "resources", "play", "messages", "membership"];
       const syncNavigation = () => {

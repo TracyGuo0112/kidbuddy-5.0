@@ -34,8 +34,8 @@ export function renderEnglish(state, { escapeHTML }) {
   const feedback = state.english.scored
     ? `<p class="act-feedback">${stars(3)} 读得真棒！</p>`
     : `<p class="act-feedback">${state.english.heard ? '听到啦，跟着读一遍吧' : '点一下听发音'}</p>`;
-  return `<section class="act-page" aria-label="啵啵学英语">
-    <h3 class="device-title page-title">啵啵学英语</h3>
+  return `<section class="act-page" aria-label="学英语">
+    <h3 class="device-title page-title">学英语</h3>
     <div class="act-card">
       <span class="act-emoji" aria-hidden="true">${item.emoji}</span>
       <strong class="act-word">${escapeHTML(item.word)}</strong>
@@ -54,8 +54,8 @@ export function renderExplore(state, { escapeHTML }) {
   const open = state.explore.open;
   if (open !== null && curiosities[open]) {
     const item = curiosities[open];
-    return `<section class="act-page" aria-label="啵啵爱探索">
-      <h3 class="device-title page-title">啵啵爱探索</h3>
+    return `<section class="act-page" aria-label="爱探索">
+      <h3 class="device-title page-title">爱探索</h3>
       <div class="act-card act-card-tall">
         <strong class="act-question">${escapeHTML(item.q)}</strong>
         <p class="act-answer">${escapeHTML(item.a)}</p>
@@ -66,8 +66,8 @@ export function renderExplore(state, { escapeHTML }) {
       </div>
     </section>`;
   }
-  return `<section class="act-page" aria-label="啵啵爱探索">
-    <h3 class="device-title page-title">啵啵爱探索</h3>
+  return `<section class="act-page" aria-label="爱探索">
+    <h3 class="device-title page-title">爱探索</h3>
     <ul class="act-list">
       ${curiosities.map((item, index) => `<li><button type="button" data-action="explore-open" data-index="${index}" aria-label="${escapeHTML(item.q)}"><span>${escapeHTML(item.q)}</span><i aria-hidden="true">›</i></button></li>`).join('')}
     </ul>
@@ -80,8 +80,8 @@ export function renderGames(state, { escapeHTML }) {
   if (!item) return '';
   if (quiz.picked !== null) {
     const correct = quiz.picked === item.answer;
-    return `<section class="act-page" aria-label="啵啵陪你玩">
-      <h3 class="device-title page-title">啵啵陪你玩</h3>
+    return `<section class="act-page" aria-label="陪你玩">
+      <h3 class="device-title page-title">陪你玩</h3>
       <div class="act-card act-card-tall">
         <span class="act-emoji" aria-hidden="true">${correct ? '🎉' : '🤔'}</span>
         <strong class="act-word">${correct ? '答对啦！' : `再想想，答案是「${escapeHTML(item.options[item.answer])}」`}</strong>
@@ -92,8 +92,8 @@ export function renderGames(state, { escapeHTML }) {
         : `<button class="act-next" type="button" data-action="quiz-restart" aria-label="再玩一次">再玩一次 ${quiz.score} 分</button>`}
     </section>`;
   }
-  return `<section class="act-page" aria-label="啵啵陪你玩">
-    <h3 class="device-title page-title">啵啵陪你玩</h3>
+  return `<section class="act-page" aria-label="陪你玩">
+    <h3 class="device-title page-title">陪你玩</h3>
     <p class="act-question">${escapeHTML(item.q)}</p>
     <div class="act-options">${item.options.map((option, index) => `<button type="button" data-action="quiz-pick" data-option="${index}" aria-label="${escapeHTML(option)}">${escapeHTML(option)}</button>`).join('')}</div>
     <p class="act-sub">第 ${quiz.index + 1} / ${quizQuestions.length} 题</p>
@@ -103,8 +103,8 @@ export function renderGames(state, { escapeHTML }) {
 export function renderFeelings(state, { escapeHTML }) {
   const picked = moods.find((mood) => mood.id === state.feelings.mood);
   if (picked) {
-    return `<section class="act-page" aria-label="啵啵心里话">
-      <h3 class="device-title page-title">啵啵心里话</h3>
+    return `<section class="act-page" aria-label="心里话">
+      <h3 class="device-title page-title">心里话</h3>
       <div class="act-card">
         <span class="act-emoji" aria-hidden="true">${picked.emoji}</span>
         <strong class="act-word">${escapeHTML(picked.label)}</strong>
@@ -117,8 +117,8 @@ export function renderFeelings(state, { escapeHTML }) {
       <button class="act-next" type="button" data-action="mood-reset" aria-label="重新选">换个心情</button>
     </section>`;
   }
-  return `<section class="act-page" aria-label="啵啵心里话">
-    <h3 class="device-title page-title">啵啵心里话</h3>
+  return `<section class="act-page" aria-label="心里话">
+    <h3 class="device-title page-title">心里话</h3>
     <p class="act-question">今天的心情怎么样？</p>
     <div class="act-moods">${moods.map((mood) => `<button type="button" data-action="mood-pick" data-mood="${mood.id}" aria-label="${mood.label}"><span aria-hidden="true">${mood.emoji}</span>${mood.label}</button>`).join('')}</div>
   </section>`;

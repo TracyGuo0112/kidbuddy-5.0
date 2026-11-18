@@ -25,8 +25,8 @@ function renderStatusBar(state, clock) {
   </div>`;
 }
 
-export function renderBoot() {
-  return `<button type="button" class="system-screen boot-screen" data-action="boot-skip" aria-label="跳过开机动画"><span class="boot-glow"></span><span class="boot-mascot">${mascot({ id: 'boot-mascot' })}</span><strong>我在呢</strong></button>`;
+export function renderBoot(showVideo) {
+  return `<button type="button" class="system-screen boot-screen" data-action="boot-skip" aria-label="跳过开机动画">${showVideo ? '<video class="boot-video" src="./assets/bobo-boot-animation.mp4" autoplay muted playsinline aria-hidden="true"></video>' : ''}</button>`;
 }
 
 export function renderPowerOff(state) {
@@ -77,7 +77,7 @@ function renderCall(state) {
   const incoming = state.call.state === 'incoming';
   const seconds = active ? Math.max(0, Math.floor((Date.now() - state.call.startedAt) / 1000)) : 0;
   const caller = escapeHTML(state.call.caller || '家长');
-  const label = active ? '通话中' : incoming ? `${caller}来电` : `正在呼叫${caller}…`;
+  const label = active ? '通话中' : incoming ? '来电' : '正在呼叫…';
   return `<section class="system-overlay call-screen ${active ? 'call-active' : 'call-ringing'}" role="dialog" aria-modal="true" aria-label="${label}"><div class="call-avatar">${mascot({ mood: active ? 'speaking' : 'happy', id: 'call-mascot' })}</div><h3>${caller}</h3><p class="call-status" role="status">${active ? `<time class="call-duration">${duration(seconds)}</time>` : label}</p>${active ? wave() : ''}<div class="system-actions call-actions">${incoming ? button('call-answer', '接听', 'call-answer') : ''}${button('call-end', '挂断', 'call-end')}</div></section>`;
 }
 
@@ -171,7 +171,11 @@ export function renderOverlay(state, { clock = '' } = {}) {
 
 export function renderSystemNotices(state) {
   if (state.overlay?.type === 'quick-settings') return '';
-  const restriction = state.device.disabled ? (state.device.disabledUntil ? `上课时间 · ${state.device.disabledUntil} 结束` : '上课时间') : state.device.limitReached ? '今日使用时长已用完' : '';
-  const ribbons = [restriction, !state.device.network ? '没有网络' : ''].filter(Boolean);
-  return `${ribbons.length ? `<div class="system-ribbon" role="status">${ribbons.join(' · ')}</div>` : ''}${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${state.voiceMessage && !state.overlay ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : `播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音消息`}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? `正在播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音` : `${escapeHTML(state.voiceMessage.sender || '家长')}发来语音`}</span></button>` : ''}`;
+  const offline = state.device.network ? '' : '无网络';
+  const restriction = state.device.disabled
+    ? (offline ? '上课中' : state.device.disabledUntil ? `上课中 ${state.device.disabledUntil} 结束` : '上课中')
+    : state.device.limitReached ? '时长已用完' : '';
+  const ribbon = [restriction, offline].filter(Boolean).join(' · ');
+  const voiceShortcut = state.voiceMessage && !state.overlay && (state.mode === 'home' || String(state.mode).startsWith('bobo-') || state.mode === 'world' || state.mode === 'children-entry');
+  return `${ribbon ? `<div class="system-ribbon" role="status">${ribbon}</div>` : ''}${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${voiceShortcut ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : `播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音消息`}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? `正在播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音` : `${escapeHTML(state.voiceMessage.sender || '家长')}发来语音`}</span></button>` : ''}`;
 }

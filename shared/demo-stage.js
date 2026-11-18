@@ -11,6 +11,7 @@ import { membershipCacheKey } from './membership-rules.js';
 import { notifySettingsKey } from './notify-settings.js';
 import { deviceScheduleKey, parentScheduleKey, writeSchedule } from './listening-schedule.js';
 import { defaultFocusPlan, deviceFocusKey, parentFocusKey, writeFocusPlan } from './focus-plan.js';
+import { activityCenterKey, demoActivityCenter } from './activity-center.js';
 
 export const setupKey = 'kidbuddy-parent-setup-v1';
 export const scheduleKey = parentScheduleKey;
@@ -57,11 +58,12 @@ export function stageDemo(now = Date.now()) {
     writeSchedule(parentScheduleKey, { time: '20:30', albumId: 'stories-sleeping-beauty', content: '睡美人', days: [0, 1, 2, 3, 4], duration: 30 }),
     writeFocusPlan(parentFocusKey, { ...defaultFocusPlan(), enabled: false }),
     writeFocusPlan(deviceFocusKey, { ...defaultFocusPlan(), enabled: false }),
+    Boolean(demoActivityCenter(now)),
   ];
   return ok.every(Boolean);
 }
 
 export function resetDemo() {
-  [setupKey, commerceKey, personalLibraryKey, guardChatKey, guardUsageKey, pendingDailyLimitKey, familyMembersKey, scheduleKey, deviceScheduleKey, parentFocusKey, deviceFocusKey, notifySettingsKey, membershipCacheKey]
+  [setupKey, commerceKey, personalLibraryKey, guardChatKey, guardUsageKey, pendingDailyLimitKey, familyMembersKey, scheduleKey, deviceScheduleKey, parentFocusKey, deviceFocusKey, notifySettingsKey, membershipCacheKey, activityCenterKey]
     .forEach((key) => { try { localStorage.removeItem(key); } catch { /* 预览环境可能禁用存储 */ } });
 }

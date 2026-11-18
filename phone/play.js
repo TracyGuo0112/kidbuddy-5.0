@@ -1,3 +1,47 @@
+import { campLength, checkInToday, checkedInToday, readActivityCenter, toggleJoin } from '../shared/activity-center.js';
+
+const eventTitles = { reading: '周末绘本共读', radio: '睡前故事电台' };
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+let activity = readActivityCenter();
+
+function renderActivity() {
+  const done = Math.min(activity.checkIns.length, campLength);
+  const checked = checkedInToday(activity);
+  $('#camp-progress-label').textContent = `第 ${Math.min(done + (checked ? 0 : 1), campLength)} / ${campLength} 天`;
+  $('#camp-days').innerHTML = Array.from({ length: campLength }, (_, index) => `<span${index < done ? ' class="is-done"' : ''}></span>`).join('');
+  $('#camp-days').setAttribute('aria-label', `已打卡 ${done} / ${campLength} 天`);
+  const action = $('#camp-checkin');
+  action.disabled = checked;
+  action.textContent = checked ? '今日已打卡' : '今日打卡';
+  action.setAttribute('aria-label', checked ? '今日已打卡' : '今日打卡');
+  $$('[data-event]').forEach((button) => {
+    const joined = Boolean(activity.joined[button.dataset.event]);
+    button.setAttribute('aria-pressed', String(joined));
+    button.textContent = joined ? '已报名' : '报名';
+    button.setAttribute('aria-label', `${joined ? '取消报名' : '报名'}${eventTitles[button.dataset.event] || ''}`);
+  });
+}
+
+$('#camp-checkin')?.addEventListener('click', () => {
+  if (checkedInToday(activity)) return;
+  activity = checkInToday(activity);
+  renderActivity();
+  $('#camp-checkin').focus({ preventScroll: true });
+});
+
+$$('[data-event]').forEach((button) => button.addEventListener('click', () => {
+  const id = button.dataset.event;
+  activity = toggleJoin(activity, id);
+  renderActivity();
+  const joined = Boolean(activity.joined[id]);
+  $('#event-status').textContent = joined
+    ? `已报名「${eventTitles[id]}」，开始前会提醒你。`
+    : `已取消「${eventTitles[id]}」报名。`;
+}));
+
+renderActivity();
+
 const games = {
   guess: {
     title: '你演，我来猜',

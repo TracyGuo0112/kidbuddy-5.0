@@ -21,7 +21,7 @@ import { FREE_EPISODE_COUNT, isPreviewEpisode, isMembershipCacheFresh, membershi
 import { readVoiceThread, markVoicePlayed, appendVoiceMessage, subscribeVoiceThread } from '../shared/voice-thread.js';
 import { purchaseLink, purchaseQR } from '../shared/purchase-link.js';
 
-import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderLock, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js';
+import { demoBindingCode, renderBoot, renderPowerOff, renderBind, renderCamera, renderOverlay, renderSystemNotices, renderQuickSettingsHandle } from './system-view.js';
 import { createSystemController } from './system-controller.js';
 import { guardDate, hasReachedDailyLimit, readGuardUsage, rememberChat } from '../shared/guard-activity.js';
 import { deviceScheduleKey, readSchedule, scheduleClock, scheduleWeekday } from '../shared/listening-schedule.js';
@@ -60,7 +60,7 @@ const guardUsage = readGuardUsage();
 const state = {
   mode: 'boot',
   device: { powered: false, booting: true, shuttingDown: false, locked: false, activated: !embedded || initialBinding === 'bound',
-    signal: 4, battery: 68, charging: false, volume: 70, brightness: 60, disabled: false, disabledUntil: null, aiEnabled: true, network: true,
+    signal: 4, battery: 68, charging: false, volume: 70, brightness: 100, disabled: false, disabledUntil: null, aiEnabled: true, network: true,
     autoLock: false, lastActivity: Date.now(), fading: false, usage: guardUsage, limitReached: hasReachedDailyLimit(guardUsage) },
   bind: { linked: embedded, step: embedded ? initialBinding === 'scanned' ? 'scanned' : 'qr' : 'sim', code: demoBindingCode },
   ageGroup: (() => { try { return normalizeAgeGroup(localStorage.getItem('kidbuddy.device-age-group.v1')); } catch { return '3-6'; } })(),
@@ -115,7 +115,7 @@ const state = {
   }])), album: { index: 0, elapsed: 0, playing: false, repeatMode: 'list', queueOpen: false } },
 };
 const screenModes = { 'device-screen': () => state.mode, 'world-screen': () => state.libraryView, 'chat-screen': () => state.chat === 'playing' && state.voiceAlbum ? 'story' : 'chat' };
-const modeLabels = { english: '啵啵学英语', explore: '啵啵爱探索', games: '啵啵陪你玩', feelings: '啵啵心里话', search: '找故事', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
+const modeLabels = { english: '学英语', explore: '爱探索', games: '陪你玩', feelings: '心里话', search: '找故事', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', 'children-entry': '听故事', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
 const screenPositions = new Map();
 let activeHold;
 let suppressCatalogClick = false;
@@ -532,7 +532,7 @@ const voice = createVoiceSession({
       recordPlayback(state.mode);
       return announce(`已${payload.command.delta > 0 ? '快进' : '快退'}15秒，当前${formatTime(state.players[state.mode].elapsed)}`);
     }
-    renderScreens();
+    if (!state.device.booting) renderScreens();
     announce(payload.stopped ? '已停止播报' : settings.chatLabels[status]?.join('，') || ({ results: '请选择要听的专辑', announcing: payload.ttsText, answered: '回答完啦', playing: '开始播放' })[status] || 'AI问问已就绪');
   },
   onAudio(payload) {
@@ -553,6 +553,7 @@ const voice = createVoiceSession({
   },
 });
 
+// 锁屏就是首页（第 1 屏），不再单独绘制一屏。
 function renderHome() {
   return `<section class="home-carousel-page home-ip" aria-label="Kid Buddy 首页">
     <img class="home-wallpaper" src="./assets/bobo-home-wallpaper.png" alt="" draggable="false" aria-hidden="true">
@@ -775,7 +776,7 @@ function positionKey(mode, queueOpen) {
   return mode;
 }
 
-function renderScreens() {
+function renderScreens({ restartBoot = false } = {}) {
   saveScreenPositions();
   const activeElement = document.activeElement;
   const focusedScreen = activeElement?.closest('.round-screen')?.id;
@@ -796,14 +797,16 @@ function renderScreens() {
     // The panel uses the reference's middle brightness as its color baseline.
     const brightnessFactor = state.overlay?.type === 'quick-settings' ? .7 + brightness * .005 : .35 + brightness * .0065;
     screen.style.filter = `brightness(${brightnessFactor})`;
+    // Incoming updates must not reset playback while the device is booting.
+    if (mode === 'boot' && screen.dataset.mode === 'boot' && !restartBoot) return;
     screen.dataset.mode = mode;
     screen.dataset.positionKey = key;
     screen.dataset.view = queueOpen ? 'queue' : 'screen';
     screen.dataset.mediaStatus = state.players[mode]?.mediaStatus || '';
     screen.className = `round-screen${mode === 'chat' ? ` chat-${state.chat} ${['recording', 'speaking'].includes(state.chat) ? 'chat-active' : ''}` : ''}`;
     screen.tabIndex = childPages.includes(mode) || ['children-entry', 'world', 'chat'].includes(mode) ? 0 : -1;
-    screen.innerHTML = mode === 'boot' ? renderBoot() : mode === 'off' ? renderPowerOff(state)
-      : mode === 'bind' ? renderBind(state) : mode === 'lock' ? renderLock(state, { clock: formatClock() })
+    screen.innerHTML = mode === 'boot' ? renderBoot(!embedded || id === 'device-screen') : mode === 'off' ? renderPowerOff(state)
+      : mode === 'bind' ? renderBind(state) : mode === 'lock' ? renderHome()
       : mode === 'camera' ? renderCamera(state) : queueOpen ? renderQueue(mode) : ['albums', 'recent', 'subscriptions'].includes(mode) ? renderChildrenLibrary(mode)
       : mode === 'catalog' ? renderCatalog(id)
       : mode === 'world' ? renderWorld(id)
@@ -818,6 +821,7 @@ function renderScreens() {
       : mode === 'family' ? renderFamilyContacts(system.familyContacts(), { messages: state.voiceThread, clock: latestParentVoiceClock() })
       : mode === 'mine' ? renderMine()
       : mode === 'chat' ? renderChat() : renderPlayerSurface(mode);
+    // 圆点表示第几屏，但从第 2 屏才开始显示：首页（含锁屏）不挂灰色圆点。
     if (isChildPage(screen) && mode !== 'home') screen.insertAdjacentHTML('beforeend', renderChildPagination(mode));
     if (state.device.powered && !state.device.locked && state.paywall?.screenId === id) screen.innerHTML = `<div class="paywall-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${renderPaywall()}`;
     if (state.feedback?.mode === mode && !queueOpen) {
@@ -868,7 +872,7 @@ function syncModeControls() {
   activationControl.value = String(state.device.activated);
   activationControl.querySelector('[value="true"]').disabled = state.bind.linked && !state.device.activated;
   $('#device-state-label').textContent = state.device.booting ? '正在开机' : !state.device.powered ? '已关机' : state.device.locked ? '锁屏' : modeLabels[state.mode];
-  const activeMode = ['settings', 'mine', 'recent', 'subscriptions'].includes(state.mode) ? 'bobo-settings'
+  const activeMode = state.device.locked ? 'home' : ['settings', 'mine', 'recent', 'subscriptions'].includes(state.mode) ? 'bobo-settings'
     : state.mode === 'family' ? 'bobo-family' : ['album', 'albums', 'catalog'].includes(state.mode) ? 'world' : state.mode;
   $$('.mode-switcher [data-mode]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === activeMode)));
 }
@@ -1052,7 +1056,7 @@ function beginAIPress(hold) {
 // 定时熏听：设备自己按本地时间起播，不依赖家长端在线；关机/错过就跳过。
 function checkSchedule(now = new Date()) {
   const schedule = state.schedule;
-  if (!schedule || !state.device.powered || state.device.locked) return;
+  if (!schedule?.enabled || !state.device.powered || state.device.locked) return;
   if (scheduleClock(now) !== schedule.time || !schedule.days.includes(scheduleWeekday(now))) return;
   const dateKey = guardDate(now);
   if (state.scheduleFiredOn === dateKey) return;
@@ -1274,11 +1278,6 @@ document.addEventListener('pointerup', (event) => {
 ['pointercancel', 'lostpointercapture'].forEach((name) => document.addEventListener(name, (event) => {
   if (queueDrag?.id === event.pointerId) queueDrag = undefined;
 }));
-
-function syncVoiceOutcome() {
-  $('#voice-demo').value = settings.voice.defaultOutcome;
-  renderScreens();
-}
 
 function updatePlayerProgress() {
   if (state.overlay || !state.device.powered || state.device.locked) return;
@@ -1707,7 +1706,12 @@ window.addEventListener('pagehide', () => {
 });
 
 $('#shell-art').innerHTML = flowerShell();
+for (const event of ['ended', 'error']) {
+  $('#device-screen').addEventListener(event, ({ target }) => {
+    if (target.matches('.boot-video')) system.finishBoot();
+  }, true);
+}
 syncSettingsInputs();
 applySettings();
-syncVoiceOutcome();
+$('#voice-demo').value = settings.voice.defaultOutcome;
 system.boot();

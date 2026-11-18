@@ -30,7 +30,6 @@
 }
 
 .round-screen[data-mode='home'] > .quick-settings-open::before { background: #886e55; opacity: .55; }
-.round-screen[data-mode='home'] > .child-page-pagination button { width: 6cqw; }
 
 .bobo-mode-page { background: #000; color: #f5f5ef; }
 .bobo-mode-clock { position: absolute; top: 8cqw; left: 30cqw; width: 40cqw; text-align: center; font-size: 6.3cqw; font-weight: 550; line-height: 1.2; font-variant-numeric: tabular-nums; }
