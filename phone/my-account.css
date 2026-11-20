@@ -23,7 +23,7 @@ body.my-account-body {
 }
 
 .my-account .setup-account-screen {
-  padding-bottom: 88px;
+  padding-bottom: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

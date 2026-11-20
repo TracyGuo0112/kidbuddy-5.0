@@ -42,6 +42,15 @@
   border-radius: 5cqw;
 }
 
+.round-screen[data-mode^='bobo-'] .utility-scroll {
+  bottom: 19cqw;
+  height: auto;
+}
+
+.utility-items + .utility-voice-bubble {
+  margin-top: 3cqw;
+}
+
 .utility-items {
   display: grid;
   gap: 1.5cqw;

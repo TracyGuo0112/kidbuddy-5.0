@@ -94,6 +94,7 @@ const icons = {
   book: '<path d="M12 6.5C8.8 3.8 5.5 4 2.5 5v14c3-1 6.3-1 9.5 1.5 3.2-2.5 6.5-2.5 9.5-1.5V5c-3-1-6.3-1.2-9.5 1.5Z"/><path d="M12 6.5v14"/>',
   music: '<path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="5.8" cy="18" rx="3.2" ry="2.8" fill="currentColor" stroke="none"/><ellipse cx="16.8" cy="16" rx="3.2" ry="2.8" fill="currentColor" stroke="none"/>',
   mic: '<rect x="8" y="2" width="8" height="13" rx="4"/><path d="M4.5 10.5v1a7.5 7.5 0 0 0 15 0v-1M12 19v3M8 22h8"/>',
+  camera: '<path d="M8 6l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="13" r="4"/>',
   hangup: '<path d="M3 16 1.8 12.5a1.8 1.8 0 0 1 .5-1.8c5.4-4.6 14-4.6 19.4 0a1.8 1.8 0 0 1 .5 1.8L21 16a1 1 0 0 1-1.3.6l-4-1.4a1 1 0 0 1-.7-1v-2.4a13 13 0 0 0-6 0v2.4a1 1 0 0 1-.7 1l-4 1.4A1 1 0 0 1 3 16Z" fill="currentColor" stroke="none"/>',
   play: '<path d="m8 4 12 8-12 8Z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4.6"/>',

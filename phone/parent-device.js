@@ -1,6 +1,7 @@
+import { firmwareLatestVersion } from '../shared/demo-version.js';
 import qrcode from '../shared/vendor/qrcode-generator.mjs';
 import { createParentCommands, initialParentState } from './parent-commands.js';
-import { createCommerceStore, membershipStatus, visibleReminders } from '../shared/commerce.js';
+import { createCommerceStore, visibleReminders } from '../shared/commerce.js';
 import { familyMemberLimit, familyMembersKey, familyRoster, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
 import { watchCommerce } from './commerce-watch.js';
 import { readNotifySettings, saveNotifySettings } from '../shared/notify-settings.js';
@@ -69,12 +70,6 @@ function renderDevice() {
     button.classList.toggle('is-on', on);
     button.setAttribute('aria-pressed', String(on));
   });
-  $$('[data-range]').forEach((input) => {
-    if (document.activeElement === input) return;
-    input.value = session[input.dataset.range];
-    const out = $(`[data-out="${input.dataset.range}"]`);
-    if (out) out.textContent = `${input.value}%`;
-  });
   const schedule = scheduleOf();
   if ($('#schedule-content')) {
     $('#schedule-content').innerHTML = schedule
@@ -113,8 +108,8 @@ function renderDeviceCard() {
   // 绑定前后是两套「我的」：未绑定只剩账号与帮助，绑定后才是设备、家庭与开关。
   ['#my-profile', '#device-card', '#identity-card', '#device-prefs', '#traffic-card', '#parent-controls', '#family-control']
     .forEach((selector) => { const section = $(selector); if (section) section.hidden = !bound; });
-  ['#my-empty', '#account-entry']
-    .forEach((selector) => { const section = $(selector); if (section) section.hidden = bound; });
+  const empty = $('#my-empty');
+  if (empty) empty.hidden = bound;
   const role = $('[data-family-role]');
   if (role) role.textContent = session.familyRole || '家长';
   if (!card) return;
@@ -148,8 +143,8 @@ function openBinding() {
   else location.href = './interaction.html#setup';
 }
 
-const commandNames = { focus: '上课禁用', camera: '拍照识物', volume: '音量', brightness: '亮度', schedule: '定时熏听' };
-const commandField = { focus: 'disabled', ai: 'aiEnabled', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule' };
+const commandNames = { focus: '上课禁用', focusPlan: '上课时段', ageGroup: 'AI 分龄', ai: 'AI 对话', camera: '拍照识物', schedule: '定时熏听' };
+const commandField = { ai: 'aiEnabled', camera: 'cameraEnabled' };
 function statusFor(name) { return $(`[data-command-status="${name}"]`); }
 // 只有需要家长处理的状态才占用一行文字：待联网下发、离线待生效、未收到回执、设备未执行。
 const noticePhases = ['saved', 'offline', 'unconfirmed', 'rejected'];
@@ -173,21 +168,17 @@ function sendCommand(name, value) {
   else localCommands.submit(name, value);
 }
 
-$$('[data-toggle], [data-range]').forEach((control) => {
-  const name = control.dataset.toggle || control.dataset.range;
+$$('[data-toggle]').forEach((control) => {
+  const name = control.dataset.toggle;
   const row = control.closest('.kb-row');
   row.classList.add('command-row');
   row.insertAdjacentHTML('beforeend', `<span class="command-status" data-command-status="${name}" role="status" aria-live="polite"></span>`);
-  if (control.dataset.toggle) control.addEventListener('click', () => {
+  control.addEventListener('click', () => {
     if (!session.bound) return openBinding();
     if (name === 'focus') return toggleFocusPlan();
     if (name === 'schedule') return toggleSchedule();
     sendCommand(name, !session[commandField[name]]);
   });
-  else {
-    control.addEventListener('input', () => { $(`[data-out="${name}"]`).textContent = `${control.value}%`; });
-    control.addEventListener('change', () => sendCommand(name, Number(control.value)));
-  }
 });
 
 // 「内容提醒」是家长端本地设置，不经过设备命令队列：设备端在发购买请求前直接读同一个键。
@@ -210,7 +201,7 @@ syncReminderToggle();
 function requestUpdate() {
   if (!session.online) return showToast('设备离线，联网后再升级');
   post('device-ota-available');
-  showToast(linked ? '更新已发送到设备' : '有新版本 v1.0.4');
+  showToast(linked ? '更新已发送到设备' : `有新版本 ${firmwareLatestVersion}`);
 }
 
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
@@ -526,19 +517,9 @@ document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && 
 window.addEventListener('pagehide', () => { if (!$('#call-overlay').hidden) endCall(); });
 renderFamily();
 renderDevice();
-const parentCommerce = createCommerceStore({ onChange: (state) => { requestCount = visibleReminders(state).length; renderDevice(); renderTraffic(); } });
+const parentCommerce = createCommerceStore({ onChange: (state) => { requestCount = visibleReminders(state).length; renderDevice(); } });
 requestCount = visibleReminders(parentCommerce.getState()).length;
 
-// 流量专区承担会员入口：到期日放在副标题里，点进去是收银台。
-function renderTraffic() {
-  const summary = $('#traffic-summary');
-  if (!summary) return;
-  const { status, expiresAt } = membershipStatus(parentCommerce.getState());
-  const expiry = expiresAt ? new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai' }).format(new Date(expiresAt)) : '';
-  const member = status === 'active' ? `会员在期至 ${expiry}` : status === 'expired' ? '会员已到期' : '会员未开通';
-  summary.textContent = `${member} · 流量套餐至 2029-09-25`;
-}
-renderTraffic();
 renderDevice();
 watchCommerce(parentCommerce);
 post('parent-device-ready');

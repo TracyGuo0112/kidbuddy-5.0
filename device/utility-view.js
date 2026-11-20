@@ -68,14 +68,14 @@ export function renderFamilyContacts(contacts = [], { messages = [], clock = '' 
       <span class="utility-voice-copy"><strong>${latest ? `${escapeHTML(latest.sender || '家长')}的语音` : '家长的语音'}</strong><small>${latest ? `${fromParents.length} 条${clock ? ` · 最近 ${clock}` : ''}` : '还没有语音'}</small></span>
       ${unread ? `<i class="utility-voice-dot">${unread}</i>` : ''}
     </button>`;
-  return `<section class="utility-screen" aria-label="家庭通讯录">
+  return `<section class="utility-screen" aria-label="家庭与好友">
     <header class="utility-header">
       <button class="utility-back" type="button" data-action="device-back" aria-label="返回">${icon('back')}</button>
-      <h3 class="device-title">家庭通讯录</h3>
+      <h3 class="device-title">家庭与好友</h3>
     </header>
-    <div class="utility-scroll queue-scroll" role="region" aria-label="家庭通讯录列表">
-      ${bubble}
+    <div class="utility-scroll queue-scroll" role="region" aria-label="联系人列表">
       ${rows ? `<ul class="utility-items">${rows}</ul>` : `<p class="utility-empty">请家长添加联系人</p>`}
+      ${bubble}
     </div>
   </section>`;
 }

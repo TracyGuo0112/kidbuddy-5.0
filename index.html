@@ -4,10 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#20211f" />
-    <meta name="description" content="Kid Buddy 家长端：设备管理、定位、通话、故事内容与会员。" />
+    <meta name="description" content="Kid Buddy 家长端，查看孩子动态、联系设备、投播故事和设置晚安陪伴。" />
     <title>守护 · Kid Buddy</title>
     <link rel="stylesheet" href="./phone/onboarding.css" />
-    <link rel="stylesheet" href="./phone/onboarding-auth.css" />
     <link rel="stylesheet" href="./phone/onboarding-account.css" />
     <link rel="stylesheet" href="./phone/onboarding-scan.css" />
     <link
@@ -21,6 +20,7 @@
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
           "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
         --device-width: 430px;
+        --primary-nav-height: 88px;
         --frame: #1d201e;
       }
 
@@ -121,79 +121,13 @@
           0 4px 16px rgba(20, 24, 21, 0.16);
       }
 
-      .device-appbar {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 1320 / 337;
-        overflow: hidden;
-        container-type: inline-size;
-        background: linear-gradient(120deg, #ffe477, #fff1bb);
-      }
-      .device-appbar::before { content: '9:41'; position: absolute; top: 2cqw; left: 8cqw; font-size: 3.4cqw; font-weight: 700; }
-      .device-appbar::after { content: '▮▮▮  ▰'; position: absolute; top: 2cqw; right: 8cqw; font-size: 3.4cqw; letter-spacing: .5cqw; }
-
-      .tab-row {
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        display: grid;
-        height: 59%;
-        grid-template-columns: minmax(0, 1fr);
-        align-items: center;
-        gap: 4px;
-        padding: 3px 18px 5px;
-        background: linear-gradient(180deg, #ffe57d 0%, #ffe99a 100%);
-      }
-
-      .tab-list {
-        display: grid;
-        min-width: 0;
-        grid-template-columns: 0.8fr 1.45fr;
-        align-items: center;
-        gap: 4px;
-      }
-
-      .prototype-tab {
-        position: relative;
-        min-height: 42px;
-        padding: 4px 2px 8px;
-        border: 0;
-        background: transparent;
-        font-size: clamp(14px, 4.2vw, 18px);
-        font-weight: 450;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-
-      .prototype-tab[aria-selected="true"] {
-        font-size: clamp(17px, 5vw, 21px);
-        font-weight: 800;
-      }
-
-      .prototype-tab[aria-selected="true"]::after {
-        position: absolute;
-        bottom: 3px;
-        left: 50%;
-        width: 42%;
-        height: 5px;
-        border-radius: 999px;
-        background: #fff;
-        content: "";
-        transform: translateX(-50%) rotate(-7deg);
-      }
-
       .device-content {
         position: relative;
         container-type: inline-size;
         width: 100%;
-        aspect-ratio: 1320 / 2531;
+        aspect-ratio: 1320 / 2868;
         overflow: hidden;
         background: #fff;
-      }
-
-      .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
-        aspect-ratio: 1320 / 2868;
       }
 
       .screen-panel,
@@ -208,6 +142,11 @@
         overflow: hidden;
       }
 
+      /* The child viewport must end above the navigation so its last controls receive taps. */
+      .device-content:has(> .bottom-nav:not([hidden])) > .screen-panel {
+        height: calc(100% - var(--primary-nav-height));
+      }
+
       .device-content iframe {
         border: 0;
         background: #fff;
@@ -219,33 +158,11 @@
         inset: auto 0 0;
         display: grid;
         height: clamp(75px, 20.56cqw, 88px);
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         padding: 9px 10px 5px;
         border-radius: clamp(14px, 3.9cqw, 17px) clamp(14px, 3.9cqw, 17px) 0 0;
         background: #fff;
         box-shadow: 0 -10px 28px rgba(23, 25, 21, 0.07);
-      }
-
-      /* 未完成 onboarding 时只保留“守护”“我的”两个 Tab。 */
-      .bottom-nav[data-nav-count="2"] {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      /* 中间的消息 Tab 稍微抬起 */
-      .nav-item[data-nav="messages"] .nav-icon {
-        width: 40px;
-        height: 40px;
-        margin-top: -15px;
-        color: #2a2a12;
-        background: #ffe14d;
-        box-shadow: 0 6px 14px rgba(214, 183, 0, 0.35);
-      }
-
-      .nav-item[data-nav="messages"] .nav-icon svg { width: 21px; height: 21px; }
-      .nav-item[data-nav="messages"][aria-pressed="true"] .nav-icon { color: #ffe14d; background: #2a2a22; }
-
-      .bottom-nav .nav-item[hidden] {
-        display: none;
       }
 
       .nav-item {
@@ -333,29 +250,6 @@
         pointer-events: none;
       }
 
-      .nav-status {
-        position: absolute;
-        z-index: 11;
-        bottom: calc(clamp(75px, 20.56cqw, 88px) + 13px);
-        left: 50%;
-        width: max-content;
-        max-width: calc(100% - 32px);
-        margin: 0;
-        padding: 10px 16px;
-        border-radius: 999px;
-        color: #fff;
-        background: rgba(26, 30, 28, 0.92);
-        font-size: 14px;
-        opacity: 0;
-        pointer-events: none;
-        transform: translateX(-50%);
-        transition: opacity 150ms ease;
-      }
-
-      .nav-status.is-visible {
-        opacity: 1;
-      }
-
       .screen-status {
         position: absolute;
         width: 1px;
@@ -400,20 +294,10 @@
           border-radius: 16px;
         }
 
-        .device-appbar {
-          flex: none;
-        }
-
-        .device-content,
-        .device-frame:is([data-screen="home"], [data-screen="resources"], [data-screen="play"], [data-screen="membership"], [data-screen="manage"], [data-screen="profile"]) .device-content {
+        .device-content {
           flex: 1;
           min-height: 0;
           aspect-ratio: auto;
-        }
-
-        .tab-row {
-          padding-right: 12px;
-          padding-left: 12px;
         }
       }
 
@@ -427,15 +311,13 @@
           animation-iteration-count: 1 !important;
         }
       }
-      .nav-badge { position: absolute; top: -3px; right: -7px; min-width: 16px; padding: 2px 4px; border-radius: 999px; background: #e77964; color: #fff; font-size: 10px; line-height: 1.2; }
       html[data-embedded="true"] body { background: transparent; }
       html[data-embedded="true"] .prototype-stage { min-height: 0; padding: 0; }
       html[data-embedded="true"] .device-preview-link { display: none; }
       html[data-embedded="true"] .device-frame { display: flex; width: min(390px, 100vw); height: 100dvh; flex-direction: column; box-shadow: none; }
-      html[data-embedded="true"] .device-appbar { flex: none; }
       html[data-embedded="true"] .device-frame .device-content { flex: 1; min-height: 0; aspect-ratio: auto; }
       .device-frame { border:1px solid #dedfd6; border-radius:34px; background:#fffefa; box-shadow:0 20px 60px #333c2413; }
-      .bottom-nav { border-radius:0; height:88px; padding:12px 18px 20px; background:#fffefa; border-top:1px solid #efefe8; box-shadow:none; }
+      .bottom-nav { border-radius:0; height:var(--primary-nav-height); padding:12px 18px 20px; background:#fffefa; border-top:1px solid #efefe8; box-shadow:none; }
       .nav-item { position:relative; font-size:10px; gap:5px; color:#969b8d; }
       .nav-icon { width:40px; height:28px; border-radius:10px; color:#8c9383; }
       .nav-icon svg { width:19px; height:19px; stroke-width:1.6; }
@@ -444,7 +326,6 @@
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:first-child { fill:none; }
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:last-child { stroke:currentColor; }
       .bottom-nav::after { width:112px; bottom:8px; background:#2f352b; }
-      .nav-item[data-nav="messages"] .nav-badge { top: -6px; right: 0; border: 2px solid #fffefa; }
       html[data-embedded="true"] .device-frame { border-radius:0; border:0; }
     </style>
     <script>
@@ -466,7 +347,7 @@
       <a class="device-preview-link" href="./interaction.html">
         手机 + 设备联动预览 <span aria-hidden="true">↗</span>
       </a>
-      <section class="onboard" aria-label="新用户设置和账号管理" hidden>
+      <section class="onboard" aria-label="新用户设置和家庭设置" hidden>
         <div class="onboard-status" aria-hidden="true">
           <span>9:41</span><i></i>
           <span class="onboard-status-icons">
@@ -482,68 +363,23 @@
           </button>
           <button type="button" data-onboard-tab="account" aria-pressed="false">
             <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 4h10l6 10-6 10H9L3 14Z"/><circle cx="14" cy="14" r="3.2"/></svg>
-            <span>账号管理</span>
+            <span>家庭设置</span>
           </button>
         </nav>
       </section>
       <section class="device-frame" data-screen="home" aria-label="儿童内容移动端原型" hidden>
-        <header class="device-appbar" hidden>
-          <div class="tab-row">
-            <div class="tab-list" role="tablist" aria-label="内容频道">
-              <button
-                class="prototype-tab"
-                id="tab-featured"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                aria-controls="screen-featured"
-                data-screen="featured"
-              >精选推荐</button>
-              <button
-                class="prototype-tab"
-                id="tab-children"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="screen-children"
-                data-screen="children"
-              >听故事</button>
-            </div>
-          </div>
-        </header>
-
         <div class="device-content">
           <section class="screen-panel" id="screen-home" aria-label="守护">
-            <iframe title="守护" src="./home.html"></iframe>
+            <iframe allow="microphone; autoplay" title="守护"></iframe>
           </section>
-          <section
-            class="screen-panel"
-            id="screen-featured"
-            role="tabpanel"
-            aria-labelledby="tab-featured"
-            hidden
-          >
-            <iframe title="精选推荐" src="./featured.html"></iframe>
+          <section class="screen-panel" id="screen-content-settings" aria-label="内容与设置" hidden>
+            <iframe title="内容与设置" src="./content-settings.html"></iframe>
           </section>
-          <section
-            class="screen-panel"
-            id="screen-children"
-            role="tabpanel"
-            aria-labelledby="tab-children"
-            hidden
-          >
-            <iframe title="听故事" src="./children.html"></iframe>
-          </section>
-          <section class="screen-panel" id="screen-resources" aria-label="资源" hidden><iframe title="资源" src="./resources.html"></iframe></section>
-          <section class="screen-panel" id="screen-play" aria-label="活动" hidden><iframe title="活动" src="./play.html"></iframe></section>
-          <section class="screen-panel" id="screen-manage" aria-label="我的" hidden>
-            <iframe title="我的" src="./manage.html"></iframe>
-          </section>
-          <section class="screen-panel" id="screen-profile" aria-label="我的" hidden>
-            <iframe title="我的" src="./account.html"></iframe>
+          <section class="screen-panel" id="screen-profile" aria-label="家庭设置" hidden>
+            <iframe title="家庭设置" src="./account.html"></iframe>
           </section>
           <section class="screen-panel" id="screen-messages" aria-label="消息" hidden>
-            <iframe title="消息" src="./messages.html?tab=1"></iframe>
+            <iframe allow="microphone; autoplay" title="消息" src="./messages.html"></iframe>
           </section>
           <section class="screen-panel" id="screen-membership" aria-label="会员中心" hidden>
             <iframe title="会员中心" src="./membership.html"></iframe>
@@ -555,32 +391,13 @@
               </span>
               <span class="nav-label">守护</span>
             </button>
-            <button class="nav-item" type="button" data-nav="listen" aria-pressed="false">
+            <button class="nav-item" type="button" data-nav="content-settings" aria-pressed="false" aria-controls="screen-content-settings">
               <span class="nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path d="M5 18v-3a11 11 0 0 1 22 0v3"/><rect x="5" y="16" width="5" height="12" rx="2.5"/><rect x="22" y="16" width="5" height="12" rx="2.5"/></svg>
+                <svg viewBox="0 0 32 32"><path d="M6 10h5m7 0h8M6 22h12m6 0h2"/><circle cx="14" cy="10" r="3"/><circle cx="21" cy="22" r="3"/></svg>
               </span>
-              <span class="nav-label">资源</span>
-            </button>
-            <button class="nav-item" type="button" data-nav="messages" aria-pressed="false" aria-controls="screen-messages">
-              <span class="nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path d="M27 16.6a9.3 9.3 0 0 1-10 9.3 10.6 10.6 0 0 1-4-1L5 27l2-4.7a9.3 9.3 0 0 1-1-4A9.3 9.3 0 0 1 16 9a9.3 9.3 0 0 1 11 7.6Z"/></svg>
-              </span>
-              <span class="nav-label">消息</span><span class="nav-badge" id="messages-badge" hidden></span>
-            </button>
-            <button class="nav-item" type="button" data-nav="play" aria-pressed="false" aria-controls="screen-play">
-              <span class="nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path d="M9 4v24M9 5h15l-4.2 6.5L24 18H9"/></svg>
-              </span>
-              <span class="nav-label">活动</span>
-            </button>
-            <button class="nav-item" type="button" data-nav="manage" aria-pressed="false" aria-controls="screen-manage">
-              <span class="nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="6"/><path d="M5 28v-3a11 8 0 0 1 22 0v3"/></svg>
-              </span>
-              <span class="nav-label">我的</span>
+              <span class="nav-label">内容与设置</span>
             </button>
           </nav>
-          <p class="nav-status" role="status" aria-live="polite"></p>
         </div>
           <p class="screen-status" aria-live="polite">当前页面：守护</p>
       </section>
@@ -590,31 +407,25 @@
       import { createOnboarding } from "./phone/onboarding.js";
       import { bindParentDevice, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js";
 
-      const tabs = [...document.querySelectorAll(".prototype-tab")];
-      const screens = {
-        home: document.querySelector("#screen-home"),
-        resources: document.querySelector("#screen-resources"),
-        play: document.querySelector("#screen-play"),
-        featured: document.querySelector("#screen-featured"),
-        children: document.querySelector("#screen-children"),
-        messages: document.querySelector("#screen-messages"),
-        membership: document.querySelector("#screen-membership"),
-        manage: document.querySelector("#screen-manage"),
-        profile: document.querySelector("#screen-profile"),
-      };
-      const screenLabels = { home: "守护", resources: "资源", play: "活动", featured: "精选推荐", children: "听故事", messages: "消息", membership: "会员中心", manage: "我的", profile: "我的" };
+      const screens = Object.fromEntries([...document.querySelectorAll(".screen-panel")].map((panel) => [panel.id.slice("screen-".length), panel]));
+      const screenLabels = { home: "守护", "content-settings": "内容与设置", messages: "消息", membership: "会员中心", profile: "家庭设置" };
+      const aliases = new Map([
+        ["listen", "content-settings"], ["resources", "content-settings"], ["children", "content-settings"], ["featured", "content-settings"],
+        ["manage", "content-settings"], ["play", "home"], ["account", "profile"],
+      ]);
+      const frameFor = (name) => screens[name].querySelector("iframe");
+      const entry = new URL(location.href);
+      frameFor("home").src = entry.searchParams.get("play") === "1" ? "./home.html?play=1" : "./home.html";
       const embedded = document.documentElement.dataset.embedded === "true";
       const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
       const device = document.querySelector(".device-frame");
-      const appbar = document.querySelector(".device-appbar");
       const status = document.querySelector(".screen-status");
       const navigationItems = [...document.querySelectorAll(".nav-item")];
-      const navigationStatus = document.querySelector(".nav-status");
       const devicePreviewLink = document.querySelector(".device-preview-link");
-      let navigationStatusTimer;
-      let lastListeningScreen = "resources";
       let lastPurchaseRoute = "";
-      let membershipReturn = "messages";
+      let membershipReturn = "home";
+      let pendingDetail = null;
+      const loadedFrames = new Set();
       let pendingScenarioRequest = null;
       const sendDemo = (type, detail = {}) => {
         if (embedded) window.parent.postMessage({ type, ...detail }, targetOrigin);
@@ -626,7 +437,7 @@
         onBind: bindParentDevice,
         onOpenGuard: () => switchScreen("home", "replace"),
         onForgetBinding: () => sendDemo("phone-forget-binding"),
-        onStepChange: (step) => sendDemo("phone-demo-stage", { step }),
+        onStepChange: (step) => sendDemo("phone-demo-stage", { step, binding: onboarding.binding }),
         onFinish: () => {
           switchScreen("home", "replace");
           screens.home.querySelector("iframe").contentWindow.postMessage({ type: "guard-enter" }, targetOrigin);
@@ -634,26 +445,25 @@
         },
       });
       setParentProfile(onboarding.profile);
-      // 注册并绑定设备前，只开放“守护”和“我的”，资源/活动先不出现。
-      const setupComplete = () => onboarding.loggedIn && onboarding.binding === "bound";
-      const limitedScreens = ["featured", "children", "resources", "play", "messages", "membership"];
-      const syncNavigation = () => {
-        const full = setupComplete();
-        navigationItems.forEach((item) => {
-          item.hidden = !full && !["home", "manage"].includes(item.dataset.nav);
-        });
-        document.querySelector(".bottom-nav").dataset.navCount = String(navigationItems.filter((item) => !item.hidden).length);
-      };
-      const openOnboarding = (mode, { historyMode = "push", restart = false } = {}) => {
+      const setupComplete = () => onboarding.binding === "bound";
+      const openOnboarding = (mode, { historyMode = "push" } = {}) => {
         device.hidden = true;
+        pendingDetail = null;
+        syncActivePanels();
         const hash = `#${mode}`;
         if (location.hash !== hash && historyMode !== "none") {
           history[historyMode === "replace" ? "replaceState" : "pushState"](null, "", hash);
         }
-        onboarding.open(mode, { restart });
+        onboarding.open(mode);
       };
-      const syncMessages = () => {
-        ["messages", "membership"].forEach((screen) => screens[screen].querySelector("iframe").contentWindow.postMessage({ type: "phone-screen-active", active: device.dataset.screen === screen }, targetOrigin));
+      const syncActivePanels = () => {
+        ["content-settings", "messages", "membership"].forEach((screen) => frameFor(screen).contentWindow.postMessage({
+          type: "phone-screen-active", active: !device.hidden && device.dataset.screen === screen,
+        }, targetOrigin));
+        if (pendingDetail && !device.hidden && pendingDetail.screen === device.dataset.screen && loadedFrames.has(pendingDetail.screen)) {
+          frameFor(pendingDetail.screen).contentWindow.postMessage(pendingDetail.message, targetOrigin);
+          pendingDetail = null;
+        }
         const frame = screens.membership.querySelector("iframe").contentWindow;
         const albumId = new URLSearchParams(location.hash.split("?")[1] || "").get("purchase");
         if (device.dataset.screen === "membership" && albumId && lastPurchaseRoute !== location.hash) {
@@ -662,26 +472,14 @@
         }
       };
 
-      const clearNavigationStatus = () => {
-        window.clearTimeout(navigationStatusTimer);
-        navigationStatus.classList.remove("is-visible");
-        navigationStatus.textContent = "";
-      };
-
       const switchScreen = (screen, historyMode = "push") => {
+        screen = aliases.get(screen) ?? screen;
         if (!Object.hasOwn(screens, screen)) return;
-        if (!onboarding.loggedIn) return openOnboarding("login", { historyMode: "replace" });
-        if (!setupComplete() && limitedScreens.includes(screen)) screen = "home";
-        // 未连接设备时，「我的」是账号与帮助页；连接后回到完整的设备管理页。
-        if (screen === "manage" && !setupComplete()) screen = "profile";
+        if (!setupComplete() && ["messages", "membership"].includes(screen)) screen = "home";
+        if (pendingDetail?.screen !== screen) pendingDetail = null;
         onboarding.close();
         device.hidden = false;
-        const isListening = ["featured", "children"].includes(screen);
-        if (isListening || screen === "resources") lastListeningScreen = screen;
-        clearNavigationStatus();
         device.dataset.screen = screen;
-        appbar.hidden = !isListening;
-        syncNavigation();
         document.querySelector(".bottom-nav").hidden = screen === "membership";
         Object.entries(screens).forEach(([name, frame]) => {
           frame.hidden = name !== screen;
@@ -690,13 +488,8 @@
         screens[screen].querySelector("iframe")?.focus({ preventScroll: true });
         if (screen === "profile") screens.profile.querySelector("iframe").contentWindow.postMessage({ type: "account-refresh" }, targetOrigin);
         else { try { sessionStorage.removeItem("kidbuddy.account-route"); } catch { /* 预览环境可能禁用存储 */ } }
-        tabs.forEach((tab) => {
-          const selected = tab.dataset.screen === lastListeningScreen;
-          tab.setAttribute("aria-selected", String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-        });
         navigationItems.forEach((item) => {
-          const destination = isListening || screen === "resources" ? "listen" : screen === "profile" ? "manage" : screen;
+          const destination = ["profile", "content-settings"].includes(screen) ? "content-settings" : "home";
           item.setAttribute("aria-pressed", String(item.dataset.nav === destination));
         });
         status.textContent = `当前页面：${screenLabels[screen]}`;
@@ -705,49 +498,29 @@
         const targetHash = screen === "membership" && historyMode !== "push" && location.hash.startsWith("#membership?") ? location.hash : `#${screen}`;
         if (historyMode !== "none" && location.hash !== targetHash) {
           const method = historyMode === "replace" ? "replaceState" : "pushState";
-          history[method](null, "", targetHash);
+          history[method]({ from: location.hash.slice(1).split("?")[0] }, "", targetHash);
         }
         if (screen !== "membership") lastPurchaseRoute = "";
-        syncMessages();
-        sendDemo("phone-demo-stage", { step: "app" });
+        syncActivePanels();
+        sendDemo("phone-demo-stage", { step: "app", binding: onboarding.binding });
       };
 
+      function returnTo(screen) {
+        if (history.state?.from === screen || history.state?.membershipReturn === screen) history.back();
+        else switchScreen(screen, "replace");
+      }
+
       const openMembership = (requested) => {
-        if (!onboarding.loggedIn) return openOnboarding("login", { historyMode: "replace" });
         if (!setupComplete()) return switchScreen("home", "replace");
         const albumId = typeof requested === "string" && /^[a-z0-9-]{1,80}$/.test(requested) ? requested : "membership";
         if (device.dataset.screen !== "membership") membershipReturn = device.dataset.screen;
-        history.pushState(null, "", `#membership?purchase=${encodeURIComponent(albumId)}`);
+        history.pushState({ membershipReturn }, "", `#membership?purchase=${encodeURIComponent(albumId)}`);
         lastPurchaseRoute = "";
         switchScreen("membership", "none");
       };
 
       navigationItems.forEach((button) => {
-        button.addEventListener("click", () => {
-          const destination = button.dataset.nav;
-          if (destination === "home") return switchScreen("home");
-          if (destination === "listen") return switchScreen("resources");
-          if (destination === "messages") return switchScreen("messages");
-          if (destination === "play") return switchScreen("play");
-          if (destination === "manage") return switchScreen("manage");
-          clearNavigationStatus();
-          const label = button.querySelector(".nav-label").textContent;
-          navigationStatus.textContent = `${label}内容暂未接入`;
-          navigationStatus.classList.add("is-visible");
-          navigationStatusTimer = window.setTimeout(clearNavigationStatus, 1800);
-        });
-      });
-
-      tabs.forEach((tab, index) => {
-        tab.addEventListener("click", () => switchScreen(tab.dataset.screen));
-        tab.addEventListener("keydown", (event) => {
-          if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-          event.preventDefault();
-          const direction = event.key === "ArrowRight" ? 1 : -1;
-          const nextTab = tabs[(index + direction + tabs.length) % tabs.length];
-          nextTab.focus();
-          switchScreen(nextTab.dataset.screen);
-        });
+        button.addEventListener("click", () => switchScreen(button.dataset.nav));
       });
 
       window.addEventListener("message", (event) => {
@@ -755,82 +528,60 @@
         if (embedded && event.source === window.parent) {
           if (event.data?.type === "open-purchase") openMembership(event.data.albumId);
           if (event.data?.type === "phone-navigate") {
-            if (event.data.screen === "account") switchScreen("profile");
-            else switchScreen(event.data.screen);
+            switchScreen(event.data.screen);
           }
-          if (event.data?.type === "phone-setup") openOnboarding("login", { restart: true, historyMode: "replace" });
+          if (event.data?.type === "phone-setup") onboarding.resetFamily();
           if (event.data?.type === "device-call-state" && event.data.state === "outgoing") switchScreen("home");
           if (event.data?.type === "device-bind-state" && event.data.activated === false && onboarding.binding !== "unbound") {
             onboarding.forgetBinding();
-            if (onboarding.loggedIn && (onboardingShell.hidden || onboardingShell.dataset.step !== "account")) {
+            if (onboardingShell.hidden || onboardingShell.dataset.step !== "account") {
               switchScreen("home", "replace");
             }
           }
           if (event.data?.type === "review-scenario-change") {
             pendingScenarioRequest = event.data.requestId;
-            ["children", "membership"].forEach((screen) => screens[screen].querySelector("iframe").contentWindow.postMessage(event.data, targetOrigin));
+            screens.membership.querySelector("iframe").contentWindow.postMessage(event.data, targetOrigin);
             if (device.dataset.screen === "membership") switchScreen(membershipReturn);
           }
           return;
         }
-        if (event.source === screens.home.querySelector("iframe").contentWindow &&
-            !screens.home.hidden && event.data?.type === "open-children") switchScreen("children");
-        if (event.source === screens.home.querySelector("iframe").contentWindow && event.data?.type === "open-resources") switchScreen("resources");
-        const activeParentScreen = ["home", "manage"].find((name) =>
-          event.source === screens[name].querySelector("iframe").contentWindow && !screens[name].hidden && !device.hidden);
-        if (activeParentScreen && event.data?.type === "open-setup") openOnboarding("setup");
-        if (activeParentScreen === "manage" && event.data?.type === "open-location") {
-          switchScreen("home");
-          screens.home.querySelector("iframe").contentWindow.postMessage({ type: "open-guard-location" }, targetOrigin);
-        }
-        if (event.source === screens.resources.querySelector("iframe").contentWindow && event.data?.type === "open-children") switchScreen("children");
-        if ((event.source === screens.home.querySelector("iframe").contentWindow || event.source === screens.manage.querySelector("iframe").contentWindow) &&
-            event.data?.type === "open-membership") openMembership("membership");
-        if ((event.source === screens.home.querySelector("iframe").contentWindow || event.source === screens.manage.querySelector("iframe").contentWindow) &&
-            event.data?.type === "open-messages") switchScreen("messages");
-        if (event.source === screens.home.querySelector("iframe").contentWindow && event.data?.type === "open-purchase") openMembership(event.data.albumId);
-        if (event.source === screens.manage.querySelector("iframe").contentWindow && event.data?.type === "unbind-device") {
-          onboarding.forgetBinding();
-          setParentProfile(null);
-          sendDemo("phone-forget-binding");
-          switchScreen("home", "replace");
-        }
-        if (event.source === screens.manage.querySelector("iframe").contentWindow &&
-            !screens.manage.hidden && event.data?.type === "open-account") {
-          // 「我的」里的使用指南/上传日志等行直接落到对应子页，不再经过账号主页。
-          // 用 sessionStorage 传路由：账号页刷新/重绘都不影响，比 postMessage 更稳。
-          const route = typeof event.data.route === "string" ? event.data.route : null;
-          try { if (route) sessionStorage.setItem("kidbuddy.account-route", route); } catch { /* 预览环境可能禁用存储 */ }
-          switchScreen("profile");
-        }
-        if ([screens.profile, screens.manage].some((frame) => event.source === frame.querySelector("iframe").contentWindow) &&
-            event.data?.type === "account-signout") {
-          onboarding.signOut(Boolean(event.data.remove));
-          openOnboarding("login", { historyMode: "replace" });
-        }
-        if (["home", "manage", "play", "resources"].some((name) => event.source === screens[name].querySelector("iframe").contentWindow) &&
-            event.data?.type === "kidbuddy-immersive") {
-          document.querySelector(".bottom-nav").hidden = Boolean(event.data.on);
-        }
-        if (event.source === screens.home.querySelector("iframe").contentWindow &&
-            !screens.home.hidden && event.data?.type === "open-manage") {
-          switchScreen("manage");
-          if (event.data.section === "growth") setTimeout(() => screens.manage.querySelector("iframe").contentWindow.postMessage({ type: "scroll-growth" }, targetOrigin), 420);
-        }
-        // messages 也要收：孩子在设备上点收费集后，家长在消息里点「查看价格与权益」得能进收银台。
-        const childScreen = ["children", "resources", "messages", "membership"].find((name) => event.source === screens[name].querySelector("iframe").contentWindow && !screens[name].hidden);
-        if (childScreen && event.data?.type === "open-purchase") openMembership(event.data.albumId);
-        if (["children", "resources"].includes(childScreen) && event.data?.type === "cast-album") {
-          if (embedded) window.parent.postMessage({ type: "cast-album", albumId: event.data.albumId }, targetOrigin);
-        }
-        if (childScreen === "membership" && event.data?.type === "membership-back") switchScreen(event.data.screen === "children" ? "children" : membershipReturn, event.data.screen === "children" ? "replace" : "push");
-        if (childScreen === "membership" && event.data?.type === "purchase-completed" && embedded) window.parent.postMessage(event.data, targetOrigin);
-        if (event.source === screens.messages.querySelector("iframe").contentWindow && event.data?.type === "commerce-state") {
-          // 红点只算未读；进入消息页后 messages 会回传 unreadCount=0。
-          const count = Math.max(0, Number(event.data.unreadCount ?? event.data.pendingCount) || 0);
-          const badge = document.querySelector("#messages-badge");
-          badge.hidden = count === 0;
-          badge.textContent = count > 9 ? "9+" : String(count);
+        const active = device.dataset.screen;
+        if (!device.hidden && event.source === frameFor(active).contentWindow) {
+          const message = event.data;
+          if (active === "home" && ["open-manage", "open-resources"].includes(message?.type)) {
+            pendingDetail = { screen: "content-settings", message: { type: "content-open", panel: message.type === "open-manage" ? "profile" : "cast" } };
+            switchScreen("content-settings");
+          }
+          if (["home", "content-settings"].includes(active) && message?.type === "open-setup") openOnboarding("setup");
+          if (["home", "content-settings"].includes(active) && message?.type === "open-messages") {
+            pendingDetail = { screen: "messages", message: { type: "contact-open", action: message.action } };
+            switchScreen("messages");
+          }
+          if (active === "messages" && message?.type === "open-home") returnTo("home");
+          if (active === "content-settings" && message?.type === "update-child-name") onboarding.renameChild(message.name);
+          if (active === "content-settings" && message?.type === "unbind-device") {
+            onboarding.forgetBinding();
+            setParentProfile(null);
+            sendDemo("phone-forget-binding");
+            switchScreen("home", "replace");
+          }
+          if (active === "content-settings" && message?.type === "open-account") {
+            try { if (typeof message.route === "string") sessionStorage.setItem("kidbuddy.account-route", message.route); } catch {}
+            switchScreen("profile");
+          }
+          if (active === "profile" && message?.type === "account-back") returnTo("content-settings");
+          if (active === "profile" && message?.type === "account-delete") onboarding.resetFamily();
+          if (["home", "content-settings"].includes(active) && message?.type === "kidbuddy-immersive") {
+            document.querySelector(".bottom-nav").hidden = Boolean(message.on);
+          }
+          if (["home", "content-settings", "messages"].includes(active) && ["open-membership", "open-purchase"].includes(message?.type)) {
+            openMembership(message.albumId);
+          }
+          if (active === "content-settings" && message?.type === "cast-album" && setupComplete() && typeof message.albumId === "string") {
+            sendDemo("cast-album", { albumId: message.albumId, episodeId: message.episodeId });
+          }
+          if (active === "membership" && message?.type === "membership-back") returnTo(membershipReturn);
+          if (active === "membership" && message?.type === "purchase-completed") sendDemo("purchase-completed");
         }
         if (event.source === screens.membership.querySelector("iframe").contentWindow && event.data?.type === "review-scenario-ready" && event.data.requestId === pendingScenarioRequest) {
           pendingScenarioRequest = null;
@@ -840,30 +591,33 @@
 
       const screenFromHash = () => {
         const screen = location.hash.slice(1).split("?")[0];
-        return Object.hasOwn(screens, screen) ? screen : "home";
+        return aliases.get(screen) ?? (Object.hasOwn(screens, screen) ? screen : "home");
       };
       const followLocation = (historyMode = "none") => {
         const route = location.hash.slice(1);
-        if (!onboarding.loggedIn) return openOnboarding("login", { historyMode: "replace" });
         if (route === "account") return switchScreen("profile", "replace");
         if (route === "setup" || onboarding.needsResume) return openOnboarding("setup", { historyMode });
-        switchScreen(screenFromHash(), historyMode);
+        const screen = screenFromHash();
+        if (screen === "membership" && Object.hasOwn(screens, history.state?.membershipReturn)) membershipReturn = history.state.membershipReturn;
+        switchScreen(screen, historyMode);
       };
       window.addEventListener("popstate", () => followLocation());
       window.addEventListener("hashchange", () => followLocation());
-      screens.manage.querySelector("iframe").addEventListener("load", () => {
-        if (location.hash.includes("section=growth")) screens.manage.querySelector("iframe").contentWindow.postMessage({ type: "scroll-growth" }, targetOrigin);
+      ["content-settings", "messages"].forEach((screen) => {
+        frameFor(screen).addEventListener("load", () => {
+          loadedFrames.add(screen);
+          syncActivePanels();
+        });
+        if (frameFor(screen).contentDocument?.readyState === "complete" && frameFor(screen).contentDocument.URL !== "about:blank") loadedFrames.add(screen);
       });
-      screens.messages.querySelector("iframe").addEventListener("load", () => { syncMessages(); });
-      screens.membership.querySelector("iframe").addEventListener("load", () => {
-        lastPurchaseRoute = ""; syncMessages();
-        if (pendingScenarioRequest) screens.membership.querySelector("iframe").contentWindow.postMessage({ type: "review-scenario-change", requestId: pendingScenarioRequest }, targetOrigin);
+      frameFor("membership").addEventListener("load", () => {
+        lastPurchaseRoute = ""; syncActivePanels();
+        if (pendingScenarioRequest) frameFor("membership").contentWindow.postMessage({ type: "review-scenario-change", requestId: pendingScenarioRequest }, targetOrigin);
       });
-      const entry = new URL(location.href);
       if (entry.searchParams.get("setup") === "1") {
         entry.searchParams.delete("setup");
         history.replaceState(null, "", entry);
-        openOnboarding("login", { historyMode: "replace", restart: true });
+        onboarding.resetFamily();
       } else {
         followLocation("replace");
       }

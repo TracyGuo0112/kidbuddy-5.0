@@ -56,19 +56,15 @@ const cancelPending = () => {
   // A committed payment stays complete until an explicit new checkout begins.
   phase = paidReturnPending || phase === 'done' ? 'done' : 'idle';
 };
-const goBack = (screen) => {
-  // 只有从听故事页进来时才固定回听故事；其余情况交给 index.html 用 membershipReturn 决定，
-  // 否则从「消息 → 查看价格与权益」付完款会被甩到听故事页。
-  const destination = screen === 'children' ? 'children' : null;
+const goBack = () => {
+  // The app shell tracks the page that opened checkout.
   paidReturnPending = false;
-  if (destination) phase = 'done';
   cancelPending();
   if (window.parent === window) {
-    if (destination) location.replace('./index.html#children');
-    else location.href = './index.html#messages';
+    location.href = './index.html#messages';
     return;
   }
-  parentMessage({ type:'membership-back', screen:destination });
+  parentMessage({ type:'membership-back' });
 };
 const returnAfterPayment = () => {
   if (!paidReturnPending || !pageActive || document.hidden) return false;

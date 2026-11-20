@@ -5,17 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfaf3">
   <meta name="description" content="Kid Buddy 圆屏设备：听故事、AI 对话、拍照识物与家庭通话，支持双按键操作及家长管控。">
-  <title>Kid Buddy · 圆屏设备原型</title>
+  <title>Kid Buddy 4.0 · 设备端</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffdc25'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%230c2049'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./device/device.css">
   <link rel="stylesheet" href="./device/children-library.css">
   <link rel="stylesheet" href="./device/home-carousel.css">
   <link rel="stylesheet" href="./device/utility.css">
   <link rel="stylesheet" href="./device/world-home.css">
+  <link rel="stylesheet" href="./device/companion.css">
   <link rel="stylesheet" href="./device/voice-player.css">
   <link rel="stylesheet" href="./device/voice-chat.css">
   <link rel="stylesheet" href="./device/content-access.css">
   <link rel="stylesheet" href="./device/activity.css">
+  <link rel="stylesheet" href="./device/play-room.css">
+  <link rel="stylesheet" href="./device/play-family.css">
+  <link rel="stylesheet" href="./device/play-magic.css">
+  <link rel="stylesheet" href="./device/play-theatre.css">
   <link rel="stylesheet" href="./device/paywall.css">
   <link rel="stylesheet" href="./device/status-bar.css">
   <link rel="stylesheet" href="./device/system.css">
@@ -34,7 +39,7 @@
   <main class="prototype">
     <header class="page-header">
       <div>
-        <h1 id="prototype-title">Kid Buddy · 圆屏设备原型</h1>
+        <h1 id="prototype-title">Kid Buddy 4.0 · 设备端</h1>
       </div>
       <div class="header-tools">
         <a class="phone-link" href="./interaction.html">手机 + 设备联动预览 <span aria-hidden="true">↗</span></a>
@@ -43,22 +48,28 @@
 
     <section class="prototype-board" aria-label="圆屏设备与界面状态">
       <article class="device-column">
-        <header class="column-heading"><h2><span>01</span> <span id="device-state-label">首页</span></h2></header>
-        <div class="device-shell" id="device-shell">
-          <div class="shell-art" id="shell-art" aria-hidden="true"></div>
-          <button class="hardware-key" type="button" data-action="push-to-talk" aria-label="AI 键：短按进入 AI，按住说话，松手发送" aria-pressed="false" title="短按进入 AI · 按住说话，松手发送 · 空格 / Enter"></button>
-          <button class="hardware-key power-key" type="button" data-action="power" aria-label="侧边返回键：短按返回上一级，长按三秒开关机" title="返回上一级"></button>
-          <div class="device-display">
-            <div class="round-screen" id="device-screen" role="region" aria-label="设备圆屏"></div>
+        <header class="column-heading"><h2><span>01</span> 设备预览</h2></header>
+        <div class="device-stage">
+          <div class="device-shell" id="device-shell">
+            <div class="shell-art" id="shell-art" aria-hidden="true"></div>
+            <button class="hardware-key" type="button" data-action="push-to-talk" aria-label="AI 键：短按倾听，长按说话，松手发送" aria-pressed="false" title="短按倾听 · 按住说话，松手发送 · 空格 / Enter"></button>
+            <button class="hardware-key power-key" type="button" data-action="power" aria-label="侧边返回键：短按返回上一级，长按三秒开关机" title="返回上一级"></button>
+            <div class="device-display">
+              <div class="round-screen" id="device-screen" role="region" aria-label="设备圆屏"></div>
+            </div>
           </div>
+          <nav class="mode-switcher" aria-labelledby="device-shortcuts-title">
+            <div class="mode-switcher-head">
+              <div>
+                <h3 id="device-shortcuts-title">设备快捷入口</h3>
+                <p id="device-state-label" role="status">正在开机…</p>
+              </div>
+              <button class="mode-switcher-back" type="button" data-action="device-back" aria-label="返回上一级" disabled><span aria-hidden="true">‹</span> 返回</button>
+            </div>
+            <div class="mode-switcher-grid"></div>
+          </nav>
         </div>
-        <nav class="mode-switcher" aria-label="设备画面">
-          <button type="button" data-mode="home" aria-pressed="true">首页</button>
-          <button type="button" data-mode="bobo-family" aria-pressed="false">家庭通讯录</button>
-          <button type="button" data-mode="bobo-settings" aria-pressed="false">设置</button>
-          <button type="button" data-mode="world" aria-pressed="false">听故事</button>
-          <button type="button" data-mode="chat" aria-pressed="false">AI问问</button>
-        </nav>
+        <p class="play-key-hint" id="play-key-hint" hidden>上方橙键 A · 侧面键 B</p>
         <details class="demo-panel">
           <summary>演示控制台</summary>
           <div class="demo-actions">
@@ -94,14 +105,28 @@
         </div>
         <details class="voice-rules membership-demo"><summary>会员购买与同步演示</summary><p id="membership-demo-status"></p><p>VIP 内容需有效会员；免费与有效限免内容可以直接听。开通、续费及家长提醒均为原型演示。</p><button class="membership-demo-reset" data-action="reset-membership-demo" type="button">重置会员与提醒</button></details>
         <div class="voice-demo-controls">
-          <label for="voice-demo">模拟识别结果</label>
+          <label for="voice-demo">语音输入</label>
+          <p>可用麦克风或选择下方语句演示。播放中按 A，问「刚才讲了什么」或说「再听一遍」。</p>
+          <details class="voice-rules"><summary id="voice-story-count">可回放的本地示范分集</summary><p id="voice-story-guide"></p></details>
           <div class="voice-demo-row">
             <select id="voice-demo">
+              <option value="live">使用麦克风</option>
+              <option value="thunder">为什么会打雷</option>
+              <option value="accept">好呀，听推荐的故事</option>
+              <option value="contextual">刚才讲了什么</option>
+              <option value="replay">再听一遍刚才那段</option>
+              <option value="undersea">听海底两万里</option>
+              <option value="bedtime">我要睡觉了</option>
               <option value="talk">闲聊 · 1＋1</option>
               <option value="audio">找内容 · 科普故事（多个候选）</option>
               <option value="exact-audio">找内容 · 西游记（单个候选）</option>
               <option value="seek-forward">控制播放 · 快进15秒</option>
               <option value="seek-backward">控制播放 · 快退15秒</option>
+              <option value="play-cloud">陪你玩 · 我不开心</option>
+              <option value="play-brush">陪你玩 · 我要刷牙</option>
+              <option value="play-island">陪你玩 · 听恐龙岛大冒险</option>
+              <option value="play-fire">陪你玩 · 我要当消防员</option>
+              <option value="play-doctor">陪你玩 · 我要当小医生</option>
               <option value="long-answer">长回答 · 白天的月亮</option>
               <option value="story-qa">故事内问答 · 孙悟空</option>
               <option value="not-found">未找到资源</option>
@@ -114,7 +139,7 @@
               <option value="camera">帮我看看这是什么</option>
               <option value="blocked-contact">给张三打电话 · 白名单</option>
             </select>
-            <button class="preview-talk-key" type="button" data-action="push-to-talk" aria-label="预览 AI 键：短按进入 AI，按住说话，松手发送" aria-pressed="false">进入 AI<br>按住说话</button>
+            <button class="preview-talk-key" type="button" data-action="push-to-talk" aria-label="预览 AI 键：短按倾听，长按说话，松手发送" aria-pressed="false">按一下倾听<br>长按说话</button>
           </div>
         </div>
         </details>
@@ -139,7 +164,7 @@
     <details class="editor">
       <summary><span>调整原型参数</span><span class="editor-chevron" aria-hidden="true">⌄</span></summary>
       <form id="prototype-settings" class="editor-fields">
-        <label class="title-field">原型标题<input name="title" type="text" maxlength="32" value="Kid Buddy · 圆屏设备原型"></label>
+        <label class="title-field">原型标题<input name="title" type="text" maxlength="32" value="Kid Buddy 4.0 · 设备端"></label>
         <label>机身颜色<input name="shell" type="color" value="#ffdc25"></label>
         <label>主题强调色<input name="accent" type="color" value="#ffdf22"></label>
         <label>屏幕底色<input name="screen" type="color" value="#000000"></label>

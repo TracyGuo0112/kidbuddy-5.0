@@ -142,6 +142,5 @@
 .my-link-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .my-link-copy b { font-size: 15px; font-weight: 650; }
 .my-link-copy small { color: var(--muted); font-size: 11px; }
-.my-muted { color: #9aa094; font-size: 12px; }
 .my-signout { display: block; width: calc(100% - 36px); margin: 22px auto 0; padding: 14px; border-radius: 16px; background: #fff; color: #b4544c; font-size: 14px; font-weight: 600; }
 .my-app .my-help .my-service-row:last-child { padding-bottom: 4px; }

@@ -1,4 +1,6 @@
-import { isDailyLimit } from '../shared/guard-activity.js';
+import { isDailyLimit, readPendingDailyLimit, pendingDailyLimitKey } from '../shared/guard-activity.js';
+import { pendingCommandsKey } from '../shared/demo-reset.js';
+import { DEVICE_COMMANDS } from '../shared/protocol.js';
 
 export const initialParentState = () => ({
   bound: false, online: null, battery: null, lastSync: null, playback: null, location: null,
@@ -9,20 +11,43 @@ export const initialParentState = () => ({
 });
 
 const fields = { focus: 'disabled', focusPlan: 'focusPlan', ai: 'aiEnabled', ageGroup: 'ageGroup', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit' };
-const messageTypes = { focus: 'device-set-disabled', focusPlan: 'device-set-focus', ai: 'device-set-ai', ageGroup: 'device-set-age', camera: 'device-set-camera-enabled', volume: 'device-set-volume', brightness: 'device-set-brightness', schedule: 'device-set-schedule', dailyLimit: 'device-set-daily-limit' };
+const messageTypes = Object.fromEntries(Object.entries(DEVICE_COMMANDS).map(([type, name]) => [name, type]));
 
-export function createParentCommands({ getState, update, send, linked, schedule = setTimeout, cancel = clearTimeout }) {
+function readPendingCommands() {
+  try {
+    const commands = JSON.parse(localStorage.getItem(pendingCommandsKey)) || {};
+    const oldLimit = readPendingDailyLimit();
+    if (oldLimit && !Object.hasOwn(commands, 'dailyLimit')) commands.dailyLimit = oldLimit.value;
+    return Object.entries(commands).filter(([name, value]) =>
+      Object.hasOwn(fields, name) && (name !== 'dailyLimit' || isDailyLimit(value)));
+  } catch { return []; }
+}
+
+export function createParentCommands({ getState, update, send, linked, persist = false, schedule = setTimeout, cancel = clearTimeout }) {
   const pending = new Map();
   const timers = new Map();
   let sequence = 0;
-  const canDeliver = (name) => getState().online === true && (name !== 'dailyLimit' || getState().bound);
+  const makeCommand = (name, value) => ({ name, value, commandId: `parent-${Date.now()}-${++sequence}` });
+  const canDeliver = () => getState().online === true && getState().bound;
+  const savePending = () => {
+    if (!persist) return;
+    try {
+      if (pending.size) localStorage.setItem(pendingCommandsKey, JSON.stringify(Object.fromEntries([...pending.values()].map(({ name, value }) => [name, value]))));
+      else localStorage.removeItem(pendingCommandsKey);
+      localStorage.removeItem(pendingDailyLimitKey);
+    } catch { /* Commands can still run in memory. */ }
+  };
+  const cancelTimer = (name) => {
+    cancel(timers.get(name));
+    timers.delete(name);
+  };
   const setStatus = (command, phase, text) => update({ commands: {
     ...getState().commands, [command.name]: { ...command, phase, text },
   } });
   const waitForOnline = (command) => setStatus(command, 'offline', getState().online === false ? '离线待生效 · 联网后下发' : '等待设备同步 · 连接后下发');
   const deliver = (command) => {
     if (pending.get(command.name)?.commandId !== command.commandId) return;
-    if (!canDeliver(command.name)) return waitForOnline(command);
+    if (!canDeliver()) return waitForOnline(command);
     setStatus(command, 'pending', '已下发，等待设备回执');
     timers.set(command.name, schedule(() => {
       if (pending.get(command.name)?.commandId !== command.commandId) return;
@@ -31,32 +56,45 @@ export function createParentCommands({ getState, update, send, linked, schedule 
     send(messageTypes[command.name], { value: command.value, commandId: command.commandId });
   };
   const dispatch = (command) => {
-    cancel(timers.get(command.name));
-    if (!canDeliver(command.name)) return waitForOnline(command);
+    cancelTimer(command.name);
+    if (!canDeliver()) return waitForOnline(command);
     setStatus(command, 'pending', '下发中…');
     timers.set(command.name, schedule(() => deliver(command), 800));
   };
 
+  if (persist) {
+    for (const [name, value] of readPendingCommands()) {
+      const command = makeCommand(name, value);
+      pending.set(name, command);
+      update({ [fields[name]]: value });
+      waitForOnline(command);
+    }
+    if (pending.size) savePending();
+  }
+
   return {
+    has: (name) => pending.has(name),
     submit(name, value) {
       if (!Object.hasOwn(fields, name)) return;
       if (name === 'dailyLimit' && !isDailyLimit(value)) return;
-      cancel(timers.get(name));
-      const command = { name, value, commandId: `parent-${Date.now()}-${++sequence}` };
-      update({ [fields[name]]: value });
+      cancelTimer(name);
+      const command = makeCommand(name, value);
       pending.set(name, command);
+      savePending();
+      update({ [fields[name]]: value });
       if (!linked()) return setStatus(command, 'saved', '已保存，连接设备后下发');
       dispatch(command);
     },
     receive(message) {
       const command = pending.get(message.name);
       if (!command || command.commandId !== message.commandId) return false;
-      cancel(timers.get(message.name));
+      cancelTimer(message.name);
       if (message.status === 'applied') {
         pending.delete(message.name);
+        savePending();
         // 成功不追加小字回执：开关/滑块本身就是结果，避免每行都挂一条状态。
         setStatus(command, 'applied', '');
-      } else if (message.name === 'dailyLimit' && message.reasonCode === 'offline') {
+      } else if (message.reasonCode === 'offline') {
         waitForOnline(command);
       } else {
         setStatus(command, 'rejected', message.reason || '设备未执行，请重试');
@@ -66,9 +104,9 @@ export function createParentCommands({ getState, update, send, linked, schedule 
     reconnect() {
       pending.forEach((command) => {
         const phase = getState().commands[command.name]?.phase;
-        if (linked() && canDeliver(command.name) && ['offline', 'saved'].includes(phase)) dispatch(command);
-        if (getState().online === false && phase === 'pending') {
-          cancel(timers.get(command.name));
+        if (linked() && canDeliver() && ['offline', 'saved'].includes(phase)) dispatch(command);
+        if (!canDeliver() && phase === 'pending') {
+          cancelTimer(command.name);
           waitForOnline(command);
         }
       });

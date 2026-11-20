@@ -28,3 +28,6 @@ export function summarizeTurn({ question = '', answer = '' } = {}) {
 }
 
 export const topicTags = topics.map(({ tag }) => tag);
+
+// Spoken questions often arrive without punctuation, while transport commands also appear in chat history.
+export const isCuriosityQuestion = text => /[?？]|为什[么麼]|怎么|怎样|如何|什么|谁|哪里|哪儿|哪个|是不是|会不会|能不能|想知道|好奇|讲讲|说说|告诉我|[吗呢][呀啊吧]?[。！!\s]*$/u.test(text || '');

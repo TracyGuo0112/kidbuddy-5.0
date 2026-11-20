@@ -1,0 +1,23 @@
+.fp-screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.2cqw; padding:16% 14% 10%; text-align:center; color:#fcfcfa; }
+.fp-habit { --fp:#a7e3a7; background:radial-gradient(ellipse at top,#1b4034,#0b1617 73%); }
+.fp-secret { --fp:#ffcd8e; background:radial-gradient(ellipse at 50% 25%,#53314d,#1f1629 70%); }
+.fp-win { --fp:#ffdf66; background:radial-gradient(circle at center,#4b3c11,#16180f); }
+.fp-screen>*:not(.fp-ring) { position:relative; }
+.fp-screen h2 { margin:0; font-size:6cqw; line-height:1.16; letter-spacing:-.2cqw; }
+.fp-screen p { margin:0; max-width:63cqw; color:#d1d4cd; font-size:3.8cqw; line-height:1.45; }
+.fp-art { display:block; font-size:20cqw; line-height:1.14; filter:drop-shadow(0 0 5cqw #f1bf6b36); }
+.fp-secret[data-phase="envelope"] .fp-art { animation:fpFloat 1.8s ease-in-out infinite; }
+@keyframes fpFloat { 50% { transform:translateY(-1.5cqw) rotate(4deg); } }
+.fp-options { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:1.6cqw; margin-top:1cqw; }
+.fp-button { border-radius:99px; font-size:3.75cqw; font-weight:650; line-height:1.2; padding:2.1cqw 3.4cqw; background:var(--fp); color:#19251e; }
+.fp-button.minor { background:#ffffff14; color:#deded5; font-size:3.2cqw; }
+.fp-ring { position:absolute; inset:4%; border-radius:50%; background:conic-gradient(from 0deg,var(--fp) var(--arc),#36413b 0); mask:radial-gradient(closest-side,transparent 91%,#000 92%); }
+.fp-clock { font-size:15cqw; line-height:.98; letter-spacing:-.7cqw; font-variant-numeric:tabular-nums; }
+.fp-tool { font-size:12cqw; line-height:1; }
+.fp-home-mail { position:absolute; z-index:5; right:14%; top:55%; border-radius:50%; padding:1cqw; background:#52384c; font-size:8cqw; box-shadow:0 0 3cqw #ffcba3a6; }
+@media (prefers-reduced-motion:reduce){.fp-secret[data-phase="envelope"] .fp-art { animation:none; }}
+.fp-tool { display:block; width:23cqw; height:16cqw; }
+.fp-tool img { height:100%; width:auto; object-fit:contain; }
+.fp-tool i { position:absolute; right:1cqw; bottom:0; font-size:7.6cqw; font-style:normal; }
+.fp-secret[data-phase="playing"] .fp-art::after { content:'✦　✧　✦'; color:#ffcc8c; position:absolute; inset:5% auto auto 50%; font-size:5cqw; white-space:nowrap; animation:fpOpen .7s ease-out forwards; pointer-events:none; }
+@keyframes fpOpen { from { opacity:1; transform:translateX(-50%) scale(.65); } to { opacity:0; transform:translate(-50%,-75%) scale(1.8); } }

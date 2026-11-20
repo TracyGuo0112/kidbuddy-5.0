@@ -1,4 +1,5 @@
-// 陪你学：上半是定时熏听，下半是家长在 App 里创建的学清清单。
+import { describeSchedule } from '../shared/listening-schedule.js';
+
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[character]));
@@ -14,8 +15,9 @@ const daysText = (days = []) => {
 export function renderStudy({ schedule, scheduleLabel, list, albumTitle }) {
   const items = list?.items || [];
   const done = items.filter((item) => item.doneAt).length;
+  const scheduleState = schedule ? schedule.enabled ? '已开启' : '已关闭' : '未设置';
   const scheduleBody = schedule
-    ? `<p class="study-text">${escape(scheduleLabel)}</p>
+    ? `<p class="study-text">${escape(schedule.enabled ? scheduleLabel : describeSchedule(schedule))}</p>
        <p class="study-meta">${daysText(schedule.days)} · ${schedule.duration} 分钟</p>`
     : `<p class="study-text">还没有设置熏听</p>
        <p class="study-meta">请爸爸妈妈在 App 里选好时间和内容，到点会自动播放。</p>`;
@@ -31,7 +33,7 @@ export function renderStudy({ schedule, scheduleLabel, list, albumTitle }) {
   return `<section class="study-page" aria-label="陪你学">
     <h3 class="device-title page-title">陪你学</h3>
     <div class="study-card">
-      <div class="study-card-head"><b>熏听计划</b><span>${schedule ? '已开启' : '未设置'}</span></div>
+      <div class="study-card-head"><b>熏听计划</b><span>${scheduleState}</span></div>
       ${scheduleBody}
     </div>
     <div class="study-card">

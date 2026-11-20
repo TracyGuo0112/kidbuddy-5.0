@@ -1,21 +1,34 @@
+import { readFamilySetup } from '../shared/demo-reset.js';
 import { createCommerceStore, membershipStatus, unreadReminders, visibleReminders } from '../shared/commerce.js';
-import { readVoiceThread, subscribeVoiceThread } from '../shared/voice-thread.js';
-import { formatCallDuration, formatCallTime, readCallLog } from '../shared/call-log.js';
+import { appendVoiceMessage, readVoiceThread, subscribeVoiceThread } from '../shared/voice-thread.js';
+import { clipSource } from '../shared/family-play.js';
+import { callLogKey, formatCallDuration, formatCallTime, readCallLog } from '../shared/call-log.js';
+import { guardChatKey, readChatHistory } from '../shared/guard-activity.js';
 import { phoneAlbums } from './catalog.js';
 import { watchCommerce } from './commerce-watch.js';
+import { chatTags, renderChatRecord } from './chat-record.js';
+
 const conversation = document.querySelector('#conversation');
 const holdButton = document.querySelector('#hold-to-talk');
 const recordingCard = document.querySelector('#recording-card');
 const recordingLabel = document.querySelector('#recording-label');
 const toast = document.querySelector('#message-toast');
 const callDialog = document.querySelector('#call-dialog');
-const voiceRowTemplate = conversation.querySelector('.message-row').cloneNode(true);
+const voiceRowTemplate = document.querySelector('#parent-voice-template');
+const parentVoiceList = document.querySelector('#parent-voices');
 const emptyState = document.querySelector('#messages-empty');
-const timeLabel = document.querySelector('#messages-time');
+const chatRows = document.querySelector('#chat-history-rows');
+const chatDialog = document.querySelector('#chat-record-dialog');
 const reminderList = document.createElement('div');
 reminderList.className = 'content-reminders';
 reminderList.setAttribute('aria-label', '孩子的内容提醒');
-conversation.append(reminderList);
+conversation.prepend(reminderList);
+const sosNotice = document.createElement('article');
+sosNotice.className = 'content-reminder sos-notice';
+sosNotice.setAttribute('aria-live', 'polite');
+sosNotice.hidden = true;
+conversation.prepend(sosNotice);
+let chatHistory = [];
 
 // 孩子发来的语音与通话流水：都读共享的本地记录，刷新不丢。
 const childVoiceList = document.createElement('div');
@@ -27,12 +40,28 @@ callLogList.className = 'call-log';
 callLogList.setAttribute('aria-label', '通话记录');
 conversation.append(callLogList);
 
-const shortClock = (at) => new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(at);
-const renderChildVoices = () => {
-  const messages = readVoiceThread().messages.filter((message) => message.from === 'child').slice(-5).reverse();
-  childVoiceList.innerHTML = messages.length
-    ? `<h3 class="log-title">孩子的语音</h3>${messages.map((message) => `<button class="child-voice" type="button" data-child-voice="${message.id}" aria-label="播放孩子的语音，${message.seconds}秒"><span class="cv-icon" aria-hidden="true">▶</span><span class="cv-copy"><b>孩子</b><small>${message.seconds}″ · ${shortClock(message.at)}</small></span></button>`).join('')}`
+const voiceClock = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
+const renderVoices = ({ messages }) => {
+  stopPlayback();
+  parentVoiceList.replaceChildren(...messages.filter((message) => message.from === 'parent').map((message) => {
+    const row = voiceRowTemplate.content.cloneNode(true);
+    const sender = message.sender || '家长';
+    const voice = row.querySelector('.voice-message');
+    row.querySelector('.timestamp').textContent = `${sender} · ${voiceClock.format(message.at)}`;
+    voice.dataset.duration = String(message.seconds);
+    voice.dataset.label = `播放${sender}发送的${message.seconds}秒语音`;
+    voice.setAttribute('aria-label', voice.dataset.label);
+    voice.lastElementChild.textContent = `${message.seconds}″`;
+    return row;
+  }));
+  const childMessages = messages.filter((message) => message.from === 'child').reverse();
+  childVoiceList.innerHTML = childMessages.length
+    ? `<h3 class="log-title">孩子的语音</h3>${childMessages.map((message) => {
+      const label = `播放孩子的${message.seconds}秒语音`;
+      return `<button class="child-voice" type="button" data-duration="${message.seconds}" ${message.clipId ? `data-clip-id="${message.clipId}"` : ''} data-label="${label}" aria-label="${label}" aria-pressed="false"><span class="cv-icon" aria-hidden="true"></span><span class="cv-copy"><b>${message.clipId === 'sample-signal-reply' ? '孩子 · 示例回信' : '孩子'}</b><small>${message.seconds}″ · ${voiceClock.format(message.at)}</small></span></button>`;
+    }).join('')}`
     : '';
+  syncEmpty();
 };
 const renderCallLog = () => {
   const entries = readCallLog().slice(0, 5);
@@ -43,19 +72,25 @@ const renderCallLog = () => {
 
 const syncEmpty = () => {
   if (!emptyState) return;
-  const hasRows = [...conversation.querySelectorAll('.message-row')].some((row) => !row.hidden);
-  const hasReminders = reminderList.children.length > 0;
-  const hasExtra = Boolean(childVoiceList?.children.length || callLogList?.children.length);
-  emptyState.hidden = hasRows || hasReminders || hasExtra;
-  if (timeLabel) timeLabel.hidden = !hasRows;
+  emptyState.hidden = !sosNotice.hidden || chatHistory.length > 0 ||
+    [parentVoiceList, reminderList, childVoiceList, callLogList].some((list) => list.children.length > 0);
 };
 const albums = phoneAlbums;
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+const renderChats = () => {
+  chatHistory = readChatHistory();
+  chatRows.innerHTML = chatHistory.length ? chatHistory.map((record, index) =>
+    `<button type="button" data-chat-index="${index}">${escapeHTML(record.summary)}${chatTags(record.tags)}</button>`
+  ).join('') : '<p>还没有聊天记录。孩子和啵啵聊过后，这里会显示摘要。</p>';
+  if (!chatHistory.length) chatDialog.close();
+  syncEmpty();
+};
 const parentMessage = (message) => {
   if (window.parent !== window) window.parent.postMessage(message, location.protocol === 'file:' ? '*' : location.origin);
 };
 let recording = null;
 let activeVoice = null;
+let replyAudio = null;
 let playbackTimer;
 let toastTimer;
 let callTimer;
@@ -104,7 +139,6 @@ const renderReminders = (state) => {
       <button class="reminder-action" type="button" data-purchase-album="${escapeHTML(reminder.albumId)}">查看价格与权益</button>
     </article>`;
   }).join('');
-  conversation.scrollTop = conversation.scrollHeight;
   syncEmpty();
   reminderSignature = signatureOf(state);
   publishCommerceState(state);
@@ -112,18 +146,13 @@ const renderReminders = (state) => {
   if (screenActive && document.visibilityState !== 'hidden') markRemindersRead();
 };
 
-const setup = (() => { try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1') || 'null'); } catch { return null; } })();
+const setup = readFamilySetup();
 if (setup?.profile?.name) document.querySelector('#messages-baby-name').textContent = setup.profile.name;
 if (typeof setup?.profile?.role === 'string') familyRole = setup.profile.role;
 const commerce = createCommerceStore({ onChange: renderReminders });
 syncEmpty();
 // 主动握手一次，拿到当前的宝贝名与绑定状态，避免页面晚于广播加载时信息为空。
 parentMessage({ type: 'parent-device-ready' });
-const sosNotice = document.createElement('article');
-sosNotice.className = 'content-reminder sos-notice';
-sosNotice.setAttribute('aria-live', 'polite');
-sosNotice.hidden = true;
-conversation.prepend(sosNotice);
 const renderSos = (message) => {
   const phases = { countdown: '孩子正在发起 SOS', calling: 'SOS · 正在呼叫家人', result: 'SOS · 本次联系结果', canceled: '孩子已取消 SOS' };
   if (!phases[message.phase]) return;
@@ -137,6 +166,7 @@ const renderSos = (message) => {
   }
   sosNotice.innerHTML = `<h2>${phases[message.phase]}</h2>${detail ? `<p>${detail}</p>` : ''}`;
   sosNotice.hidden = false;
+  syncEmpty();
 };
 const openPurchase = (albumId = 'membership') => {
   stopInteractions();
@@ -155,9 +185,10 @@ const showToast = (message) => {
 };
 const stopPlayback = () => {
   clearTimeout(playbackTimer);
+  if (replyAudio) { replyAudio.onended = null; replyAudio.onerror = null; replyAudio.pause(); replyAudio = null; }
   if (activeVoice) {
     activeVoice.setAttribute('aria-pressed', 'false');
-    activeVoice.setAttribute('aria-label', `播放${activeVoice.dataset.duration}秒语音`);
+    activeVoice.setAttribute('aria-label', activeVoice.dataset.label);
   }
   activeVoice = null;
 };
@@ -171,6 +202,7 @@ const stopInteractions = () => {
   stopPlayback();
   resetRecording();
   callDialog.close();
+  chatDialog.close();
   clearTimeout(toastTimer);
   toast.hidden = true;
 };
@@ -194,18 +226,10 @@ const finishRecording = () => {
   if (bound === false) return showToast('先绑定设备才能发语音');
   if (online === false) return showToast('设备离线，暂时发不出去');
   const seconds = Math.min(60, Math.max(1, Math.round(elapsed / 1000)));
-  const row = voiceRowTemplate.cloneNode(true);
-  row.hidden = false;
-  const voice = row.querySelector('.voice-message');
-  voice.dataset.duration = String(seconds);
-  voice.setAttribute('aria-label', `${familyRole || '家长'}发送的${seconds}秒语音`);
-  voice.setAttribute('aria-pressed', 'false');
-  voice.lastElementChild.textContent = `${seconds}″`;
-  reminderList.before(row);
-  if (timeLabel) timeLabel.textContent = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(new Date());
-  syncEmpty();
-  conversation.scrollTop = conversation.scrollHeight;
-  parentMessage({ type: 'device-voice-message', caller: familyRole || '家长', sender: familyRole || '家长', duration: seconds });
+  const sender = familyRole || '家长';
+  const { message } = appendVoiceMessage({ from: 'parent', sender, seconds });
+  parentVoiceList.lastElementChild?.scrollIntoView({ block: 'nearest' });
+  parentMessage({ type: 'device-voice-message', id: message.id, caller: sender, sender, duration: seconds });
   showToast('语音消息已发送 · 演示');
 };
 
@@ -235,13 +259,13 @@ holdButton.addEventListener('keyup', (event) => {
 });
 holdButton.addEventListener('blur', resetRecording);
 conversation.addEventListener('click', (event) => {
-  const childVoice = event.target.closest('[data-child-voice]');
-  if (childVoice) {
-    const seconds = Number(childVoice.querySelector('small')?.textContent?.match(/\d+/)?.[0]) || 4;
-    const label = childVoice.querySelector('.cv-icon');
-    if (label) label.textContent = '❚❚';
-    childVoice.classList.add('is-playing');
-    setTimeout(() => { if (label) label.textContent = '▶'; childVoice.classList.remove('is-playing'); }, seconds * 1000);
+  const chat = event.target.closest('[data-chat-index]');
+  if (chat) {
+    const record = chatHistory[Number(chat.dataset.chatIndex)];
+    if (!record) return;
+    const babyName = document.querySelector('#messages-baby-name').textContent;
+    document.querySelector('#chat-record-body').innerHTML = renderChatRecord(record, babyName);
+    chatDialog.showModal();
     return;
   }
   const purchaseButton = event.target.closest('[data-purchase-album]');
@@ -249,7 +273,7 @@ conversation.addEventListener('click', (event) => {
     markRemindersRead(purchaseButton.dataset.purchaseAlbum);
     return openPurchase(purchaseButton.dataset.purchaseAlbum);
   }
-  const button = event.target.closest('.voice-message');
+  const button = event.target.closest('.voice-message, .child-voice');
   if (!button) return;
   const wasPlaying = activeVoice === button;
   stopPlayback();
@@ -257,6 +281,16 @@ conversation.addEventListener('click', (event) => {
   activeVoice = button;
   button.setAttribute('aria-pressed', 'true');
   button.setAttribute('aria-label', '停止播放语音');
+  if (button.dataset.clipId) {
+    const source = clipSource(button.dataset.clipId);
+    if (!source) { stopPlayback(); showToast('这段录音暂时不可用'); return; }
+    const player = new Audio(source);
+    replyAudio = player;
+    player.onended = stopPlayback;
+    player.onerror = () => { if (replyAudio === player) { stopPlayback(); showToast('播放失败，点一下重试'); } };
+    player.play().catch(() => player.onerror?.());
+    return;
+  }
   showToast('正在播放语音 · 演示');
   playbackTimer = setTimeout(stopPlayback, Number(button.dataset.duration) * 1000);
 });
@@ -319,6 +353,13 @@ window.addEventListener('message', (event) => {
     // The parent's load handshake recovers an initial badge message sent before its listener was ready.
     publishCommerceState(commerce.getState());
   }
+  if (event.data?.type === 'contact-open' && screenActive) {
+    if (event.data.action === 'call') document.querySelector('#start-call').click();
+    if (event.data.action === 'voice') {
+      holdButton.focus();
+      showToast('按住说话，松开发送');
+    }
+  }
   if (event.data?.type === 'open-purchase') openPurchase(typeof event.data.albumId === 'string' ? event.data.albumId : null);
   if (event.data?.type === 'review-scenario-change') {
     stopInteractions();
@@ -330,15 +371,17 @@ window.addEventListener('blur', resetRecording);
 window.addEventListener('pagehide', stopInteractions);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopInteractions(); });
 renderReminders(commerce.getState());
-renderChildVoices();
+renderVoices(readVoiceThread());
 renderCallLog();
+renderChats();
 syncEmpty();
-subscribeVoiceThread(() => { renderChildVoices(); syncEmpty(); });
+subscribeVoiceThread(renderVoices);
 window.addEventListener('storage', (event) => {
-  if (![null, 'kidbuddy.call-log.v1', 'kidbuddy.voice-thread.v1'].includes(event.key)) return;
-  renderChildVoices();
-  renderCallLog();
-  syncEmpty();
+  if (event.key === null || event.key === callLogKey) {
+    renderCallLog();
+    syncEmpty();
+  }
+  if (event.key === null || event.key === guardChatKey) renderChats();
 });
 const requestedAlbum = new URLSearchParams(location.search).get('purchase');
 if (requestedAlbum) openPurchase(requestedAlbum);

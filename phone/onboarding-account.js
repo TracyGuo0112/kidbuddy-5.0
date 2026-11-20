@@ -1,10 +1,15 @@
-import { authDocuments } from './onboarding-auth.js';
+import { demoVersion } from '../shared/demo-version.js';
+import { formatTrafficExpiry, readTrafficDemo, renewTrafficDemo, trafficPlan } from '../shared/traffic-demo.js';
 
 const caret = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 const back = '<button class="onboard-icon-button" data-account-back type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>';
 const titles = {
-  settings: '账号管理', guide: '产品使用指南', topic: '产品使用指南', about: '关于我们',
-  privacy: '隐私政策', agreement: '用户协议', support: '联系客服', reminder: '来电提醒指引', fallback: '在线客服', log: '上传日志',
+  settings: '家庭设置', guide: '产品使用指南', topic: '产品使用指南', about: '关于我们',
+  privacy: '隐私政策', agreement: '用户协议', support: '联系客服', reminder: '来电提醒指引', log: '上传日志', traffic: '流量专区',
+};
+const documents = {
+  agreement: 'Kid Buddy 是亲子陪伴产品的交互演示。你可以连接演示设备，创建宝贝资料，体验通话、故事播放和家庭互动。',
+  privacy: '宝贝资料、设备连接信息和使用记录保存在当前浏览器中。你可以在「家庭设置」里清除本地家庭数据。',
 };
 const icons = {
   settings: 'M5 4h14v16H5zM12 8v8m-4-4h8m-7-3 6 6m0-6-6 6',
@@ -18,93 +23,100 @@ const row = (label, route, { icon = '' } = {}) => `<button class="setup-account-
   ${icon ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[icon]}"/></svg>` : ''}
   <span>${label}</span>${caret}
 </button>`;
-const guideData = {
-  M1: ['产品外观', '首次使用', '设置', 'AI 问问', '连续对话', '故事问答', '语音唤醒', '双向通话', '拍照', 'APP 绑定设备'],
-  M2: ['开机、绑定 APP 和设备', '定位', '家庭通讯', '好友列表', '听世界', '学英语', '趣探索', '玩运动', '设备管理', '定时熏听'],
+const guideGroups = {
+  device: {
+    label: '设备操作', cover: './assets/onboarding-device.webp',
+    topics: [
+      ['首页与按键', '在首页左右滑动切换频道。点击啵啵或短按 AI 键进入 AI 问问；短按侧面电源键返回或解锁，长按可开关机。'],
+      ['最近收听与找故事', '从啵啵主页向左滑，点专辑封面继续听，或点「找故事」按分类选专辑。第一次听故事时，会直接看到分类。家长也可以在 App 的「内容与设置」里搜索并投播。', 'stories'],
+      ['爱探索', '打开「爱探索」，选择「拍照识图」进入取景，或在「声音收集」里查看收集到的声音。', 'explore'],
+      ['啵啵养成', '打开「啵啵养成」查看和啵啵的亲密度。'],
+      ['家庭与好友', '滑到「家庭与好友」，点联系人可以拨打电话。收到来电时可点「接听」或短按 AI 键。', 'family'],
+      ['设置与快捷设置', '滑到「设置」可以调整设备；也可以从屏幕上沿向下滑动打开快捷设置，调整声音、亮度。', 'settings'],
+    ],
+  },
+  app: {
+    label: '家长 App', cover: './assets/children-mascot-transparent.png',
+    topics: [
+      ['连接我的啵啵', '在「守护」点击「连接我的啵啵」，识别设备上的演示二维码，再选择家庭身份并填写宝贝资料。'],
+      ['守护与动态', '在「守护」查看设备状态、最近位置和孩子的活动记录。'],
+      ['给孩子打电话或发语音', '在「守护」点「打给孩子」呼叫设备，或点「发语音」进入会话，按住说话、松开发送。', 'family'],
+      ['选故事和定时播放', '在「内容与设置」选择专辑投播到设备，也可以设置睡前播放时间、时长和内容。', 'stories'],
+      ['儿童档案与 AI 对话', '在「内容与设置」编辑昵称、年龄段和 AI 对话开关。', 'settings'],
+    ],
+  },
 };
-const guideImage = (model, index) => index < 6
-  ? `./assets/onboarding/guides/${model.toLowerCase()}-${index}.webp`
-  : './assets/onboarding-device.webp';
-const bindingGuide = '在守护页点「连接我的啵啵」，扫描设备二维码并填写宝贝信息。';
-const guidance = {
-  '产品外观': '右上侧的 AI 键用来发起对话或拍照。右侧的电源键短按返回，按住 3 秒可开关机。',
-  '首次使用': bindingGuide,
-  '开机、绑定 APP 和设备': bindingGuide,
-  '设置': '从设备屏幕上沿向下滑动，可调整声音和亮度。',
-  'AI 问问': '短按 AI 键进入聊天，按住 AI 键说话，松手即可发送。',
-  '连续对话': '在 AI 问问中等待啵啵回答，再按住 AI 键继续提问。',
-  '故事问答': '播放故事时短按 AI 键，按住说出想问的问题，回答结束后继续播放。',
-  '语音唤醒': '短按 AI 键唤醒啵啵，然后按住 AI 键说话。',
-  '双向通话': '在家长端的设备卡点击「通话」，孩子按 AI 键接听。',
-  '拍照': '滑到「看一看」，按 AI 键拍照，查看识别结果。',
-  'APP 绑定设备': bindingGuide,
-  '定位': '在家长端设备卡选择「查看位置」。',
-  '家庭通讯': '在家长端设备卡点击「通话」，或在消息页按住说话，松手发送语音。',
-  '好友列表': '在家长端的「我的」中打开「家庭成员」，可以邀请或移除成员。',
-  '听世界': '在设备主页左右滑动，选择「啵啵讲故事」，就能浏览和播放故事。',
-  '学英语': '在设备上滑到「啵啵学英语」，点击啵啵开始练习。',
-  '趣探索': '滑到「啵啵爱探索」，和啵啵一起认识新事物。',
-  '玩运动': '滑到「啵啵陪你玩」，点击啵啵进入游戏模式。',
-  '设备管理': '从设备屏幕上沿向下滑动打开快捷设置，也可以在家长端的「我的」页调整。',
-  '定时熏听': '在家长端「我的」打开「定时熏听」，选择故事、时间和重复日期。',
-};
+const guideImage = (asset) => asset ? `./assets/bobo-modes/${asset}.webp` : './assets/onboarding-device.webp';
 const handsets = ['华为手机', '小米手机', 'OPPO 手机', '荣耀手机', 'iPhone 手机', 'vivo 手机'];
 const decisions = {
-  log: ['上传日志？', '', '上传'],
-  logout: ['退出登录？', '', '退出'],
-  delete: ['注销账号', '注销将清除本浏览器里的账号与宝贝演示资料。', '确认注销'],
+  traffic: ['模拟续订流量套餐？', '有效期延长 30 天。本次操作仅用于演示。', '确认模拟续订'],
+  delete: ['清除本地家庭数据？', '此操作将清除当前浏览器里的宝贝资料、设备绑定、使用记录和会员演示数据。清除后需要重新连接设备。', '确认清除'],
 };
 
-export function mountAccount(root, { account, babyName, avatar = '', onLogout, onDelete, onSubpageChange }) {
+export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageChange, onDirectBack = () => {} }) {
   const controller = new AbortController();
   const stack = ['main'];
-  let model = 'M1';
+  let guideGroup = 'device';
   let topic;
-  const expanded = { M1: false, M2: false };
+  const expanded = { device: false, app: false };
   let guideScroll = 0;
   let dialog;
   let opener;
   let timer;
+  let directEntry = false;
 
-  const displayDocument = (type) => {
-    const [title, description] = authDocuments[type];
-    return `<article class="setup-account-document"><h2>${title}</h2><p>${description}</p></article>`;
-  };
+  function toast(text) {
+    const popup = root.querySelector('.setup-account-toast');
+    popup.textContent = text;
+    popup.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { popup.hidden = true; }, 1800);
+  }
 
   function content(page) {
     switch (page) {
       case 'main':
         return `<header class="setup-account-hero">${avatar ? `<img src="${avatar}" alt="">` : ''}<h1 data-account-baby></h1></header>
-          ${list(row('账号管理', 'settings', { icon: 'settings' }))}
+          ${list(row(titles.settings, 'settings', { icon: 'settings' }))}
           ${list(row('使用指南', 'guide', { icon: 'guide' }) + row('上传日志', 'log', { icon: 'log' }) + row('关于我们', 'about', { icon: 'about' }) + row('联系客服', 'support', { icon: 'support' }))}`;
       case 'settings':
-        return `${list('<div class="setup-account-row"><strong>登录账号</strong><small data-account-number></small></div>' + row('注销账号', 'delete'))}
-          <footer class="setup-account-footer"><button type="button" class="onboard-primary setup-account-white" data-account-route="logout">退出登录</button></footer>`;
-      case 'guide':
-        return `<div class="setup-account-model" role="group" aria-label="产品型号">
-          ${Object.keys(guideData).map((key) => `<button data-account-model="${key}" type="button" aria-pressed="${key === model}">Kid Buddy ${key}</button>`).join('')}
-          </div><div class="setup-account-guide-banner" data-model="${model}"><img src="./assets/onboarding/guides/${model.toLowerCase()}-cover.webp" alt="Kid Buddy ${model}"></div>
-          <section class="setup-account-guide" aria-label="功能指南">
-          <div id="setup-account-topics">${guideData[model].slice(0, expanded[model] ? undefined : 4).map((label, index) => `<button type="button" data-account-topic="${index}"><img src="${guideImage(model, index)}" alt=""><span>${label}</span></button>`).join('')}</div>
-          <button class="setup-account-expand" type="button" data-account-expand aria-expanded="${expanded[model]}" aria-controls="setup-account-topics">${expanded[model] ? '收起' : '展开'}${caret}</button></section>`;
-      case 'topic':
-        return `<article class="setup-account-document"><h2>${topic}</h2><p>${guidance[topic]}</p></article>`;
+        return list(row('清除本地家庭数据', 'delete'));
+      case 'guide': {
+        const { label, cover, topics } = guideGroups[guideGroup];
+        const isExpanded = expanded[guideGroup];
+        return `<div class="setup-account-model" role="group" aria-label="指南分类">
+          ${Object.entries(guideGroups).map(([key, group]) => `<button data-account-group="${key}" type="button" aria-pressed="${key === guideGroup}">${group.label}</button>`).join('')}
+          </div><div class="setup-account-guide-banner" data-group="${guideGroup}"><img src="${cover}" alt=""></div>
+          <section class="setup-account-guide" aria-label="${label}">
+          <div id="setup-account-topics">${topics.slice(0, isExpanded ? topics.length : 4).map(([title, , asset], index) => `<button type="button" data-account-topic="${index}"><img src="${guideImage(asset)}" alt=""><span>${title}</span></button>`).join('')}</div>
+          <button class="setup-account-expand" type="button" data-account-expand aria-expanded="${isExpanded}" aria-controls="setup-account-topics">${isExpanded ? '收起' : '展开'}${caret}</button></section>`;
+      }
+      case 'topic': {
+        const [title, description] = topic;
+        return `<article class="setup-account-document"><h2>${title}</h2><p>${description}</p></article>`;
+      }
       case 'about':
-        return `<div class="setup-account-brand"><strong>Kid<br>Buddy</strong><p>V7.2</p></div>
+        return `<div class="setup-account-brand"><strong>Kid<br>Buddy</strong><p>Demo ${demoVersion}</p></div>
           ${list(row('Kid Buddy 隐私政策', 'privacy') + row('用户协议', 'agreement'))}`;
       case 'privacy': case 'agreement':
-        return displayDocument(page);
+        return `<article class="setup-account-document"><h2>${titles[page]}</h2><p>${documents[page]}</p></article>`;
       case 'support':
         return `${list(row('使用攻略', 'guide') + row('来电提醒指引', 'reminder'))}
-          <footer class="setup-account-footer"><p>在线时间 09:00–22:00</p><button type="button" class="onboard-primary" data-account-route="fallback">Kid Buddy 在线客服</button></footer>`;
+          <footer class="setup-account-footer"><p>在线客服 · 演示未接入</p></footer>`;
       case 'reminder':
         return `<article class="setup-account-document"><h2>Kid Buddy App 接收不到设备来电提醒</h2>${handsets.map((handset, index) => `<details><summary>${index + 1}. ${handset}</summary><p>在手机系统设置中找到 Kid Buddy，打开通知权限，允许声音和锁屏提醒，再检查勿扰模式。</p></details>`).join('')}</article>`;
-      case 'fallback':
-        return `${list(row('使用攻略', 'guide') + row('来电提醒指引', 'reminder'))}
-          <footer class="setup-account-footer"><p>在线客服暂未接入（演示）。服务时间 09:00–22:00。</p></footer>`;
       case 'log':
-        return `<article class="setup-account-document"><h2>上传日志</h2><p>上传最近 7 天的设备与 App 日志，帮助客服定位问题。日志不包含录音和照片，客服收到后会在 09:00–22:00 内回复。</p></article>
-          <footer class="setup-account-footer"><button class="onboard-primary" type="button" data-account-upload>上传日志</button></footer>`;
+        return `<article class="setup-account-document"><h2>演示提交</h2><p>模拟提交最近 7 天的设备和 App 日志，用于展示故障反馈流程。</p></article>
+          <footer class="setup-account-footer"><button class="onboard-primary" type="button" data-account-upload>模拟提交日志</button></footer>`;
+      case 'traffic': {
+        const until = readTrafficDemo();
+        return `<article class="setup-account-document setup-traffic"><h2>示例套餐</h2><p><strong>${trafficPlan.name}</strong></p>
+          <p data-traffic-expiry>${until > Date.now() ? '有效期至' : '已到期于'} ${formatTrafficExpiry(until)}</p>
+          <label for="traffic-usage">示例用量 ${trafficPlan.usedGB} / ${trafficPlan.totalGB} GB</label>
+          <meter id="traffic-usage" min="0" max="${trafficPlan.totalGB}" value="${trafficPlan.usedGB}">${trafficPlan.usedGB} GB</meter>
+          <p>套餐、用量和续订均为演示数据。</p></article>
+          <footer class="setup-account-footer"><button class="onboard-primary" type="button" data-account-action="traffic">模拟续订</button></footer>`;
+      }
     }
   }
 
@@ -116,7 +128,6 @@ export function mountAccount(root, { account, babyName, avatar = '', onLogout, o
       ${subpage ? `<header class="setup-account-nav">${back}<h1>${titles[page]}</h1></header>` : ''}${content(page)}
       <p class="setup-account-toast" role="status" hidden></p></section>`;
     if (!subpage) root.querySelector('[data-account-baby]').textContent = babyName || '没有宝贝信息';
-    if (page === 'settings') root.querySelector('[data-account-number]').textContent = account;
     root.querySelector('.setup-account-screen').scrollTop = scrollTop;
     onSubpageChange(subpage);
     if (subpage) {
@@ -153,6 +164,7 @@ export function mountAccount(root, { account, babyName, avatar = '', onLogout, o
 
   function goBack() {
     if (stack.length <= 1) return;
+    if (stack.length === 2 && directEntry) return onDirectBack();
     stack.pop();
     render(stack.at(-1) === 'guide' ? guideScroll : 0);
   }
@@ -160,46 +172,38 @@ export function mountAccount(root, { account, babyName, avatar = '', onLogout, o
   root.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    const { accountRoute, accountDecision, accountModel, accountTopic } = button.dataset;
+    const { accountRoute, accountAction, accountDecision, accountGroup, accountTopic } = button.dataset;
     if (dialog && !accountDecision) return;
     if (accountDecision) {
       closeDialog();
-      if (accountDecision === 'logout') onLogout();
       if (accountDecision === 'delete') onDelete();
-      if (accountDecision === 'log') {
-        const toast = root.querySelector('.setup-account-toast');
-        toast.textContent = '日志上传成功 · 演示';
-        toast.hidden = false;
-        timer = setTimeout(() => { toast.hidden = true; }, 1800);
+      if (accountDecision === 'traffic') {
+        const until = renewTrafficDemo();
+        root.querySelector('[data-traffic-expiry]').textContent = `有效期至 ${formatTrafficExpiry(until)}`;
+        toast('模拟续订成功');
       }
       return;
     }
     if (Object.hasOwn(button.dataset, 'accountBack')) return goBack();
-    if (accountModel) {
-      model = accountModel;
+    if (accountGroup) {
+      guideGroup = accountGroup;
       render();
-      root.querySelector(`[data-account-model="${model}"]`).focus();
+      root.querySelector(`[data-account-group="${guideGroup}"]`).focus();
       return;
     }
     if (Object.hasOwn(button.dataset, 'accountExpand')) {
-      expanded[model] = !expanded[model];
+      expanded[guideGroup] = !expanded[guideGroup];
       render(root.querySelector('.setup-account-screen').scrollTop);
       root.querySelector('[data-account-expand]').focus({ preventScroll: true });
       return;
     }
     if (accountTopic !== undefined) {
       guideScroll = root.querySelector('.setup-account-screen').scrollTop;
-      topic = guideData[model][Number(accountTopic)];
+      topic = guideGroups[guideGroup].topics[Number(accountTopic)];
       return navigate('topic');
     }
-    if (Object.hasOwn(button.dataset, 'accountUpload')) {
-      const toast = root.querySelector('.setup-account-toast');
-      toast.textContent = '日志上传成功 · 演示';
-      toast.hidden = false;
-      clearTimeout(timer);
-      timer = setTimeout(() => { toast.hidden = true; }, 1800);
-      return;
-    }
+    if (Object.hasOwn(button.dataset, 'accountUpload')) return toast('日志演示提交完成');
+    if (Object.hasOwn(decisions, accountAction)) return showDecision(accountAction, button);
     if (Object.hasOwn(decisions, accountRoute)) return showDecision(accountRoute, button);
     if (Object.hasOwn(titles, accountRoute)) navigate(accountRoute);
   }, { signal: controller.signal });
@@ -220,8 +224,9 @@ export function mountAccount(root, { account, babyName, avatar = '', onLogout, o
   render();
   const destroy = () => { clearTimeout(timer); controller.abort(); };
   // 供「我的」直接跳到某个子页（使用指南/上传日志/关于我们/联系客服）。
-  destroy.navigate = (route) => {
+  destroy.navigate = (route, { fromMy = false } = {}) => {
     if (!Object.hasOwn(titles, route)) return false;
+    directEntry = fromMy;
     stack.length = 1;
     stack.push(route);
     render();

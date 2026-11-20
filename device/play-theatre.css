@@ -1,0 +1,76 @@
+.island-stage {
+  --island-accent: #aee7a6;
+  position: absolute;
+  display: grid;
+  inset: 0;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: #102c35;
+  color: #f8f5df;
+  text-align: center;
+}
+.island-content { position: relative; display: flex; width: 78%; height: 79%; align-items: center; justify-content: center; flex-direction: column; gap: 2.1cqw; }
+.island-stage h3 { margin: 0; font-size: 7.6cqw; font-weight: 750; line-height: 1.15; letter-spacing: -.22cqw; }
+.island-stage p { margin: 0; color: #d5e2d5; font-size: 3.55cqw; line-height: 1.4; }
+.island-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 23% 31%, #fff6c8 0 .6%, transparent .7%),
+    radial-gradient(circle at 80% 24%, #f9ebc1 0 .4%, transparent .6%),
+    radial-gradient(circle at 31% 16%, #ffda98 0 .4%, transparent .6%),
+    radial-gradient(circle at 64% 12%, #ecf6d0 0 .45%, transparent .6%),
+    radial-gradient(circle at 75% 20%, #ffebbb 0 4%, transparent 4.2%),
+    linear-gradient(#1e3654 4%, #34737a 48%, #6d9890 65%, #263c47 82%, #102b31);
+}
+.island-sky::before, .island-sky::after { content: ''; position: absolute; inset: 0; }
+.island-sky::before { background: linear-gradient(140deg,#456a6a,#2a5658 50%,#486b62); clip-path: polygon(0 48%,15% 39%,21% 43%,30% 34%,45% 54%,58% 44%,73% 51%,90% 33%,100% 38%,100% 100%,0 100%); }
+.island-sky::after { background: linear-gradient(#29574e 40%, #0f3034 64%,#0b2128); clip-path: polygon(0 48%,8% 52%,12% 49%,19% 55%,33% 61%,45% 57%,59% 62%,72% 56%,82% 52%,94% 55%,100% 47%,100% 100%,0 100%); }
+.island-picture { display: grid; place-items: center; height: 27cqw; width: 40cqw; font-size: 23cqw; line-height: 1; filter: drop-shadow(0 1.7cqw 1.4cqw #0d2d3573); }
+.island-picture > span { animation: island-bob 3s ease-in-out infinite; }
+@keyframes island-bob { 50% { transform: translateY(-1cqw) rotate(3deg); } }
+.island-stage .island-main { background: #f8dd87; color: #323326; border-radius: 99cqw; padding: 2.4cqw 6.5cqw; font-size: 4.6cqw; font-weight: 700; }
+.island-stage .island-exit { min-height: 5.3cqw; padding: .4cqw 3cqw; color: #d4ddd7; text-decoration: underline; text-underline-offset: .7cqw; font-size: 3.2cqw; }
+.island-choose .island-sky { filter: brightness(.56); }
+.island-steps { display: flex; gap: 1.2cqw; }
+.island-steps i { width: 5cqw; height: 1cqw; background: #fbda85; border-radius: 1cqw; }
+.island-steps i:nth-child(2):not(.is-on) { background: #ffffff35; }
+.island-choices { display: flex; flex-direction: column; width: 83%; gap: 1.7cqw; margin: 1.4cqw 0 0; }
+.island-stage .island-key { display: flex; align-items: center; gap: 2cqw; padding: 2.6cqw 3cqw; min-height: 13cqw; border-radius: 3.6cqw; color: #122a26; background: #bde5bd; text-align: left; font-size: 4.8cqw; font-weight: 650; }
+.island-stage .island-key-b { color: #422e12; background: #f7da99; }
+.island-key b { display: grid; width: 6cqw; height: 6cqw; place-items: center; border: .45cqw solid currentColor; border-radius: 50%; font: 700 3.7cqw/1 ui-monospace, monospace; }
+.island-key i { margin-left: auto; font-size: 6cqw; font-style: normal; line-height: 1; }
+.island-wardrobe { background: radial-gradient(ellipse at 50% 16%, #483857, #211d38 57%, #131727); }
+.island-wardrobe .island-content { gap: 4cqw; }
+.island-role-list { display: flex; flex-direction: row; gap: 2.2cqw; margin-top: 1cqw; }
+.island-role-list button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; width: 23.5cqw; height: 31cqw; border: .5cqw solid #b1a3b333; border-radius: 5cqw; color: #f7eddc; background: #443c51; }
+.island-role-list button.is-current { border-color: #ffe08e; background: #574754; }
+.island-role-list i { font-size: 12cqw; line-height: 1; font-style: normal; }
+.island-role-list strong { font-size: 4.4cqw; font-weight: 620; }
+.island-instrument { --signal: #f6ab70; background: radial-gradient(ellipse at 50% 34%, #522f32, #281c25 63%, #181720); }
+.island-doctor { --signal: #9aefcc; background: radial-gradient(ellipse at 50% 34%, #28554d, #142c2b 67%, #112422); }
+.island-space { --signal: #b3c6fa; background: radial-gradient(ellipse at 50% 34%, #32446b, #1b223c 68%, #171b30); }
+.island-instrument h3 { font-size: 6.8cqw; }
+.instrument-face { overflow: hidden; isolation: isolate; position: relative; display: grid; place-items: center; width: 51cqw; height: 18cqw; margin-top: 1cqw; border: .5cqw solid #ffffff26; border-radius: 4cqw; background: #14212c; }
+.instrument-face > span { position: relative; font-size: 12cqw; line-height: 1; }
+.instrument-face > i { position: absolute; inset: 0; }
+.island-fire .instrument-face { background: #342e3b; }
+.island-fire .instrument-face i { background: linear-gradient(90deg, #f45e55, #572d35 37%, #313543 53%, #5f89ef); }
+.island-fire.instrument-active .instrument-face i { animation: island-beacon 1.2s infinite alternate ease-in-out; }
+@keyframes island-beacon { to { transform: scaleX(-1); } }
+.island-doctor .instrument-face { background-color: #122f2a; background-image: linear-gradient(#59937d24 1px, transparent 1px), linear-gradient(90deg,#59937d24 1px,transparent 1px); background-size: 3cqw 3cqw; }
+.island-doctor .instrument-face i { background: #9cebc3; clip-path: polygon(0 52%,22% 52%,28% 33%,34% 61%,40% 5%,46% 92%,51% 44%,54% 52%,73% 52%,77% 39%,80% 52%,100% 52%,100% 58%,78% 58%,77% 50%,74% 58%,53% 58%,51% 53%,46% 100%,40% 23%,34% 74%,28% 44%,23% 58%,0 58%); }
+.island-doctor .instrument-face span { display: none; }
+.island-doctor.instrument-active .instrument-face i { animation: island-pulse .87s infinite; }
+@keyframes island-pulse { 0%, 79% { opacity: .45; } 16%, 32% { opacity: 1; } }
+.island-space .instrument-face { background: repeating-radial-gradient(circle at 50% 55%, #577e9740 0 .4cqw, transparent .45cqw 4cqw), #172b3d; }
+.island-space .instrument-face i { inset: auto; width: 50cqw; height: 50cqw; background: conic-gradient(transparent 75%, #90eac72e 95%, #b6ffe1b8 99.5%, transparent); animation: island-scan 4s linear infinite; }
+@keyframes island-scan { to { transform: rotate(360deg); } }
+.island-instrument .instrument-caption { min-height: 11cqw; width: 90%; display: grid; align-items: center; color: #eef1df; font-size: 3.6cqw; line-height: 1.25; }
+.island-prop-keys { width: 92%; display: flex; gap: 2cqw; }
+.island-prop-keys .island-key { flex: 1; justify-content: center; min-height: 11cqw; border-radius: 3.5cqw; padding: 2cqw 1cqw; font-size: 4cqw; color: #1a2429; background: var(--signal); }
+.island-prop-keys .island-key-b { color: #f4e9dc; background: #ffffff19; }
+.island-prop-keys .island-key i { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .island-stage *, .island-stage *::before, .island-stage *::after { animation: none !important; }
+}

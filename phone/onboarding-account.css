@@ -136,7 +136,7 @@
   padding: 2cqw 5cqw;
   background: linear-gradient(125deg, #edf3fa, #fff 65%, #fff3d4);
 }
-.setup-account-guide-banner[data-model="M2"] {
+.setup-account-guide-banner[data-group="app"] {
   background: linear-gradient(125deg, #f9e6f0, #fff 65%, #d8eff8);
 }
 .setup-account-guide-banner img { width: 64%; mix-blend-mode: multiply; }
@@ -150,7 +150,7 @@
 }
 .setup-account-guide > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4.2cqw 5cqw; }
 .setup-account-guide button { display: grid; align-content: start; gap: 2.6cqw; padding: 0; border: 0; background: transparent; }
-.setup-account-guide img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3.8cqw; background: #fff9de; }
+.setup-account-guide img { width: 100%; aspect-ratio: 1.25; object-fit: contain; border-radius: 3.8cqw; background: #fff9de; }
 .setup-account-guide img[src$="/onboarding-device.webp"] { object-fit: contain; mix-blend-mode: multiply; }
 .setup-account-guide button:nth-child(2n) img { background: #e8eeef; }
 .setup-account-guide button:nth-child(3n) img { background: #ebf1dd; }
@@ -235,3 +235,5 @@
 .setup-account-overlay section > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4cqw; }
 .setup-account-overlay button { min-height: max(44px, 14.4cqw); border: 0; border-radius: 999px; font-size: 4.35cqw; font-weight: 650; }
 .setup-account-overlay button[data-account-decision="cancel"] { background: #e7e7e7; color: #191b1b; }
+.setup-traffic label { display: block; margin-top: 18px; }
+.setup-traffic meter { width: 100%; height: 14px; margin: 7px 0 2px; accent-color: #859650; }

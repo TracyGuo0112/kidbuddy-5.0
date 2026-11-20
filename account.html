@@ -23,44 +23,50 @@
 
 <script type="module">
   import { mountAccount } from './phone/onboarding-account.js';
+  import { clearAccountData, readFamilySetup, setupKey } from './shared/demo-reset.js';
 
-  const readSetup = () => {
-    try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1')) || {}; } catch { return {}; }
-  };
   const embedded = window.parent !== window;
-  const post = (type, detail = {}) => { if (embedded) window.parent.postMessage({ type, ...detail }, location.origin); };
+  const post = (type) => { if (embedded) window.parent.postMessage({ type }, location.origin); };
   const root = document.querySelector('#account-root');
 
+  const clearFamily = () => {
+    if (embedded) return post('account-delete');
+    clearAccountData();
+    localStorage.removeItem(setupKey);
+    location.replace('./index.html');
+  };
+
   const mount = () => {
-    const setup = readSetup();
+    const setup = readFamilySetup();
     const gender = setup.profile?.gender;
     return mountAccount(root, {
-      account: setup.account || '',
       babyName: setup.profile?.name,
       avatar: gender === 'boy' ? './assets/onboarding/account-avatar.webp' : gender === 'girl' ? './assets/onboarding/child.webp' : '',
       onSubpageChange: () => {},
-      onLogout: () => post('account-signout', { remove: false }),
-      onDelete: () => post('account-signout', { remove: true }),
+      onDelete: clearFamily,
+      onDirectBack: () => post('account-back'),
     });
   };
 
-  // 路由放在 sessionStorage 里传：来自「我的」的入口点，或 account.html?route=guide 深链。
-  // 只读不清：账号页切过来时可能重绘两次，离开账号页时由 index.html 清掉。
+  // A route must survive iframe refreshes until the outer page handles back navigation.
   const takeRoute = () => {
     try { return sessionStorage.getItem('kidbuddy.account-route'); } catch { return null; }
   };
   let cleanup = mount();
-  const initialRoute = new URLSearchParams(location.search).get('route') || takeRoute();
-  if (initialRoute) cleanup?.navigate?.(initialRoute);
+  const applyRoute = () => {
+    const linkedRoute = embedded ? takeRoute() : null;
+    const route = linkedRoute || new URLSearchParams(location.search).get('route');
+    if (route) cleanup?.navigate?.(route, { fromMy: Boolean(linkedRoute) });
+  };
+  applyRoute();
 
   window.addEventListener('message', (event) => {
     if (location.protocol !== 'file:' && event.origin !== location.origin) return;
-    // 每次打开账号页都按最新的账号/宝贝资料重绘，避免页面早于绑定时加载导致信息过期。
+    // The parent can preload this iframe before a family profile exists.
     if (event.data?.type === 'account-refresh') {
       cleanup?.();
       cleanup = mount();
-      const route = takeRoute();
-      if (route) cleanup?.navigate?.(route);
+      applyRoute();
       return;
     }
     if (event.data?.type === 'account-route') {

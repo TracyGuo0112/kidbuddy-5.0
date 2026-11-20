@@ -2,30 +2,33 @@ import { createParentCommands, initialParentState } from './parent-commands.js';
 import { PHONE_RELAY, DEVICE_REPLY_RELAY } from '../shared/protocol.js';
 import { worldCollections } from '../device/world-library.js';
 import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
+import { listeningDiaryKey, readListeningDiary } from '../shared/listening-diary.js';
 import { familyMemberLimit, familyMembersKey, familyRoster, normalizeFamilyMembers, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
 import { parentScheduleKey, readSchedule, writeSchedule } from '../shared/listening-schedule.js';
-import { parentFocusKey, readFocusPlan } from '../shared/focus-plan.js';
+import { parentFocusKey, readFocusPlan, writeFocusPlan } from '../shared/focus-plan.js';
 import { appendCall } from '../shared/call-log.js';
 import { ageGroupFromBirthday, normalizeAgeGroup } from '../shared/age-groups.js';
+import { parentControlsKey, readControls, saveControl } from '../shared/device-controls.js';
+import { readFamilySetup } from '../shared/demo-reset.js';
 import {
-  clearPendingDailyLimit, guardChatKey, guardUsageKey, isDailyLimit, readChatHistory, readGuardUsage,
-  readPendingDailyLimit, savePendingDailyLimit,
+  guardChatKey, guardUsageKey, guardDate, isDailyLimit, readChatHistory, readGuardUsage,
 } from '../shared/guard-activity.js';
 
 const origin = location.origin;
 const frames = [...document.querySelectorAll('.screen-panel iframe')];
-const manageFrame = document.querySelector('#screen-manage iframe');
+const settingsFrame = document.querySelector('#screen-content-settings iframe');
 const linked = () => window.parent !== window;
 const usage = readGuardUsage();
 const saveSchedule = (value) => writeSchedule(parentScheduleKey, value);
-let pendingLimit = readPendingDailyLimit();
-const parentSetup = (() => { try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1') || 'null'); } catch { return null; } })();
+const parentSetup = readFamilySetup();
+const savedControls = readControls(parentControlsKey);
 // 默认按宝贝生日推断分档，推断不出来就落在 3–6。
 const inferredAgeGroup = ageGroupFromBirthday(parentSetup?.profile?.birthday) || '3-6';
 let session = { ...initialParentState(), bound: false, powered: null, babyName: null, familyRole: null, schedule: readSchedule(parentScheduleKey) || initialParentState().schedule,
-  aiEnabled: true,
-  ageGroup: inferredAgeGroup,
-  focusPlan: readFocusPlan(parentFocusKey), dailyLimit: pendingLimit ? pendingLimit.value : usage.dailyLimit,
+  aiEnabled: savedControls.ai !== false,
+  cameraEnabled: savedControls.camera !== false,
+  ageGroup: normalizeAgeGroup(savedControls.ageGroup ?? inferredAgeGroup),
+  focusPlan: readFocusPlan(parentFocusKey), dailyLimit: usage.dailyLimit,
   usedTodayMinutes: Math.floor(usage.usedSeconds / 60), limitReached: usage.dailyLimit !== null && usage.usedSeconds >= usage.dailyLimit * 60 };
 let profile = null;
 let deviceActivated = false;
@@ -34,11 +37,18 @@ let lastSyncedFamily = null;
 let pairingSequence = 0;
 const pairingRequests = new Map();
 const albums = new Map(worldCollections.flatMap((collection) => collection.albums.map((album) => [album.id, album])));
-const toHistory = (entries) => entries.map(({ albumId, episodeId, elapsed, playedAt }) => {
-  const album = albums.get(albumId);
-  return { albumId, title: album.title, episodeTitle: album.episodes.find((episode) => episode.id === episodeId)?.title,
-    cover: album.cover, playedAt: playedAt ?? null, progressSeconds: Math.floor(elapsed) };
-});
+function toHistory(recent) {
+  const diary = readListeningDiary();
+  const covered = new Set(diary.map(entry => entry.date + '/' + entry.episodeId));
+  const legacy = recent.filter(entry => !Number.isFinite(entry.playedAt) || !covered.has(guardDate(entry.playedAt) + '/' + entry.episodeId));
+  return [...diary, ...legacy].filter(entry => albums.has(entry.albumId))
+    .sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0))
+    .map(({ albumId, episodeId, elapsed, playedAt, firstPlayedAt, completedAt }) => {
+      const album = albums.get(albumId);
+      return { albumId, title: album.title, episodeTitle: album.episodes.find(episode => episode.id === episodeId)?.title,
+        cover: album.cover, playedAt: playedAt ?? null, firstPlayedAt: firstPlayedAt ?? playedAt, completedAt, progressSeconds: Math.floor(elapsed) };
+    });
+}
 const library = createPersonalLibraryStore({
   collections: worldCollections,
   onChange(next) {
@@ -78,7 +88,7 @@ function replaceFamilyMembers(members, persist = false) {
   syncFamily();
 }
 
-export function setParentProfile(nextProfile) {
+export function setParentProfile(nextProfile, { paired = false } = {}) {
   profile = nextProfile;
   update({
     bound: deviceActivated && Boolean(profile),
@@ -86,7 +96,19 @@ export function setParentProfile(nextProfile) {
     familyRole: profile?.role || null,
   });
   syncFamily();
-  restorePendingLimit();
+  if (paired) {
+    const controls = readControls(parentControlsKey);
+    const desired = {
+      ...controls,
+      ageGroup: controls.ageGroup ?? ageGroupFromBirthday(profile?.birthday) ?? '3-6',
+      focusPlan: readFocusPlan(parentFocusKey),
+      schedule: readSchedule(parentScheduleKey),
+    };
+    for (const [name, value] of Object.entries(desired)) {
+      if (value !== null && !commands.has(name)) commands.submit(name, value);
+    }
+  }
+  commands.reconnect();
 }
 
 function sendPairingRequest(type, resultType, timeoutMessage, payload = {}) {
@@ -112,17 +134,13 @@ export const bindParentDevice = () => sendPairingRequest(
   'device-bind-complete', 'device-bind-result', '未收到设备确认，请检查设备是否开机联网。',
 );
 const commands = createParentCommands({
-  getState: () => session, update, linked,
+  getState: () => session, update, linked, persist: true,
   send: (type, detail) => window.parent.postMessage({ type, ...detail }, origin),
 });
-function restorePendingLimit() {
-  if (session.bound && pendingLimit && !session.commands.dailyLimit) commands.submit('dailyLimit', pendingLimit.value);
-  commands.reconnect();
-}
 
 function refreshGuardUsage() {
   const { usedSeconds, dailyLimit: appliedLimit } = readGuardUsage();
-  const dailyLimit = pendingLimit ? pendingLimit.value : appliedLimit;
+  const dailyLimit = commands.has('dailyLimit') ? session.dailyLimit : appliedLimit;
   const usedTodayMinutes = Math.floor(usedSeconds / 60);
   const limitReached = appliedLimit !== null && usedSeconds >= appliedLimit * 60;
   if (dailyLimit !== session.dailyLimit || usedTodayMinutes !== session.usedTodayMinutes || limitReached !== session.limitReached) {
@@ -133,6 +151,10 @@ function refreshGuardUsage() {
 window.addEventListener('storage', (event) => {
   if (event.key === familyMembersKey || event.key === null) replaceFamilyMembers(readFamilyMembers());
   if (session.online !== true) return;
+  if (event.key === listeningDiaryKey || event.key === null) {
+    listeningHistory = toHistory(library.getState().recent);
+    if (session.bound) publish();
+  }
   if (event.key === guardChatKey || event.key === null) {
     chatHistory = readChatHistory();
     if (session.bound) publish();
@@ -157,10 +179,7 @@ window.addEventListener('message', (event) => {
     if (message?.type === 'device-call-state' && message.state === 'ended') {
       appendCall({ direction: message.direction === 'out' ? 'out' : 'in', name: message.caller || '', duration: message.duration || 0, missed: Boolean(message.missed) });
     }
-    if (message?.type === 'device-command-result' && commands.receive(message) && message.name === 'dailyLimit') {
-      clearPendingDailyLimit(message.value);
-      pendingLimit = null;
-    }
+    if (message?.type === 'device-command-result') commands.receive(message);
     if (message?.type === 'device-status') {
       const patch = {};
       if (typeof message.activated === 'boolean') {
@@ -170,10 +189,10 @@ window.addEventListener('message', (event) => {
       if (typeof message.online === 'boolean') patch.online = message.online;
       if (typeof message.powered === 'boolean') patch.powered = message.powered;
       // 设备侧也能改设置（快捷设置/演示控制台），没有待下发命令时以设备上报为准。
-      // 分龄以家长设置为准（设备上报不覆盖），其余设置仍以设备上报为准。
-      [['disabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['volume', 'volume', 'number'], ['brightness', 'brightness', 'number']]
+      [['disabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['aiEnabled', 'ai', 'boolean'],
+        ['ageGroup', 'ageGroup', 'string'], ['volume', 'volume', 'number'], ['brightness', 'brightness', 'number']]
         .forEach(([key, command, type]) => {
-          if (typeof message[key] !== type || session.commands?.[command]?.phase === 'pending') return;
+          if (typeof message[key] !== type || commands.has(command)) return;
           patch[key] = message[key];
         });
       if (Number.isFinite(message.battery)) patch.battery = Math.max(0, Math.min(100, message.battery));
@@ -182,7 +201,7 @@ window.addEventListener('message', (event) => {
         patch.location = message.location;
       }
       if (message.playback === null || typeof message.playback?.title === 'string') patch.playback = message.playback;
-      if (!pendingLimit && isDailyLimit(message.dailyLimit)) patch.dailyLimit = message.dailyLimit;
+      if (!commands.has('dailyLimit') && isDailyLimit(message.dailyLimit)) patch.dailyLimit = message.dailyLimit;
       if (message.online === true) {
         if (session.online !== true) {
           listeningHistory = toHistory(library.getState().recent);
@@ -193,7 +212,7 @@ window.addEventListener('message', (event) => {
       }
       update(patch);
       syncFamily();
-      restorePendingLimit();
+      commands.reconnect();
     }
     if (message?.type === 'device-bind-state' && typeof message.activated === 'boolean') {
       deviceActivated = message.activated;
@@ -202,7 +221,7 @@ window.addEventListener('message', (event) => {
         pairingRequests.forEach((request) => request.complete(false, '设备已回到待绑定状态，请重新扫码。'));
       }
       syncFamily();
-      restorePendingLimit();
+      commands.reconnect();
     }
     const request = pairingRequests.get(message?.type);
     if (request && request.requestId === message.requestId) {
@@ -216,7 +235,7 @@ window.addEventListener('message', (event) => {
     event.source.postMessage({ type: 'parent-device-linked', value: linked() }, origin);
     if (linked()) window.parent.postMessage({ type: 'device-status-request' }, origin);
   }
-  if (message?.type === 'parent-family-change' && event.source === manageFrame?.contentWindow && session.bound) {
+  if (message?.type === 'parent-family-change' && event.source === settingsFrame?.contentWindow && session.bound) {
     const [member] = normalizeFamilyMembers([message.member]);
     if (!member || member === session.familyRole) return;
     if (message.action === 'add' && familyRoster(session.familyRole, familyMembers).length < familyMemberLimit) {
@@ -228,15 +247,12 @@ window.addEventListener('message', (event) => {
     const patch = message.patch || {};
     const controls = ['disabled', 'aiEnabled', 'ageGroup', 'cameraEnabled', 'volume', 'brightness', 'schedule', 'focusPlan', 'commands'];
     update(Object.fromEntries(controls.filter((key) => key in patch).map((key) => [key, patch[key]])));
-    restorePendingLimit();
+    commands.reconnect();
   }
-  if (message?.type === 'parent-send-command' && message.name === 'dailyLimit') {
-    if (!session.bound || !isDailyLimit(message.value)) return;
-    pendingLimit = { value: message.value };
-    savePendingDailyLimit(message.value);
-    commands.submit('dailyLimit', message.value);
-  } else if (message?.type === 'parent-send-command') {
+  if (message?.type === 'parent-send-command' && session.bound) {
     if (message.name === 'schedule') saveSchedule(message.value);
+    if (message.name === 'focusPlan') writeFocusPlan(parentFocusKey, message.value);
+    if (['ai', 'ageGroup', 'camera'].includes(message.name)) saveControl(parentControlsKey, message.name, message.value);
     commands.submit(message.name, message.value);
   }
   if (commandTypes.has(message?.type) && linked()) window.parent.postMessage(message, origin);
@@ -245,6 +261,6 @@ window.addEventListener('message', (event) => {
   }
 });
 frames.forEach((frame) => frame.addEventListener('load', publish));
-restorePendingLimit();
+commands.reconnect();
 publish();
 broadcast({ type: 'parent-device-linked', value: linked() });

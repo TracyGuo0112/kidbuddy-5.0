@@ -1,6 +1,6 @@
-import { createCommerceStore, membershipStatus, visibleReminders } from './commerce.js';
+import { createCommerceStore, membershipStatus } from './commerce.js';
 import { isPhoneMessage, isDeviceReply, isDeviceMessage, warnUnknown } from './protocol.js';
-import { stageDemo, resetDemo } from './demo-stage.js';
+import { stageDemo, resetDemo, preparePlayPreview } from './demo-stage.js';
 
 const phone = document.querySelector('#phone-preview');
 const device = document.querySelector('#device-preview');
@@ -28,16 +28,10 @@ const notice = (step, detail = '') => {
 const expiryDate = (expiresAt) => new Date(expiresAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' });
 const render = (state) => {
   const membership = membershipStatus(state);
-  document.querySelectorAll('[data-scenario]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.scenario === membership.status)));
+  membershipScenarios.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.scenario === membership.status)));
   document.querySelector('#scenario-expiry').textContent = membership.expiresAt
     ? `${membership.label} · ${expiryDate(membership.expiresAt)} 到期`
     : 'VIP未开通';
-  const badge = document.querySelector('#pending-count');
-  if (badge) {
-    const count = visibleReminders(state).length;
-    badge.hidden = !count;
-    badge.textContent = count > 9 ? '9+' : String(count);
-  }
 };
 const commerce = createCommerceStore({ onChange: render });
 render(commerce.getState());
@@ -46,6 +40,14 @@ let deviceStatus = null;
 let phoneStep = null;
 const params = new URLSearchParams(location.search);
 let queuedCast = params.get('cast');
+let openPlayRoom = params.get('play') === '1';
+if (openPlayRoom) {
+  preparePlayPreview();
+  document.documentElement.classList.add('play-preview');
+  document.title = '陪你玩 · Kid Buddy 联动演示';
+  document.querySelector('.review-header h1').textContent = '陪你玩';
+  document.querySelector('.review-description').textContent = '点圆屏选玩法，或在家长端「陪伴时刻」发起挑战、寄出声音盲盒。';
+}
 
 // 演示布景：写本地状态后整页刷新，让两端按正常启动流程读出来。
 const reload = () => location.reload();
@@ -65,12 +67,12 @@ if (params.get('stage') === '1') {
   location.replace(clean.href);
 }
 
-function castAlbum(albumId) {
+function castAlbum(albumId, episodeId) {
   if (!deviceStatus?.activated || !deviceStatus?.online) {
     notice('暂时无法投播', deviceStatus?.activated ? '设备离线，请恢复设备网络后重试。' : '请先连接设备，再从手机选择专辑。');
     return;
   }
-  sendDevice({ type: 'cast-album', albumId });
+  sendDevice({ type: 'cast-album', albumId, episodeId });
   notice('手机正在投播', '正在把所选专辑发送到设备。');
 }
 
@@ -83,6 +85,10 @@ function flushCast() {
 
 function syncConnection(status) {
   deviceStatus = status;
+  if (openPlayRoom && status.powered && status.activated && !status.disabled && !status.limitReached) {
+    openPlayRoom = false;
+    sendDevice({ type: 'device-navigate', mode: 'games' });
+  }
   const state = !status.activated ? 'unbound' : status.online ? 'online' : status.powered ? 'offline' : 'waiting';
   networkToggle.textContent = status.network ? '断开设备网络' : '恢复设备网络';
   networkToggle.disabled = false;
@@ -106,17 +112,15 @@ function syncConnection(status) {
 function updateReviewControls() {
   const viewingApp = phoneStep === 'app' || phoneStep === 'account';
   phoneShortcuts.forEach((button) => {
-    // 未绑定时家长消息、资源页还不可用，按钮直接置灰而不是点了跳回守护。
-    const gated = phoneBinding !== 'bound' && button.dataset.phoneScreen === 'resources';
+    const gated = phoneBinding !== 'bound' && button.hasAttribute('data-requires-binding');
     button.disabled = !viewingApp || gated;
   });
   membershipScenarios.forEach((button) => {
-    button.disabled = !viewingApp || !deviceStatus?.activated || deviceStatus?.online !== true || Boolean(pendingScenario);
+    button.disabled = !viewingApp || phoneBinding !== 'bound' || !deviceStatus?.online || Boolean(pendingScenario);
   });
 }
 
 const pairingHints = {
-  auth: ['家长登录', '先在手机输入手机号和演示验证码。'],
   scan: ['等待扫码', '在手机扫码页读取右侧设备的二维码。'],
   child: ['已识别设备', '请在手机上选择要绑定的宝贝。'],
   role: ['确认家庭身份', '请选择你与宝贝的关系。'],
@@ -170,39 +174,44 @@ window.addEventListener('message', (event) => {
     return;
   }
   if (event.source === phone.contentWindow) {
+    if (event.data?.type === 'phone-reload-demo') return reload();
     if (event.data?.type === 'phone-demo-ready' && !device.hasAttribute('src')) {
       const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
       phoneBinding = binding;
       updateReviewControls();
-      device.src = `./device.html?embedded=1&binding=${binding}`;
+      device.src = `./device.html?embedded=1&binding=${binding}${params.get('play') === '1' ? '&play=1' : ''}`;
     }
     if (event.data?.type === 'phone-demo-stage') {
+      const stepChanged = phoneStep !== event.data.step;
       phoneStep = event.data.step;
+      phoneBinding = event.data.binding;
       updateReviewControls();
       const hint = pairingHints[phoneStep];
       if (hint) notice(...hint);
       else if (phoneStep === 'app' && deviceStatus) {
-        if (deviceStatus.activated && deviceStatus.online) notice('设备已连接', '可在手机守护页查看位置和使用记录。');
-        else if (!deviceStatus.activated) notice('设备待绑定', '点「连接我的啵啵」开始绑定。');
-        else notice('设备离线', '守护页保留上次同步的位置和记录。');
+        if (stepChanged) {
+          if (deviceStatus.activated && deviceStatus.online) notice('设备已连接', '可在手机守护页查看位置和使用记录。');
+          else if (!deviceStatus.activated) notice('设备待绑定', '点「连接我的啵啵」开始绑定。');
+          else notice('设备离线', '守护页保留上次同步的位置和记录。');
+        }
         flushCast();
       }
     }
     if (event.data?.type === 'phone-forget-binding') sendDevice({ type: 'device-start-binding' });
     if (isPhoneMessage(event.data?.type)) {
       sendDevice(event.data);
-      if (event.data.type === 'device-incoming-call') notice('家长正在呼叫', '请在设备上短按 AI 键接听。');
+      if (event.data.type === 'device-incoming-call') notice('家长正在呼叫', '等待设备接通。');
       if (event.data.type === 'device-set-disabled') notice('上课设置已下发', '等待设备确认。');
       if (event.data.type === 'device-voice-message') notice('语音消息已送达', `设备上出现${event.data.caller || '家长'}的语音提醒。`);
       if (event.data.type === 'device-bind-complete') notice('正在连接设备', '等待设备确认绑定。');
     }
     if (event.data?.type === 'cast-album' && typeof event.data.albumId === 'string') {
-      castAlbum(event.data.albumId);
+      castAlbum(event.data.albumId, event.data.episodeId);
     }
     if (event.data?.type?.startsWith('device-') && !isPhoneMessage(event.data.type)) warnUnknown('联调页（手机端）', event.data);
     if (event.data?.type === 'purchase-completed') {
-      if (event.data.albumId) notice('购买成功 · 权益已同步', '设备已解锁。孩子点击设备上的「开始听」，继续刚才选中的内容。');
-      else notice('续费成功 · 权益已同步', '手机和设备的会员有效期已更新。');
+      if (deviceStatus?.online) notice('支付成功', '手机会员已更新，设备将同步权益。');
+      else notice('支付成功 · 设备离线', '手机会员已更新，设备恢复联网后会同步权益。');
     }
   }
   if (event.source === device.contentWindow) {
@@ -236,6 +245,8 @@ window.addEventListener('message', (event) => {
     if (event.data?.type === 'device-paywall') notice('设备等待家长扫码', `《${event.data.title}》需要 VIP。点击设备下方「模拟扫码」打开手机会员页，也可以到家长消息查看对应专辑提醒。`);
     if (event.data?.type === 'device-membership') {
       if (event.data.phase === 'renewing') notice('等待扫码续费', '手机扫码续费后，手机和设备的会员有效期自动延长。');
+      else if (event.data.continuation === 'playing') notice('购买成功 · 内容已解锁', '设备将自动接着播放。');
+      else if (event.data.continuation === 'paused') notice('购买成功 · 内容已解锁', '设备将打开播放器，点播放键即可收听。');
       else {
         const membership = membershipStatus(commerce.getState());
         if (membership.active) notice('VIP 在期', `会员有效期至 ${expiryDate(membership.expiresAt)}，VIP 内容可以直接播放。`);
@@ -245,17 +256,24 @@ window.addEventListener('message', (event) => {
     if (event.data?.type === 'device-schedule-result') {
       const phase = event.data.phase;
       const copy = {
-        started: ['定时熏听开始', `设备开始播放，本次熏听 ${event.data.minutes} 分钟。`],
-        skipped: ['定时熏听已跳过', event.data.reason === 'focus' ? '当时在上课禁用时段。' : event.data.reason === 'vip' ? '内容需要会员，已提醒家长。' : '当天使用时长已用完。'],
+        started: ['睡前故事开始', `播完自动停止，最长播放 ${event.data.minutes} 分钟。`],
+        waiting: ['定时熏听等待会员权益', '计划时间后 10 分钟内开通会员，可自动补播。'],
+        skipped: ['定时熏听已跳过', { focus: '当时在上课禁用时段。', limit: '当天使用时长已用完。', late: '已过补播时间，将等待下次计划。', 'no-recording': '原选专辑暂无录音，请在晚安安排中换选一本。' }[event.data.reason]],
         ended: ['定时熏听结束', '音量已渐弱并暂停，设备回到原状态。'],
       }[phase];
       if (copy) notice(copy[0], copy[1]);
     }
-    if (event.data?.type === 'device-playing') notice('设备开始播放', `《${event.data.title}》已同步到设备，可在设备上暂停、选集或使用 AI问问。`);
+    if (event.data?.type === 'device-cast-rejected') notice('设备未开始投播', event.data.reason);
+    if (event.data?.type === 'device-playing') {
+      const title = `《${event.data.title}》`;
+      if (event.data.autoplay === false) notice('设备已打开播放器', `${title}已同步到设备，点播放键即可收听。`);
+      else notice('设备开始播放', `${title}已同步到设备，可在设备上暂停、选集或使用 AI问问。`);
+    }
   }
 });
 
 const phoneEntry = new URL('./index.html?embedded=1', location.href);
+if (params.get('play') === '1') phoneEntry.searchParams.set('play', '1');
 const setupRequested = params.get('setup') === '1';
 if (setupRequested) phoneEntry.searchParams.set('setup', '1');
 phoneEntry.hash = location.hash || params.get('phoneScreen') || 'home';

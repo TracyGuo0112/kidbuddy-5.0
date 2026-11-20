@@ -1,0 +1,14 @@
+.chat-summary { padding-bottom: 14px; border-bottom: 1px solid #efefe8; }
+.chat-summary strong { display: block; font-size: 15px; font-weight: 650; line-height: 1.5; color: #22271f; }
+.chat-summary small { display: block; margin-top: 8px; font-size: 11px; color: #8d9385; }
+.chat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chat-tags span { padding: 3px 9px; border-radius: 999px; background: #f1f2e6; color: #6d755c; font-size: 11px; }
+.chat-thread { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.chat-bubble { max-width: 86%; }
+.chat-bubble span { display: block; margin-bottom: 4px; font-size: 10px; color: #9aa091; }
+.chat-bubble p { margin: 0; padding: 10px 13px; border-radius: 15px; font-size: 13px; line-height: 1.6; }
+.chat-bubble.is-child { align-self: flex-end; text-align: right; }
+.chat-bubble.is-child span { text-align: right; }
+.chat-bubble.is-child p { background: #2c3229; color: #f6f5ec; border-bottom-right-radius: 5px; }
+.chat-bubble.is-bobo { align-self: flex-start; }
+.chat-bubble.is-bobo p { background: #f1f2e6; color: #303729; border-bottom-left-radius: 5px; }

@@ -1,31 +1,11 @@
-import { mountAuth } from './onboarding-auth.js';
-import { commerceKey } from '../shared/commerce.js';
-import { guardChatKey, guardUsageKey, pendingDailyLimitKey } from '../shared/guard-activity.js';
-import { personalLibraryKey } from '../shared/personal-library-store.js';
-import { membershipCacheKey } from '../shared/membership-rules.js';
-import { notifySettingsKey } from '../shared/notify-settings.js';
-import { deviceScheduleKey } from '../shared/listening-schedule.js';
-import { deviceFocusKey, parentFocusKey } from '../shared/focus-plan.js';
+import { clearAccountData, emptyFamilySetup, readFamilySetup, setupKey as storageKey } from '../shared/demo-reset.js';
 import { mountAccount } from './onboarding-account.js';
 import { mountScan } from './onboarding-scan.js';
 
-const storageKey = 'kidbuddy-parent-setup-v1';
-const runtimeKeys = [commerceKey, guardChatKey, guardUsageKey, pendingDailyLimitKey, personalLibraryKey, 'kidbuddy.parent-schedule.v1', deviceScheduleKey, parentFocusKey, deviceFocusKey, 'kidbuddy.parent-family.v1', notifySettingsKey, membershipCacheKey];
-// 注销账号或重走新手引导时，清掉会员、用量、聊天、收藏等运行时数据，避免新账号继承旧状态。
-const clearRuntimeData = () => {
-  try { runtimeKeys.forEach((key) => localStorage.removeItem(key)); } catch { /* 预览环境可能禁用存储 */ }
+const reloadApp = () => {
+  if (window.parent === window) location.reload();
+  else window.parent.postMessage({ type: 'phone-reload-demo' }, location.origin);
 };
-const reloadApp = () => setTimeout(() => location.reload(), 0);
-const emptySetup = () => ({ consent: false, account: '', profile: null, bound: false, started: false, progress: null });
-const readSetup = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    return { ...emptySetup(), ...saved, bound: saved?.bound ?? Boolean(saved?.profile) };
-  } catch {
-    return emptySetup();
-  }
-};
-
 const familyRoles = [
   ['爸爸', 'father'], ['妈妈', 'mother'], ['爷爷', 'paternal-grandfather'],
   ['奶奶', 'paternal-grandmother'], ['外公', 'maternal-grandfather'], ['外婆', 'maternal-grandmother'],
@@ -186,7 +166,7 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
   const tabs = shell.querySelector('.onboard-tabs');
   const bindTab = tabs.querySelector('[data-onboard-tab="scan"]');
   const accountTab = tabs.querySelector('[data-onboard-tab="account"]');
-  let setup = readSetup();
+  let setup = readFamilySetup();
   let cleanup;
   let flow;
   const save = (patch) => {
@@ -212,14 +192,12 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     save({ started: true });
     onFinish();
   };
-  const accountAction = (remove) => {
-    if (remove) clearRuntimeData();
-    save(remove ? emptySetup() : { account: '', progress: null });
-    if (remove) onForgetBinding();
+  const resetFamily = () => {
+    clearAccountData();
+    save(emptyFamilySetup());
+    onForgetBinding();
     onProfileChange(null);
-    flow = 'login';
-    show('auth');
-    if (remove) reloadApp();
+    reloadApp();
   };
   const onSubpageChange = (active) => {
     tabs.hidden = active;
@@ -235,27 +213,10 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     bindTab.setAttribute('aria-pressed', String(step === 'scan'));
     accountTab.setAttribute('aria-pressed', String(step === 'account'));
     bindTab.querySelector('span').textContent = flow === 'account' || setup.started ? '返回守护' : '设备绑定';
-    document.title = step === 'account' ? '账号管理 · Kid Buddy' : '新用户设置 · Kid Buddy';
+    document.title = step === 'account' ? '家庭设置 · Kid Buddy' : '新用户设置 · Kid Buddy';
     onStepChange(step);
 
     switch (step) {
-      case 'auth':
-        cleanup = mountAuth(root, {
-          startAt: 'sms',
-          consent: setup.consent,
-          onConsent: () => save({ consent: true }),
-          onLogin: (account) => {
-            const keepProfile = setup.profile?.owner === account;
-            const resetBinding = Boolean(setup.profile) && !keepProfile;
-            save({ account, ...(!keepProfile && { profile: null, bound: false, started: false, progress: null }) });
-            if (resetBinding) onForgetBinding();
-            onProfileChange(setup.profile);
-            if (flow === 'account') show('account');
-            else if (setup.bound && !setup.started) show('ready');
-            else onOpenGuard();
-          },
-        });
-        break;
       case 'scan':
         cleanup = mountScan(root, {
           onScan,
@@ -269,12 +230,10 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
         break;
       case 'account':
         cleanup = mountAccount(root, {
-          account: setup.account,
           babyName: setup.profile?.name,
           avatar: setup.profile?.gender === 'boy' ? './assets/onboarding/account-avatar.webp'
             : setup.profile?.gender === 'girl' ? './assets/onboarding/child.webp' : '',
-          onLogout: () => accountAction(false),
-          onDelete: () => accountAction(true),
+          onDelete: resetFamily,
           onSubpageChange,
         });
         break;
@@ -308,12 +267,12 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
             form.querySelector('.onboard-bind-error')?.remove();
             root.insertAdjacentHTML('beforeend', '<div class="onboard-progress"><div role="status"><i aria-hidden="true"></i>正在连接设备…</div></div>');
             const progress = root.querySelector('.onboard-progress');
-            const profile = { ...child, role: setup.progress.role, owner: setup.account };
+            const profile = { ...child, role: setup.progress.role };
             try {
               await onBind();
               if (!form.isConnected) return;
               save({ profile, bound: true, started: false, progress: null });
-              onProfileChange(profile);
+              onProfileChange(profile, { paired: true });
               show('ready');
             } catch (error) {
               if (!form.isConnected) return;
@@ -348,27 +307,27 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
   };
   accountTab.onclick = () => { if (shell.dataset.step !== 'account') show('account'); };
   return {
-    get loggedIn() { return Boolean(setup.account); },
-    get needsResume() { return Boolean(setup.account && (setup.progress || setup.bound && !setup.started)); },
-    get binding() { return !setup.account ? 'unbound' : setup.bound ? 'bound' : setup.progress ? 'scanned' : 'unbound'; },
-    get profile() { return setup.account ? setup.profile : null; },
+    get needsResume() { return Boolean(setup.progress || setup.bound && !setup.started); },
+    get binding() { return setup.bound ? 'bound' : setup.progress ? 'scanned' : 'unbound'; },
+    get profile() { return setup.profile; },
+    renameChild(value) {
+      if (!setup.bound || !setup.profile || typeof value !== 'string') return false;
+      const name = value.trim();
+      if (!name || name.length > 16) return false;
+      if (name !== setup.profile.name) {
+        save({ profile: { ...setup.profile, name } });
+        onProfileChange(setup.profile);
+      }
+      return true;
+    },
     forgetBinding() {
       if (setup.bound || setup.progress) save({ bound: false, started: false, progress: null });
     },
-    signOut(remove = false) {
-      accountAction(remove);
-    },
-    open(mode, { restart = false } = {}) {
-      if (restart) {
-        clearRuntimeData();
-        save(emptySetup());
-        onProfileChange(null);
-        reloadApp();
-      } else if (flow === mode && !shell.hidden) return;
+    resetFamily,
+    open(mode) {
+      if (flow === mode && !shell.hidden) return;
       flow = mode;
-      if (!setup.account) show('auth');
-      else if (mode === 'account') show('account');
-      else if (mode === 'login') onOpenGuard();
+      if (mode === 'account') show('account');
       else show(pairingStep());
     },
     close() {

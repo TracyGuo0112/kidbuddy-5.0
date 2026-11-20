@@ -2,7 +2,6 @@
 .feature-icon .feature-mascot { width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 .5cqw .4cqw #6e330c33); }
 .round-screen[data-mode='albums'] .personal-scroll, .round-screen[data-mode='recent'] .personal-scroll, .round-screen[data-mode='subscriptions'] .personal-scroll { border-radius: 4cqw; }
 .personal-album { background: linear-gradient(120deg, #1b1e20, #171a1d); }
-.personal-empty button { max-width: 100%; }
 .round-screen[data-mode='albums'] .personal-scroll, .round-screen[data-mode='recent'] .personal-scroll, .round-screen[data-mode='subscriptions'] .personal-scroll { top: 26%; height: 54%; }
 .catalog-view .catalog-list.queue-scroll { height: 58%; }
 .catalog-row.mine-row { min-height: 20cqw; height: 20cqw; }
@@ -15,7 +14,7 @@
 .mine-view:not(.catalog-view) .mine-items { gap: 3cqw; }
 .mine-view:not(.catalog-view) .mine-row { height: 18cqw; font-size: 5.8cqw; }
 .mine-view:not(.catalog-view) .mine-icon { width: 8cqw; height: 8cqw; }
-.personal-empty button { min-width: 44cqw; min-height: 18cqw; border-radius: 10cqw; font-size: 5.2cqw; }
+.personal-empty button { min-width: 44cqw; max-width: 100%; min-height: 18cqw; border-radius: 10cqw; font-size: 5.2cqw; }
 .mine-scroll.queue-scroll { top: 26%; left: 17%; width: 66%; height: 54%; border-radius: 4cqw; }
 .mine-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 2cqw; }
 .mine-row { width: 100%; height: calc((54cqw - 4cqw) / 3); padding: 2.5cqw 3cqw; display: flex; align-items: center; gap: 2.5cqw; border-radius: 4cqw; background: #1b1d1f; color: #f3f3ee; font-size: 5.5cqw; line-height: 1.4; text-align: left; white-space: nowrap; }

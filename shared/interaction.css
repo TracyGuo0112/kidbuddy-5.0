@@ -22,7 +22,6 @@ h1 { font-size: 29px; letter-spacing: -.6px; margin: 0; }
 .review-tools > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .review-tools button { border: 1px solid #e5dfd1; border-radius: 8px; padding: 8px 11px; background: #fffdf8; font-size: 11px; color: #777c6f; }
 .review-tools button:disabled { opacity: .45; cursor: default; }
-.review-tools b { border-radius: 20px; margin-left: 4px; background: #e77964; color: white; padding: 1px 4px; font-size: 9px; }
 .interaction-notice { display: flex; align-items: center; gap: 12px; padding: 9px 16px; margin: 10px 0 12px; background: #f0eee5; border-radius: 11px; min-height: 36px; }
 .interaction-notice > span { color: #6f794e; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .interaction-notice p { margin: 0; font-size: 12px; color: #8b8d7d; line-height: 1.6; }
@@ -58,3 +57,7 @@ iframe { display: block; width: 100%; border: 0; background: transparent; }
 @media (max-width: 1000px) { .review-page { padding: 24px 16px; } .linked-panels { grid-template-columns: minmax(220px, .8fr) minmax(300px, 1.2fr); gap: 12px; } .review-tools { flex-wrap: wrap; } #device-preview { height: calc((100vw - 44px) * .6 + 250px); } }
 @media (max-width: 740px) { .review-header { align-items: flex-start; flex-direction: column; } h1 { font-size: 25px; } .scenario-panel { text-align: left; } .interaction-notice { align-items: flex-start; } .review-tools > div { flex-wrap: wrap; } }
 @media (max-width: 580px) { .linked-panels { grid-template-columns: 1fr; } .phone-panel { max-width: 400px; width: 100%; margin: auto; } #device-preview { height: 700px; } }
+
+@media (max-width: 580px) {
+  .play-preview .device-panel { grid-row: 1; }
+}

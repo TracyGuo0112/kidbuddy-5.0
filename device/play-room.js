@@ -1,0 +1,77 @@
+import { createNarrator } from './narration.js';
+import { createFamilyPlay } from './play-family.js';
+import { createMagicPlay } from './play-magic.js';
+import { createTheatrePlay } from './play-theatre.js';
+
+const games = [
+  ['play-blow', '吹气魔法', '🫧', '#526ccd'],
+  ['play-weather', '天气彩蛋', '🌦️', '#437e96'],
+  ['play-habit', '习惯挑战', '🪥', '#38785e'],
+  ['play-secret', '声音盲盒', '💌', '#b45d70'],
+  ['play-theatre', '分支剧场', '🦕', '#5a8650'],
+  ['play-props', '职业道具', '🚀', '#8c63aa'],
+];
+export const playLabels = Object.fromEntries(games.map(([mode, title]) => [mode, title]));
+
+export function renderPlayRoom() {
+  const tiles = games.map(([mode, title, symbol, color]) => `<button type="button" data-mode="${mode}" style="--tile:${color}"><span aria-hidden="true">${symbol}</span>${title}</button>`).join('');
+  return `<section class="play-room" aria-label="陪你玩"><h3>陪你玩</h3><div class="play-tiles">${tiles}</div></section>`;
+}
+
+export function createPlayRoom({ state, render, navigate, homePlayEnabled }) {
+  let audio;
+  let current;
+  const { speak, stopSpeech } = createNarrator(() => state.device.volume);
+  function tone(frequency, duration = .16, type = 'sine', volume = .12) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !state.device.volume) return;
+    audio ||= new Audio();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    const source = audio.createOscillator();
+    const gain = audio.createGain();
+    const now = audio.currentTime;
+    source.type = type;
+    source.frequency.value = frequency;
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0001, volume * state.device.volume / 100), now + .008);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    source.connect(gain).connect(audio.destination);
+    source.start(now);
+    source.stop(now + duration);
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+  }
+  const context = { state, render, navigate, speak, stopSpeech, tone };
+  const magic = createMagicPlay(context);
+  const family = createFamilyPlay(context);
+  const theatre = createTheatrePlay(context);
+  const owners = { home: homePlayEnabled ? magic : null, 'play-blow': magic, 'play-weather': magic, 'play-habit': family, 'play-secret': family, 'play-theatre': theatre, 'play-props': theatre };
+
+  function sync() {
+    const device = state.device;
+    const available = device.activated && device.powered && !device.locked && !device.disabled && !device.limitReached && !state.overlay && !state.paywall && !document.hidden;
+    const next = available && owners[state.mode] ? state.mode : null;
+    if (current === next) return;
+    const previous = current;
+    current = next;
+    if (previous) {
+      stopSpeech();
+      owners[previous].leave(previous);
+    }
+    if (next) owners[next].enter(next);
+  }
+
+  function action(name, data) {
+    if (name.startsWith('magic-')) return magic.action(name, data);
+    if (name.startsWith('familyplay-')) return family.action(name, data);
+    if (name.startsWith('theatre-')) return theatre.action(name, data);
+    return false;
+  }
+
+  return {
+    sync, action,
+    view: (mode) => owners[mode]?.view(mode),
+    key: (key, phase) => owners[current]?.key(key, phase) || false,
+    tick() { family.tick(); if (homePlayEnabled) magic.tick(); },
+    homeHint: () => homePlayEnabled ? family.homeHint() + magic.homeHint() : '',
+  };
+}

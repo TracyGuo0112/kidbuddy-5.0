@@ -15,18 +15,9 @@
 .act-list { width: 100%; display: flex; flex-direction: column; gap: 2cqw; padding: 0; margin: 4cqw 0 0; list-style: none; }
 .act-list button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 3.6cqw 4cqw; border-radius: 4cqw; background: #1b1b1b; color: #f1efe4; font-size: 3.6cqw; text-align: left; }
 .act-list i { font-style: normal; color: #8f9385; }
-.act-options { width: 100%; display: flex; flex-direction: column; gap: 2cqw; margin-top: 4cqw; }
-.act-options button { min-height: 10cqw; border-radius: 4cqw; background: #1b1b1b; color: #f1efe4; font-size: 3.8cqw; }
+.act-camera { display: flex; align-items: center; justify-content: center; gap: 1.5cqw; min-height: 8cqw; margin-top: 3cqw; padding: 0 4cqw; border-radius: 999px; background: var(--accent-surface); color: var(--accent-color); font-size: 3.6cqw; }
+.act-camera svg { width: 4cqw; height: 4cqw; }
 
-.search-entry { width: 100%; display: flex; align-items: center; gap: 2.4cqw; padding: 3cqw 4cqw; margin-bottom: 2cqw; border-radius: 4cqw; background: #1b1b1b; color: #e8e6da; font-size: 3.6cqw; }
-.search-entry svg { width: 4.4cqw; height: 4.4cqw; }
-.search-entry i { margin-left: auto; font-style: normal; color: #8f9385; }
-.search-view .search-voice { width: 100%; display: flex; align-items: center; justify-content: center; gap: 2cqw; min-height: 10cqw; border-radius: 999px; background: var(--accent-color); color: var(--accent-ink); font-size: 3.6cqw; font-weight: 650; }
-.search-view .search-voice svg { width: 4.6cqw; height: 4.6cqw; }
-.search-label { width: 100%; margin: 4cqw 0 2cqw; font-size: 3.2cqw; color: #9aa091; text-align: left; }
-.search-chips { display: flex; flex-wrap: wrap; gap: 2cqw; width: 100%; margin-bottom: 1cqw; }
-.search-chips button { padding: 2cqw 3.4cqw; border-radius: 999px; background: #262626; color: #f1efe4; font-size: 3.2cqw; }
-.search-view .personal-album-copy small { display: block; margin-top: .6cqw; font-size: 2.8cqw; color: #9aa091; }
 
 .seek-hud { position: absolute; z-index: 12; left: 50%; top: 18%; transform: translateX(-50%); padding: 1.6cqw 3.4cqw; border-radius: 999px; background: #26251bf5; color: var(--accent-color); font-size: 3.6cqw; white-space: nowrap; }
 

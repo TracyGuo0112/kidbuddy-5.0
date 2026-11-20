@@ -17,6 +17,32 @@
 .boot-video { position: absolute; top: 0; left: -4%; width: 110%; height: 100%; object-fit: cover; object-position: center 39%; pointer-events: none; }
 .system-caption { margin-top: 2cqw; color: #b7b4a0; font-size: 3.8cqw; }
 .power-off-screen p { color: #777; font-size: 4.2cqw; }
+.round-screen[data-mode="sleep"] { background: #000; }
+.round-screen .home-unlock-hint.wake-hint { left: 50%; width: auto; padding: 1.5cqw 3.2cqw; transform: translateX(-50%); border-radius: 6cqw; background: #34251de8; color: #fff5dd; white-space: nowrap; }
+.quick-readings { position: absolute; top: 22cqw; left: 13cqw; right: 13cqw; display: flex; justify-content: center; gap: 5cqw; color: #d3dfeb; font-size: 3.8cqw; }
+.bedtime-screen { background: radial-gradient(ellipse at 48% 64%, #33384c, #191e30 60%, #0d101d); color: #e5ddcb; }
+.bedtime-screen img { position: absolute; top: 20%; left: 22%; width: 56%; height: 56%; object-fit: contain; filter: brightness(.79) saturate(.74); }
+.bedtime-screen h3 { position: absolute; top: 74%; }
+.bedtime-moon { position: absolute; top: 13%; left: 24%; font-size: 14cqw; line-height: 1; color: #f4dfae; transform: rotate(-20deg); }
+.bedtime-stars i { position: absolute; font-size: 5cqw; color: #d5cdb4; font-style: normal; }
+.bedtime-stars i:nth-child(1) { top: 32%; left: 18%; }
+.bedtime-stars i:nth-child(2) { top: 23%; right: 22%; font-size: 3.8cqw; }
+.bedtime-stars i:nth-child(3) { top: 54%; right: 14%; }
+.bedtime-volume { position: absolute; top: 84%; display: flex; align-items: center; gap: 1.2cqw; color: #aaaeba; font-size: 4cqw; }
+.bedtime-volume i { width: 13cqw; height: .9cqw; border-radius: 1cqw; background: linear-gradient(90deg, #bdc0ca 30%, #535668 30%); }
+@media (prefers-reduced-motion: no-preference) {
+  .bedtime-screen img { animation: bobo-breathe 3.8s ease-in-out infinite; }
+}
+.round-screen[data-mode="bedtime"] { transition: filter 1s linear; }
+.ai-disabled-screen { background: radial-gradient(ellipse at 49% 42%, #3b3534, #1c1b1d 60%, #101012); color: #f6eddb; }
+.ai-disabled-art { position: absolute; top: 18%; width: 42%; height: 42%; }
+.ai-disabled-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ai-disabled-art span { position: absolute; right: 0; bottom: 0; width: 13cqw; height: 13cqw; display: grid; place-items: center; border: .8cqw solid #2d2928; border-radius: 50%; background: #e8d9c2; color: #5d5147; }
+.ai-disabled-art svg { width: 60%; height: 60%; }
+.ai-disabled-art span::after { position: absolute; width: 72%; height: .8cqw; border-radius: .5cqw; background: currentColor; transform: rotate(45deg); content: ''; }
+.ai-disabled-screen h3 { position: absolute; top: 64%; }
+.ai-disabled-screen button { position: absolute; top: 78%; display: flex; align-items: center; gap: 1.5cqw; padding: 2.1cqw 4.2cqw; border-radius: 6cqw; background: #eee1c3; color: #493e2b; font-size: 4.2cqw; }
+.ai-disabled-screen button svg { width: 4cqw; height: 4cqw; }
 .bind-screen { padding: 17cqw 12cqw 10cqw; justify-content: center; }
 .bind-screen .system-button { margin-top: 4cqw; }
 .bind-qr, .bind-scanned, .bind-done { padding: 11cqw; background: radial-gradient(ellipse at 50% 0%, #282b21 0%, var(--screen-color) 68%); }
@@ -26,9 +52,6 @@
 .bind-qr p { max-width: 65cqw; font-size: 3.7cqw; margin: 2cqw 0 0; }
 .bind-qr .system-button { margin-top: 3cqw; min-height: 9cqw; font-size: 3.6cqw; }
 .success-symbol { border-radius: 50%; }
-.lock-clock { font-size: 19cqw; line-height: 1.2; font-weight: 450; font-variant-numeric: tabular-nums; letter-spacing: -.8cqw; }
-.lock-screen .lock-date { font-size: 4.5cqw; color: #94948a; }
-.lock-hint { position: absolute; top: 77cqw; font-size: 3.7cqw; color: #7e7e76; }
 .system-toast { position: absolute; z-index: 50; left: 14cqw; top: 62cqw; width: 72cqw; padding: 4cqw 5cqw; border: .4cqw solid #63624b; border-radius: 5cqw; background: #26251bf5; box-shadow: 0 2cqw 5cqw #0007; color: #ffed9b; font-size: 4.4cqw; line-height: 1.5; text-align: center; pointer-events: none; animation: system-appear .15s ease-out; }
 .system-toast.critical, .system-toast.danger { border-color: #ed665f; color: #ffa39d; background: #352220f5; }
 .round-screen:has(.disabled-screen) > .quick-settings-open::before { opacity: 0; }
@@ -62,5 +85,3 @@
 @keyframes class-time-fade { from { opacity: 1; } to { opacity: .28; } }
 
 /* 锁屏补充信息：日期、电量、信号 */
-.lock-status { position: absolute; top: 7%; left: 10%; width: 80%; display: flex; justify-content: space-between; font-size: 3.2cqw; color: #cfd6c3; }
-.lock-date { position: absolute; top: 45%; left: 20%; width: 60%; margin: 0; text-align: center; font-size: 4cqw; color: #cfd6c3; }

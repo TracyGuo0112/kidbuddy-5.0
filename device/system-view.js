@@ -1,6 +1,7 @@
+import { firmwareLatestVersion } from '../shared/demo-version.js';
 import { mascot, icon } from './illustrations.js';
 import { cameraArt, cameraItems } from './camera-art.js';
-import { answerGroup, normalizeAgeGroup } from './config.js';
+import { normalizeAgeGroup } from './config.js';
 import { quickLevels, quickLevelIndex, quickLevelLabel } from './quick-levels.js';
 import qrcode from '../shared/vendor/qrcode-generator.mjs';
 
@@ -33,6 +34,24 @@ export function renderPowerOff(state) {
   return `<section class="system-screen power-off-screen" role="status"><p>${state.device.shuttingDown ? '正在关机…' : '长按电源键开机'}</p></section>`;
 }
 
+export function renderBedtime() {
+  return `<section class="system-screen bedtime-screen" aria-label="睡前晚安">
+    <span class="bedtime-moon" aria-hidden="true">☾</span>
+    <div class="bedtime-stars" aria-hidden="true"><i>✧</i><i>✦</i><i>✧</i></div>
+    <img src="./assets/bobo-bedtime.webp" alt="戴着睡帽的啵啵">
+    <h3>晚安啦</h3><span class="bedtime-volume" aria-hidden="true">◖<i></i></span>
+  </section>`;
+}
+
+function renderAiDisabled() {
+  return `<section class="system-overlay ai-disabled-screen" role="dialog" aria-modal="true" aria-label="家长已关闭 AI">
+    <div class="ai-disabled-art"><img src="./assets/children-mascot-transparent.png" alt="啵啵">
+      <span aria-hidden="true">${icon('mic')}</span></div>
+    <h3>聊天已关闭</h3>
+    <button type="button" data-action="ai-disabled-stories">${icon('play')}听故事</button>
+  </section>`;
+}
+
 export function renderBind(state) {
   const { linked, step } = state.bind;
   let content;
@@ -53,18 +72,6 @@ export function renderBind(state) {
     content = `<span class="system-symbol success-symbol">${icon('check')}</span><h3>绑定成功</h3>`;
   }
   return `<section class="system-screen bind-screen bind-${step}" role="status">${content}</section>`;
-}
-
-export function renderLock(state, { clock = '' } = {}) {
-  const battery = Number.isFinite(state?.device?.battery) ? state.device.battery : 68;
-  const signal = Number.isFinite(state?.device?.signal) ? state.device.signal : 4;
-  const date = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'Asia/Shanghai' }).format(new Date());
-  return `<section class="system-screen lock-screen" aria-label="已锁屏，短按侧键解锁">
-    <div class="lock-status"><span>信号 ${signal} 格</span><span>电量 ${battery}%</span></div>
-    <time class="lock-clock">${escapeHTML(clock)}</time>
-    <p class="lock-date">${escapeHTML(date)}</p>
-    <p class="lock-hint">短按侧键解锁</p>
-  </section>`;
 }
 
 export function renderCamera(state) {
@@ -93,14 +100,15 @@ function renderSos(state) {
 function renderCameraResult(state) {
   const item = state.overlay.payload?.item || state.camera.item;
   const result = cameraItems[item] || cameraItems.unclear;
-  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[answerGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : '语音播报中'}">${item === 'unclear' ? '' : wave()}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-home', '回到首页', 'system-secondary')}</div></div></section>`;
+  const speaking = state.overlay.payload?.speaking;
+  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[normalizeAgeGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : speaking ? '语音播报中' : '语音播报结束'}">${speaking ? wave() : ''}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-home', '回到首页', 'system-secondary')}</div></div></section>`;
 }
 
 function renderOta(state) {
   const payload = state.overlay.payload || {};
   const phase = payload.phase || 'prompt';
   const progress = Math.round(payload.progress ?? state.ota.progress ?? 0);
-  return `<section class="system-overlay ota-screen" role="dialog" aria-modal="true" aria-label="系统升级"><span class="system-symbol ota-symbol">${icon(phase === 'done' ? 'check' : 'arrow')}</span><h3>${phase === 'prompt' ? '有新的小本领啦' : phase === 'done' ? '升级完成' : phase === 'failed' ? '升级没完成' : '正在升级…'}</h3>${phase === 'prompt' ? `<p class="ota-version">${escapeHTML(state.ota.version)} → v1.0.4</p><p class="ota-note">本次更新：语音唤醒更稳，修复偶发无声</p><div class="system-actions">${button('ota-start', '立即升级')}${button('overlay-close', '稍后', 'system-secondary')}</div>`
+  return `<section class="system-overlay ota-screen" role="dialog" aria-modal="true" aria-label="系统升级"><span class="system-symbol ota-symbol">${icon(phase === 'done' ? 'check' : 'arrow')}</span><h3>${phase === 'prompt' ? '有新的小本领啦' : phase === 'done' ? '升级完成' : phase === 'failed' ? '升级没完成' : '正在升级…'}</h3>${phase === 'prompt' ? `<p class="ota-version">${escapeHTML(state.ota.version)} → ${firmwareLatestVersion}</p><p class="ota-note">本次更新：语音唤醒更稳，修复偶发无声</p><div class="system-actions">${button('ota-start', '立即升级')}${button('overlay-close', '稍后', 'system-secondary')}</div>`
       : phase === 'failed' ? `<p class="ota-note">下载没完成，检查一下网络再试</p><div class="system-actions">${button('ota-start', '重试')}${button('overlay-close', '稍后', 'system-secondary')}</div>` : `<div class="ota-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="升级进度"><i style="width:${progress}%"></i></div><strong class="ota-percent">${progress}%</strong>${phase === 'done' ? '<p role="status">正在重启</p>' : ''}`}</section>`;
 }
 
@@ -125,6 +133,7 @@ function renderQuickControl(setting, label, value) {
 function renderQuickSettings(state, { clock }) {
   return `<section class="system-overlay quick-settings" role="dialog" aria-modal="true" aria-label="快捷设置">
     ${renderStatusBar(state, clock)}
+    <div class="quick-readings"><span>Wi-Fi ${state.device.network ? '已连接' : '未连接'}</span><span>${state.device.charging ? '充电中' : '电量'} ${state.device.battery}%</span></div>
     <div class="quick-controls">
       ${renderQuickControl('volume', '声音', state.device.volume)}
       ${renderQuickControl('brightness', '亮度', state.device.brightness)}
@@ -157,6 +166,7 @@ function renderVoiceInbox(state) {
 
 export function renderOverlay(state, { clock = '' } = {}) {
   switch (state.overlay?.type) {
+    case 'ai-disabled': return renderAiDisabled();
     case 'quick-settings': return renderQuickSettings(state, { clock });
     case 'incoming-call':
     case 'call-active': return renderCall(state);
@@ -173,6 +183,6 @@ export function renderSystemNotices(state) {
   if (state.overlay?.type === 'quick-settings') return '';
   // 顶部不再挂「上课中 / 时长已用完 / 无网络」的常驻小条：
   // 禁用靠整屏「现在在上课哦」，时长和断网靠操作时的气泡与播放器里的文案。
-  const voiceShortcut = state.voiceMessage && !state.overlay && (state.mode === 'home' || String(state.mode).startsWith('bobo-') || state.mode === 'world' || state.mode === 'children-entry');
+  const voiceShortcut = state.voiceMessage && !state.overlay && (state.mode === 'home' || String(state.mode).startsWith('bobo-') || state.mode === 'world');
   return `${state.toast ? `<div class="system-toast ${escapeHTML(state.toast.tone || '')}" role="status">${escapeHTML(state.toast.text)}</div>` : ''}${voiceShortcut ? `<button type="button" class="voice-message-notice" data-action="voice-message-play" aria-label="${state.voiceMessage.playing ? '语音消息播放中' : `播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音消息`}">${icon(state.voiceMessage.playing ? 'pause' : 'play')}<span>${state.voiceMessage.playing ? `正在播放${escapeHTML(state.voiceMessage.sender || '家长')}的语音` : `${escapeHTML(state.voiceMessage.sender || '家长')}发来语音`}</span></button>` : ''}`;
 }

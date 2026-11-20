@@ -55,6 +55,7 @@ export const DEVICE_UI_EVENTS = new Set([
   'device-membership',
   'device-paywall',
   'device-playing',
+  'device-cast-rejected',
   'device-schedule-result',
   'device-size',
   'open-purchase',

@@ -63,13 +63,3 @@ export function readPendingDailyLimit() {
   const pending = read(pendingDailyLimitKey);
   return isDailyLimit(pending?.value) ? pending : null;
 }
-
-export function savePendingDailyLimit(value) {
-  write(pendingDailyLimitKey, { value });
-}
-
-export function clearPendingDailyLimit(value) {
-  if (readPendingDailyLimit()?.value !== value) return;
-  try { localStorage.removeItem(pendingDailyLimitKey); }
-  catch { /* The preview can continue in memory when storage is unavailable. */ }
-}

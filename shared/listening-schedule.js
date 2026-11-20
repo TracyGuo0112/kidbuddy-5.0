@@ -3,9 +3,10 @@
 
 export const parentScheduleKey = 'kidbuddy.parent-schedule.v1';
 export const deviceScheduleKey = 'kidbuddy.device-schedule.v1';
+export const scheduleRunKey = 'kidbuddy.device-schedule-run.v1';
 export const defaultDuration = 30;
 
-export const durationOptions = [15, 30, 45, 60];
+export const durationOptions = [10, 15, 30, 45, 60];
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
 
 const clockFormat = new Intl.DateTimeFormat('en-GB', {
@@ -16,6 +17,22 @@ const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
 export const scheduleClock = (now = new Date()) => clockFormat.format(now);
 export const scheduleWeekday = (now = new Date()) => weekdayMap[weekdayFormat.format(now)] ?? 0;
+
+export function scheduleStartToday(schedule, now) {
+  if (!schedule?.enabled || !schedule.days.includes(scheduleWeekday(now))) return null;
+  const [hour, minute] = scheduleClock(now).split(':').map(Number);
+  const [plannedHour, plannedMinute] = schedule.time.split(':').map(Number);
+  const currentMinute = Math.floor(now.getTime() / 60000);
+  return (currentMinute + (plannedHour - hour) * 60 + plannedMinute - minute) * 60000;
+}
+
+export function readScheduleRun() {
+  try { return localStorage.getItem(scheduleRunKey); } catch { return null; }
+}
+
+export function rememberScheduleRun(date) {
+  try { localStorage.setItem(scheduleRunKey, date); } catch { /* Keep the in-memory run marker. */ }
+}
 
 export function normalizeSchedule(value) {
   if (!value || typeof value.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time)) return null;

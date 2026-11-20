@@ -115,7 +115,7 @@ function mountLinkedScan(root, { onScan, onBound, onBack, onSubpageChange }) {
 
 const modalContent = {
   notice: `<h2 id="onboard-scan-title">温馨提示</h2>
-    <p>用于扫码登录、拍照等学习场景</p>
+    <p>用于扫描设备二维码</p>
     <div class="onboard-scan-modal-actions">
       <button class="onboard-scan-secondary" type="button" data-scan="dismiss">取消</button>
       <button class="onboard-primary" type="button" data-scan="permission">确定</button>

@@ -2,6 +2,7 @@ import { worldCollections } from './catalog.js';
 import { createCommerceStore, contentAccess, membershipPlans, membershipStatus } from '../shared/commerce.js';
 import { watchCommerce } from './commerce-watch.js';
 import { addStudyItem, readStudyList, removeStudyItem, studyListKey, studyProgress } from '../shared/study-list.js';
+import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
 
 const albums = worldCollections.flatMap((collection) => collection.albums.map((album) => ({ ...album, collectionId: collection.id, collectionTitle: collection.title })));
 const queryInput = document.querySelector('#resource-query');
@@ -73,7 +74,6 @@ document.querySelector('#resource-reset').addEventListener('click', () => {
   categories.scrollTo({ left: 0, behavior: 'smooth' });
 });
 document.querySelector('#resource-member').addEventListener('click', () => purchase());
-document.querySelector('#resource-history').addEventListener('click', () => send({ type: 'open-children' }, './index.html#children'));
 grid.addEventListener('click', (event) => {
   const addButton = event.target.closest('[data-add]');
   if (addButton) {
@@ -94,6 +94,41 @@ grid.addEventListener('click', (event) => {
   if (!contentAccess(album, commerce.getState()).allowed) return purchase(album.id);
   send({ type: 'cast-album', albumId: album.id }, `./interaction.html?cast=${encodeURIComponent(album.id)}&phoneScreen=resources`);
 });
+
+document.querySelector('#cast-theatre').addEventListener('click', () => {
+  send({ type: 'cast-album', albumId: 'play-theatre' }, './interaction.html?cast=play-theatre&phoneScreen=resources');
+});
+
+const historySheet = document.querySelector('#history-sheet');
+const historyItems = document.querySelector('#history-items');
+const setImmersive = (on) => {
+  if (window.parent !== window) send({ type: 'kidbuddy-immersive', on });
+};
+const showSheet = (sheet) => {
+  sheet.showModal();
+  setImmersive(true);
+};
+const listenedAt = new Intl.DateTimeFormat('zh-CN', {
+  month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai',
+});
+const renderHistory = ({ recent }) => {
+  historyItems.innerHTML = recent.length ? recent.map((entry) => {
+    const album = albumById(entry.albumId);
+    const episode = album.episodes.find((item) => item.id === entry.episodeId);
+    const elapsed = Math.floor(entry.elapsed);
+    const details = [entry.playedAt && listenedAt.format(entry.playedAt), elapsed > 0 && `听到 ${Math.floor(elapsed / 60)} 分 ${elapsed % 60} 秒`].filter(Boolean);
+    return `<li class="plan-item"><img src="${escape(album.cover)}" alt=""><span class="plan-copy"><b>${escape(album.title)}</b><small>${escape(episode.title)}</small>${details.length ? `<small>${escape(details.join(' · '))}</small>` : ''}</span></li>`;
+  }).join('') : '<li class="plan-empty">还没有收听记录。<br>在啵啵上播放的专辑会出现在这里。</li>';
+};
+const library = createPersonalLibraryStore({
+  collections: worldCollections,
+  onChange(next) { if (historySheet.open) renderHistory(next); },
+});
+document.querySelector('#resource-history').addEventListener('click', () => {
+  renderHistory(library.getState());
+  showSheet(historySheet);
+});
+document.querySelector('#history-close').addEventListener('click', () => historySheet.close());
 
 // 清单面板：显示已加入的内容和孩子的学习进度，可以逐项移除。
 const planSheet = document.querySelector('#plan-sheet');
@@ -116,9 +151,18 @@ const renderPlan = () => {
 };
 document.querySelector('#resource-plan')?.addEventListener('click', () => {
   renderPlan();
-  planSheet?.showModal();
+  showSheet(planSheet);
 });
 document.querySelector('#plan-close')?.addEventListener('click', () => planSheet?.close());
+[historySheet, planSheet].forEach((sheet) => sheet.addEventListener('close', () => {
+  setImmersive(false);
+}));
+window.addEventListener('message', (event) => {
+  if (event.source !== window.parent || (location.protocol !== 'file:' && event.origin !== location.origin)) return;
+  if (event.data?.type !== 'phone-screen-active') return;
+  if (event.data.active) setImmersive(historySheet.open || planSheet.open);
+  else [historySheet, planSheet].forEach((sheet) => sheet.close());
+});
 planItems?.addEventListener('click', (event) => {
   const button = event.target.closest('[data-remove-plan]');
   if (!button) return;

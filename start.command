@@ -3,14 +3,11 @@
 # 关闭这个终端窗口即停止服务。
 cd "$(dirname "$0")" || exit 1
 
-PORT=4400
+PORT=62528
 URL="http://127.0.0.1:${PORT}/interaction.html"
 
-if lsof -nP -iTCP:${PORT} -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "服务已在运行：${URL}"
-  open "${URL}"
-  exit 0
+if curl --noproxy '*' -fsS --max-time 2 "${URL}" 2>/dev/null | cmp -s interaction.html -; then
+  exec open "${URL}"
 fi
 
-open "${URL}"
-exec python3 dev-server.py "${PORT}"
+exec python3 dev-server.py "${PORT}" --open

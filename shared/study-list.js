@@ -1,5 +1,3 @@
-// 学习清单：家长在 App 的资源页挑选内容，孩子在学习计划页按顺序学。
-// 两端共用一个键（同一浏览器演示），设备端点「学完」会写回这里，家长端能看到进度。
 export const studyListKey = 'kidbuddy.study-list.v1';
 export const studyItemLimit = 30;
 
@@ -45,10 +43,13 @@ export const addStudyItem = (list, albumId) => {
 
 export const removeStudyItem = (list, albumId) => writeStudyList({ ...list, items: (list?.items || []).filter((item) => item.albumId !== albumId) });
 
-export const markStudyDone = (list, albumId, now = Date.now()) => writeStudyList({
-  ...list,
-  items: (list?.items || []).map((item) => (item.albumId === albumId && !item.doneAt ? { ...item, doneAt: now } : item)),
-});
+export function markStudyDone(albumId, now = Date.now()) {
+  // A parent can edit the list while a device is waiting for audio to load.
+  const list = readStudyList();
+  const item = list?.items.find((entry) => entry.albumId === albumId);
+  if (!item || item.doneAt) return list;
+  return writeStudyList({ ...list, items: list.items.map((entry) => entry === item ? { ...entry, doneAt: now } : entry) });
+}
 
 export const resetStudyProgress = (list) => writeStudyList({ ...list, items: (list?.items || []).map((item) => ({ ...item, doneAt: null })) });
 

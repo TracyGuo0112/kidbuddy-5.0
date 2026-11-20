@@ -1,4 +1,7 @@
 import { initialParentState } from './parent-commands.js';
+import { renderChatRecord } from './chat-record.js';
+import { companionKey, readCompanion } from '../device/companion-progress.js';
+import { renderGuardTimeline } from './guard-timeline.js';
 
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
@@ -10,10 +13,10 @@ const dialog = $('#guard-dialog');
 const mapSection = $('.guard-map-expand');
 const refreshButton = $('.guard-map-refresh');
 let session = { ...initialParentState(), bound: false, babyName: null, familyRole: null };
-let activeHistory = 'listen';
 let locationRequest = null;
 let toastTimer;
-let historyKey = '';
+let lastTimeline = '';
+let lastCompanion;
 const paths = {
   'signal': '<path d="M4 18v2m5-7v7m5-12v12m5-18v18"/>',
   'wifi': '<path d="M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-8 4a3 3 0 0 1 4 0"/><circle cx="12" cy="20" r=".7" fill="currentColor"/>',
@@ -35,7 +38,6 @@ const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name
 all('[data-icon]').forEach((node) => node.outerHTML = icon(node.dataset.icon));
 const clockFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
 const dateTimeFormat = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
-const locationTimeFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Shanghai' });
 const clock = (value) => value ? clockFormat.format(value) : '时间待同步';
 const dateTime = (value) => value ? dateTimeFormat.format(value) : '尚未同步';
 const toast = (text) => {
@@ -65,104 +67,64 @@ function requestLocation() {
   renderLocationRefresh();
   post('device-location-request');
 }
-function historyRows(kind, limit = Infinity) {
-  const listening = kind === 'listen';
-  const items = session.bound ? (listening ? session.listeningHistory : session.chatHistory) || [] : [];
-  if (!items.length) {
-    const label = listening ? '收听记录' : '聊天记录';
-    return `<div class="guard-empty">${icon(listening ? 'headphones' : 'message-circle')}<strong>${session.bound ? '暂无' : '连接后查看'}${label}</strong></div>`;
+function renderDay() {
+  if (!session.bound) return;
+  if (!lastCompanion || session.online === true) lastCompanion = readCompanion();
+  const day = renderGuardTimeline(session, lastCompanion, { escapeHTML, clock });
+  const dateNode = $('#guard-day-date');
+  dateNode.dateTime = day.date;
+  dateNode.textContent = day.dateLabel;
+  $('#guard-listening-time').textContent = day.listened;
+  $('#guard-stage').textContent = day.stage;
+  if (lastTimeline !== day.list) {
+    $('#guard-timeline').innerHTML = day.list;
+    lastTimeline = day.list;
   }
-  return items.slice(0, limit).map((item, index) => {
-    const details = listening
-      ? [item.episodeTitle, item.playedAt && clock(item.playedAt)].filter(Boolean).join(' · ')
-      : [item.tags?.join(' · '), item.askedAt && clock(item.askedAt)].filter(Boolean).join(' · ');
-    const artwork = listening
-      ? `<img src="${escapeHTML(item.cover || './assets/bobo-modes/stories.webp')}" alt="">`
-      : `<span class="guard-chat-icon">${icon('message-circle')}</span>`;
-    return `<button class="guard-history-item" type="button" data-record-kind="${kind}" data-record-index="${index}">${artwork}<span><strong>${escapeHTML(listening ? item.title : item.summary)}</strong>${details ? `<small>${escapeHTML(details)}</small>` : ''}</span>${icon('chevron-right')}</button>`;
-  }).join('');
+  $('#guard-timeline-empty').hidden = Boolean(day.list);
 }
-function renderHistory() {
-  const nextKey = JSON.stringify([activeHistory, session.bound, session.listeningHistory, session.chatHistory]);
-  if (nextKey === historyKey) return;
-  historyKey = nextKey;
-  all('[data-history]').forEach((button) => { const selected = button.dataset.history === activeHistory; button.setAttribute('aria-selected', String(selected)); button.tabIndex = selected ? 0 : -1; });
-  $('#guard-history-list').setAttribute('aria-labelledby', `${activeHistory === 'listen' ? 'listen' : 'chat'}-history-tab`);
-  $('#guard-history-list').innerHTML = historyRows(activeHistory, 2);
-  $('.guard-all-history').innerHTML = `查看${activeHistory === 'listen' ? '收听' : '聊天'}记录${icon('arrow-right')}`;
-}
+
 function render() {
-  const poweredOff = session.bound && session.powered === false;
+  $('#guard-clock').textContent = clock(Date.now());
   const state = !session.bound ? 'unbound' : session.online === true ? 'online' : 'offline';
+  const becameOnline = state === 'online' && page.dataset.state !== 'online';
   page.dataset.state = state;
-  mapSection.inert = state !== 'online';
-  if (state !== 'online') mapSection.classList.remove('is-revealing');
-  $('.guard-story').inert = state === 'online';
-  $('.guard-story').setAttribute('aria-hidden', String(state === 'online'));
+  if (becameOnline) mapSection.open = true;
+  if (state === 'offline' && !session.location) mapSection.open = false;
+  $('.guard-story').inert = session.bound;
+  $('.guard-story').setAttribute('aria-hidden', String(session.bound));
   const babyName = session.babyName || '';
-  all('[data-baby-name]').forEach((node) => node.textContent = babyName || '宝贝');
-  // 还没有宝贝资料时，不显示默认昵称和头像。
+  all('[data-baby-name]').forEach(node => node.textContent = babyName || '宝贝');
   $('.guard-child [data-baby-name]').textContent = babyName || '没有宝贝信息';
-  $('#child-initial').textContent = babyName.slice(0, 1);
   $('.guard-avatar').hidden = !babyName;
-  // 未绑定前没有家庭通讯录，先收起消息入口。
-  const messageBubble = $('.guard-icon');
-  if (messageBubble) messageBubble.hidden = !session.bound;
-  $('#connection-label').textContent = state === 'unbound' ? '尚未绑定设备'
-    : poweredOff ? '设备未开机'
-    : state === 'online' ? '设备在线'
-    : session.online === false ? '设备离线' : '等待设备连接';
-  $('#connection-meta').textContent = state === 'online' && session.battery != null ? `电量 ${session.battery}%`
-    : state === 'offline' && session.lastSync ? `最后同步 ${dateTime(session.lastSync)}` : '';
   $('#guard-bind').hidden = session.bound;
-  // 还没完成设备绑定前，只留扫码连接入口，隐藏使用时长和活动记录。
-  $('.guard-usage').hidden = !session.bound;
-  $('.guard-discover').hidden = !session.bound;
-  $('.guard-resources').hidden = !session.bound;
-  $('#guard-location').hidden = !session.bound;
-  const locationCaption = state === 'offline' ? '最后已知位置' : '最近位置';
-  $('#location-caption').textContent = state === 'offline' && session.location ? `${locationCaption} · 演示` : locationCaption;
+  $('#guard-device-card').hidden = !session.bound;
+  $('#guard-day').hidden = !session.bound;
+  if (!session.bound) {
+    lastTimeline = '';
+    lastCompanion = null;
+    $('#guard-timeline').replaceChildren();
+    return;
+  }
+  $('#connection-label').textContent = state === 'online' ? '设备在线' : session.powered === false ? '设备未开机'
+    : session.online === false ? '设备离线' : '等待设备连接';
+  $('#connection-meta').textContent = [
+    session.battery != null && '电量 ' + session.battery + '%',
+    session.lastSync && '同步于 ' + dateTime(session.lastSync),
+  ].filter(Boolean).join(' · ');
+  $('#location-caption').textContent = state === 'offline' ? '最后已知位置' : '最近位置';
   $('#location-name').textContent = session.location?.name || '等待设备上报位置';
-  const locationTime = state === 'online' ? locationTimeFormat : dateTimeFormat;
-  $('#location-time').textContent = session.location?.updatedAt ? `${locationTime.format(session.location.updatedAt)} 上报` : '';
+  $('#location-time').textContent = session.location?.updatedAt ? clock(session.location.updatedAt) + ' 上报' : '';
   $('#map-pin').hidden = !session.location;
   $('#map-empty').hidden = Boolean(session.location);
-  renderLocationDetail();
+  refreshButton.disabled = state !== 'online';
   $('.guard-contact [data-parent-action="call"]').disabled = state !== 'online';
-  $('#used-minutes').textContent = session.bound ? Math.floor(session.usedTodayMinutes || 0) : '—';
-  $('#limit-summary').textContent = session.bound ? session.dailyLimit == null ? '未设置每日限额' : `每日限额 ${session.dailyLimit} 分钟` : '连接后查看';
-  const used = session.bound ? session.usedTodayMinutes || 0 : 0;
-  const max = session.dailyLimit || Math.max(used, 60);
-  $('.guard-progress').setAttribute('aria-valuemax', max);
-  $('.guard-progress').setAttribute('aria-valuenow', Math.min(used, max));
-  $('.guard-progress span').style.width = `${Math.min(100, used / max * 100)}%`;
-  // 限额回执同样只在需要处理时提示（离线待生效 / 未收到回执），成功不挂小字。
-  const limitCommand = session.commands?.dailyLimit;
-  const usageCaption = ['saved', 'offline', 'unconfirmed', 'rejected'].includes(limitCommand?.phase)
-    ? limitCommand.text
-    : (session.limitReached ? '已达今日限额' : '');
-  if ($('#usage-caption').textContent !== usageCaption) $('#usage-caption').textContent = usageCaption;
-  renderHistory();
+  renderLocationDetail();
+  renderDay();
 }
 function openDialog(title, html) {
   $('#guard-dialog-body').innerHTML = `<div class="guard-dialog-head"><h2 id="guard-dialog-title">${title}</h2><button type="button" data-dialog-close aria-label="关闭">${icon('x')}</button></div>${html}`;
   if (!dialog.open) dialog.showModal();
   post('kidbuddy-immersive', { on: true });
-}
-function openLimit() {
-  if (!session.bound) return openBinding();
-  const value = session.dailyLimit || 60;
-  openDialog('每日使用限额', `<p>适用于收听和 AI 对话。通话和 SOS 不受限。</p><form id="guard-limit-form"><div class="guard-limit-value"><output id="limit-output">${value}</output><small>分钟 / 天</small></div><input class="guard-limit-slider" name="limit" aria-label="每日使用时长" type="range" min="${Math.min(15,value)}" max="${Math.max(180,value)}" step="1" value="${value}"><div class="guard-presets">${[30,60,90,120].map((n) => `<button type="button" data-limit-preset="${n}" aria-pressed="${n === value}">${n} 分钟</button>`).join('')}</div><label class="guard-limit-unlimited"><input name="unlimited" type="checkbox" ${session.dailyLimit == null ? 'checked' : ''}>暂不限制使用时长</label>${session.online === true ? '' : '<p>联网后下发。</p>'}<button class="guard-primary" type="submit">保存设置${icon('arrow-right')}</button></form>`);
-  const form = $('#guard-limit-form');
-  const updateValue = () => { $('#limit-output').textContent = form.elements.limit.value; form.elements.unlimited.checked = false; all('[data-limit-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.limitPreset === form.elements.limit.value))); };
-  form.elements.limit.addEventListener('input', updateValue);
-  all('[data-limit-preset]').forEach((b) => b.onclick = () => { form.elements.limit.value = b.dataset.limitPreset; updateValue(); });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const value = form.elements.unlimited.checked ? null : Number(form.elements.limit.value);
-    post('parent-send-command', { name: 'dailyLimit', value });
-    dialog.close();
-  });
 }
 function openBinding() {
   if (dialog.open) dialog.close();
@@ -172,17 +134,8 @@ function openBinding() {
 function openRecord(kind, index) {
   const record = (kind === 'listen' ? session.listeningHistory : session.chatHistory)?.[index];
   if (!record || !session.bound) return;
-  if (kind === 'chat') openDialog('和啵啵聊了什么', `
-    <div class="guard-chat-summary">
-      <strong>${escapeHTML(record.summary)}</strong>
-      <div class="guard-tags">${(record.tags || []).map((tag) => `<span>${escapeHTML(tag)}</span>`).join('')}</div>
-      <small>${dateTime(record.askedAt)} · 原始对话</small>
-    </div>
-    <div class="guard-chat-thread" role="log" aria-label="和啵啵的原始对话">
-      <div class="chat-bubble is-child"><span>${escapeHTML(session.babyName || '宝贝')}</span><p>${escapeHTML(record.question)}</p></div>
-      <div class="chat-bubble is-bobo"><span>啵啵</span><p>${escapeHTML(record.answer)}</p></div>
-    </div>`);
-  else openDialog(escapeHTML(record.title), `<p>${escapeHTML(record.episodeTitle || '最近收听')}</p><div class="guard-transcript"><strong>收听足迹</strong><p>${dateTime(record.playedAt)}<br>上次听到 ${Math.floor((record.progressSeconds || 0) / 60)} 分 ${(record.progressSeconds || 0) % 60} 秒</p></div><button class="guard-primary" type="button" data-guard-action="resources">去资源页找故事${icon('arrow-right')}</button>`);
+  if (kind === 'chat') openDialog('和啵啵聊了什么', renderChatRecord(record, session.babyName));
+  else openDialog(escapeHTML(record.title), `<p>${escapeHTML(record.episodeTitle || '最近收听')}</p><div class="guard-transcript"><strong>收听足迹</strong><p>${dateTime(record.playedAt)}<br>上次听到 ${Math.floor((record.progressSeconds || 0) / 60)} 分 ${(record.progressSeconds || 0) % 60} 秒</p></div><button class="guard-primary" type="button" data-guard-action="resources">去找故事${icon('arrow-right')}</button>`);
 }
 
 function renderLocationDetail() {
@@ -210,37 +163,31 @@ function openLocation() {
 
 document.addEventListener('click', (event) => {
   if (event.target.closest('[data-dialog-close]')) return dialog.close();
-  const history = event.target.closest('[data-history]');
-  if (history) { activeHistory = history.dataset.history; renderHistory(); return; }
   const record = event.target.closest('[data-record-kind]');
   if (record) return openRecord(record.dataset.recordKind, Number(record.dataset.recordIndex));
   const action = event.target.closest('[data-guard-action]')?.dataset.guardAction;
   if (action === 'bind') openBinding();
-  if (action === 'limit') openLimit();
-  if (action === 'profile') openDialog('宝贝信息', `<div class="guard-transcript"><strong>${escapeHTML(session.babyName || '没有宝贝信息')}</strong><p>${session.bound ? `家庭身份：${escapeHTML(session.familyRole || '家长')}<br>已绑定 Kid Buddy` : '还没有绑定设备，连接后完善宝贝资料。'}</p></div><button class="guard-primary" type="button" data-guard-action="${session.bound ? 'manage' : 'bind'}">${session.bound ? '前往我的' : '连接设备'}${icon('arrow-right')}</button>`);
+  if (action === 'profile') openDialog('宝贝信息', `<div class="guard-transcript"><strong>${escapeHTML(session.babyName || '没有宝贝信息')}</strong><p>${session.bound ? `家庭身份：${escapeHTML(session.familyRole || '家长')}<br>已绑定 Kid Buddy` : '还没有绑定设备，连接后完善宝贝资料。'}</p></div><button class="guard-primary" type="button" data-guard-action="${session.bound ? 'manage' : 'bind'}">${session.bound ? '查看儿童档案' : '连接设备'}${icon('arrow-right')}</button>`);
   if (action === 'refresh-location') requestLocation();
   if (action === 'location') openLocation();
-  if (action === 'history') openDialog(activeHistory === 'listen' ? '收听记录' : '聊天记录', historyRows(activeHistory));
+  if (action === 'voice' && session.bound) {
+    if (embedded) post('open-messages', { action: 'voice' });
+    else location.href = './index.html#messages';
+  }
   if (action === 'resources' || action === 'manage') {
     if (dialog.open) dialog.close();
     if (embedded) post(action === 'resources' ? 'open-resources' : 'open-manage');
     else location.href = `./interaction.html?phoneScreen=${action}`;
   }
 });
-$('.guard-history-tabs').addEventListener('keydown', (event) => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); activeHistory = activeHistory === 'listen' ? 'chat' : 'listen'; renderHistory(); $(`[data-history="${activeHistory}"]`).focus(); } });
 dialog.addEventListener('close', () => post('kidbuddy-immersive', { on: false }));
 dialog.addEventListener('click', (event) => { if (event.target === dialog && event.clientY < dialog.getBoundingClientRect().top) dialog.close(); });
-mapSection.addEventListener('animationend', (event) => {
-  if (event.animationName === 'guard-map-reveal') mapSection.classList.remove('is-revealing');
-});
 window.addEventListener('message', (event) => {
   if (event.origin !== location.origin || event.source !== window.parent) return;
   if (event.data?.type === 'open-guard-location') return openLocation();
   if (event.data?.type === 'guard-enter') {
     page.scrollTop = 0;
-    if (page.dataset.state === 'online' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      mapSection.classList.add('is-revealing');
-    }
+    renderDay();
     return;
   }
   if (event.data?.type !== 'parent-device-state') return;
@@ -255,3 +202,9 @@ window.addEventListener('message', (event) => {
 });
 render();
 post('parent-device-ready');
+
+window.addEventListener('storage', event => {
+  if (event.key === companionKey || event.key === null) renderDay();
+});
+setInterval(() => { if (!document.hidden) render(); }, 60000);
+if (new URLSearchParams(location.search).get('play') === '1') import('./family-play.js');

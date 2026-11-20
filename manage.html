@@ -28,6 +28,7 @@
   <div class="my-profile" id="my-profile" hidden>
     <span class="my-avatar" id="my-avatar" aria-hidden="true">
       <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="14" cy="10" r="4"/><path d="M6 24v-2a8 8 0 0 1 16 0v2"/></svg>
+      <img alt="" draggable="false" hidden>
     </span>
     <span class="my-profile-copy">
       <strong data-baby-name>宝贝</strong>
@@ -50,7 +51,6 @@
       <div class="my-device-copy">
         <b>Kid Buddy 圆屏设备</b>
         <span>SN <span class="my-device-sn">A5100A0A003459</span></span>
-        <span id="my-device-plan">流量套餐至 2029-09-25</span>
       </div>
       <button class="my-device-manage" id="device-manage" type="button" aria-expanded="false" aria-controls="device-manage-panel">设备管理</button>
     </div>
@@ -61,27 +61,24 @@
     </div>
   </section>
 
-  <!-- 已绑定：家庭身份 / 微信授权 -->
   <section class="kb-section" id="identity-card" hidden>
     <div class="kb-card">
-      <div class="kb-row"><span>家庭身份<small class="kb-row-hint">管理员</small></span><b data-family-role>家长</b></div>
-      <div class="kb-row"><span>微信授权</span><span class="my-muted">未授权</span></div>
+      <div class="kb-row"><span>家庭身份</span><b data-family-role>家长</b></div>
     </div>
   </section>
 
   <!-- 已绑定：设备行为开关 -->
   <section class="kb-section" id="device-prefs" hidden>
     <div class="kb-card">
-      <div class="kb-row"><span>自动接听<small class="kb-row-hint">家长拨打语音通话时设备自动接听</small></span><button class="kb-toggle" type="button" data-pref="autoAnswer" aria-label="自动接听"></button></div>
-      <div class="kb-row"><span>点播自动播放<small class="kb-row-hint">孩子点播内容后立即开始播放</small></span><button class="kb-toggle" type="button" data-pref="autoPlay" aria-label="点播自动播放"></button></div>
+      <div class="kb-row"><span>自动接听<small class="kb-row-hint">家长来电时，设备直接接通</small></span><button class="kb-toggle" type="button" data-pref="autoAnswer" aria-label="自动接听"></button></div>
+      <div class="kb-row"><span>点播自动播放<small class="kb-row-hint">从家长端资源页投播时，自动开始播放</small></span><button class="kb-toggle" type="button" data-pref="autoPlay" aria-label="点播自动播放"></button></div>
     </div>
   </section>
 
-  <!-- 已绑定：流量专区（会员入口合并到这里） -->
   <section class="kb-section" id="traffic-card" hidden>
-    <button class="kb-card my-link-card" id="traffic" type="button">
+    <button class="kb-card my-link-card" id="traffic" type="button" data-account-route="traffic">
       <span class="my-link-icon" aria-hidden="true">4G</span>
-      <span class="my-link-copy"><b>流量专区</b><small id="traffic-summary">会员未开通 · 流量套餐至 2029-09-25</small></span>
+      <span class="my-link-copy"><b>流量专区</b><small id="traffic-summary">演示套餐</small></span>
       <span class="my-row-arrow" aria-hidden="true">›</span>
     </button>
   </section>
@@ -102,10 +99,9 @@
   <!-- 已绑定：设备好友（复用家庭成员） -->
   <section class="kb-section" id="family-control" aria-label="设备好友管理"></section>
 
-  <!-- 未绑定：账号管理 -->
-  <section class="kb-section" id="account-entry" hidden>
+  <section class="kb-section" id="account-entry">
     <div class="kb-card">
-      <button class="my-service-row" type="button" data-open-account><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span>账号管理</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
+      <button class="my-service-row" type="button" data-open-account><span class="my-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span>家庭设置</span><span class="my-row-arrow" aria-hidden="true">›</span></button>
     </div>
   </section>
 
@@ -120,7 +116,6 @@
     </div>
   </section>
 
-  <button class="my-signout" id="signout" type="button">退出登录</button>
 </main>
 
 <div class="kb-call" id="call-overlay" role="dialog" aria-modal="true" aria-label="呼叫设备" hidden>
@@ -135,7 +130,10 @@
 
 <div class="kb-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
+<script type="module">
+  import { devicePreferencesKey, readDevicePreferences, setDevicePreference } from './shared/device-preferences.js';
+  import { formatTrafficExpiry, readTrafficDemo, trafficDemoKey } from './shared/traffic-demo.js';
+
   const embedded = window.parent !== window;
   const $ = (selector) => document.querySelector(selector);
   const post = (type, detail = {}) => {
@@ -143,9 +141,6 @@
     return false;
   };
 
-  // 宝贝档案：资料来自新手引导写下的本地 setup，没有资料就整块不显示。
-  const setup = (() => { try { return JSON.parse(localStorage.getItem('kidbuddy-parent-setup-v1') || 'null'); } catch { return null; } })();
-  const profile = setup?.profile || null;
   const ageText = (birthday) => {
     const born = new Date(birthday);
     if (!birthday || Number.isNaN(born.getTime())) return '';
@@ -158,15 +153,23 @@
     if (!years) return `${rest}个月`;
     return rest ? `${years}岁${rest}个月` : `${years}岁`;
   };
-  if (profile) {
-    const avatar = $('#my-avatar');
-    const src = profile.gender === 'boy' ? './assets/onboarding/account-avatar.webp'
-      : profile.gender === 'girl' ? './assets/onboarding/child.webp' : '';
-    if (src) avatar.innerHTML = `<img src="${src}" alt="" draggable="false">`;
-    const gender = profile.gender === 'boy' ? ' ♂' : profile.gender === 'girl' ? ' ♀' : '';
-    const bits = [ageText(profile.birthday), gender.trim()].filter(Boolean);
+  const setupKey = 'kidbuddy-parent-setup-v1';
+  const syncProfile = () => {
+    let profile;
+    try { profile = JSON.parse(localStorage.getItem(setupKey))?.profile; }
+    catch { /* A fresh setup can render without a profile. */ }
+    const image = $('#my-avatar img');
+    const src = profile?.gender === 'boy' ? './assets/onboarding/account-avatar.webp'
+      : profile?.gender === 'girl' ? './assets/onboarding/child.webp' : '';
+    if (src) image.src = src;
+    else image.removeAttribute('src');
+    image.hidden = !src;
+    $('#my-avatar svg').hidden = Boolean(src);
+    const gender = profile?.gender === 'boy' ? '♂' : profile?.gender === 'girl' ? '♀' : '';
+    const bits = [ageText(profile?.birthday), gender].filter(Boolean);
     $('#my-profile-meta').textContent = bits.length ? bits.join(' · ') : '还没有填写生日';
-  }
+  };
+  syncProfile();
 
   $('#device-manage')?.addEventListener('click', (event) => {
     const panel = $('#device-manage-panel');
@@ -175,19 +178,7 @@
     event.currentTarget.setAttribute('aria-expanded', String(open));
   });
 
-  // 自动接听 / 点播自动播放：演示版只存本机，不下发设备。
-  const prefsKey = 'kidbuddy-device-prefs.v1';
-  const readPrefs = () => {
-    try { return { autoAnswer: false, autoPlay: false, ...(JSON.parse(localStorage.getItem(prefsKey) || 'null') || {}) }; }
-    catch { return { autoAnswer: false, autoPlay: false }; }
-  };
-  const savePrefs = (patch) => {
-    const next = { ...readPrefs(), ...patch };
-    try { localStorage.setItem(prefsKey, JSON.stringify(next)); } catch { /* 预览环境可能禁用存储 */ }
-    return next;
-  };
-  const syncPrefs = () => {
-    const prefs = readPrefs();
+  const syncPrefs = (prefs = readDevicePreferences()) => {
     document.querySelectorAll('[data-pref]').forEach((button) => {
       const on = Boolean(prefs[button.dataset.pref]);
       button.classList.toggle('is-on', on);
@@ -196,30 +187,36 @@
   };
   document.querySelectorAll('[data-pref]').forEach((button) => {
     button.addEventListener('click', () => {
-      const next = !readPrefs()[button.dataset.pref];
-      savePrefs({ [button.dataset.pref]: next });
-      syncPrefs();
+      const name = button.dataset.pref;
+      syncPrefs(setDevicePreference(name, !readDevicePreferences()[name]));
     });
   });
   syncPrefs();
+  const syncTraffic = () => {
+    const until = readTrafficDemo();
+    $('#traffic-summary').textContent = until > Date.now() ? `演示套餐 · 有效至 ${formatTrafficExpiry(until)}` : '演示套餐 · 已到期';
+  };
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'manage-enter') return;
+    syncProfile();
+    syncTraffic();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === devicePreferencesKey || event.key === null) syncPrefs();
+    if (event.key === setupKey || event.key === null) syncProfile();
+    if (event.key === trafficDemoKey && event.newValue) syncTraffic();
+  });
 
-  // 未绑定时「账号管理」直接进账号页主页（主页上就是账号与帮助）。
   document.querySelectorAll('[data-open-account]').forEach((button) => {
     button.addEventListener('click', () => {
       if (!post('open-account')) window.location.href = './account.html';
     });
-  });
-  $('#traffic')?.addEventListener('click', () => {
-    if (!post('open-membership')) window.location.href = './index.html#membership';
   });
   document.querySelectorAll('[data-account-route]').forEach((button) => {
     button.addEventListener('click', () => {
       const route = button.dataset.accountRoute;
       if (!post('open-account', { route })) window.location.href = `./account.html?route=${route}`;
     });
-  });
-  $('#signout')?.addEventListener('click', () => {
-    if (!post('account-signout', { remove: false })) window.location.href = './index.html';
   });
 </script>
   <script type="module" src="./phone/parent-device.js"></script>

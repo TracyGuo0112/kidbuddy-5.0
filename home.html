@@ -7,21 +7,30 @@
   <link rel="stylesheet" href="./shared/kidbuddy.css">
   <link rel="stylesheet" href="./phone/parent-device.css">
   <link rel="stylesheet" href="./phone/guard.css">
+  <link rel="stylesheet" href="./phone/chat-record.css">
+  <link rel="stylesheet" href="./phone/family-play.css">
 </head>
 <body>
 <main class="guard-page" data-state="unbound" aria-label="宝贝守护">
   <section class="guard-sun">
-    <div class="guard-status" aria-hidden="true"><span>9:41</span><span><i data-icon="signal"></i><i data-icon="wifi"></i><i data-icon="battery"></i></span></div>
+    <div class="guard-status" aria-hidden="true"><time id="guard-clock"></time><span><i data-icon="signal"></i><i data-icon="wifi"></i><i data-icon="battery"></i></span></div>
     <header class="guard-head">
-      <button class="guard-child" type="button" data-guard-action="profile" aria-label="查看宝贝信息"><span class="guard-avatar" id="child-initial"></span><span><strong data-baby-name>宝贝</strong></span><i data-icon="chevron-down"></i></button>
+      <button class="guard-child" type="button" data-guard-action="profile" aria-label="查看宝贝信息"><span class="guard-avatar" id="child-initial" hidden><img src="./assets/onboarding/child.webp" alt=""></span><span><strong data-baby-name>宝贝</strong></span><i data-icon="chevron-down"></i></button>
     </header>
     <div class="guard-story"><div class="guard-story-inner">
       <div class="guard-intro"><h1>每一个发现，<br>都有你陪伴。</h1></div>
       <img class="guard-bobo" src="./assets/bobo-modes/stories.webp" alt="啵啵戴着耳机读故事">
     </div></div>
-    <div class="guard-connection"><span id="connection-label">尚未绑定设备</span><span id="connection-meta"></span></div>
+    <p class="guard-unbound-label">尚未绑定设备</p>
   </section>
-  <section class="guard-map-expand" aria-label="宝贝位置地图" inert><div class="guard-map-clip"><div class="guard-map">
+  <div class="guard-sheet">
+    <section class="guard-bind" id="guard-bind" aria-label="绑定设备">
+      <button class="guard-primary" type="button" data-guard-action="bind">连接我的啵啵<i data-icon="arrow-right"></i></button>
+      <p class="guard-bind-hint">扫描设备屏幕上的二维码完成绑定</p>
+    </section>
+    <section class="guard-device-card" id="guard-device-card" aria-label="设备守护" hidden>
+    <div class="guard-connection"><span id="connection-label">尚未绑定设备</span><span id="connection-meta"></span></div>
+  <details class="guard-map-expand" open><summary>设备位置<i data-icon="chevron-down"></i></summary><div class="guard-map-clip"><div class="guard-map">
     <img class="guard-basemap" src="./assets/guard/neighborhood.png" alt="示意街区地图">
     <button type="button" class="guard-map-refresh" data-guard-action="refresh-location" aria-disabled="false"><i data-icon="refresh-cw"></i><span id="map-refresh-copy">刷新位置</span></button>
     <div class="guard-pin" id="map-pin"><b><span data-baby-name>宝贝</span>在这里</b><span><img src="./assets/children-mascot-transparent.png" alt="宝贝的位置"></span><i></i></div>
@@ -29,42 +38,44 @@
     <span class="guard-map-demo">演示位置</span>
     <button type="button" class="guard-recenter" data-guard-action="location" aria-label="查看定位详情"><i data-icon="locate"></i></button>
     <div class="guard-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a></div>
-  </div></div></section>
-  <div class="guard-sheet">
-    <section class="guard-bind" id="guard-bind" aria-label="绑定设备">
-      <button class="guard-primary" type="button" data-guard-action="bind">连接我的啵啵<i data-icon="arrow-right"></i></button>
-      <p class="guard-bind-hint">扫描设备屏幕上的二维码完成绑定</p>
-    </section>
-    <section class="guard-location" id="guard-location" hidden>
+  </div></div></details>
+    <section class="guard-location" id="guard-location">
       <div class="guard-section-top"><span id="location-caption">最近位置</span><span id="location-time"></span></div>
       <button type="button" class="guard-place" data-guard-action="location"><h2 id="location-name">等待设备上报位置</h2><i data-icon="arrow-up-right"></i></button>
-      <div class="guard-contact"><button type="button" data-parent-action="call"><i data-icon="phone"></i>打给<span data-baby-name>宝贝</span></button><button type="button" data-parent-action="messages"><i data-icon="mic"></i>发语音</button></div>
+      <div class="guard-contact"><button type="button" data-parent-action="call"><i data-icon="phone"></i>打给<span data-baby-name>宝贝</span></button><button type="button" data-guard-action="voice"><i data-icon="mic"></i>发语音</button></div>
     </section>
-    <section class="guard-usage" aria-label="使用时长管控">
-      <div class="guard-section-top"><h2>使用时长</h2><button type="button" data-guard-action="limit">时长管理<i data-icon="chevron-right"></i></button></div>
-      <div class="guard-usage-numbers"><p><strong id="used-minutes">—</strong><span>分钟 · 今日使用</span></p><span id="limit-summary">连接后查看</span></div>
-      <div class="guard-progress" role="progressbar" aria-label="今日使用时长" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><span></span></div>
-      <p class="guard-usage-caption" id="usage-caption" role="status"></p>
     </section>
-  <section class="kb-section guard-settings" aria-labelledby="guard-controls-title">
-    <div class="kb-card">
-      <div class="kb-card-head"><b id="guard-controls-title">使用设置</b></div>
-      <div class="kb-row"><span>上课禁用<small class="kb-row-hint">按时段自动拦截</small></span><button class="kb-toggle" type="button" data-toggle="focus" aria-label="上课禁用"></button></div>
-      <div id="focus-plan"></div>
-      <div class="kb-row"><span>定时熏听<small class="kb-row-hint">到点自动播放并渐弱</small></span><button class="kb-toggle" type="button" data-toggle="schedule" aria-label="定时熏听"></button></div>
-      <div id="schedule-control"></div>
-    </div>
-  </section>
-
-    <section class="guard-discover" aria-label="孩子的收听与对话">
-      <div class="guard-section-top"><h2>活动记录</h2></div>
-      <div class="guard-history-tabs" role="tablist" aria-label="活动记录"><button id="listen-history-tab" type="button" role="tab" aria-selected="true" aria-controls="guard-history-list" data-history="listen"><i data-icon="headphones"></i>听了什么</button><button id="chat-history-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="guard-history-list" data-history="chat"><i data-icon="message-circle"></i>聊了什么</button></div>
-      <div id="guard-history-list" role="tabpanel" aria-labelledby="listen-history-tab"></div>
-      <button class="guard-all-history" type="button" data-guard-action="history">查看收听记录<i data-icon="arrow-right"></i></button>
+    <section class="guard-day" id="guard-day" aria-label="今天的守护与陪伴" hidden>
+      <header class="guard-day-head"><h2>今天</h2><time id="guard-day-date"></time></header>
+      <div class="guard-metrics">
+        <div><span>今日共听</span><strong id="guard-listening-time">0 分钟</strong></div>
+        <div><span>与啵啵的关系</span><strong id="guard-stage">新朋友</strong></div>
+      </div>
+      <ol class="guard-timeline" id="guard-timeline"></ol>
+      <p class="guard-timeline-empty" id="guard-timeline-empty">今天还没有设备动态。</p>
     </section>
-    <button class="guard-resources" type="button" data-guard-action="resources"><b>挑选故事</b><i data-icon="arrow-up-right"></i></button>
+    <section class="family-card" id="family-card" aria-labelledby="family-title" hidden>
+      <h2 id="family-title">陪伴时刻</h2>
+      <div class="family-habits"><button type="button" data-send-habit="brush"><b>🪥 刷牙</b><small>2 分钟</small></button><button type="button" data-send-habit="tidy"><b>🧸 收玩具</b><small>3 分钟</small></button></div>
+      <label class="family-speed"><input type="checkbox" id="family-fast">快速演示 ×10</label>
+      <button type="button" class="family-signal-entry" id="family-open"><span aria-hidden="true">✉</span><b>埋一个秘密信号</b><i aria-hidden="true">›</i></button>
+      <p class="family-update" id="family-update" role="status"></p>
+    </section>
   </div>
 </main>
+<dialog class="family-dialog" id="family-dialog" aria-labelledby="family-compose-title">
+  <form id="family-form">
+    <header><h2 id="family-compose-title">秘密信号</h2><button type="button" id="family-close" aria-label="关闭">×</button></header>
+    <p>录一段你的声音，让孩子在圆屏上拆开听。</p>
+    <button type="button" class="family-record" id="family-record">录一段话 · 5–60 秒</button>
+    <audio controls id="family-preview" aria-label="试听录音" hidden></audio>
+    <button type="button" id="family-sample">使用示例语音</button>
+    <label class="family-trigger">送达时机<select id="family-trigger"><option value="soon">5 秒后 · 演示</option><option value="time">指定时间</option><option value="boot">下次开机</option></select></label>
+    <label class="family-trigger" id="family-time-field" hidden>送达时间<input type="datetime-local" id="family-time"></label>
+    <p class="family-status" id="family-status" role="status">请录音或选择示例。</p>
+    <button class="family-submit" id="family-submit" type="submit" disabled>埋好信号</button>
+  </form>
+</dialog>
 <dialog class="guard-dialog" id="guard-dialog" aria-labelledby="guard-dialog-title"><div id="guard-dialog-body"></div></dialog>
 
 <div class="kb-call" id="call-overlay" role="dialog" aria-modal="true" aria-label="呼叫设备" hidden>
@@ -81,5 +92,6 @@
 
 <script type="module" src="./phone/parent-device.js"></script>
 <script type="module" src="./phone/guard.js"></script>
+
 </body>
 </html>

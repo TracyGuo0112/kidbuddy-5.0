@@ -1,9 +1,9 @@
-export function createVoiceSession({ onChange, onAudio, thinkingMs, speakingMs, ttsMs = 3000, timeoutMs = 5000, schedule = setTimeout, unschedule = clearTimeout }) {
+export function createVoiceSession({ onChange, onAudio, speak, stopSpeech, thinkingMs, speakingMs, ttsMs = 3000, timeoutMs = 5000, schedule = setTimeout, unschedule = clearTimeout }) {
   let status = 'idle';
   let payload = {};
   let timer;
   let generation = 0;
-  const clearPending = () => { generation += 1; unschedule(timer); timer = undefined; };
+  const clearPending = () => { generation += 1; stopSpeech?.(); unschedule(timer); timer = undefined; };
   const change = (next) => { status = next; onChange(next, payload); };
   const wait = (delay, effect, request = generation) => {
     if (request !== generation) return;
@@ -15,6 +15,11 @@ export function createVoiceSession({ onChange, onAudio, thinkingMs, speakingMs, 
     }, delay);
   };
 
+  function narrate(text, duration, complete, request) {
+    if (request !== generation) return;
+    if (!speak || !text) { wait(duration, complete, request); return; }
+    speak(text, () => { if (request === generation) complete(); });
+  }
   return {
     getStatus: () => status,
     start() {
@@ -36,7 +41,7 @@ export function createVoiceSession({ onChange, onAudio, thinkingMs, speakingMs, 
         } else {
           change('speaking');
           // The answer remains readable after its spoken response finishes.
-          wait(speakingMs, () => change('answered'), request);
+          narrate(payload.answer, speakingMs, () => change('answered'), request);
         }
       }, request);
     },
@@ -46,7 +51,7 @@ export function createVoiceSession({ onChange, onAudio, thinkingMs, speakingMs, 
       payload = { ...payload, ...selection };
       const request = generation;
       change('announcing');
-      wait(ttsMs, () => {
+      narrate(payload.ttsText, ttsMs, () => {
         change('playing');
         if (request === generation) onAudio(payload);
       }, request);

@@ -23,6 +23,12 @@
 .resource-member-copy b { display: block; font-size: 13px; font-weight: 700; letter-spacing: -.2px; }
 .resource-member-copy small { display: block; font-size: 10px; color: #8b782f; margin-top: 6px; line-height: 1.4; }
 .resource-member-arrow { flex: none; }
+.resource-theatre { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 14px; border-radius: 17px; color: #324d40; background: #e0eee0; text-align: left; }
+.resource-theatre > span:first-child { font-size: 30px; }
+.resource-theatre b, .resource-theatre small { display: block; }
+.resource-theatre b { font-size: 14px; }
+.resource-theatre small { margin-top: 4px; font-size: 10px; color: #5b7561; }
+.resource-theatre strong { margin-left: auto; font-size: 11px; }
 .resource-categories { display: flex; gap: 8px; margin: 24px -20px 0; padding: 0 20px 5px; overflow-x: auto; scrollbar-width: none; }
 .resource-categories button { background: #eeefe7; color: #8a927d; padding: 8px 13px; white-space: nowrap; border-radius: 10px; font-size: 12px; flex: none; }
 .resource-categories button[aria-pressed="true"] { background: #2d3527; color: #fff8d4; font-weight: 600; }
