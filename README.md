@@ -75,7 +75,4 @@ python3 dev-server.py        # 默认 62528 端口
 - `phone/guard.js`、`phone/guard-timeline.js`、`phone/sound-bean.js` 和 `phone/family-play.js` 提供守护页的今日动态、声音豆图鉴及陪伴时刻。`phone/messages.js` 播放家庭双方的留言。
 - `content-settings.html` 与 `phone/content-settings.js` 提供选故事、投播和陪伴设置。`shared/interaction.js` 连接手机和设备，`shared/demo-reset.js` 管理本地演示数据。
 - 拍照识图使用示例物体，声音豆则在浏览器里从相机画面取色。相机与麦克风权限由浏览器管理，录音、图鉴和相册数据保存在本机。天气使用演示城市与标签，玩法里的故事使用本地中文音轨。支付、通话、定位、OTA 和业务回执以演示流程呈现。
-- 仓库保留早期 Figma 设计交付，含可编辑图层、原型连线和节点记录。[设计稿](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334) · [Figma 原型](https://www.figma.com/proto/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334&starting-point-node-id=6%3A4334) · [交付说明](output/figma/import-notes.md)
-- 设计资料保留了当时的评审意见、需求差距和验证过程，阅读时请留意记录日期。[圆屏设计评审](output/design-review/设计评审.md) · [4.0 走查](output/KidBuddy-4.0-Demo走查与修改对照.md) · [PRD v2.0 盘点](output/PRD-v2.0-功能差距盘点.md) · [分块排期与历史回归](output/排期-分块改动.md)
-
-早期家长导航的独立页面与截图可在 Git 历史中追溯。5.0 家长端从「守护」与「内容与设置」两个底栏入口操作，家庭语音和会员通过相关内容进入详情页。
+- 早期设计稿可在 Figma 查看。Git 提交 `32da9ea` 保留了当时归档的评审截图、需求走查和设计交付记录。[设计稿](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334) · [Figma 原型](https://www.figma.com/proto/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334&starting-point-node-id=6%3A4334)
