@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>守护 · Kid Buddy</title>
   <link rel="stylesheet" href="./shared/kidbuddy.css">
-  <link rel="stylesheet" href="./phone/parent-device.css">
   <link rel="stylesheet" href="./phone/guard.css">
   <link rel="stylesheet" href="./phone/chat-record.css">
   <link rel="stylesheet" href="./phone/family-play.css">
+  <link rel="stylesheet" href="./phone/sound-bean.css">
 </head>
 <body>
 <main class="guard-page" data-state="unbound" aria-label="宝贝守护">
@@ -54,6 +54,7 @@
       <ol class="guard-timeline" id="guard-timeline"></ol>
       <p class="guard-timeline-empty" id="guard-timeline-empty">今天还没有设备动态。</p>
     </section>
+    <div id="guard-sound-beans" hidden></div>
     <section class="family-card" id="family-card" aria-labelledby="family-title" hidden>
       <h2 id="family-title">陪伴时刻</h2>
       <div class="family-habits"><button type="button" data-send-habit="brush"><b>🪥 刷牙</b><small>2 分钟</small></button><button type="button" data-send-habit="tidy"><b>🧸 收玩具</b><small>3 分钟</small></button></div>

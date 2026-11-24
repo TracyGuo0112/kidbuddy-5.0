@@ -11,8 +11,8 @@ import { firmwareLatestVersion, firmwareVersionKey } from '../shared/demo-versio
 import { readDevicePreferences } from '../shared/device-preferences.js';
 
 export function createSystemController({ state, render, syncModeControls, announce, postReview, pausePlayers,
-  voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, onPlayB, loadAudio,
-  startBedtime, endListening, leaveBedtimeIntro, openRecent }) {
+  voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, onPlayB, onPlayLongB, loadAudio,
+  startBedtime, endListening, leaveBedtimeIntro, openStories }) {
   const timers = new Map();
   let quickSwipe;
   const quickDirection = { volume: 1, brightness: 1 };
@@ -427,6 +427,7 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   const powerPress = createHardwarePress({ delay: 900, onShortPress: powerShort,
     onLongPressStart: () => {
+      if (!unavailable() && !state.paywall && onPlayLongB?.()) return;
       if (!updating() && state.overlay?.type !== 'sos') later('power-long', 2100, () => state.device.powered ? shutdown() : boot());
     },
     onLongPressEnd: () => stop('power-long'), onLongPressCancel: () => stop('power-long') });
@@ -550,8 +551,8 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (updating()) return true;
     const actions = {
       'device-back': () => goBack(),
-      'ai-disabled-stories': () => { if (state.overlay?.type === 'ai-disabled') { state.overlay = null; openRecent(); } },
-      'family-call': () => { if (state.mode === 'bobo-family' && details.contact && !blocked({ allowRestricted: true })) startCall(details.contact, true); },
+      'ai-disabled-stories': () => { if (state.overlay?.type === 'ai-disabled') { state.overlay = null; openStories(); } },
+      'family-call': () => { if (state.mode === 'family-contacts' && details.contact && !blocked({ allowRestricted: true })) startCall(details.contact, true); },
       'quick-volume': () => adjustSetting('volume'),
       'quick-brightness': () => adjustSetting('brightness'),
       'quick-settings-open': () => { if (state.device.powered && !state.device.locked && !state.overlay && state.mode !== 'bind') { if (state.mode === 'camera') { stop('camera-shoot'); stop('camera-recognize'); state.camera.phase = 'idle'; } state.overlay = { type: 'quick-settings', payload: {} }; render(); } },

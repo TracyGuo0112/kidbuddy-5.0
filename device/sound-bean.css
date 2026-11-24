@@ -1,0 +1,536 @@
+.bean-scene,
+.bean-camera {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #f6f7ea;
+  text-align: center;
+  background: radial-gradient(ellipse at 45% 40%, #233e37, #111e1b 59%, #040908);
+}
+.bean-scene h3,
+.bean-scene p {
+  margin: 0;
+}
+.bean-scene h3 {
+  font-size: 6.5cqw;
+  line-height: 1.2;
+}
+.bean-scene p,
+.bean-scene small {
+  font-size: 4.2cqw;
+  color: #c4d8ca;
+}
+.bean-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqw;
+}
+.bean-center > .bean-bottle {
+  width: 24cqw;
+  height: 28cqw;
+}
+.bean-center .bean-symbol {
+  font-size: 22cqw;
+}
+.bean-back {
+  position: absolute;
+  z-index: 7;
+  top: 16%;
+  left: 14.5%;
+  width: 10cqw;
+  height: 10cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #172420c9;
+  font: 600 8cqw/0.8 system-ui;
+}
+.bean-cta,
+.bean-link {
+  border-radius: 99px;
+  padding: 2.4cqw 5cqw;
+  color: #2b3930;
+  background: #d7e7b8;
+  font-size: 4.5cqw;
+  font-weight: 700;
+}
+.bean-link {
+  color: #d5e2cf;
+  background: transparent;
+  font-size: 3.8cqw;
+}
+.bean-bottle {
+  position: relative;
+  display: inline-block;
+  width: 38cqw;
+  height: 45cqw;
+  filter: drop-shadow(0 1.4cqw 1.5cqw #082c3045);
+}
+.bean-flask {
+  position: absolute;
+  inset: 30% 7% 4%;
+  border: 0.8cqw solid #acdacb;
+  border-radius: 44% 44% 28% 28% / 62% 62% 23% 23%;
+  background:
+    radial-gradient(ellipse at 16% 36%, #effff58a 0 3%, transparent 5%),
+    linear-gradient(135deg, #c9fbe44a, #76b8bd40 54%, #a1dfce63);
+  box-shadow: inset 0 -1.4cqw 1cqw #a3d1c15e;
+}
+.bean-neck {
+  position: absolute;
+  z-index: 1;
+  top: 18%;
+  left: 33%;
+  width: 34%;
+  height: 19%;
+  border: solid #afd5bb;
+  border-width: 0.8cqw 0.8cqw 0;
+  background: linear-gradient(90deg, #7faead, #c3e6ca, #80b8a8);
+}
+.bean-cork {
+  position: absolute;
+  z-index: 2;
+  top: 9%;
+  left: 31%;
+  width: 38%;
+  height: 14%;
+  border-radius: 1.5cqw;
+  background: linear-gradient(145deg, #ffe1a2, #d39a5b);
+  box-shadow: inset 0 -0.8cqw #a87848;
+}
+.bean-contents {
+  position: absolute;
+  inset: 49% 12% 11%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4%;
+}
+.bean-ball,
+.bean-slot,
+.bean-swatch {
+  background: radial-gradient(circle at 28% 22%, #fff9, transparent 33%), var(--bead);
+  border-radius: 50%;
+  box-shadow: inset -0.6cqw -0.7cqw 1cqw #00141e38;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+.bean-contents > .bean-ball {
+  width: 43%;
+  aspect-ratio: 1;
+}
+.whirling .bean-contents {
+  animation: bean-turn 0.8s ease-in-out infinite alternate;
+}
+.bean-camera,
+.bean-preview,
+.bean-halo,
+.bean-preview video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bean-preview {
+  background: #132322;
+}
+.bean-preview video {
+  object-fit: cover;
+}
+.bean-demo .bean-preview {
+  background:
+    radial-gradient(circle at 36% 28%, #ffffff38, transparent 46%),
+    radial-gradient(ellipse at 73% 81%, #0004, transparent 65%), var(--ring);
+}
+.bean-halo {
+  pointer-events: none;
+  border: 2.2cqw solid var(--ring, #bbd1c4);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.6cqw #08130e73;
+}
+.bean-stage-label {
+  position: absolute;
+  top: 13.5%;
+  left: 31%;
+  width: 38%;
+  padding: 1.2cqw 1cqw;
+  border-radius: 8cqw;
+  background: #11201bb8;
+  color: #fff;
+  font-size: 3.9cqw;
+  font-weight: 650;
+}
+.bean-reticle {
+  position: absolute;
+  left: 37%;
+  top: 36%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  border: 0.75cqw solid white;
+  box-shadow:
+    0 0 0 0.35cqw #23342d88,
+    inset 0 0 0 0.35cqw #23342d88;
+  display: grid;
+  place-items: center;
+}
+.bean-reticle span {
+  width: 1.4cqw;
+  height: 1.4cqw;
+  border-radius: 50%;
+  background: #fff;
+}
+.bean-tray,
+.bean-palette {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #10201fc2;
+  border: 1px solid #ffffff5a;
+  border-radius: 99px;
+}
+.bean-tray {
+  bottom: 9.5%;
+  padding: 1.4cqw 2.3cqw;
+  gap: 2.5cqw;
+}
+.bean-tray > i {
+  width: 6.2cqw;
+  height: 6.2cqw;
+}
+.bean-slot {
+  border: 1px dashed #d5e4d3;
+  background: transparent;
+}
+.bean-palette {
+  bottom: 23%;
+  padding: 1.2cqw 1.6cqw;
+  gap: 1.3cqw;
+}
+.bean-swatch {
+  height: 6.4cqw;
+  width: 6.4cqw;
+  border: 0.45cqw solid transparent;
+}
+.bean-swatch[aria-pressed='true'] {
+  border-color: white;
+  outline: 1px solid #293b32;
+}
+.bean-falling {
+  pointer-events: none;
+  position: absolute;
+  left: 46%;
+  top: 45%;
+  animation: bean-drop 0.48s ease-in both;
+}
+.bean-falling i {
+  height: 8cqw;
+  width: 8cqw;
+}
+.bean-mix,
+.bean-result,
+.bean-detail,
+.bean-playback,
+.bean-book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+}
+.bean-mix-target {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  background: transparent;
+  animation: bean-rock 0.58s ease-in-out infinite alternate;
+}
+.bean-orbit {
+  position: absolute;
+  width: 54%;
+  height: 54%;
+  top: 17%;
+  border-radius: 50%;
+  background: conic-gradient(#eecb75 calc(var(--turn) * 33.333%), #63877355 0);
+  mask: radial-gradient(closest-side, transparent 95%, #000 96%);
+}
+.bean-mix h3 {
+  font-size: 5cqw;
+}
+.bean-beats {
+  display: flex;
+  gap: 2cqw;
+}
+.bean-beats i {
+  width: 2cqw;
+  height: 2cqw;
+  border-radius: 50%;
+  background: #678777;
+}
+.bean-beats .lit {
+  background: #f7d583;
+}
+.bean-result {
+  gap: 1.6cqw;
+  background: radial-gradient(ellipse at 50% 46%, #4d463e, #21222a 66%, #080b10);
+}
+.bean-result .bean-reward-badge,
+.bean-detail-art,
+.bean-track-art {
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  background: linear-gradient(140deg, #fff1bf, #e6c4a6);
+  width: 32cqw;
+  height: 32cqw;
+  font-size: 21cqw;
+  line-height: 1;
+}
+.bean-reward-badge img,
+.bean-detail-art img,
+.bean-track-art img,
+.bean-tiles img {
+  width: 87%;
+  height: 87%;
+  object-fit: contain;
+}
+.bean-result.revealing .bean-reward-badge {
+  position: absolute;
+  top: 26%;
+  animation: bean-feed 2.5s both;
+}
+.bean-result.revealing .bean-fed {
+  height: 40cqw;
+  width: 44cqw;
+  animation: bean-cheer 2.5s both;
+}
+.bean-fed {
+  object-fit: contain;
+}
+.bean-result.revealing h3 {
+  position: absolute;
+  top: 69%;
+}
+.bean-result.revealing .bean-reward-count {
+  position: absolute;
+  top: 79%;
+}
+.bean-result.settled .bean-reward-badge {
+  position: absolute;
+  top: 26%;
+  left: 59%;
+  width: 13cqw;
+  height: 13cqw;
+  font-size: 8cqw;
+  transform: rotate(6deg);
+}
+.bean-result.settled .bean-fed {
+  width: 42cqw;
+  height: 35cqw;
+}
+.bean-reward-count {
+  font-size: 4.2cqw;
+  font-weight: 680;
+  color: #ffe59f;
+}
+.bean-result .bean-cta {
+  padding: 1.9cqw 5cqw;
+}
+.bean-book {
+  justify-content: flex-start;
+  padding-top: 15%;
+}
+.bean-book > p {
+  font-size: 4cqw;
+}
+.bean-book-scroll.queue-scroll {
+  position: static;
+  width: 65%;
+  height: 52%;
+  overflow: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.bean-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.5cqw;
+}
+.bean-tiles button,
+.bean-night-slot button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #b9d4ae;
+  color: #223a2b;
+  border-radius: 24%;
+  font-size: 7.3cqw;
+  line-height: 1;
+}
+.bean-tiles button:disabled,
+.bean-night-slot button:disabled {
+  background: #33483b;
+  color: #899b86;
+}
+.bean-tiles span {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+.bean-night-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  margin: 2cqw 0 0;
+}
+.bean-night-slot button {
+  width: 11cqw;
+}
+.bean-detail-colors,
+.bean-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+}
+.bean-detail-colors .bean-ball {
+  width: 5cqw;
+  height: 5cqw;
+}
+.bean-detail-actions button,
+.bean-player-key {
+  border-radius: 50%;
+  background: #e6cf8d;
+  color: #28362e;
+  width: 10cqw;
+  height: 10cqw;
+  font-size: 6cqw;
+}
+.bean-playback {
+  background: #070b0a;
+  gap: 1.5cqw;
+}
+.bean-playback h3 {
+  font-size: 5.1cqw;
+  max-width: 75%;
+  line-height: 1.3;
+}
+.bean-track-art {
+  width: 23cqw;
+  height: 23cqw;
+  font-size: 16cqw;
+}
+.bean-playback time {
+  font-size: 3.5cqw;
+  color: #a2b5a7;
+}
+.bean-playback progress {
+  width: 49%;
+  height: 1.8cqw;
+  accent-color: #f1cb72;
+}
+.bean-playback > span:last-child {
+  font-size: 3.5cqw;
+}
+.bean-home-hint {
+  position: absolute;
+  z-index: 5;
+  right: 12%;
+  top: 46%;
+  display: grid;
+  place-items: center;
+  border: 0.5cqw solid #edd7a1;
+  border-radius: 34%;
+  width: 17cqw;
+  height: 17cqw;
+  background: #345549;
+}
+.bean-home-hint .bean-bottle {
+  width: 12cqw;
+  height: 15cqw;
+}
+.bean-home-hint .bean-flask,
+.bean-home-hint .bean-neck {
+  border-width: 0.4cqw;
+}
+.bean-home-hint .bean-cork {
+  box-shadow: none;
+}
+@keyframes bean-drop {
+  from {
+    transform: translate(0, 0) scale(1.4);
+  }
+  to {
+    transform: translate(var(--offset), 37cqw) scale(0.63);
+  }
+}
+@keyframes bean-turn {
+  from {
+    transform: rotate(-19deg);
+  }
+  to {
+    transform: rotate(22deg) translateY(-9%);
+  }
+}
+@keyframes bean-rock {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes bean-feed {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.35) rotate(-15deg);
+  }
+  17%,
+  56% {
+    opacity: 1;
+    transform: none;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateY(10cqw) scale(0.15);
+  }
+}
+@keyframes bean-cheer {
+  0%,
+  53% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whirling .bean-contents,
+  .bean-mix-target,
+  .bean-falling {
+    animation: none;
+  }
+  .bean-result.revealing .bean-fed {
+    animation: none;
+    opacity: 0;
+  }
+  .bean-result.revealing .bean-reward-badge {
+    animation: none;
+  }
+}

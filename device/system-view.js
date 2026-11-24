@@ -53,7 +53,7 @@ function renderAiDisabled() {
 }
 
 export function renderBind(state) {
-  const { linked, step } = state.bind;
+  const { step } = state.bind;
   let content;
   if (step === 'sim') {
     content = `<span class="system-symbol sim-symbol">▤</span><h3>请插入 SIM 卡</h3>${button('bind-sim', '我已插卡')}`;

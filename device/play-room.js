@@ -1,6 +1,8 @@
 import { createNarrator } from './narration.js';
 import { createFamilyPlay } from './play-family.js';
 import { createMagicPlay } from './play-magic.js';
+import { createWeatherPlay } from './play-weather.js';
+import { createSoundBeans } from './sound-bean.js';
 import { createTheatrePlay } from './play-theatre.js';
 
 const games = [
@@ -11,14 +13,14 @@ const games = [
   ['play-theatre', '分支剧场', '🦕', '#5a8650'],
   ['play-props', '职业道具', '🚀', '#8c63aa'],
 ];
-export const playLabels = Object.fromEntries(games.map(([mode, title]) => [mode, title]));
+export const playLabels = { ...Object.fromEntries(games.map(([mode, title]) => [mode, title])), 'sound-bean': '彩虹调音瓶子', 'sound-bean-book': '声音豆图鉴' };
 
 export function renderPlayRoom() {
   const tiles = games.map(([mode, title, symbol, color]) => `<button type="button" data-mode="${mode}" style="--tile:${color}"><span aria-hidden="true">${symbol}</span>${title}</button>`).join('');
   return `<section class="play-room" aria-label="陪你玩"><h3>陪你玩</h3><div class="play-tiles">${tiles}</div></section>`;
 }
 
-export function createPlayRoom({ state, render, navigate, homePlayEnabled }) {
+export function createPlayRoom({ state, render, navigate, companionBusy }) {
   let audio;
   let current;
   const { speak, stopSpeech } = createNarrator(() => state.device.volume);
@@ -44,34 +46,68 @@ export function createPlayRoom({ state, render, navigate, homePlayEnabled }) {
   const magic = createMagicPlay(context);
   const family = createFamilyPlay(context);
   const theatre = createTheatrePlay(context);
-  const owners = { home: homePlayEnabled ? magic : null, 'play-blow': magic, 'play-weather': magic, 'play-habit': family, 'play-secret': family, 'play-theatre': theatre, 'play-props': theatre };
+  const beans = createSoundBeans(context);
+  const weather = createWeatherPlay({ ...context, openCake: () => magic.openScene('cake') });
+  const owners = { 'sound-bean': beans, 'sound-bean-book': beans, 'play-blow': magic, 'play-weather': weather, 'play-habit': family, 'play-secret': family, 'play-theatre': theatre, 'play-props': theatre };
+  let homeSince = 0;
+  let nextOffer = 0;
+  let flowerNext = false;
+  const available = () => state.device.activated && state.device.powered && !state.device.booting && !state.device.shuttingDown
+    && !state.device.locked && !state.device.disabled && !state.device.limitReached && !state.overlay && !state.paywall && !document.hidden
+    && state.call.state === 'idle' && !state.listeningSession?.introVisible;
 
   function sync() {
-    const device = state.device;
-    const available = device.activated && device.powered && !device.locked && !device.disabled && !device.limitReached && !state.overlay && !state.paywall && !document.hidden;
-    const next = available && owners[state.mode] ? state.mode : null;
+    const next = available() && (owners[state.mode] || state.mode === 'home') ? state.mode : null;
     if (current === next) return;
     const previous = current;
     current = next;
-    if (previous) {
+    if (previous === 'home') {
+      weather.dismissHint();
+      magic.dismissHint();
+      beans.dismissHint();
+    } else if (previous) {
       stopSpeech();
       owners[previous].leave(previous);
     }
-    if (next) owners[next].enter(next);
+    if (next === 'home') homeSince = Date.now();
+    else if (next) owners[next].enter(next);
   }
 
   function action(name, data) {
+    if (!available()) return false;
+    if (name.startsWith('bean-')) return beans.action(name, data);
+    if (name.startsWith('weather-')) return weather.action(name, data);
     if (name.startsWith('magic-')) return magic.action(name, data);
     if (name.startsWith('familyplay-')) return family.action(name, data);
     if (name.startsWith('theatre-')) return theatre.action(name, data);
     return false;
   }
 
+  function tick() {
+    family.tick();
+    beans.tick(false);
+    magic.tick();
+    if (current !== 'home' || !available() || companionBusy() || state.voicePlaying) return;
+    if (!magic.homeHint() && !beans.homeHint()) weather.tickHome();
+    if (weather.hasHint() || magic.homeHint() || beans.homeHint()) return;
+    const now = Date.now();
+    if (now < nextOffer || now - Math.max(homeSince, state.device.lastActivity) < 15000) return;
+    if (flowerNext) magic.offerIdle();
+    else beans.offerIdle();
+    flowerNext = !flowerNext;
+    nextOffer = now + 90000;
+  }
+
   return {
-    sync, action,
-    view: (mode) => owners[mode]?.view(mode),
-    key: (key, phase) => owners[current]?.key(key, phase) || false,
-    tick() { family.tick(); if (homePlayEnabled) magic.tick(); },
-    homeHint: () => homePlayEnabled ? family.homeHint() + magic.homeHint() : '',
+    sync, action, tick,
+    view: mode => owners[mode]?.view(mode),
+    key(key, phase) {
+      if (current === 'home' && key === 'A' && phase === 'press') return weather.key(key, phase) || beans.homeKey(key, phase) || magic.key(key, phase);
+      return owners[current]?.key(key, phase) || false;
+    },
+    homeGreetingPending: () => current === 'home' && (weather.hasHint() || weather.needsGreeting()),
+    homeFace: weather.homeFace,
+    homeTag: weather.homeTag,
+    homeHint: () => current === 'home' ? family.homeHint() + (weather.homeHint() || beans.homeHint() || magic.homeHint()) : '',
   };
 }

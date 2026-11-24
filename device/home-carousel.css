@@ -55,10 +55,6 @@
 .round-screen[data-mode^='bobo-'] > .child-page-pagination button[aria-current='page']::after { width: 4.4cqw; background: #d7ff00; }
 .round-screen[data-mode^='bobo-'] > .quick-settings-open:not(:focus-visible):not(:hover)::before { opacity: 0; }
 
-.bond-ring { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:#cf838029; stroke-width:.45; }
-.bond-ring circle + circle { stroke:#d48987; stroke-linecap:round; stroke-width:.85; }
-.home-ip .bond-ring { stroke:#d68a8a15; }
-.home-ip .bond-ring circle + circle { stroke:#875957; }
 .home-ip-art { inset:7% 15% auto; width:70%; height:69%; }
 .bond-face { display:block; position:relative; width:100%; height:100%; }
 .bond-face picture,.bond-face img { display:block; width:100%; height:100%; object-fit:contain; }
@@ -101,7 +97,6 @@
   .ceremony-glint { animation:bond-glint 1.05s ease-in-out infinite alternate; }
   .home-ip .stage-3 { animation:bond-tilt 12s ease-in-out infinite; }
   .home-ip .stage-3 .bond-paw { animation:bond-glint 12s ease-in-out infinite; }
-  .bond-pulsing .bond-ring { animation:bond-glint .5s ease-in-out alternate 2; }
   @keyframes bond-reveal { from { opacity:.2; transform:scale(.96); } }
   @keyframes bond-glint { from { opacity:.35; } to { opacity:1; } }
   @keyframes bond-tilt { 0%,72%,92%,100% { transform:rotate(0); } 81% { transform:rotate(-6deg) translateY(-1%); } }

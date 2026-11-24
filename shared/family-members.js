@@ -14,9 +14,3 @@ export function readFamilyMembers() {
     return [];
   }
 }
-
-export function saveFamilyMembers(members) {
-  try {
-    localStorage.setItem(familyMembersKey, JSON.stringify(members));
-  } catch { /* The live demo can still sync within a single session. */ }
-}

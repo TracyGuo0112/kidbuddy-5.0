@@ -49,6 +49,7 @@ const renderVoices = ({ messages }) => {
     const voice = row.querySelector('.voice-message');
     row.querySelector('.timestamp').textContent = `${sender} · ${voiceClock.format(message.at)}`;
     voice.dataset.duration = String(message.seconds);
+    if (message.clipId) voice.dataset.clipId = message.clipId;
     voice.dataset.label = `播放${sender}发送的${message.seconds}秒语音`;
     voice.setAttribute('aria-label', voice.dataset.label);
     voice.lastElementChild.textContent = `${message.seconds}″`;
@@ -118,12 +119,6 @@ const renderMembership = (state) => {
 let screenActive = false;
 let reminderSignature = '';
 const signatureOf = (state) => JSON.stringify(visibleReminders(state).map((reminder) => [reminder.albumId, reminder.status, reminder.readAt]));
-const publishCommerceState = (state) => parentMessage({
-  type: 'commerce-state',
-  pendingCount: visibleReminders(state).length,
-  unreadCount: unreadReminders(state).length,
-});
-// 打开消息页即视为已读：红点跟着消失，但卡片保留到 24 小时过期或购买。
 const markRemindersRead = (albumId = null) => {
   const unread = unreadReminders(commerce.getState()).filter((reminder) => !albumId || reminder.albumId === albumId);
   if (!unread.length) return false;
@@ -141,8 +136,6 @@ const renderReminders = (state) => {
   }).join('');
   syncEmpty();
   reminderSignature = signatureOf(state);
-  publishCommerceState(state);
-  // 家长正看着消息页时，新到的提醒直接算已读，不再追加红点。
   if (screenActive && document.visibilityState !== 'hidden') markRemindersRead();
 };
 
@@ -350,21 +343,12 @@ window.addEventListener('message', (event) => {
     screenActive = Boolean(event.data.active);
     if (!event.data.active) stopInteractions();
     else markRemindersRead();
-    // The parent's load handshake recovers an initial badge message sent before its listener was ready.
-    publishCommerceState(commerce.getState());
   }
   if (event.data?.type === 'contact-open' && screenActive) {
-    if (event.data.action === 'call') document.querySelector('#start-call').click();
     if (event.data.action === 'voice') {
       holdButton.focus();
       showToast('按住说话，松开发送');
     }
-  }
-  if (event.data?.type === 'open-purchase') openPurchase(typeof event.data.albumId === 'string' ? event.data.albumId : null);
-  if (event.data?.type === 'review-scenario-change') {
-    stopInteractions();
-    sosNotice.hidden = true;
-    renderReminders(commerce.getState());
   }
 });
 window.addEventListener('blur', resetRecording);
@@ -386,11 +370,9 @@ window.addEventListener('storage', (event) => {
 const requestedAlbum = new URLSearchParams(location.search).get('purchase');
 if (requestedAlbum) openPurchase(requestedAlbum);
 watchCommerce(commerce);
-// 提醒 24 小时后自动失效，红点不能靠下一次业务变更才更新。
+// An expired reminder must disappear even when no new storage event arrives.
 setInterval(() => {
   if (document.hidden) return;
   const state = commerce.getState();
-  // 24 小时过期后卡片要真的消失，不能等下一次业务变更。
   if (signatureOf(state) !== reminderSignature) renderReminders(state);
-  else publishCommerceState(state);
 }, 30000);

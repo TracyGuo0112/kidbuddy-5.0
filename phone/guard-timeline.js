@@ -1,3 +1,4 @@
+import { readHabitResults, habitReceipt } from '../shared/family-play.js';
 import { guardDate } from '../shared/guard-activity.js';
 import { isCuriosityQuestion } from '../shared/chat-summary.js';
 import { intimacyStage } from '../device/companion-progress.js';
@@ -25,6 +26,9 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
   }
   for (const { record, index } of questions) {
     add(record.askedAt, `<h3>和啵啵聊了聊</h3>${recordButton('chat', index, `<span class="timeline-question">${escapeHTML(record.question || record.summary)}</span>`)}`);
+  }
+  for (const { record } of todayEntries(readHabitResults(), 'at', date)) {
+    add(record.at, `<h3>完成习惯挑战</h3><p>${escapeHTML(habitReceipt(record))}</p>`);
   }
   const { location } = session;
   if (Number.isFinite(location?.updatedAt) && guardDate(location.updatedAt) === date) {

@@ -100,8 +100,8 @@ function syncConnection(status) {
     connectionStatus.parentElement.dataset.state = state;
     const detail = {
       unbound: '在手机完成扫码和宝贝资料，等待设备确认绑定。',
-      online: '设备已同步至手机守护页，可查看位置并设置时长。',
-      offline: '守护页保留上次同步的位置和记录，时长设置将在联网后下发。',
+      online: '可在手机「守护」查看设备位置和今天的活动。',
+      offline: '「守护」显示上次同步的位置和活动，设备联网后会更新。',
       waiting: '打开设备后，手机会同步最新状态。',
     }[state];
     if (phoneStep === 'app' || !phoneStep) notice(label, detail);
@@ -125,7 +125,7 @@ const pairingHints = {
   child: ['已识别设备', '请在手机上选择要绑定的宝贝。'],
   role: ['确认家庭身份', '请选择你与宝贝的关系。'],
   profile: ['完善宝贝信息', '保存后，手机会等待设备确认绑定。'],
-  ready: ['绑定成功', '点「开始陪伴」，手机守护页将展开地图。'],
+  ready: ['绑定成功', '点「开始陪伴」进入手机守护页，查看设备状态。'],
 };
 const sendScenario = () => {
   const message = { type: 'review-scenario-change', requestId: pendingScenario.id };
@@ -179,7 +179,7 @@ window.addEventListener('message', (event) => {
       const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
       phoneBinding = binding;
       updateReviewControls();
-      device.src = `./device.html?embedded=1&binding=${binding}${params.get('play') === '1' ? '&play=1' : ''}`;
+      device.src = `./device.html?embedded=1&binding=${binding}`;
     }
     if (event.data?.type === 'phone-demo-stage') {
       const stepChanged = phoneStep !== event.data.step;
@@ -273,7 +273,6 @@ window.addEventListener('message', (event) => {
 });
 
 const phoneEntry = new URL('./index.html?embedded=1', location.href);
-if (params.get('play') === '1') phoneEntry.searchParams.set('play', '1');
 const setupRequested = params.get('setup') === '1';
 if (setupRequested) phoneEntry.searchParams.set('setup', '1');
 phoneEntry.hash = location.hash || params.get('phoneScreen') || 'home';

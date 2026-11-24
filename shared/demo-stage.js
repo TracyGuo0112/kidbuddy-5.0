@@ -5,13 +5,12 @@
 
 import { commerceKey } from './commerce.js';
 import { personalLibraryKey } from './personal-library-store.js';
-import { companionKey } from '../device/companion-progress.js';
+import { companionKey, readCompanion } from '../device/companion-progress.js';
 import { guardChatKey, guardUsageKey, guardDate } from './guard-activity.js';
 import { listeningDiaryKey } from './listening-diary.js';
 import { familyMembersKey } from './family-members.js';
 import { deviceScheduleKey, parentScheduleKey, writeSchedule } from './listening-schedule.js';
 import { defaultFocusPlan, deviceFocusKey, parentFocusKey, writeFocusPlan } from './focus-plan.js';
-import { demoActivityCenter } from './activity-center.js';
 import { clearAccountData, clearDemoData, setupKey } from './demo-reset.js';
 
 const day = 24 * 60 * 60 * 1000;
@@ -60,11 +59,7 @@ export function stageDemo(now = Date.now()) {
       completedAt: now - 3 * 3600000, ranges: [[0, 600]],
     }]),
     write(guardUsageKey, { date: guardDate(new Date(now)), dailyLimit: 60, usedSeconds: 23 * 60 }),
-    write(companionKey, {
-      points: 55, cards: ['elephant'], cardUnlockedAt: { elephant: now - 3 * 60 * 60 * 1000 },
-      completions: { 'science-animals-episode-02': now - 3 * 60 * 60 * 1000 },
-      daily: { date: guardDate(new Date(now)), listenSeconds: 18 * 60, listen: 15, chat: 8, cards: 1 },
-    }),
+    write(companionKey, readCompanion()),
     write(guardChatKey, [
       { id: 'demo-chat-1', question: '孙悟空为什么能大闹天宫？', answer: '孙悟空学会了七十二变和筋斗云，本领很大，又觉得天庭没有尊重自己，于是大闹天宫。', askedAt: now - 60 * 60 * 1000 },
       { id: 'demo-chat-elephant', question: '大象用鼻子也能打招呼吗？', answer: '可以呀，两头熟悉的大象会轻轻碰一碰鼻子。', askedAt: now - 3 * 60 * 60 * 1000 },
@@ -75,7 +70,6 @@ export function stageDemo(now = Date.now()) {
     writeSchedule(deviceScheduleKey, { time: '20:30', albumId: 'stories-sleeping-beauty', content: '睡美人', days: [1, 2, 3, 4, 5], duration: 30 }),
     writeFocusPlan(parentFocusKey, { ...defaultFocusPlan(), enabled: false }),
     writeFocusPlan(deviceFocusKey, { ...defaultFocusPlan(), enabled: false }),
-    Boolean(demoActivityCenter(now)),
   ];
   return ok.every(Boolean);
 }

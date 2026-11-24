@@ -12,21 +12,3 @@
 .wh-listen-play svg { width: 7cqw; height: 7cqw; }
 .world-home .wh-find { top: 63cqw; left: 25cqw; width: 50cqw; height: 20cqw; display: flex; align-items: center; justify-content: center; gap: 2.5cqw; border-radius: 12cqw; background: #fff1cb; color: #332d1c; font-size: 5.8cqw; font-weight: 700; }
 .wh-find svg { flex: none; width: 6cqw; height: 6cqw; }
-.world-home .wh-activity { background: radial-gradient(ellipse at 50% 39%, #66422666 0%, #3b253644 42%, transparent 72%); }
-.wh-activity .wh-feature-art { filter: drop-shadow(0 1cqw 2.7cqw #d76e4830); }
-.wh-activity strong { color: #ffe1ab; }
-.wh-activity .wh-feature-tag { color: #d9ba87; }
-.round-screen[data-mode='activity'] { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.world-activity-page { position: absolute; inset: 0; color: #fff1d9; }
-.wa-banner { position: absolute; left: 10%; top: 29%; width: 80%; height: 46%; overflow: hidden; border: .25cqw solid #f6c76c55; border-radius: 6cqw; text-align: left; color: #ffe8bd; background: radial-gradient(ellipse at 93% 40%, #bd694e77, transparent 65%), linear-gradient(135deg, #48321a, #251a22); }
-.wa-banner > span, .wa-banner > strong, .wa-banner img { position: absolute; pointer-events: none; }
-.wa-kicker { left: 7%; top: 10%; font-size: 3.1cqw; line-height: 1.3; color: #efd089; letter-spacing: .3cqw; }
-.wa-banner strong { left: 7%; top: 24%; font-size: 5.8cqw; line-height: 1.35; }
-.wa-banner strong span { display: block; }
-.wa-copy { left: 7%; top: 65%; font-size: 2.7cqw; line-height: 1.3; color: #c5aa84; }
-.wa-cta { left: 7%; top: 79%; padding: 1.7cqw 2.8cqw; display: flex; align-items: center; gap: 1.6cqw; border-radius: 6cqw; background: #f5cc80; color: #4c331d; font-size: 3.1cqw; line-height: 1; font-weight: 650; }
-.wa-cta svg { width: 3.2cqw; height: 3.2cqw; }
-.wa-banner img { right: -1%; top: 8%; width: 46%; height: 84%; object-fit: contain; filter: drop-shadow(0 1cqw 3cqw #eaa26b33); }
-.wa-star { right: 12%; top: 12%; color: #ffe6a1; font-size: 4cqw; }
-.wa-footer { position: absolute; top: 81%; left: 22%; width: 56%; margin: 0; text-align: center; color: #a99b87; font-size: 3.4cqw; line-height: 1.5; }
-.wa-banner:hover { filter: brightness(1.12); }

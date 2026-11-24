@@ -370,7 +370,7 @@
       <section class="device-frame" data-screen="home" aria-label="儿童内容移动端原型" hidden>
         <div class="device-content">
           <section class="screen-panel" id="screen-home" aria-label="守护">
-            <iframe allow="microphone; autoplay" title="守护"></iframe>
+            <iframe allow="microphone; autoplay" title="守护" src="./home.html"></iframe>
           </section>
           <section class="screen-panel" id="screen-content-settings" aria-label="内容与设置" hidden>
             <iframe title="内容与设置" src="./content-settings.html"></iframe>
@@ -415,7 +415,6 @@
       ]);
       const frameFor = (name) => screens[name].querySelector("iframe");
       const entry = new URL(location.href);
-      frameFor("home").src = entry.searchParams.get("play") === "1" ? "./home.html?play=1" : "./home.html";
       const embedded = document.documentElement.dataset.embedded === "true";
       const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
       const device = document.querySelector(".device-frame");
@@ -553,20 +552,13 @@
             switchScreen("content-settings");
           }
           if (["home", "content-settings"].includes(active) && message?.type === "open-setup") openOnboarding("setup");
-          if (["home", "content-settings"].includes(active) && message?.type === "open-messages") {
+          if (active === "home" && message?.type === "open-messages") {
             pendingDetail = { screen: "messages", message: { type: "contact-open", action: message.action } };
             switchScreen("messages");
           }
           if (active === "messages" && message?.type === "open-home") returnTo("home");
           if (active === "content-settings" && message?.type === "update-child-name") onboarding.renameChild(message.name);
-          if (active === "content-settings" && message?.type === "unbind-device") {
-            onboarding.forgetBinding();
-            setParentProfile(null);
-            sendDemo("phone-forget-binding");
-            switchScreen("home", "replace");
-          }
           if (active === "content-settings" && message?.type === "open-account") {
-            try { if (typeof message.route === "string") sessionStorage.setItem("kidbuddy.account-route", message.route); } catch {}
             switchScreen("profile");
           }
           if (active === "profile" && message?.type === "account-back") returnTo("content-settings");
@@ -574,7 +566,7 @@
           if (["home", "content-settings"].includes(active) && message?.type === "kidbuddy-immersive") {
             document.querySelector(".bottom-nav").hidden = Boolean(message.on);
           }
-          if (["home", "content-settings", "messages"].includes(active) && ["open-membership", "open-purchase"].includes(message?.type)) {
+          if (["content-settings", "messages"].includes(active) && message?.type === "open-purchase") {
             openMembership(message.albumId);
           }
           if (active === "content-settings" && message?.type === "cast-album" && setupComplete() && typeof message.albumId === "string") {

@@ -11,9 +11,6 @@ export const deviceConfig = {
     accent: '#ffdf22',
     screen: '#000000',
   },
-  homeEntries: [
-    { mode: 'world', label: 'Kid Buddy', artwork: './assets/children-mascot-transparent.png', color: 'gold' },
-  ],
   worldCollections,
   albumPlaybackDemoSeconds: 600,
   playlists: {

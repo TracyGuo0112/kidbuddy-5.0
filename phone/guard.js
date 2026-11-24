@@ -1,3 +1,7 @@
+import './family-play.js';
+import { mountSoundBeanParent } from './sound-bean.js';
+import { habitResultKey } from '../shared/family-play.js';
+import { beanPrefix } from '../shared/sound-bean.js';
 import { initialParentState } from './parent-commands.js';
 import { renderChatRecord } from './chat-record.js';
 import { companionKey, readCompanion } from '../device/companion-progress.js';
@@ -67,6 +71,8 @@ function requestLocation() {
   renderLocationRefresh();
   post('device-location-request');
 }
+const beanParent = mountSoundBeanParent(document.getElementById('guard-sound-beans'), { isBound: () => session.bound });
+
 function renderDay() {
   if (!session.bound) return;
   if (!lastCompanion || session.online === true) lastCompanion = readCompanion();
@@ -80,10 +86,11 @@ function renderDay() {
     $('#guard-timeline').innerHTML = day.list;
     lastTimeline = day.list;
   }
-  $('#guard-timeline-empty').hidden = Boolean(day.list);
+  $('#guard-timeline-empty').hidden = Boolean(day.list) || beanParent.hasToday();
 }
 
 function render() {
+  beanParent.refresh();
   $('#guard-clock').textContent = clock(Date.now());
   const state = !session.bound ? 'unbound' : session.online === true ? 'online' : 'offline';
   const becameOnline = state === 'online' && page.dataset.state !== 'online';
@@ -204,7 +211,6 @@ render();
 post('parent-device-ready');
 
 window.addEventListener('storage', event => {
-  if (event.key === companionKey || event.key === null) renderDay();
+  if (event.key === companionKey || event.key === habitResultKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
 });
 setInterval(() => { if (!document.hidden) render(); }, 60000);
-if (new URLSearchParams(location.search).get('play') === '1') import('./family-play.js');

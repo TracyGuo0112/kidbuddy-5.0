@@ -34,29 +34,12 @@ export function writeStudyList(value) {
   return list;
 }
 
-export const addStudyItem = (list, albumId) => {
-  const id = cleanAlbum(albumId);
-  if (!id) return list;
-  if (list?.items.some((item) => item.albumId === id)) return list;
-  return writeStudyList({ ...(list || { title: '今日学习' }), items: [...(list?.items || []), { albumId: id, doneAt: null }] });
-};
-
-export const removeStudyItem = (list, albumId) => writeStudyList({ ...list, items: (list?.items || []).filter((item) => item.albumId !== albumId) });
-
 export function markStudyDone(albumId, now = Date.now()) {
-  // A parent can edit the list while a device is waiting for audio to load.
+  // Playback can finish after the stored list has changed.
   const list = readStudyList();
   const item = list?.items.find((entry) => entry.albumId === albumId);
   if (!item || item.doneAt) return list;
   return writeStudyList({ ...list, items: list.items.map((entry) => entry === item ? { ...entry, doneAt: now } : entry) });
 }
 
-export const resetStudyProgress = (list) => writeStudyList({ ...list, items: (list?.items || []).map((item) => ({ ...item, doneAt: null })) });
-
-export function studyProgress(list) {
-  const items = list?.items || [];
-  return { done: items.filter((item) => item.doneAt).length, total: items.length };
-}
-
-/** 下一项：第一项还没学完的；全学完则回到第一项。 */
 export const nextStudyItem = (list) => (list?.items || []).find((item) => !item.doneAt) || list?.items?.[0] || null;

@@ -6,7 +6,6 @@ export const deviceFocusKey = 'kidbuddy.device-focus-plan.v1';
 export const maxFocusSlots = 3;
 
 const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
-const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
 
 export function normalizeFocusSlot(value) {
   if (!value || !timeRe.test(value.start || '') || !timeRe.test(value.end || '')) return null;
@@ -52,20 +51,3 @@ export function currentFocusSlot(plan, now = new Date()) {
   const clock = scheduleClock(now);
   return value.slots.find((slot) => slot.days.includes(weekday) && clock >= slot.start && clock < slot.end) || null;
 }
-
-export const isFocusActive = (plan, now = new Date()) => Boolean(currentFocusSlot(plan, now));
-
-const daysLabel = (days) => {
-  if (days.length === 7) return '每天';
-  if (days.length === 5 && days.every((day) => day >= 1 && day <= 5)) return '工作日';
-  if (days.length === 2 && days.includes(0) && days.includes(6)) return '周末';
-  return days.map((day) => `周${weekNames[day]}`).join('、');
-};
-
-export function focusPlanSummary(plan) {
-  const value = normalizeFocusPlan(plan);
-  if (!value.slots.length) return '未设置时段';
-  return value.slots.map((slot) => `${slot.start}–${slot.end} ${daysLabel(slot.days)}`).join('；');
-}
-
-export { daysLabel };

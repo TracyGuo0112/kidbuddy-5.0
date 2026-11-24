@@ -4,21 +4,21 @@ import { icon } from './illustrations.js';
 
 const title = (text) => `<h2 class="device-title page-title">${text}</h2>`;
 
-export function renderRecentListening(albums, escapeHTML) {
-  const entries = albums.map(album => `<button type="button" data-action="play-personal" data-album-id="${escapeHTML(album.id)}" aria-label="续播${escapeHTML(album.title)}">
-    <span class="recent-cover"><img src="${escapeHTML(album.cover)}" alt="" draggable="false"><i>${icon('play')}</i></span>
-    <strong>${escapeHTML(album.title)}</strong></button>`).join('');
-  return `<section class="recent-listening" aria-label="最近收听">${title('最近收听')}
-    <div class="recent-albums queue-scroll" aria-label="上下滑动切换最近收听的专辑">${entries}</div>
-    <button class="companion-pill" type="button" data-mode="catalog">${icon('book')} 找故事</button>
+export function renderChannelEntry(label, artwork, destination) {
+  return `<section class="home-carousel-page bobo-mode-page" aria-label="${label}">
+    <button class="bobo-mode-open" type="button" data-mode="${destination}" aria-label="${label}">
+      <span class="bobo-mode-art"><img src="./assets/bobo-modes/${artwork}.webp" alt="" draggable="false"></span>
+      <span class="bobo-mode-title">${label}</span>
+    </button>
   </section>`;
 }
 
 export function renderExploreHub() {
-  return `<section class="explore-hub" aria-label="爱探索">${title('爱探索')}
-    <img class="explore-mascot" src="./assets/bobo-modes/explore.webp" alt="" draggable="false">
+  return `<section class="explore-hub" aria-label="爱探索">
+    <header class="utility-header"><button class="utility-back" type="button" data-action="device-back" aria-label="返回爱探索">${icon('back')}</button><h3 class="device-title">爱探索</h3></header>
     <div class="explore-tools"><button type="button" data-action="explore-camera"><span>${icon('camera')}</span>拍照识图</button>
-    <button type="button" data-mode="sound-collection"><span>${icon('music')}</span>声音收集</button></div></section>`;
+    <button type="button" data-mode="sound-collection"><span>${icon('music')}</span>声音收集</button>
+    <button class="explore-bean" type="button" data-mode="sound-bean"><span aria-hidden="true">🫙</span>彩虹调音瓶子</button></div></section>`;
 }
 
 export const companionStages = ['新朋友', '好搭档', '超级铁哥们'];
@@ -30,7 +30,8 @@ export function companionGreeting(stage, name, previousTitle) {
   return child + '你好呀，新朋友！今天想带我收集什么声音？';
 }
 
-export function companionHearts(stage) {
+export function companionHearts(points) {
+  const stage = points > 0 ? intimacyStage(points) : 0;
   return [1, 2, 3].map(n => `<svg class="bond-heart ${n <= stage ? 'lit' : ''}" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.6 3.4 12.4C-2.8 6.3 5.4-1.6 12 5.7c6.6-7.3 14.8.6 8.6 6.7Z"/></svg>`).join('');
 }
 
@@ -41,11 +42,6 @@ export function companionFace(stage) {
   return `<span class="bond-face stage-${stage}">${cape}<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/bobo-front-still.webp"><img src="./assets/bobo-front-idle.webp" width="432" height="432" alt="" draggable="false"></picture>${clip}${heart}</span>`;
 }
 
-export function companionRing(points) {
-  const progress = Math.min(100, 24 + points / 120 * 76);
-  return `<svg class="bond-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="${progress} 100" transform="rotate(-90 50 50)"/></svg>`;
-}
-
 export function renderGrowth(progress) {
   const stage = intimacyStage(progress.points);
   const label = companionStages[stage - 1];
@@ -53,7 +49,7 @@ export function renderGrowth(progress) {
   return `<section class="companion-growth bond-detail" aria-label="和啵啵的关系">
     <button class="bond-back" data-mode="home" aria-label="返回啵啵主屏">${icon('back')}</button>
     <div class="bond-portrait">${companionFace(stage)}</div>
-    <h2>${label}</h2><div class="bond-hearts" role="img" aria-label="点亮${stage}颗爱心">${companionHearts(stage)}</div>
+    <h2>${label}</h2><div class="bond-hearts" role="img" aria-label="点亮${progress.points > 0 ? stage : 0}颗爱心">${companionHearts(progress.points)}</div>
     <div class="bond-links">${stage === 3 ? '<button data-mode="companion-story">听彩蛋故事</button>' : '<span>一起听故事，聊一聊</span>'}
     <button type="button" data-mode="sound-collection" class="${fresh ? 'has-new' : ''}">声音收集 ›</button></div></section>`;
 }
@@ -70,7 +66,7 @@ export function renderSoundCollection({ cards: unlocked, points }) {
     const open = unlocked.includes(card.id);
     return `<button type="button" class="sound-tile ${open ? 'discovered' : ''}" data-action="sound-open" data-card="${card.id}" aria-label="${open ? card.title : '未发现的声音'}"><span aria-hidden="true">${card.symbol}</span></button>`;
   }).join('');
-  return `<section class="sound-collection" aria-label="声音收集">${title('声音收集')}<div class="collection-hearts" aria-label="亲密度${companionStages[intimacyStage(points) - 1]}">${companionHearts(intimacyStage(points))}</div><div class="sound-grid queue-scroll">${cards}</div>${unlocked.length ? '' : '<span class="collection-first">一起收集声音吧</span>'}</section>`;
+  return `<section class="sound-collection" aria-label="声音收集">${title('声音收集')}<div class="collection-hearts" aria-label="亲密度${companionStages[intimacyStage(points) - 1]}">${companionHearts(points)}</div><div class="sound-grid queue-scroll">${cards}<button class="sound-tile bean-book-link" type="button" data-mode="sound-bean-book" aria-label="打开声音豆图鉴"><b aria-hidden="true">🌈</b>声音豆图鉴</button></div>${unlocked.length ? '' : '<span class="collection-first">一起收集声音吧</span>'}</section>`;
 }
 
 export function renderSoundCard(card) {

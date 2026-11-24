@@ -69,10 +69,6 @@
       applyRoute();
       return;
     }
-    if (event.data?.type === 'account-route') {
-      cleanup?.navigate?.(event.data.route);
-      return;
-    }
     if (event.data?.type === 'parent-device-state' && typeof event.data.state?.babyName === 'string') {
       const label = root.querySelector('[data-account-baby]');
       if (label) label.textContent = event.data.state.babyName;

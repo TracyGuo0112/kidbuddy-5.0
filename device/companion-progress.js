@@ -1,7 +1,8 @@
 import { guardDate } from '../shared/guard-activity.js';
 import { soundCards } from './sound-cards.js';
 
-export const companionKey = 'kidbuddy.companion.v1';
+// Start this revision at zero instead of inheriting the former prefilled demo progress.
+export const companionKey = 'kidbuddy.companion.v2';
 export const intimacyStage = (points) => points >= 120 ? 3 : points >= 50 ? 2 : 1;
 let fallback;
 let storageBlocked = false;

@@ -12,10 +12,8 @@ export const QUIET_START_HOUR = 22;
 export const QUIET_END_HOUR = 7;
 
 const hourFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', hour12: false });
-const dateFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
 
 export const shanghaiHour = (now = Date.now()) => Number(hourFormat.format(now));
-export const shanghaiDate = (now = Date.now()) => dateFormat.format(now);
 export const isQuietHour = (now = Date.now()) => {
   const hour = shanghaiHour(now);
   return hour >= QUIET_START_HOUR || hour < QUIET_END_HOUR;

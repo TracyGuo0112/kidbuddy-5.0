@@ -1,4 +1,4 @@
-import { createCommerceStore, membershipStatus, membershipPlans, unreadReminders, visibleReminders } from '../shared/commerce.js';
+import { createCommerceStore, membershipStatus, membershipPlans } from '../shared/commerce.js';
 import { phoneAlbums } from './catalog.js';
 import { watchCommerce } from './commerce-watch.js';
 
@@ -46,8 +46,6 @@ const render = () => {
   payment.dataset.paint = String(phase !== 'idle');
   payment.textContent = phase === 'idle' ? '' : action;
   payment.setAttribute('aria-label', phase === 'idle' ? `模拟确认协议并支付${plan.price}元` : action);
-  // 红点用未读数：别的页面只回传 pendingCount 会让已读的提醒把红点顶回来。
-  parentMessage({ type:'commerce-state', pendingCount:visibleReminders(state).length, unreadCount:unreadReminders(state).length });
 };
 
 const cancelPending = () => {

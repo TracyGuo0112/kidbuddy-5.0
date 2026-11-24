@@ -29,7 +29,7 @@ export function renderStudy({ schedule, scheduleLabel, list, albumTitle }) {
           <span class="study-play" aria-hidden="true">${item.doneAt ? '重听' : '开始'}</span>
         </button></li>`).join('')}</ul>
       ${done < items.length ? '<button class="study-start" type="button" data-action="study-start" aria-label="开始学下一项">开始学</button>' : '<p class="study-meta study-finish">今天的清单都学完啦</p>'}`
-    : `<p class="study-empty">还没有学习清单。<br>请爸爸妈妈在 App 的资源页挑选内容。</p>`;
+    : `<p class="study-empty">还没有学习清单。<br>去「找故事」挑个故事听吧。</p>`;
   return `<section class="study-page" aria-label="陪你学">
     <h3 class="device-title page-title">陪你学</h3>
     <div class="study-card">

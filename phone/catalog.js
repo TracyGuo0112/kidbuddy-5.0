@@ -17,5 +17,3 @@ export const phoneAlbums = [
     benefit: '在诗词的韵律中认识汉字，感受传统文化。',
   },
 ];
-
-export const castableAlbumIds = new Set(playableAlbums.map((album) => album.id));

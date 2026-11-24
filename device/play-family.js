@@ -1,5 +1,5 @@
-import { appendVoiceMessage, readVoiceThread } from '../shared/voice-thread.js';
-import { clipSource, discardClip, familySignalPrefix, habitRequestKey, habitResultKey, habits, listSignals, makePlayId, readFamilyItem, recordPlayClip, sampleSignalUrl, saveClip, saveFamilyItem, saveSignal } from '../shared/family-play.js';
+import { appendVoiceMessage, markVoicePlayed, readVoiceThread } from '../shared/voice-thread.js';
+import { discardClip, familySignalPrefix, habitRequestKey, habits, listSignals, makePlayId, readFamilyItem, recordHabitResult, recordPlayClip, saveClip, saveSignal, signalSource } from '../shared/family-play.js';
 
 const button = (action, text, minor = false) => `<button type="button" class="fp-button${minor ? ' minor' : ''}" data-action="familyplay-${action}">${text}</button>`;
 const who = value => String(value || '家长').replace(/[<>&"']/g, '');
@@ -14,6 +14,7 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
   let detail = '';
   let replyUnavailable = false;
   let recorder = null;
+  let recordedSeconds = 0, microphoneLevel = 0;
   let audio = null;
   let cueAudio = null;
   let generation = 0;
@@ -22,6 +23,7 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
   let wasOn = false;
   let pending = [];
   let dirty = true;
+  let openFromHome = false;
   const allowed = () => state.device.powered && !state.device.booting && !state.device.shuttingDown && state.device.activated && !state.device.disabled && !state.device.limitReached && !state.device.locked && !state.overlay && !state.paywall && !document.hidden && state.mode !== 'bind';
   const online = () => allowed() && state.device.network;
   const secretMode = () => state.mode === 'play-secret';
@@ -36,7 +38,8 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
   };
   const updateSignal = status => {
     if (!signal || signal.sample) return;
-    signal = { ...signal, status };
+    const at = Date.now();
+    signal = { ...signal, status, ...(status === 'opened' ? { openedAt: at } : { deliveredAt: at }) };
     saveSignal(signal);
     dirty = true;
   };
@@ -61,6 +64,7 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     generation++;
     recorder?.cancel();
     recorder = null;
+    recordedSeconds = 0; microphoneLevel = 0;
     if (audio) { audio.onended = null; audio.onerror = null; audio.pause(); audio = null; }
     stopSpeech();
   };
@@ -70,7 +74,7 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     cueAudio = radio;
     radio.volume = Math.min(.72, (state.device.volume ?? 70) / 100);
     const announce = () => {
-      if (cueAudio === radio && phase === 'envelope' && secretMode() && online()) speak(`收到来自${who(signal.sender)}的秘密信号！`);
+      if (cueAudio === radio && phase === 'envelope' && secretMode() && online()) speak(`收到来自地球${who(signal.sender)}的秘密信号！`);
     };
     radio.onended = announce;
     radio.play().catch(announce);
@@ -82,10 +86,12 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     render();
   };
   const remaining = () => Math.max(0, Math.ceil((habit.end - Date.now()) * habit.scale / 1000));
-  const finishHabit = () => {
+  const finishHabit = (early = false) => {
+    if (!habit || habit.done) return;
+    const left = habit.paused ? habit.left : remaining();
     habit.done = true;
     habit.left = 0;
-    saveFamilyItem(habitResultKey, { kind: habit.kind, at: Date.now() });
+    recordHabitResult(habit.kind, habits[habit.kind].seconds - (early ? left : 0), early && left > 0);
     tone(740, .14, 'sine', .07);
     playCue(habit.kind, 'done');
     render();
@@ -95,6 +101,7 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     if (habit.paused) habit.end = Date.now() + habit.left * 1000 / habit.scale;
     else { habit.left = remaining(); if (!habit.left) return finishHabit(); stopCue(); stopSpeech(); }
     habit.paused = !habit.paused;
+    speak(habit.paused ? '先歇一歇，准备好了再继续。' : '准备好了，我们接着来吧！');
     render();
   };
   function playSignal() {
@@ -103,10 +110,11 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     phase = 'playing';
     detail = '';
     tone(860, .1, 'sine', .06);
-    const url = signal.recorded ? clipSource(signal.id) : sampleSignalUrl;
+    const url = signalSource(signal);
     const failed = () => {
       if (phase !== 'playing' || !secretMode()) return;
       phase = 'envelope';
+      arrivedAt = Date.now();
       detail = '声音没能播放，点一下再听。';
       render();
     };
@@ -116,15 +124,42 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     audio.volume = Math.min(.8, (state.device.volume ?? 70) / 100);
     audio.onended = () => {
       if (current !== generation || !secretMode()) return;
+      if (signal.id) {
+        const clipId = signal.recorded ? signal.id : 'sample-family-' + signal.id;
+        const old = readVoiceThread().messages.find(item => item.clipId === clipId);
+        const saved = old || appendVoiceMessage({ from: 'parent', sender: signal.sender, clipId,
+          seconds: Math.round(signal.seconds || audio.duration || 11), at: signal.deliveredAt || signal.createdAt }).message;
+        markVoicePlayed(saved.id);
+      }
       updateSignal('opened');
-      if (signal.recorded) discardClip(signal.id);
       phase = 'heard';
-      speak('要给家人回个秘密信号吗？按一下上面的键就能说哦。');
+      speak('要给' + who(signal.sender) + '回个秘密信号吗？按一下上面的键就能说哦。');
       render();
     };
     audio.onerror = () => { if (current === generation) failed(); };
     audio.play().catch(() => { if (current === generation) failed(); });
     render();
+  }
+  function sendReply(record) {
+    const clipId = record ? makePlayId() : 'sample-signal-reply';
+    const seconds = Math.max(1, Math.round(record?.seconds ?? 4));
+    const at = Date.now();
+    const previous = signal;
+    const updated = signal?.id ? { ...signal, reply: { clipId, seconds, at } } : null;
+    if (record) saveClip(clipId, record.url);
+    try {
+      if (updated) saveSignal(updated);
+      const { message } = appendVoiceMessage({ from: 'child', seconds, clipId, at });
+      if (!readVoiceThread().messages.some(item => item.id === message.id)) throw new Error();
+    } catch (error) {
+      if (updated) saveSignal(previous);
+      if (record) discardClip(clipId);
+      throw error;
+    }
+    if (updated) { signal = updated; dirty = true; }
+    phase = 'sent';
+    tone(880, .14, 'sine', .07);
+    speak('发给' + who(signal?.sender) + '啦！');
   }
   async function reply() {
     if (!online()) { detail = '联网后就能回信了'; render(); return; }
@@ -143,18 +178,20 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
           phase = 'heard';
           detail = !online() ? '联网后再试一次' : '没录清楚，再说一次吧';
         } else {
-          // Write the clip first so the parent can play the reply as soon as the thread changes.
-          const clipId = makePlayId();
           try {
-            saveClip(clipId, record.url);
-            const { message } = appendVoiceMessage({ from: 'child', seconds: Math.ceil(record.seconds), clipId });
-            if (!readVoiceThread().messages.some(item => item.id === message.id)) throw new Error();
-            phase = 'sent';
-            tone(880, .14, 'sine', .07);
-          } catch { discardClip(clipId); phase = 'heard'; detail = '存储空间不足，回信未发送'; }
+            sendReply(record);
+          } catch { phase = 'heard'; detail = '回信没有保存好，请再试一次'; }
         }
         render();
-      });
+      }, 60, { stopOnSilence: true, onLevel(level, seconds) {
+        microphoneLevel = level;
+        recordedSeconds = seconds;
+        const meter = document.querySelector('.fp-record-meter');
+        if (meter) {
+          meter.style.setProperty('--level', String(level));
+          meter.querySelector('time').textContent = stamp(Math.floor(seconds));
+        }
+      } });
       if (current !== generation || !secretMode() || !online()) { next.cancel(); return; }
       recorder = next;
       phase = 'record';
@@ -171,7 +208,7 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     if (!habit) return `<section class="fp-screen fp-habit"><span class="fp-art">🪥</span><h2>习惯小挑战</h2><div class="fp-options">${button('brush','刷牙 · 2 分钟')}${button('tidy','收玩具 · 3 分钟')}</div>${button('speed',fast ? '✓ 快速演示 ×10' : '快速演示 ×10',true)}</section>`;
     const config = habits[habit.kind];
     if (habit.done) return `<section class="fp-screen fp-win"><span class="fp-art">🌟</span><h2>${config.done}！</h2><p>今日${config.title}挑战完成</p>${button('back','回到陪你玩')}</section>`;
-    return `<section class="fp-screen fp-habit"><div class="fp-ring" style="--arc:${habit.left / config.seconds * 360}deg"></div><span class="fp-tool"><img src="./assets/children-mascot-transparent.png" alt=""><i>${config.icon}</i></span><strong class="fp-clock">${stamp(habit.left)}</strong><h2>${habit.paused ? '休息一下' : config.title + '时间'}</h2><p>${habit.paused ? '准备好了就继续吧' : config.cues[habit.cue][1]}</p><div class="fp-options">${button('pause',habit.paused ? 'B 继续' : 'B 暂停')}${habit.kind === 'tidy' ? button('finish','收好啦') : ''}</div></section>`;
+    return `<section class="fp-screen fp-habit"><div class="fp-ring" style="--arc:${habit.left / config.seconds * 360}deg"></div><span class="fp-tool"><img src="./assets/family-play/${habit.kind}.webp" alt=""></span><strong class="fp-clock">${stamp(habit.left)}</strong><h2>${habit.paused ? '休息一下' : config.title + '时间'}</h2><p>${habit.paused ? '准备好了就继续吧' : config.cues[habit.cue][1]}</p><div class="fp-options">${button('pause',habit.paused ? 'B 继续' : 'B 暂停')}${habit.kind === 'tidy' ? button('finish','收好啦') : ''}</div></section>`;
   };
   const secretView = () => {
     const sender = signal?.sample ? '示例' : who(signal?.sender);
@@ -182,10 +219,14 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
       case 'playing': icon = '🎙️'; title = `${sender}的声音`; copy = '正在播放'; controls = button('back','稍后再听',true); break;
       case 'heard': icon = '💌'; title = '要回一封信吗？'; copy = detail || '给家人留一段你的声音'; controls = button('reply','A 录一条回信') + (replyUnavailable ? button('sample-reply','寄示例回信',true) : button('back','下次再说',true)); break;
       case 'request': icon = '🎙️'; title = '打开麦克风'; copy = '请允许浏览器使用麦克风'; break;
-      case 'record': icon = '🎙️'; title = '听你说呢'; copy = '再按 A 就能寄出'; controls = button('reply','A 说好了'); break;
+      case 'record': icon = '🎙️'; title = '听你说呢'; copy = '说完停一停，或按 A 寄出'; controls = button('reply','A 说好了'); break;
       case 'sent': icon = '💌'; title = '回信寄出啦'; copy = '家长端「消息」里可以收听'; controls = button('back','回到陪你玩'); break;
     }
-    return `<section class="fp-screen fp-secret" data-phase="${phase}"><span class="fp-art">${icon}</span><h2>${title}</h2><p>${copy}</p><div class="fp-options">${controls}</div></section>`;
+    const art = phase === 'envelope'
+      ? '<span class="fp-art fp-envelope"><img src="./assets/children-mascot-transparent.png" alt=""><i aria-hidden="true">✉️</i></span>'
+      : `<span class="fp-art">${icon}</span>`;
+    const meter = phase === 'record' ? `<div class="fp-record-meter" style="--level:${microphoneLevel}"><i aria-hidden="true"></i><time>${stamp(Math.floor(recordedSeconds))}</time></div>` : '';
+    return `<section class="fp-screen fp-secret" data-phase="${phase}">${art}<h2>${title}</h2>${meter}<p>${copy}</p><div class="fp-options">${controls}</div></section>`;
   };
   return {
     view: mode => mode === 'play-habit' ? habitView() : secretView(),
@@ -193,15 +234,16 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
       if (mode === 'play-habit') { if (!resumeHabit) { habit = null; fast = false; } resumeHabit = false; }
       if (mode === 'play-secret') {
         refreshInbox();
-        signal = online() ? pending.find(item => item.status === 'queued' && eligible(item)) || pending.find(eligible) : null;
+        const priority = openFromHome ? 'waiting' : 'queued';
+        signal = online() ? pending.find(item => item.status === priority && eligible(item)) || pending.find(eligible) : null;
         phase = signal ? 'envelope' : 'empty';
         detail = '';
         replyUnavailable = false;
         arrivedAt = Date.now();
-        if (signal) {
-          updateSignal('waiting');
-          announceSignal();
-        }
+        const openNow = openFromHome;
+        openFromHome = false;
+        if (signal?.status === 'queued') { updateSignal('waiting'); announceSignal(); }
+        else if (signal && openNow) playSignal();
       }
     },
     leave(mode) {
@@ -215,33 +257,38 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
     },
     homeHint() {
       refreshInbox();
-      return online() && pending.some(eligible) ? '<button type="button" class="fp-home-mail" data-action="familyplay-inbox" aria-label="打开秘密信号">✉️</button>' : '';
+      return online() && pending.some(item => item.status === 'waiting') ? '<button type="button" class="fp-home-mail" data-action="familyplay-inbox" aria-label="打开未读秘密信号">✉️</button>' : '';
     },
     action(action) {
       if (!action?.startsWith('familyplay-')) return false;
       const id = action.slice(11);
-      if (id === 'inbox') { if (online()) navigate('play-secret'); return true; }
+      if (id === 'inbox') { if (online()) { openFromHome = true; navigate('play-secret'); } return true; }
       if (!allowed()) return true;
       if (id === 'back') navigate('games');
       if (state.mode === 'play-habit') {
         if (id === 'brush' || id === 'tidy') startHabit(id);
         if (id === 'speed' && !habit) { fast = !fast; render(); }
         if (id === 'pause') togglePause();
-        if (id === 'finish' && habit?.kind === 'tidy' && !habit.done) finishHabit();
+        if (id === 'finish' && habit?.kind === 'tidy' && !habit.done) finishHabit(true);
       }
       if (secretMode()) {
         if (id === 'sample') { signal = { sample: true }; playSignal(); }
         if (id === 'open' && phase === 'envelope') playSignal();
         if (id === 'reply') reply();
         if (id === 'sample-reply' && phase === 'heard' && replyUnavailable && online()) {
-          appendVoiceMessage({ from: 'child', seconds: 4, clipId: 'sample-signal-reply' });
-          phase = 'sent'; render();
+          try { sendReply(null); } catch { detail = '回信没有保存好，请再试一次'; }
+          render();
         }
       }
       return true;
     },
     key(key, phaseName) {
       if (!['play-habit','play-secret'].includes(state.mode)) return false;
+      if (phaseName === 'long') {
+        if (key !== 'B' || state.mode !== 'play-habit' || habit?.kind !== 'tidy' || habit.done || !allowed()) return false;
+        finishHabit(true);
+        return true;
+      }
       if (phaseName !== 'press' || !allowed()) return true;
       if (state.mode === 'play-habit') {
         if (!habit) startHabit(key === 'A' ? 'brush' : 'tidy');
@@ -280,13 +327,19 @@ export function createFamilyPlay({ state, render, navigate, speak, stopSpeech, t
       if (!online()) return;
       refreshInbox();
       const request = readFamilyItem(habitRequestKey);
-      if (request && Object.hasOwn(habits, request.kind) && !['playing','record','request'].includes(secretMode() ? phase : '')) {
-        localStorage.removeItem(habitRequestKey);
+      const habitRunning = state.mode === 'play-habit' && habit && !habit.done;
+      if (!habitRunning && request && Object.hasOwn(habits, request.kind) && !['envelope','playing','heard','record','request'].includes(secretMode() ? phase : '')) {
         if (state.mode !== 'play-habit') navigate('play-habit');
-        if (state.mode === 'play-habit') { fast = request.fast === true; startHabit(request.kind); }
+        if (state.mode === 'play-habit') {
+          localStorage.removeItem(habitRequestKey);
+          fast = request.fast === true; startHabit(request.kind);
+        }
         return;
       }
       if (secretMode() && phase === 'envelope' && !signal?.sample && Date.now() - arrivedAt >= 15000) { navigate('home'); return; }
+      if (secretMode() && phase === 'empty' && pending.some(item => item.status === 'waiting')) {
+        this.enter('play-secret'); render(); return;
+      }
       const canInvite = secretMode() ? phase === 'empty' : !(state.mode === 'play-habit' && habit && !habit.done);
       if (canInvite && pending.some(item => item.status === 'queued' && eligible(item))) {
         if (secretMode()) { this.enter('play-secret'); render(); }

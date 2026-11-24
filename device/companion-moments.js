@@ -5,7 +5,7 @@ import { createNarrator } from './narration.js';
 
 const ceremonyArt = { 2: 'good-partner', 3: 'best-friend' };
 
-export function createCompanionMoments({ state, render, childName, previousStory, lastPlayedAt }) {
+export function createCompanionMoments({ state, render, childName, previousStory, lastPlayedAt, hasHomeGreeting }) {
   const narrator = createNarrator(() => state.device.volume);
   const story = new Audio('./assets/companion/star-letter.m4a');
   story.preload = 'none';
@@ -80,7 +80,7 @@ export function createCompanionMoments({ state, render, childName, previousStory
         if (missed) welcome = true;
         clearTimeout(greetingTimer);
         greetingTimer = setTimeout(() => {
-          if ((!missed && !eligible()) || !speakingAllowed() || active) return;
+          if ((!missed && (!eligible() || hasHomeGreeting?.())) || !speakingAllowed() || active) return;
           narrator.speak(message);
         }, 300);
         if (missed) {

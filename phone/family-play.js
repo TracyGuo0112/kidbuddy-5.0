@@ -1,4 +1,4 @@
-import { createSignal, familySignalPrefix, habitRequestKey, habitResultKey, habits, listSignals, readFamilyItem, recordPlayClip, sampleSignalUrl, saveFamilyItem } from '../shared/family-play.js';
+import { createSignal, familySignalPrefix, habitReceipt, habitResultKey, habits, listSignals, readFamilyItem, recordPlayClip, requestHabit, sampleSignalUrl } from '../shared/family-play.js';
 
 const $ = id => document.getElementById('family-' + id);
 const dialog = $('dialog');
@@ -8,11 +8,12 @@ let token = 0;
 let timer;
 const status = text => { $('status').textContent = text; };
 const notice = text => { $('update').textContent = text; };
+const latestEvent = item => item.reply?.at || item.openedAt || item.deliveredAt || item.createdAt;
 const refresh = () => {
   const result = readFamilyItem(habitResultKey);
-  const latest = listSignals().at(-1);
-  if (result && habits[result.kind] && (!latest || result.at >= latest.createdAt)) notice('🌟 宝贝' + habits[result.kind].done + '，完成了' + habits[result.kind].title + '挑战');
-  else if (latest) notice(latest.status === 'opened' ? '孩子已经听完了秘密信号' : latest.status === 'waiting' ? '秘密信号已送达，等孩子拆开' : '秘密信号已埋好，等待送达');
+  const latest = listSignals().sort((a, b) => latestEvent(b) - latestEvent(a))[0];
+  if (result && habits[result.kind] && (!latest || result.at >= latestEvent(latest))) notice(habitReceipt(result));
+  else if (latest) notice(latest.reply ? '宝宝给你回信啦，去「消息」听听吧！' : latest.status === 'opened' ? '孩子已经听完了秘密信号' : latest.status === 'waiting' ? '秘密信号已送达，等孩子拆开' : '秘密信号已埋好，等待送达');
   else notice('');
 };
 const updateControls = () => {
@@ -27,6 +28,7 @@ function reset() {
   controller?.cancel(); controller = null; requesting = false; sample = false; recording = null;
   preview.pause(); preview.removeAttribute('src'); preview.load(); preview.hidden = true;
   $('record').textContent = '录一段话 · 5–60 秒';
+  delete $('record').dataset.recording;
   $('trigger').value = 'soon'; $('time-field').hidden = true; $('time').value = localTime(new Date(Date.now() + 60000));
   status('请录音或选择示例。'); updateControls();
 }
@@ -50,6 +52,7 @@ $('record').onclick = async () => {
     const next = await recordPlayClip(clip => {
       if (current !== token) return;
       clearInterval(timer); controller = null;
+      delete $('record').dataset.recording;
       $('record').textContent = '重新录音';
       if (clip && clip.seconds >= 5) {
         recording = clip;
@@ -57,10 +60,10 @@ $('record').onclick = async () => {
         status('已录好 ' + Math.round(clip.seconds) + ' 秒，可以试听。');
       } else status('请至少录 5 秒，再试一次。');
       updateControls();
-    });
+    }, 60, { onLevel: level => $('record').style.setProperty('--record-level', level.toFixed(2)) });
     if (current !== token) { next.cancel(); return; }
     controller = next;
-    $('record').textContent = '结束录音'; status('正在录音 · 0 秒');
+    $('record').textContent = '结束录音'; $('record').dataset.recording = 'true'; status('正在录音 · 0 秒');
     const start = Date.now();
     timer = setInterval(() => status('正在录音 · ' + Math.floor((Date.now() - start) / 1000) + ' 秒'), 500);
   } catch {
@@ -83,7 +86,10 @@ $('form').onsubmit = event => {
 $('card').addEventListener('click', event => {
   const kind = event.target.closest('[data-send-habit]')?.dataset.sendHabit;
   if (!bound || !Object.hasOwn(habits, kind)) return;
-  try { saveFamilyItem(habitRequestKey, { kind, at: Date.now(), fast: $('fast').checked }); notice('已发起' + habits[kind].title + '，设备可用时开始'); }
+  try {
+    const pending = requestHabit(kind, $('fast')?.checked);
+    notice(pending.kind === kind ? '已发起' + habits[kind].title + '，设备可用时开始' : habits[pending.kind].title + '已在等待设备接收');
+  }
   catch { notice('设备请求未保存，请再试一次'); }
 });
 window.addEventListener('message', event => {

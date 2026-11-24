@@ -3,7 +3,7 @@ import { PHONE_RELAY, DEVICE_REPLY_RELAY } from '../shared/protocol.js';
 import { worldCollections } from '../device/world-library.js';
 import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
 import { listeningDiaryKey, readListeningDiary } from '../shared/listening-diary.js';
-import { familyMemberLimit, familyMembersKey, familyRoster, normalizeFamilyMembers, readFamilyMembers, saveFamilyMembers } from '../shared/family-members.js';
+import { familyMembersKey, familyRoster, readFamilyMembers } from '../shared/family-members.js';
 import { parentScheduleKey, readSchedule, writeSchedule } from '../shared/listening-schedule.js';
 import { parentFocusKey, readFocusPlan, writeFocusPlan } from '../shared/focus-plan.js';
 import { appendCall } from '../shared/call-log.js';
@@ -16,7 +16,6 @@ import {
 
 const origin = location.origin;
 const frames = [...document.querySelectorAll('.screen-panel iframe')];
-const settingsFrame = document.querySelector('#screen-content-settings iframe');
 const linked = () => window.parent !== window;
 const usage = readGuardUsage();
 const saveSchedule = (value) => writeSchedule(parentScheduleKey, value);
@@ -80,10 +79,9 @@ function syncFamily() {
   window.parent.postMessage({ type: 'device-family', members }, origin);
 }
 
-function replaceFamilyMembers(members, persist = false) {
+function replaceFamilyMembers(members) {
   if (JSON.stringify(members) === JSON.stringify(familyMembers)) return;
   familyMembers = members;
-  if (persist) saveFamilyMembers(familyMembers);
   publish();
   syncFamily();
 }
@@ -234,20 +232,6 @@ window.addEventListener('message', (event) => {
     event.source.postMessage({ type: 'parent-device-state', state: stateForFrames() }, origin);
     event.source.postMessage({ type: 'parent-device-linked', value: linked() }, origin);
     if (linked()) window.parent.postMessage({ type: 'device-status-request' }, origin);
-  }
-  if (message?.type === 'parent-family-change' && event.source === settingsFrame?.contentWindow && session.bound) {
-    const [member] = normalizeFamilyMembers([message.member]);
-    if (!member || member === session.familyRole) return;
-    if (message.action === 'add' && familyRoster(session.familyRole, familyMembers).length < familyMemberLimit) {
-      replaceFamilyMembers(normalizeFamilyMembers([...familyMembers, member]), true);
-    }
-    if (message.action === 'remove') replaceFamilyMembers(familyMembers.filter((name) => name !== member), true);
-  }
-  if (message?.type === 'parent-device-update') {
-    const patch = message.patch || {};
-    const controls = ['disabled', 'aiEnabled', 'ageGroup', 'cameraEnabled', 'volume', 'brightness', 'schedule', 'focusPlan', 'commands'];
-    update(Object.fromEntries(controls.filter((key) => key in patch).map((key) => [key, patch[key]])));
-    commands.reconnect();
   }
   if (message?.type === 'parent-send-command' && session.bound) {
     if (message.name === 'schedule') saveSchedule(message.value);

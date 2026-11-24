@@ -102,7 +102,6 @@
 
 .setup-account-footer p { margin-bottom: 4.5cqw; color: #626767; font-size: 3.5cqw; }
 .setup-account-footer button { min-height: max(44px, 14.4cqw); }
-.setup-account-white { background: white; font-weight: 500; }
 
 [data-account-page="guide"],
 [data-account-page="topic"],

@@ -30,4 +30,3 @@ button:focus-visible { outline:.5cqw solid #e99052; outline-offset:-.5cqw; }
 #membership-pay { position:absolute; top:3.8cqw; left:55.85cqw; width:40.05cqw; height:10.9cqw; border-radius:99px; font-size:4.5cqw; font-weight:750; color:#4c180e; }
 #membership-pay[data-paint="true"] { background:#ffccad; }
 #membership-pay:disabled,.hero-hit:disabled { cursor:wait; }
-.checkout-feedback { position:absolute; z-index:2; bottom:29.5cqw; left:6cqw; right:6cqw; margin:0; padding:3.4cqw 4cqw; border-radius:3cqw; background:#30302fea; color:#fff; font-size:3.2cqw; line-height:1.7; text-align:center; pointer-events:none; }
