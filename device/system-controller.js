@@ -8,17 +8,17 @@ import { deviceScheduleKey, normalizeSchedule, writeSchedule } from '../shared/l
 import { currentFocusSlot, deviceFocusKey, writeFocusPlan } from '../shared/focus-plan.js';
 import { deviceAgeGroupKey, deviceControlsKey, saveControl } from '../shared/device-controls.js';
 import { firmwareLatestVersion, firmwareVersionKey } from '../shared/demo-version.js';
+import { familyMemberLimit, normalizeFamilyMembers } from '../shared/family-members.js';
 import { readDevicePreferences } from '../shared/device-preferences.js';
 
 export function createSystemController({ state, render, syncModeControls, announce, postReview, pausePlayers,
-  voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, onPlayB, onPlayLongB, loadAudio,
+  voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, onPlayB, loadAudio,
   startBedtime, endListening, leaveBedtimeIntro, openStories }) {
   const timers = new Map();
   let quickSwipe;
   const quickDirection = { volume: 1, brightness: 1 };
   const pressedKeys = new Map();
   let sosChord;
-  let sosOrigin;
   const stop = (key) => { clearTimeout(timers.get(key)); timers.delete(key); };
   const later = (key, delay, effect) => {
     stop(key);
@@ -28,7 +28,8 @@ export function createSystemController({ state, render, syncModeControls, announ
   const stopAll = () => { for (const key of timers.keys()) stop(key); };
   const refresh = (options) => { syncModeControls(); render(options); };
   const activity = () => { state.device.lastActivity = Date.now(); };
-  const updating = () => state.overlay?.type === 'ota' && state.overlay.payload.phase !== 'prompt';
+  const updating = () => state.overlay?.type === 'ota' && ['downloading', 'done'].includes(state.overlay.payload.phase);
+  const canOpenSettings = () => state.device.powered && !state.device.locked && !state.overlay && !state.paywall && state.mode !== 'bind';
   const restrictionNotice = () => state.device.disabled ? '现在在上课哦，下课再聊' : state.device.limitReached ? '今天的使用时间到啦，明天再玩吧' : '';
   const unavailable = ({ allowRestricted = false, allowLocked = false } = {}) => !state.device.powered || (!allowLocked && state.device.locked) || state.mode === 'bind' || Boolean(state.overlay) || (!allowRestricted && Boolean(restrictionNotice()));
   function toast(text, tone = '', duration = 1500) {
@@ -62,7 +63,6 @@ export function createSystemController({ state, render, syncModeControls, announ
     state.paywall = null;
     state.toast = null;
     state.interrupted = null;
-    sosOrigin = null;
     state.call.state = 'idle';
     state.device.fading = false;
     // 开屏默认最亮：每次开机都把亮度拉满，之后再按孩子自己的调整走。
@@ -130,7 +130,7 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function shutdown() {
     if (updating()) return;
-    if (state.call.state !== 'idle') postReview({ type: 'device-call-state', state: 'ended', duration: callDuration() });
+    if (state.call.state !== 'idle') reportCallEnd();
     stopAll();
     clearHold();
     cancelStoryReturn();
@@ -138,7 +138,6 @@ export function createSystemController({ state, render, syncModeControls, announ
     state.overlay = null;
     state.paywall = null;
     state.interrupted = null;
-    sosOrigin = null;
     state.toast = null;
     state.call.state = 'idle';
     state.camera.phase = 'idle';
@@ -253,7 +252,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       stop('display');
       state.device.lockView = 'off';
     }
-    if (!state.interrupted) state.interrupted = { players: structuredClone(state.players), locked: state.device.locked };
+    state.interrupted = { players: structuredClone(state.players), locked: state.device.locked, overlay: state.overlay, previous: state.interrupted };
     clearHold(); cancelStoryReturn(); pausePlayers({ keepBedtime: true });
     if (['recording', 'thinking', 'speaking', 'announcing'].includes(state.chat)) voice.reset();
     stop('camera-shoot'); stop('camera-recognize'); stop('camera-result');
@@ -262,8 +261,8 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function resume() {
     const snapshot = state.interrupted;
-    state.interrupted = null;
-    state.overlay = null;
+    state.interrupted = snapshot?.previous ?? null;
+    state.overlay = snapshot?.overlay ?? null;
     if (snapshot && typeof snapshot.locked === 'boolean') state.device.locked = snapshot.locked;
     if (snapshot && state.device.powered && !restrictionNotice()) {
       state.players = snapshot.players;
@@ -330,12 +329,8 @@ export function createSystemController({ state, render, syncModeControls, announ
   const callDuration = () => state.call.startedAt ? Math.floor((Date.now() - state.call.startedAt) / 1000) : 0;
   const primaryContact = () => state.family[0] || '家长';
   function setFamily(members) {
-    if (!state.device.activated || !Array.isArray(members)) return;
-    const list = members
-      .filter((name) => typeof name === 'string' && name.trim())
-      .map((name) => name.trim())
-      .slice(0, 8);
-    const next = [...new Set(list)];
+    if (!state.device.activated || !state.device.powered || !state.device.network || !Array.isArray(members)) return;
+    const next = normalizeFamilyMembers(members).slice(0, familyMemberLimit);
     if (next.length === state.family.length && next.every((name, index) => name === state.family[index])) return;
     state.family = next;
     render();
@@ -363,10 +358,14 @@ export function createSystemController({ state, render, syncModeControls, announ
     postReview({ type: 'device-call-state', state: 'active', duration: 0 });
     render();
   }
+  function reportCallEnd() {
+    postReview({ type: 'device-call-state', state: 'ended', duration: callDuration(),
+      direction: state.call.outgoing ? 'out' : 'in', caller: state.call.caller, missed: state.call.state !== 'active' });
+  }
   function endCall(missed = false) {
     if (state.call.state === 'idle') return;
     stop('call');
-    postReview({ type: 'device-call-state', state: 'ended', duration: callDuration(), direction: state.call.outgoing ? 'out' : 'in', caller: state.call.caller, missed });
+    reportCallEnd();
     state.call.state = 'idle';
     resume();
     if (missed) later('missed', 1000, () => toast('未接来电', '', 3000));
@@ -378,11 +377,7 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function finishSOS() {
     if (state.overlay?.type !== 'sos') return;
-    state.device.locked = Boolean(sosOrigin?.locked);
-    const settingsPanel = sosOrigin?.settingsPanel;
-    sosOrigin = null;
     resume();
-    if (settingsPanel) { state.overlay = settingsPanel; render(); }
     syncModeControls();
   }
   function reportSOSResult(call, location) {
@@ -396,8 +391,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (!state.device.activated) return toast('设备还没绑定，暂时联系不到家长');
     if (!state.device.powered || updating() || (state.overlay?.type === 'sos' && state.sos.phase !== 'result')) return;
     if (state.call.state !== 'idle') endCall();
-    sosOrigin ??= { locked: state.device.locked, settingsPanel: state.overlay?.type === 'quick-settings' ? state.overlay : null };
-    suspend();
+    if (state.overlay?.type !== 'sos') suspend();
     state.sos = { phase: 'countdown', countdown: 5 };
     state.overlay = { type: 'sos', payload: { phase: 'countdown' } };
     postReview({ type: 'device-sos', phase: 'countdown' });
@@ -423,12 +417,13 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (state.device.locked) unlockToHome();
     else if (!onPlayB?.()) goBack();
   }
-  const powerPress = createHardwarePress({ delay: 900, onShortPress: powerShort,
+  const powerPress = createHardwarePress({ delay: 3000, onShortPress: powerShort,
     onLongPressStart: () => {
-      if (!unavailable() && !state.paywall && onPlayLongB?.()) return;
-      if (!updating() && state.overlay?.type !== 'sos') later('power-long', 2100, () => state.device.powered ? shutdown() : boot());
+      if (updating() || state.overlay?.type === 'sos' || state.device.booting || state.device.shuttingDown) return;
+      if (state.device.powered) shutdown();
+      else boot();
     },
-    onLongPressEnd: () => stop('power-long'), onLongPressCancel: () => stop('power-long') });
+  });
   function otaPrompt() {
     if (!state.device.powered || state.overlay || state.mode === 'bind') return;
     if (state.ota.version === firmwareLatestVersion) return toast('已经是最新版本啦');
@@ -472,9 +467,9 @@ export function createSystemController({ state, render, syncModeControls, announ
     announce('家长已关闭聊天，还可以听故事');
     render();
   }
-  function beforeAI() {
+  function beforeAI({ allowPlay = false } = {}) {
     activity();
-    if (!state.device.powered || state.mode === 'bind' || updating()) return true;
+    if (!state.device.powered || state.mode === 'bind' || updating() || (state.paywall && !state.overlay)) return true;
     if (state.device.locked && !state.overlay) {
       if (state.device.lockView === 'off') {
         state.device.lockView = 'wake-hint';
@@ -489,7 +484,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     }
     const notice = restrictionNotice();
     if (!state.overlay && notice) { toast(notice); return true; }
-    if (!state.device.aiEnabled && !state.overlay && state.mode !== 'camera') { showAiDisabled(); return true; }
+    if (!allowPlay && !state.device.aiEnabled && !state.overlay && state.mode !== 'camera') { showAiDisabled(); return true; }
     return false;
   }
   function aiShort() {
@@ -510,6 +505,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     }
     if (!state.overlay && leaveBedtimeIntro()) return true;
     if (state.overlay?.type === 'quick-settings') { closeSettings(); return true; }
+    if (state.overlay?.type === 'disabled') { state.overlay = null; render(); return true; }
     if (state.overlay?.type === 'sos') {
       if (state.sos.phase === 'result') finishSOS();
       else cancelSOS();
@@ -553,13 +549,13 @@ export function createSystemController({ state, render, syncModeControls, announ
       'family-call': () => { if (state.mode === 'family-contacts' && details.contact && !blocked({ allowRestricted: true })) startCall(details.contact, true); },
       'quick-volume': () => adjustSetting('volume'),
       'quick-brightness': () => adjustSetting('brightness'),
-      'quick-settings-open': () => { if (state.device.powered && !state.device.locked && !state.overlay && state.mode !== 'bind') { if (state.mode === 'camera') { stop('camera-shoot'); stop('camera-recognize'); state.camera.phase = 'idle'; } state.overlay = { type: 'quick-settings', payload: {} }; render(); } },
+      'quick-settings-open': () => { if (canOpenSettings()) { if (state.mode === 'camera') { stop('camera-shoot'); stop('camera-recognize'); state.camera.phase = 'idle'; } state.overlay = { type: 'quick-settings', payload: {} }; render(); } },
       'quick-settings-close': closeSettings,
       'boot-skip': finishBoot, 'demo-power': () => state.device.powered ? shutdown() : boot(), 'demo-lock': toggleLock,
       'demo-incoming-call': () => startCall(primaryContact()), 'demo-outgoing-call': () => startCall(primaryContact(), true), 'demo-ota': otaPrompt, 'demo-voice-message': receiveVoice, 'demo-sos': startSOS, 'demo-end-listening': () => endListening?.(),
       'demo-schedule': () => startBedtime(),
       'bind-reset': () => { state.bind.step = 'qr'; render(); },
-      'camera-shutter': shoot, 'camera-again': cameraAgain, 'camera-home': () => exitCamera('home'),
+      'camera-shutter': shoot, 'camera-again': cameraAgain, 'camera-exit': () => exitCamera(),
       'call-answer': answerCall, 'call-end': () => endCall(), 'sos-cancel': cancelSOS, 'sos-retry': startSOS, 'sos-done': finishSOS,
       'ota-start': otaStart, 'overlay-close': () => state.overlay?.type === 'camera-result' ? cameraAgain() : resume(),
       'voice-message-play': playVoice,
@@ -618,7 +614,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (!handlers[message?.type]) return false;
     handlers[message.type]();
     if (name && commandId) {
-      const values = { focusPlan: state.focusPlan, focus: state.device.disabled, camera: state.camera.enabled,
+      const values = { focusPlan: state.focusPlan, focus: state.device.manualDisabled, camera: state.camera.enabled,
         dailyLimit: state.device.usage.dailyLimit, schedule: state.schedule, ai: state.device.aiEnabled, ageGroup: state.ageGroup };
       const value = Object.hasOwn(values, name) ? values[name] : state.device[name];
       postReview({ type: 'device-command-result', commandId, name, value, status: 'applied', appliedAt: Date.now() });
@@ -679,12 +675,11 @@ export function createSystemController({ state, render, syncModeControls, announ
     const screen = event.target.closest?.('.round-screen');
     if (!screen || !event.isPrimary || event.button !== 0 || !state.device.powered || state.mode === 'bind' || event.target.closest?.('input')) return;
     const panel = state.overlay?.type === 'quick-settings';
-    if (state.overlay && !panel) return;
+    if (!panel && !canOpenSettings()) return;
     if (!panel && event.clientY > screen.getBoundingClientRect().top + screen.clientHeight * .22) return;
     const target = event.target.closest?.('button') || screen;
     quickSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, screen, target, panel };
     target.setPointerCapture(event.pointerId);
-    event.stopImmediatePropagation();
   });
   document.addEventListener('pointerup', (event) => {
     if (quickSwipe?.id !== event.pointerId) return;
@@ -692,8 +687,9 @@ export function createSystemController({ state, render, syncModeControls, announ
     quickSwipe = null;
     if (swipe.target.hasPointerCapture(event.pointerId)) swipe.target.releasePointerCapture(event.pointerId);
     const dy = event.clientY - swipe.y;
-    if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(event.clientX - swipe.x) * 1.5) handleAction(swipe.panel && dy < 0 ? 'quick-settings-close' : !swipe.panel && dy > 0 ? 'quick-settings-open' : null);
-    event.stopImmediatePropagation();
+    if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(event.clientX - swipe.x) * 1.5) {
+      handleAction(swipe.panel && dy < 0 ? 'quick-settings-close' : !swipe.panel && dy > 0 ? 'quick-settings-open' : null);
+    }
   });
   for (const name of ['pointercancel', 'lostpointercapture']) document.addEventListener(name, (event) => { if (quickSwipe?.id === event.pointerId) quickSwipe = null; });
   document.addEventListener('pointerup', (event) => { if (event.target.closest?.('[data-action="power"]')) powerPress.release(); });
@@ -703,6 +699,11 @@ export function createSystemController({ state, render, syncModeControls, announ
     : (['Space', 'Enter'].includes(event.code) && (event.target.matches?.('#device-shell [data-action="push-to-talk"]') || pressedKeys.get('KeyP') === 'power')) ? 'ai' : null;
   const handleKeyDown = (event) => {
     activity();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (!event.repeat) powerShort();
+      return true;
+    }
     if (event.target.matches?.('input,textarea,select')) return false;
     const key = keyboardKey(event);
     if (!key) return false;

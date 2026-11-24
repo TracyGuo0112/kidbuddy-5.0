@@ -1,4 +1,3 @@
-/* 未连接设备时的「我的」：复用账号页内容，放进 App 框架内，底栏沿用主 Tab。 */
 html,
 body.my-account-body {
   height: 100%;
@@ -29,3 +28,50 @@ body.my-account-body {
 @media (prefers-reduced-motion: reduce) {
   .my-account * { transition: none !important; animation: none !important; }
 }
+
+.mine-main { padding: 12cqw 0 4cqw; }
+.mine-main > h1 { padding: 12px 5%; margin: 0; font-size: 23px; }
+.mine-main h2 { margin: 0; font-size: 16px; line-height: 1.45; }
+.mine-main p { margin: 4px 0 0; color: #565b5c; font-size: 13px; }
+.mine-card, .mine-group { padding: 14px 16px; }
+.mine-profile, .mine-vip { display: flex; align-items: center; gap: 12px; }
+.mine-profile > div, .mine-vip > div { flex: 1; min-width: 0; }
+.mine-profile h2 { overflow-wrap: anywhere; }
+#mine-age { display: inline-block; padding: 1px 6px; border-radius: 8px; background: var(--onboard-accent-soft); }
+.mine-profile img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.mine-card .onboard-primary { margin-top: 12px; }
+.mine-link { min-height: 36px; padding: 0 10px; border-radius: 8px; background: var(--onboard-accent-soft); }
+.mine-group .setup-account-row { min-height: 46px; font-size: 14px; }
+.mine-control + .mine-control { border-top: 1px solid #f1f1f1; }
+.mine-control button:disabled { opacity: .45; }
+.mine-control button > i { font-style: normal; }
+.mine-control button small { max-width: 48%; text-align: right; }
+.mine-toggle { flex: none; width: 34px; height: 20px; padding: 3px; border-radius: 12px; background: #d9ddd3; }
+.mine-toggle::after { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: white; }
+[aria-checked=true] .mine-toggle { background: var(--onboard-accent-deep); }
+[aria-checked=true] .mine-toggle::after { margin-left: auto; }
+.mine-receipt { padding-bottom: 7px; color: #565b5c; font-size: 12px; }
+.mine-receipt button { margin-left: 8px; background: none; text-decoration: underline; }
+#mine-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 520px; max-height: 88dvh; margin: auto; padding: 18px 18px max(24px,env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; background: #fffefa; color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+#mine-sheet::backdrop { background: #20251e70; }
+#mine-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 15px; }
+#mine-sheet h2 { margin: 0; font-size: 21px; }
+#mine-sheet .sheet-close { width: 32px; height: 32px; border-radius: 50%; background: #eceee5; font-size: 20px; }
+#mine-sheet form, .settings-field { display: grid; gap: 8px; }
+#mine-sheet form { gap: 14px; font-size: 14px; }
+#mine-sheet form p { margin: 0; color: #565b5c; }
+#mine-sheet .form-error { color: #99422b; }
+#mine-sheet :is(input, select) { font: inherit; accent-color: #967c17; }
+#mine-sheet :is(input:not([type=checkbox]):not([type=radio]), select) { width: 100%; padding: 10px; background: #f4f5eb; border: 1px solid #dedfd5; border-radius: 10px; }
+#mine-sheet fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+#mine-sheet legend { margin-bottom: 7px; }
+.age-choices, .repeat-days { display: flex; flex-wrap: wrap; gap: 7px; }
+.age-choices label, .repeat-days label, #limit-form label { display: inline-flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 7px; background: #f4f4eb; }
+.settings-enabled, .family-members li { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+.settings-enabled input { width: 19px; height: 19px; }
+#mine-sheet .sheet-primary { width: 100%; padding: 12px; border-radius: 11px; background: var(--onboard-accent); font-weight: 650; }
+#mine-sheet [data-focus-slot] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 8px 0; }
+[data-focus-slot] .repeat-days, [data-focus-slot] button { grid-column: 1 / -1; }
+#mine-sheet form button[type=button] { min-height: 32px; padding-inline: 10px; border-radius: 8px; background: #f0f2e9; }
+.family-members { margin: 0; padding: 0; list-style: none; }
+.family-members li { min-height: 36px; border-bottom: 1px solid #edf0e7; }

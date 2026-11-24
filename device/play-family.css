@@ -1,4 +1,4 @@
-.fp-screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.2cqw; padding:16% 14% 10%; text-align:center; color:#fcfcfa; }
+.fp-screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.2cqw; padding:24% 14% 10%; text-align:center; color:#fcfcfa; }
 .fp-habit { --fp:#a7e3a7; background:radial-gradient(ellipse at top,#1b4034,#0b1617 73%); }
 .fp-secret { --fp:#ffcd8e; background:radial-gradient(ellipse at 50% 25%,#53314d,#1f1629 70%); }
 .fp-win { --fp:#ffdf66; background:radial-gradient(circle at center,#4b3c11,#16180f); }

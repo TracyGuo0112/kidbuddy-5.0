@@ -53,6 +53,8 @@
 .round-screen[data-mode^='bobo-'] > .child-page-pagination button { width: 4.6cqw; }
 .round-screen[data-mode^='bobo-'] > .child-page-pagination button::after { width: 2.1cqw; height: 2.1cqw; background: #526318; }
 .round-screen[data-mode^='bobo-'] > .child-page-pagination button[aria-current='page']::after { width: 4.4cqw; background: #d7ff00; }
+.round-screen[data-mode='home'] > .child-page-pagination { top: 89%; height: 7%; }
+.round-screen[data-mode='home'] > .child-page-pagination button { height: 100%; }
 .round-screen[data-mode^='bobo-'] > .quick-settings-open:not(:focus-visible):not(:hover)::before { opacity: 0; }
 
 .home-ip-art { inset:7% 15% auto; width:70%; height:69%; }
@@ -71,13 +73,11 @@
 .home-lock .bond-welcome { top:73%; }
 .bond-detail,.bond-story { position:absolute; inset:0; background:radial-gradient(circle at 50% 53%,#2d2026,#100e10 70%); text-align:center; }
 .bond-story { background:radial-gradient(circle at 50% 45%,#40354e,#171220 69%); }
-.bond-back { z-index:1; display:grid; place-items:center; position:absolute; left:13%; top:15%; width:13%; height:13%; border-radius:50%; background:#ffffff14; color:#f1dfe7; }
-.bond-back svg { width:5.4cqw; height:5.4cqw; }
-.bond-portrait { position:absolute; left:28%; top:8%; width:44%; height:43%; }
+.bond-portrait { position:absolute; left:33%; top:24%; width:34%; height:27%; }
 .bond-portrait .bond-star { font-size:6.8cqw; }
 .bond-portrait .bond-paw { font-size:6cqw; }
 .bond-detail h2,.bond-story h2 { position:absolute; top:50.5%; left:0; right:0; margin:0; color:#f9eeed; font-size:7.5cqw; line-height:1.3; }
-.bond-hearts,.collection-hearts { display:flex; gap:2cqw; justify-content:center; position:absolute; top:62.5%; left:0; right:0; }
+.bond-hearts { display:flex; gap:2cqw; justify-content:center; position:absolute; top:62.5%; left:0; right:0; }
 .bond-hearts .bond-heart { width:6cqw; height:6cqw; }
 .bond-links { position:absolute; top:72%; left:15%; width:70%; display:grid; justify-items:center; gap:.3cqw; font-size:3.9cqw; color:#dbc4cc; }
 .bond-links button { position:relative; padding:1cqw 2.6cqw; min-height:7cqw; color:#ffcfda; border-radius:6cqw; font-size:4cqw; }
@@ -88,9 +88,6 @@
 .ceremony-card b { align-self:end; font:21cqw/1.1 'Apple Color Emoji','Segoe UI Emoji',sans-serif; }
 .ceremony-card strong { align-self:end; font-size:6.1cqw; }
 .ceremony-glint { position:absolute; top:24%; right:24%; color:#ffdf9a; font-size:4cqw; opacity:0; }
-.collection-hearts { top:24%; }
-.collection-hearts .bond-heart { width:4cqw; height:4cqw; }
-.sound-collection .sound-grid.queue-scroll { top:32%; height:48%; }
 .collection-first { position:absolute; top:81%; left:20%; width:60%; color:#c1cfb6; text-align:center; font-size:3.5cqw; }
 @media(prefers-reduced-motion:no-preference) {
   .bond-ceremony { animation:bond-reveal .26s ease-out; }

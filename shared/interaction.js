@@ -57,6 +57,9 @@ document.querySelector('#demo-stage')?.addEventListener('click', () => {
 });
 document.querySelector('#demo-reset')?.addEventListener('click', () => {
   resetDemo();
+  const url = new URL(location.href);
+  url.searchParams.delete('play');
+  history.replaceState(null, '', url);
   reload();
 });
 // 给自动化/串场用：interaction.html?stage=1 打开即布景。
@@ -110,7 +113,7 @@ function syncConnection(status) {
 }
 
 function updateReviewControls() {
-  const viewingApp = phoneStep === 'app' || phoneStep === 'account';
+  const viewingApp = phoneStep === 'app';
   phoneShortcuts.forEach((button) => {
     const gated = phoneBinding !== 'bound' && button.hasAttribute('data-requires-binding');
     button.disabled = !viewingApp || gated;
@@ -137,7 +140,7 @@ const applyScenario = () => {
   const status = pendingScenario.status;
   pendingScenario = null;
   commerce.setScenario(status);
-  sendDevice({ type: 'device-navigate', mode: 'world' });
+  sendDevice({ type: 'device-navigate', mode: 'bobo-stories' });
   updateReviewControls();
   notice(status === 'active' ? 'VIP 在期' : 'VIP 已到期', status === 'active'
     ? 'VIP 内容可直接播放；手机点播后，设备同步进入播放器。'
@@ -179,7 +182,8 @@ window.addEventListener('message', (event) => {
       const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
       phoneBinding = binding;
       updateReviewControls();
-      device.src = `./interaction.html?frame=device&binding=${binding}`;
+      // An existing family's incomplete pairing stays intact during a games preview.
+      device.src = `./interaction.html?frame=device&binding=${openPlayRoom ? 'bound' : binding}`;
     }
     if (event.data?.type === 'phone-demo-stage') {
       const stepChanged = phoneStep !== event.data.step;

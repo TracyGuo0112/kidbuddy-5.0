@@ -1,4 +1,5 @@
 import './family-play.js';
+import { mountUnreadBadge } from './unread-badge.js';
 import { mountSoundBeanParent } from './sound-bean.js';
 import { habitResultKey } from '../shared/family-play.js';
 import { beanPrefix } from '../shared/sound-bean.js';
@@ -70,6 +71,7 @@ function requestLocation() {
   renderLocationRefresh();
   post('device-location-request');
 }
+mountUnreadBadge($('[data-guard-action="messages"]'));
 const beanParent = mountSoundBeanParent(document.getElementById('guard-sound-beans'), { isBound: () => session.bound });
 
 function renderDay() {
@@ -102,6 +104,7 @@ function render() {
   all('[data-baby-name]').forEach(node => node.textContent = babyName || '宝贝');
   $('.guard-child [data-baby-name]').textContent = babyName || '没有宝贝信息';
   $('.guard-avatar').hidden = !babyName;
+  $('.guard-avatar img').src = session.gender === 'boy' ? './assets/onboarding/account-avatar.webp' : './assets/onboarding/child.webp';
   $('#guard-bind').hidden = session.bound;
   $('#guard-device-card').hidden = !session.bound;
   $('#guard-day').hidden = !session.bound;
@@ -172,13 +175,15 @@ document.addEventListener('click', (event) => {
   if (record) return openRecord(record.dataset.recordKind, Number(record.dataset.recordIndex));
   const action = event.target.closest('[data-guard-action]')?.dataset.guardAction;
   if (action === 'bind') openBinding();
-  if (action === 'profile') openDialog('宝贝信息', `<div class="guard-transcript"><strong>${escapeHTML(session.babyName || '没有宝贝信息')}</strong><p>${session.bound ? `家庭身份：${escapeHTML(session.familyRole || '家长')}<br>已绑定 Kid Buddy` : '还没有绑定设备，连接后完善宝贝资料。'}</p></div><button class="guard-primary" type="button" data-guard-action="${session.bound ? 'manage' : 'bind'}">${session.bound ? '查看儿童档案' : '连接设备'}${icon('arrow-right')}</button>`);
+  if (action === 'profile') session.bound ? post('open-mine', { panel: 'profile' }) : openBinding();
+  if (action === 'messages') post('open-messages');
+  if (event.target.closest('[data-parent-action="call"]')) post('phone-start-call');
   if (action === 'refresh-location') requestLocation();
   if (action === 'location') openLocation();
   if (action === 'voice' && session.bound) post('open-messages', { action: 'voice' });
-  if (action === 'resources' || action === 'manage') {
+  if (action === 'resources') {
     if (dialog.open) dialog.close();
-    post(action === 'resources' ? 'open-resources' : 'open-manage');
+    post('open-stories', { panel: 'search' });
   }
 });
 dialog.addEventListener('close', () => post('kidbuddy-immersive', { on: false }));

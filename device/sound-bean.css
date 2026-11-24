@@ -34,20 +34,6 @@
 .bean-center .bean-symbol {
   font-size: 22cqw;
 }
-.bean-back {
-  position: absolute;
-  z-index: 7;
-  top: 16%;
-  left: 14.5%;
-  width: 10cqw;
-  height: 10cqw;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: #172420c9;
-  font: 600 8cqw/0.8 system-ui;
-}
 .bean-cta,
 .bean-link {
   border-radius: 99px;
@@ -153,7 +139,7 @@
 }
 .bean-stage-label {
   position: absolute;
-  top: 13.5%;
+  top: 25%;
   left: 31%;
   width: 38%;
   padding: 1.2cqw 1cqw;
@@ -313,7 +299,7 @@
 .bean-fed {
   object-fit: contain;
 }
-.bean-result.revealing h3 {
+.bean-result.revealing > h3 {
   position: absolute;
   top: 69%;
 }
@@ -344,7 +330,7 @@
 }
 .bean-book {
   justify-content: flex-start;
-  padding-top: 15%;
+  padding-top: 25%;
 }
 .bean-book > p {
   font-size: 4cqw;
@@ -419,7 +405,7 @@
   background: #070b0a;
   gap: 1.5cqw;
 }
-.bean-playback h3 {
+.bean-playback > h3 {
   font-size: 5.1cqw;
   max-width: 75%;
   line-height: 1.3;
@@ -534,3 +520,8 @@
     animation: none;
   }
 }
+
+.bean-scene:not(.bean-book) { padding-top: 14cqw; }
+.bean-book .sound-tabs { flex: none; }
+
+.utility-header .bean-open-book { left: auto; right: 0; }

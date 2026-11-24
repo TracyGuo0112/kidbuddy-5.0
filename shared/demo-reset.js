@@ -37,7 +37,7 @@ const deviceKeys = [
   membershipCacheKey, scheduleRunKey, 'kidbuddy.play-greetings.v1', 'kidbuddy.play-weather.city.v1', 'kidbuddy.play-theatre-endings.v1',
 ];
 const accountKeys = [
-  ...deviceKeys, 'kidbuddy.activity-center.v1', callLogKey, commerceKey, familyMembersKey, guardChatKey,
+  ...deviceKeys, setupKey, 'kidbuddy.activity-center.v1', callLogKey, commerceKey, familyMembersKey, guardChatKey,
   guardUsageKey, notifySettingsKey, parentControlsKey, parentFocusKey, parentScheduleKey,
   pendingCommandsKey, pendingDailyLimitKey, personalLibraryKey, studyListKey, voiceThreadKey,
   devicePreferencesKey, 'kidbuddy.traffic-demo.v1', companionKey, 'kidbuddy.companion.v1', listeningDiaryKey,
@@ -49,4 +49,4 @@ const clear = (keys) => {
 
 export const clearFactoryData = () => clear(deviceKeys);
 export const clearAccountData = () => { clear(accountKeys); clearFamilyPlay(); clearSoundBeans(); };
-export const clearDemoData = () => { clearAccountData(); clear([setupKey, firmwareVersionKey]); };
+export const clearDemoData = () => { clearAccountData(); clear([firmwareVersionKey]); };

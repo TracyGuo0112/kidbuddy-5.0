@@ -5,12 +5,12 @@ import { DEVICE_COMMANDS } from '../shared/protocol.js';
 export const initialParentState = () => ({
   bound: false, online: null, battery: null, lastSync: null, playback: null, location: null,
   babyName: '朵朵', familyRole: '妈妈',
-  disabled: false, cameraEnabled: true, volume: 70, brightness: 60, commands: {},
+  disabled: false, manualDisabled: false, cameraEnabled: true, volume: 70, brightness: 60, commands: {},
   dailyLimit: null, usedTodayMinutes: 0, limitReached: false, listeningHistory: [], chatHistory: [],
   schedule: { time: '', content: '', days: [] },
 });
 
-const fields = { focus: 'disabled', focusPlan: 'focusPlan', ai: 'aiEnabled', ageGroup: 'ageGroup', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit' };
+const fields = { focus: 'manualDisabled', focusPlan: 'focusPlan', ai: 'aiEnabled', ageGroup: 'ageGroup', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit' };
 const messageTypes = Object.fromEntries(Object.entries(DEVICE_COMMANDS).map(([type, name]) => [name, type]));
 
 function readPendingCommands() {
@@ -41,7 +41,7 @@ export function createParentCommands({ getState, update, send, persist = false, 
     cancel(timers.get(name));
     timers.delete(name);
   };
-  const setStatus = (command, phase, text) => update({ commands: {
+  const setStatus = (command, phase, text, patch = {}) => update({ ...patch, commands: {
     ...getState().commands, [command.name]: { ...command, phase, text },
   } });
   const waitForOnline = (command) => setStatus(command, 'offline', getState().online === false ? '离线待生效 · 联网后下发' : '等待设备同步 · 连接后下发');
@@ -91,11 +91,13 @@ export function createParentCommands({ getState, update, send, persist = false, 
       if (message.status === 'applied') {
         pending.delete(message.name);
         savePending();
-        // 成功不追加小字回执：开关/滑块本身就是结果，避免每行都挂一条状态。
-        setStatus(command, 'applied', '');
+        const value = Object.hasOwn(message, 'value') ? message.value : command.value;
+        setStatus({ ...command, value }, 'applied', '设备已生效', { [fields[command.name]]: value });
       } else if (message.reasonCode === 'offline') {
         waitForOnline(command);
       } else {
+        pending.delete(message.name);
+        savePending();
         setStatus(command, 'rejected', message.reason || '设备未执行，请重试');
       }
       return message.status === 'applied';
@@ -104,7 +106,7 @@ export function createParentCommands({ getState, update, send, persist = false, 
       pending.forEach((command) => {
         const phase = getState().commands[command.name]?.phase;
         if (canDeliver() && phase === 'offline') dispatch(command);
-        if (!canDeliver() && phase === 'pending') {
+        if (!canDeliver() && ['pending', 'unconfirmed'].includes(phase)) {
           cancelTimer(command.name);
           waitForOnline(command);
         }

@@ -1,3 +1,4 @@
+import { renderScreenHeader } from './utility-view.js';
 const scenes = {
   cloud: { title: '吹走小乌云', prompt: ['guide', '深吸一口气，对着我的小嘴巴吹，把乌云吹跑吧！'], win: ['sun', '哇，太阳出来啦！'], effect: 'chime' },
   cake: { title: '吹生日蜡烛', prompt: ['cake', '生日快乐！许个心愿，一起吹蜡烛吧。'], win: ['cakewin', '心愿收好啦！'], effect: 'snuff' },
@@ -307,7 +308,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) 
     const done = won();
     const tip = done ? text.win[1] : assisted ? '再吹一小口，就快好啦！' : micStatus === 'ready' ? '先静一静，再朝麦克风吹气' : micStatus === 'unavailable' ? '麦克风未开启，可模拟吹气' : '开麦轻吹，或按住 A 模拟';
     return `<section class="pm-panel pm-blow pm-${scene}${done ? ' pm-won' : ''}" style="--progress:${progress / goal};--tilt:${flow * 25}deg;--wind:${flow}">
-      <h3>${text.title}</h3><div class="pm-art" aria-hidden="true">${art(scene, done)}</div>
+      ${renderScreenHeader(text.title)}<div class="pm-art" aria-hidden="true">${art(scene, done)}</div>
       <p class="pm-tip" role="status">${tip}</p>
       <progress value="${progress}" max="${goal}" aria-label="吹气进度"></progress>
       <div class="pm-actions">${done ? btn('again','再玩一次','pm-primary') : `${btn('mic',micStatus === 'pending' ? '等待授权' : micStatus === 'ready' ? '已收音' : '开麦吹气','pm-primary')}${btn('demo','模拟吹气')}`}</div>

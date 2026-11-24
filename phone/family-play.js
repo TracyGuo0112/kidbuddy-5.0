@@ -13,8 +13,15 @@ const refresh = () => {
   const result = readFamilyItem(habitResultKey);
   const latest = listSignals().sort((a, b) => latestEvent(b) - latestEvent(a))[0];
   if (result && habits[result.kind] && (!latest || result.at >= latestEvent(latest))) notice(habitReceipt(result));
-  else if (latest) notice(latest.reply ? '宝宝给你回信啦，去「消息」听听吧！' : latest.status === 'opened' ? '孩子已经听完了秘密信号' : latest.status === 'waiting' ? '秘密信号已送达，等孩子拆开' : '秘密信号已埋好，等待送达');
+  else if (latest) notice(latest.reply ? '宝宝给你回信啦' : latest.status === 'opened' ? '孩子已经听完了秘密信号' : latest.status === 'waiting' ? '秘密信号已送达，等孩子拆开' : '秘密信号已埋好，等待送达');
   else notice('');
+  if (latest?.reply) {
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.textContent = '去听回信 ›';
+    link.onclick = () => window.parent.postMessage({ type: 'open-messages' }, location.origin);
+    $('update').append(' ', link);
+  }
 };
 const updateControls = () => {
   $('submit').disabled = !(recording || sample) || Boolean(controller) || requesting;

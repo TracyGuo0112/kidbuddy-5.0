@@ -23,6 +23,7 @@ const savedControls = readControls(parentControlsKey);
 // 默认按宝贝生日推断分档，推断不出来就落在 3–6。
 const inferredAgeGroup = ageGroupFromBirthday(parentSetup?.profile?.birthday) || '3-6';
 let session = { ...initialParentState(), bound: false, powered: null, babyName: null, familyRole: null, schedule: readSchedule(parentScheduleKey) || initialParentState().schedule,
+  manualDisabled: savedControls.focus === true,
   aiEnabled: savedControls.ai !== false,
   cameraEnabled: savedControls.camera !== false,
   ageGroup: normalizeAgeGroup(savedControls.ageGroup ?? inferredAgeGroup),
@@ -31,7 +32,8 @@ let session = { ...initialParentState(), bound: false, powered: null, babyName: 
 let profile = null;
 let deviceActivated = false;
 let familyMembers = readFamilyMembers();
-let lastSyncedFamily = null;
+let requestedFamily = null;
+let reportedFamily = null;
 let pairingSequence = 0;
 const pairingRequests = new Map();
 const albums = new Map(worldCollections.flatMap((collection) => collection.albums.map((album) => [album.id, album])));
@@ -57,25 +59,40 @@ const library = createPersonalLibraryStore({
 });
 let listeningHistory = toHistory(library.getState().recent);
 let chatHistory = readChatHistory();
-function stateForFrames() {
+export function getParentDeviceState() {
   if (!session.bound) return { ...session, usedTodayMinutes: 0, limitReached: false, listeningHistory: [], chatHistory: [], familyMembers: [] };
   return { ...session, listeningHistory, chatHistory, familyMembers };
 }
 const send = (frame, message) => frame.contentWindow.postMessage(message, origin);
 const broadcast = (message) => frames.forEach((frame) => send(frame, message));
-const publish = () => broadcast({ type: 'parent-device-state', state: stateForFrames() });
+const publish = () => broadcast({ type: 'parent-device-state', state: getParentDeviceState() });
 const update = (patch) => { session = { ...session, ...patch }; publish(); };
 
 function syncFamily() {
-  if (session.online !== true) {
-    lastSyncedFamily = null;
+  if (!session.bound) {
+    requestedFamily = reportedFamily = null;
     return;
   }
-  const members = session.bound ? familyRoster(session.familyRole, familyMembers) : [];
+  const members = familyRoster(session.familyRole, familyMembers);
   const signature = JSON.stringify(members);
-  if (signature === lastSyncedFamily) return;
-  lastSyncedFamily = signature;
-  window.parent.postMessage({ type: 'device-family', members }, origin);
+  const receipt = (phase, text) => {
+    const previous = session.commands.family;
+    if (previous?.phase === phase && JSON.stringify(previous.value) === signature) return;
+    update({ commands: { ...session.commands, family: { name: 'family', value: members, phase, text } } });
+  };
+  if (session.online !== true) {
+    requestedFamily = null;
+    if (signature !== reportedFamily) receipt('offline', '离线待生效 · 联网后同步');
+    return;
+  }
+  if (requestedFamily !== signature) {
+    requestedFamily = signature;
+    reportedFamily = null;
+    receipt('pending', '正在同步通讯录');
+    window.parent.postMessage({ type: 'device-family', members }, origin);
+    // An unchanged roster also needs a fresh device report to confirm this request.
+    window.parent.postMessage({ type: 'device-status-request' }, origin);
+  } else if (reportedFamily === signature) receipt('applied', '通讯录已同步至设备');
 }
 
 function replaceFamilyMembers(members) {
@@ -90,6 +107,8 @@ export function setParentProfile(nextProfile, { paired = false } = {}) {
   update({
     bound: deviceActivated && Boolean(profile),
     babyName: profile?.name || null,
+    gender: profile?.gender || null,
+    birthday: profile?.birthday || null,
     familyRole: profile?.role || null,
   });
   syncFamily();
@@ -97,12 +116,12 @@ export function setParentProfile(nextProfile, { paired = false } = {}) {
     const controls = readControls(parentControlsKey);
     const desired = {
       ...controls,
-      ageGroup: controls.ageGroup ?? ageGroupFromBirthday(profile?.birthday) ?? '3-6',
+      ageGroup: controls.ageGroup ?? profile?.ageGroup ?? ageGroupFromBirthday(profile?.birthday) ?? '3-6',
       focusPlan: readFocusPlan(parentFocusKey),
       schedule: readSchedule(parentScheduleKey),
     };
     for (const [name, value] of Object.entries(desired)) {
-      if (value !== null && !commands.has(name)) commands.submit(name, value);
+      if ((value !== null || name === 'dailyLimit') && !commands.has(name)) commands.submit(name, value);
     }
   }
   commands.reconnect();
@@ -186,7 +205,8 @@ window.addEventListener('message', (event) => {
       if (typeof message.online === 'boolean') patch.online = message.online;
       if (typeof message.powered === 'boolean') patch.powered = message.powered;
       // 设备侧也能改设置（快捷设置/演示控制台），没有待下发命令时以设备上报为准。
-      [['disabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['aiEnabled', 'ai', 'boolean'],
+      if (typeof message.disabled === 'boolean') patch.disabled = message.disabled;
+      [['manualDisabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['aiEnabled', 'ai', 'boolean'],
         ['ageGroup', 'ageGroup', 'string'], ['volume', 'volume', 'number'], ['brightness', 'brightness', 'number']]
         .forEach(([key, command, type]) => {
           if (typeof message[key] !== type || commands.has(command)) return;
@@ -200,6 +220,10 @@ window.addEventListener('message', (event) => {
       if (message.playback === null || typeof message.playback?.title === 'string') patch.playback = message.playback;
       if (!commands.has('dailyLimit') && isDailyLimit(message.dailyLimit)) patch.dailyLimit = message.dailyLimit;
       if (message.online === true) {
+        if (Array.isArray(message.family)) reportedFamily = JSON.stringify(message.family);
+        for (const name of ['focusPlan', 'schedule']) {
+          if (!commands.has(name) && Object.hasOwn(message, name)) patch[name] = message[name];
+        }
         if (session.online !== true) {
           listeningHistory = toHistory(library.getState().recent);
           chatHistory = readChatHistory();
@@ -228,13 +252,13 @@ window.addEventListener('message', (event) => {
   }
   if (!frames.some((frame) => frame.contentWindow === event.source)) return;
   if (message?.type === 'parent-device-ready') {
-    event.source.postMessage({ type: 'parent-device-state', state: stateForFrames() }, origin);
+    event.source.postMessage({ type: 'parent-device-state', state: getParentDeviceState() }, origin);
     window.parent.postMessage({ type: 'device-status-request' }, origin);
   }
   if (message?.type === 'parent-send-command' && session.bound) {
     if (message.name === 'schedule') saveSchedule(message.value);
     if (message.name === 'focusPlan') writeFocusPlan(parentFocusKey, message.value);
-    if (['ai', 'ageGroup', 'camera'].includes(message.name)) saveControl(parentControlsKey, message.name, message.value);
+    if (['ai', 'ageGroup', 'camera', 'focus', 'dailyLimit'].includes(message.name)) saveControl(parentControlsKey, message.name, message.value);
     commands.submit(message.name, message.value);
   }
   if (commandTypes.has(message?.type)) window.parent.postMessage(message, origin);

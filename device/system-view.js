@@ -1,4 +1,5 @@
 import { firmwareLatestVersion } from '../shared/demo-version.js';
+import { renderScreenHeader } from './utility-view.js';
 import { mascot, icon } from './illustrations.js';
 import { cameraArt, cameraItems } from './camera-art.js';
 import { normalizeAgeGroup } from './config.js';
@@ -74,7 +75,7 @@ export function renderBind(state) {
 
 export function renderCamera(state) {
   const phase = state.camera.phase;
-  return `<section class="system-screen camera-screen camera-${phase}" aria-label="拍照取景"><div class="camera-focus"><i></i><i></i><i></i><i></i></div><div class="camera-subject">${cameraArt(state.camera.item)}</div><span class="camera-cross" aria-hidden="true">＋</span><div class="camera-instruction" role="status">${phase === 'recognizing' ? '<span class="system-spinner"></span>让我看一看…' : phase === 'shooting' ? '拍好了' : button('camera-shutter', '拍照', 'camera-shutter')}</div>${phase === 'shooting' ? '<span class="camera-flash"></span>' : ''}</section>`;
+  return `<section class="system-screen camera-screen camera-${phase}" aria-label="拍照取景">${renderScreenHeader('拍照识图')}<div class="camera-focus"><i></i><i></i><i></i><i></i></div><div class="camera-subject">${cameraArt(state.camera.item)}</div><span class="camera-cross" aria-hidden="true">＋</span><div class="camera-instruction" role="status">${phase === 'recognizing' ? '<span class="system-spinner"></span>让我看一看…' : phase === 'shooting' ? '拍好了' : button('camera-shutter', '拍照', 'camera-shutter')}</div>${phase === 'shooting' ? '<span class="camera-flash"></span>' : ''}</section>`;
 }
 
 function renderCall(state) {
@@ -99,7 +100,7 @@ function renderCameraResult(state) {
   const item = state.overlay.payload?.item || state.camera.item;
   const result = cameraItems[item] || cameraItems.unclear;
   const speaking = state.overlay.payload?.speaking;
-  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[normalizeAgeGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : speaking ? '语音播报中' : '语音播报结束'}">${speaking ? wave() : ''}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-home', '回到首页', 'system-secondary')}</div></div></section>`;
+  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[normalizeAgeGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : speaking ? '语音播报中' : '语音播报结束'}">${speaking ? wave() : ''}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-exit', '返回', 'system-secondary')}</div></div></section>`;
 }
 
 function renderOta(state) {
@@ -146,7 +147,7 @@ function renderVoiceInbox(state) {
   const rows = messages.map((message) => {
     const who = message.from === 'child' ? '我' : message.sender || '家长';
     const playing = state.voicePlaying === message.id;
-    return `<li><button class="voice-inbox-item${message.played ? ' is-played' : ''}${playing ? ' is-playing' : ''}" type="button" data-action="voice-inbox-play" data-id="${escapeHTML(message.id)}" aria-label="播放${escapeHTML(who)}的语音，${message.seconds}秒">
+    return `<li><button class="voice-inbox-item${message.from === 'child' || message.played ? ' is-played' : ''}${playing ? ' is-playing' : ''}" type="button" data-action="voice-inbox-play" data-id="${escapeHTML(message.id)}" aria-label="播放${escapeHTML(who)}的语音，${message.seconds}秒">
       <span class="voice-inbox-avatar" data-from="${message.from}">${escapeHTML(who.slice(0, 1))}</span>
       <span class="voice-inbox-copy"><strong>${escapeHTML(who)}</strong><small>${message.seconds}″ · ${clockFormat.format(message.at)}</small></span>
       <span class="voice-inbox-state" aria-hidden="true">${playing ? '◼' : '▶'}</span>

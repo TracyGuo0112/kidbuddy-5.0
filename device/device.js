@@ -11,10 +11,8 @@ import { createMediaSession } from './media-session.js';
 import { createHardwarePress } from './hardware-press.js';
 import { backDestination, childPages, childPageDestination, canNavigateWhileRestricted, resolveDeviceMode } from './navigation.js';
 import { boboModes } from './bobo-carousel.js';
-import { englishWords, renderEnglish } from './activity-pages.js';
 import { createPlayRoom, playLabels, renderPlayRoom } from './play-room.js';
-import { renderStudy } from './study-view.js';
-import { renderDeviceSettings, renderFamilyContacts } from './utility-view.js';
+import { renderDeviceSettings, renderFamilyContacts, renderScreenHeader } from './utility-view.js';
 import { formatHomeClock, formatHomeDate, renderHomeInfo } from './home-clock.js';
 import { companionFace, companionHearts, companionStages, renderCompanionStory, renderChannelEntry, renderExploreHub, renderGrowth, renderSoundCollection, renderSoundCard } from './companion-view.js';
 import { createCompanionMoments } from './companion-moments.js';
@@ -22,7 +20,7 @@ import { intimacyStage, readCompanion, recordListeningTick, recordConversationPa
 import { soundCards } from './sound-cards.js';
 import { createNarrator } from './narration.js';
 import { categoryArtwork } from './catalog-art.js';
-import { renderCategoryIcon, renderWorldHome } from './world-home.js';
+import { renderCategoryIcon } from './world-home.js';
 import { advancePlayback, selectTrack, stepTrack, seekPlayback } from './player-state.js';
 import { createPersonalLibraryStore } from '../shared/personal-library-store.js';
 import { flushListeningDiary, noteHeardRanges, noteHeardSecond } from '../shared/listening-diary.js';
@@ -39,8 +37,7 @@ import { demoBindingCode, renderBoot, renderPowerOff, renderBedtime, renderBind,
 import { createBedtime } from './bedtime.js';
 import { createSystemController } from './system-controller.js';
 import { guardDate, hasReachedDailyLimit, readGuardUsage, rememberChat } from '../shared/guard-activity.js';
-import { deviceScheduleKey, nextScheduleLabel, readSchedule, readScheduleRun, rememberScheduleRun, scheduleStartToday } from '../shared/listening-schedule.js';
-import { markStudyDone, nextStudyItem, readStudyList, studyListKey } from '../shared/study-list.js';
+import { deviceScheduleKey, readSchedule, readScheduleRun, rememberScheduleRun, scheduleStartToday } from '../shared/listening-schedule.js';
 import { deviceFocusKey, readFocusPlan } from '../shared/focus-plan.js';
 import { clearFactoryData, readFamilySetup, setupKey } from '../shared/demo-reset.js';
 import { aiIntroductionKey, deviceAgeGroupKey, deviceControlsKey, readControls } from '../shared/device-controls.js';
@@ -91,11 +88,10 @@ const state = {
     autoLock: false, lastActivity: Date.now(), fading: false, usage: guardUsage, limitReached: hasReachedDailyLimit(guardUsage) },
   bind: { step: initialBinding === 'scanned' ? 'scanned' : 'qr', code: demoBindingCode },
   ageGroup: normalizeAgeGroup(initialAgeGroup),
-  english: { index: 0, heard: false, scored: false },
-  study: readStudyList(),
   activeSoundCard: null,
   soundOrigin: 'explore-tools',
-  recentOrigin: 'mine',
+  soundCollectionTab: 'cards',
+  playOrigin: 'home',
   aiIntroSeen: hasSeenAIIntroduction(),
   chatSession: { id: null, turns: [], startedAt: 0, lastTurnAt: 0 },
   overlay: null,
@@ -125,11 +121,10 @@ const state = {
   fadeReason: null,
   feedback: null,
   worldIndex: 0,
-  collectionOrigin: 'world',
-  catalogOrigin: 'bobo-stories',
+  collectionOrigin: 'catalog',
   playingCollectionId: null,
   playingAlbum: null,
-  playerOrigin: 'world',
+  playerOrigin: 'bobo-stories',
   albumTracks: [],
   players: { ...Object.fromEntries(Object.entries(settings.playlists).map(([mode, tracks]) => [mode, {
     index: 0,
@@ -152,13 +147,13 @@ const companion = createCompanionMoments({ state, render: renderScreens,
 window.addEventListener('companion-award', () => {
   queueMicrotask(renderScreens);
 });
-const modeLabels = { ...playLabels, 'family-contacts': '家庭与好友', 'settings-list': '设置', 'explore-tools': '爱探索', 'bobo-growth': '和啵啵的关系', 'companion-story': '小星星的回信', 'sound-collection': '声音收集', 'sound-card': '声音卡', english: '学英语', games: '陪你玩', study: '陪你学', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '看一看', home: '首页', world: '听故事', albums: '分类听单', catalog: '找故事', settings: '设置', family: '家庭通讯录', mine: '我的', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
-const play = createPlayRoom({ state, render: renderScreens, navigate: selectMode, companionBusy: () => companion.active || companion.welcome });
+const modeLabels = { ...playLabels, 'family-contacts': '家庭与好友', 'settings-list': '设置', 'explore-tools': '爱探索', 'bobo-growth': '和啵啵的关系', 'companion-story': '小星星的回信', 'sound-collection': '声音收集', 'sound-card': '声音卡', games: '陪你玩', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '拍照识图', home: '首页', albums: '分类听单', catalog: '找故事', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
+const play = createPlayRoom({ state, render: renderScreens, navigate: selectMode, goBack, toast: text => system.toast(text), companionBusy: () => companion.active || companion.welcome });
 const screenPositions = new Map();
+const routeOrigins = new Map();
 let activeHold;
 let suppressCatalogClick = false;
-let queueDrag;
-let edgeSwipe;
+let pageDrag;
 let childSwipe;
 let feedbackTimer;
 let mediaScenario = 'normal';
@@ -365,7 +360,8 @@ function publishDeviceStatus(force = false, refreshLocation = false) {
     ? { title: album.title, chapter: currentTrack(mode)?.title, playing: player.playing, elapsed: Math.floor(player.elapsed) } : null;
   const status = {
     online, network: device.network, powered: device.powered, battery: device.battery, playback, activated: device.activated,
-    disabled: device.disabled, aiEnabled: device.aiEnabled, cameraEnabled: state.camera.enabled, ageGroup: normalizeAgeGroup(state.ageGroup), volume: device.volume, brightness: device.brightness,
+    disabled: device.disabled, manualDisabled: device.manualDisabled, family: state.family,
+    focusPlan: state.focusPlan, schedule: state.schedule, aiEnabled: device.aiEnabled, cameraEnabled: state.camera.enabled, ageGroup: normalizeAgeGroup(state.ageGroup), volume: device.volume, brightness: device.brightness,
     bindingStep: device.activated ? 'bound' : mode === 'bind' ? state.bind.step : 'waiting',
     dailyLimit: device.usage.dailyLimit, usedTodayMinutes: Math.floor(device.usage.usedSeconds / 60), limitReached: device.limitReached,
     ...(reportedLocation && { location: reportedLocation }),
@@ -429,16 +425,17 @@ function speakPaywall(text) {
 function dismissPaywall({ render = true } = {}) {
   clearTimeout(paywallTimer);
   clearTimeout(autoResumeTimer);
+  autoResumeTimer = null;
   state.paywall = null;
   if (render) renderScreens();
 }
 
 function scheduleUnlockedContinuation() {
   const wall = state.paywall;
-  if (wall?.phase !== 'unlocked' || !wall.intent) return;
-  // Preserve the selected episode through a disconnect during the unlock animation.
-  clearTimeout(autoResumeTimer);
+  if (autoResumeTimer || wall?.phase !== 'unlocked' || !wall.intent || !canVerifyMembership() || system?.unavailable()) return;
+  // A call or disconnect can interrupt the unlock animation without consuming its intent.
   autoResumeTimer = setTimeout(() => {
+    autoResumeTimer = null;
     if (state.paywall === wall) continueUnlocked();
   }, 900);
 }
@@ -510,12 +507,12 @@ function renderPaywall() {
 function continueUnlocked() {
   const intent = state.paywall?.intent;
   const album = findAlbum(state.paywall?.albumId);
-  if (!canVerifyMembership() || !membershipStatus(commerceState).active || (album && !canPlay(album))) return;
+  if (system.unavailable() || !canVerifyMembership() || !membershipStatus(commerceState).active || (album && !canPlay(album))) return;
   dismissPaywall({ render: false });
   if (intent?.kind === 'album') startAlbum(intent.options);
   else if (intent?.kind === 'voice' && album) chooseVoiceAlbum(album);
   else if (intent?.kind === 'player') loadAudio(intent.mode, { autoplay: intent.autoplay !== false });
-  else selectMode('world');
+  else selectMode('bobo-stories');
 }
 function updateLibrary(operation) {
   writingLibrary = true;
@@ -546,12 +543,7 @@ const mediaSessions = Object.fromEntries(Object.keys(state.players).map((mode) =
       return;
     }
     player.playing = status === 'ready' && player.resumeAfterLoad;
-    if (status === 'ready') {
-      if (mode === 'album' && state.playerOrigin === 'study' && album && player.playing) {
-        state.study = markStudyDone(album.id);
-      }
-      recordPlayback(mode);
-    }
+    if (status === 'ready') recordPlayback(mode);
     renderScreens();
     announce({ loading: '音频加载中', ready: '音频已就绪', error: '加载失败，请重试', offline: '没有网络，请检查网络后重试' }[status]);
   },
@@ -585,14 +577,16 @@ function clearFeedback() {
 }
 
 function goBack(mode = state.mode) {
-  if (companion.dismiss() || system?.back()) return;
-  cancelStoryReturn();
+  if (state.overlay) return system.back();
   if (state.paywall) return backFromPaywall();
+  if (companion.dismiss() || system.back() || play.handleBack()) return;
+  cancelStoryReturn();
   if (mode === 'chat' && state.chat === 'announcing') return voice.cancelSelection();
-  const destination = backDestination({ mode, queueOpen: state.players[mode]?.queueOpen, playerOrigin: state.playerOrigin, collectionOrigin: state.collectionOrigin, catalogOrigin: state.catalogOrigin, recentOrigin: state.recentOrigin, chatOrigin: state.chatOrigin, soundOrigin: state.soundOrigin });
+  const destination = backDestination({ mode, queueOpen: state.players[mode]?.queueOpen, playerOrigin: state.playerOrigin, collectionOrigin: state.collectionOrigin, playOrigin: state.playOrigin, chatOrigin: state.chatOrigin, soundOrigin: state.soundOrigin });
   if (destination === 'close-queue') {
     state.players[mode].queueOpen = false;
     renderScreens();
+    $('[data-action="open-queue"]', screen)?.focus({ preventScroll: true });
     return announce('已返回播放页');
   }
   if (mode === 'story' && state.chat === 'playing' && state.voiceReply.results?.length) {
@@ -603,7 +597,7 @@ function goBack(mode = state.mode) {
   }
   if (mode === 'chat' || mode === 'story') return returnFromChat();
   if (mode === 'album') return backToLibrary();
-  selectMode(destination);
+  selectMode(destination, { returning: true });
 }
 
 const voiceOutput = createVoiceOutput(() => state.device.volume, () => {
@@ -755,41 +749,16 @@ function renderHome(locked = false) {
   </section>`;
 }
 
-function worldListeningEntry() {
-  const saved = personalLibrary.recent.find((entry) => {
-    const album = findAlbum(entry.albumId);
-    return album && canPlay(album);
-  });
-  const album = saved ? findAlbum(saved.albumId) : findAlbum('science-why');
-  return { album, resume: Boolean(saved) };
-}
-
 function renderChildPagination(mode) {
   return `<nav class="home-pagination child-page-pagination" aria-label="设备页面分页">${childPages.map((page) => `<button type="button" data-child-page="${page}" aria-label="${modeLabels[page]}" aria-current="${page === mode ? 'page' : 'false'}"></button>`).join('')}</nav>`;
 }
 
-function renderMine() {
-  const membership = membershipStatus(commerceState);
-  const expiry = membership.active ? formatMembershipDate(membership.expiresAt) : null;
-  const entries = [
-    { label: membership.status === 'expired' ? '续费VIP' : '立即开通VIP', symbol: 'star', action: 'world-membership', expiry },
-    { label: '最近收听', symbol: 'history', mode: 'recent' },
-    { label: '我的收藏', symbol: 'star', mode: 'subscriptions' },
-  ];
-  return `<section class="mine-view" aria-label="我的">
-    <header class="utility-header">
-      <button class="utility-back" type="button" data-action="device-back" aria-label="返回设置">${icon('back')}</button>
-      <h3 class="device-title">我的</h3>
-    </header>
-    <div class="mine-scroll queue-scroll" role="region" aria-label="我的功能列表"><ul class="mine-items">${entries.map((entry) => `<li><button class="mine-row" type="button" ${entry.action ? `data-action="${entry.action}"` : `data-mode="${entry.mode}"`} aria-label="${entry.expiry ? `会员到期日 ${entry.expiry}` : entry.label}"><span class="mine-icon" aria-hidden="true">${icon(entry.symbol)}</span><span>${entry.expiry ? `<time datetime="${entry.expiry}">${entry.expiry}</time> 到期` : entry.label}</span></button></li>`).join('')}</ul></div>
-  </section>`;
-}
-
 function renderCatalog() {
   return `<section class="mine-view catalog-view" aria-label="找故事">
-    <header class="utility-header"><button class="utility-back" type="button" data-action="device-back" aria-label="返回找故事">${icon('back')}</button><h3 class="device-title">找故事</h3></header>
+    ${renderScreenHeader('找故事', { backLabel: '返回找故事' })}
+    <div class="catalog-shortcuts"><button type="button" data-mode="recent">最近收听</button><button type="button" data-mode="subscriptions">我的收藏</button></div>
     <div class="catalog-list mine-scroll queue-scroll" role="region" aria-label="故事分类列表">
-    <ul class="mine-items">${personalLibrary.recent.length ? `<li><button class="mine-row catalog-row" type="button" data-mode="recent"><span class="catalog-row-art" aria-hidden="true">${icon('history')}</span><span class="catalog-row-label">最近收听</span></button></li>` : ''}${settings.worldCollections.map((collection) => `<li><button class="mine-row catalog-row" type="button" data-collection-id="${collection.id}" data-collection-origin="catalog" aria-label="${escapeHTML(collection.title)}"><span class="catalog-row-art" aria-hidden="true">${renderCategoryIcon(collection, 'catalog', categoryArtwork)}</span><span class="catalog-row-label">${escapeHTML(collection.title)}</span></button></li>`).join('')}</ul></div>
+    <ul class="mine-items">${settings.worldCollections.map((collection) => `<li><button class="mine-row catalog-row" type="button" data-collection-id="${collection.id}" data-collection-origin="catalog" aria-label="${escapeHTML(collection.title)}"><span class="catalog-row-art" aria-hidden="true">${renderCategoryIcon(collection, 'catalog', categoryArtwork)}</span><span class="catalog-row-label">${escapeHTML(collection.title)}</span></button></li>`).join('')}</ul></div>
   </section>`;
 }
 
@@ -800,7 +769,7 @@ function renderChildrenLibrary(mode) {
     : isRecent ? personalLibrary.recent : personalLibrary.subscriptions.map((albumId) => ({ albumId }));
   const albums = entries.map((entry) => findAlbum(entry.albumId)).filter(Boolean);
   const title = isPersonal ? modeLabels[mode] : currentCollection().title;
-  return `<h3 class="queue-title device-title page-title">${escapeHTML(title)}</h3>
+  return `${renderScreenHeader(title)}
     ${albums.length ? `<div class="personal-scroll queue-scroll" role="region" aria-label="${isPersonal ? modeLabels[mode] : currentCollection().title}专辑列表"><ul class="personal-items">${albums.map((album) => {
       const progress = isPersonal ? personalLibrary.recent.find((item) => item.albumId === album.id) : null;
       const episode = album.episodes.find((item) => item.id === progress?.episodeId);
@@ -809,7 +778,7 @@ function renderChildrenLibrary(mode) {
     `;
 }
 
-function selectCollection(id, origin = 'world') {
+function selectCollection(id, origin = 'catalog') {
   const index = settings.worldCollections.findIndex((collection) => collection.id === id);
   if (index < 0) return;
   state.worldIndex = index;
@@ -818,7 +787,7 @@ function selectCollection(id, origin = 'world') {
   announce(`${currentCollection().title}，共 ${currentCollection().albums.length} 个专辑`);
 }
 
-function startAlbum({ albumId, episodeId, resume = false, autoplay = true, origin = 'world', source = '设备点播' } = {}) {
+function startAlbum({ albumId, episodeId, resume = false, autoplay = true, origin = 'bobo-stories', source = '设备点播' } = {}) {
   if (system?.blocked()) return;
   const collection = settings.worldCollections.find((item) => item.albums.some((album) => album.id === albumId));
   const album = findAlbum(albumId);
@@ -855,7 +824,7 @@ function renderPlayer(mode) {
   const aiEntry = `<button class="player-ai-entry" type="button" data-mode="chat" aria-label="AI问问，打断播放并提问">${icon('mic')}<span>AI问问</span></button>`;
   const favoriteEntry = album ? `<button class="favorite-button" data-action="toggle-subscription" data-album-id="${album.id}" type="button" aria-pressed="${subscribed}" aria-label="${subscribed ? '取消收藏专辑' : '收藏专辑'}${escapeHTML(album.title)}" title="${subscribed ? '已收藏，点击取消收藏' : '收藏当前专辑'}">${icon('star')}<span>${subscribed ? '已收藏' : '收藏'}</span></button>` : '';
   const secondaryActions = `<div class="player-secondary-actions${album ? '' : ' is-solo'}">${favoriteEntry}${aiEntry}</div>`;
-  const header = `<h3 class="screen-title device-title" title="${escapeHTML(track.title)}">${escapeHTML(track.title)}</h3>`;
+  const header = renderScreenHeader(track.title);
   if (player.mediaStatus && player.mediaStatus !== 'ready') {
     const loading = player.mediaStatus === 'loading';
     const interrupted = player.mediaStatus === 'interrupted';
@@ -884,9 +853,8 @@ function renderQueue(mode) {
   const player = state.players[mode];
   const tracks = tracksFor(mode);
   const album = mode === 'album' ? state.playingAlbum : state.voiceAlbum;
-  return `<div class="queue-content">
-    <h3 class="queue-title device-title page-title${album ? ' queue-album-title' : ''}" title="${album ? escapeHTML(album.title) : '播放列表'}">${album ? escapeHTML(album.title) : '播放列表'}</h3>
-    <div class="queue-scroll" role="region" aria-label="上下滑动浏览音频">
+  return `${renderScreenHeader(album?.title || '播放列表')}
+    <div class="queue-content"><div class="queue-scroll" role="region" aria-label="上下滑动浏览音频">
       <ol class="queue-items">${tracks.map((track, index) => `<li><button class="queue-track${album ? ' episode-track' : ''}" data-action="select-track" data-track-index="${index}" type="button" ${index === player.index ? 'aria-current="true"' : ''} aria-label="${escapeHTML(track.title)}${index === player.index ? '，当前音频' : ''}">${album ? `<span class="track-title">${String(track.number).padStart(2, '0')}集</span>${episodeAccessTag(album, index)}` : `<span class="track-number">${String(index + 1).padStart(3, '0')}</span><span class="track-title">${escapeHTML(track.title)}</span>`}</button></li>`).join('')}</ol>
     </div>
   </div>`;
@@ -935,43 +903,42 @@ function renderDisplay(restartBoot) {
   screen.dataset.view = queueOpen ? 'queue' : 'screen';
   screen.dataset.mediaStatus = state.players[mode]?.mediaStatus || '';
   screen.className = `round-screen${mode === 'chat' ? ` chat-${state.chat} ${['recording', 'speaking'].includes(state.chat) ? 'chat-active' : ''}` : ''}`;
-  screen.tabIndex = childPages.includes(mode) || ['world', 'chat'].includes(mode) ? 0 : -1;
+  screen.tabIndex = childPages.includes(mode) || mode === 'chat' ? 0 : -1;
   screen.innerHTML = mode === 'boot' ? renderBoot() : mode === 'off' ? renderPowerOff(state)
     : mode === 'sleep' ? '<div role="img" aria-label="息屏"></div>' : mode === 'bedtime' ? renderBedtime()
     : mode === 'bind' ? renderBind(state) : mode === 'lock' ? renderHome(true)
     : mode === 'camera' ? renderCamera(state) : queueOpen ? renderQueue(mode) : ['albums', 'recent', 'subscriptions'].includes(mode) ? renderChildrenLibrary(mode)
     : mode === 'catalog' ? renderCatalog()
-    : mode === 'world' ? renderWorldHome({ listening: worldListeningEntry(), icon, escapeHTML })
-    : mode === 'english' ? renderEnglish(state, { escapeHTML })
     : mode === 'bobo-stories' ? renderChannelEntry('找故事', 'stories', 'catalog')
     : mode === 'bobo-explore' ? renderChannelEntry('爱探索', 'explore', 'explore-tools')
     : mode === 'explore-tools' ? renderExploreHub()
     : mode === 'bobo-growth' ? renderGrowth(readCompanion())
     : mode === 'companion-story' ? renderCompanionStory(companion.listening)
-    : mode === 'sound-collection' ? renderSoundCollection(readCompanion())
+    : mode === 'sound-collection' ? renderSoundCollection(readCompanion(), state.soundCollectionTab)
     : mode === 'sound-card' && state.activeSoundCard ? renderSoundCard(state.activeSoundCard)
     : mode === 'games' ? renderPlayRoom()
     : Object.hasOwn(playLabels, mode) ? play.view(mode)
-    : mode === 'study' ? renderStudy({ schedule: state.schedule, scheduleLabel: nextScheduleLabel(state.schedule), list: state.study, albumTitle: (albumId) => findAlbum(albumId)?.title || '内容已下架' })
     : mode === 'home' ? renderHome()
     : mode === 'bobo-settings' ? renderChannelEntry('设置', 'settings', 'settings-list')
     : mode === 'bobo-family' ? renderChannelEntry('家庭与好友', 'family', 'family-contacts')
-    : mode === 'settings-list' ? renderDeviceSettings()
+    : mode === 'settings-list' ? renderDeviceSettings({ membership: membershipStatus(commerceState), schedule: state.schedule })
     : mode === 'family-contacts' ? renderFamilyContacts(state.family, { messages: state.voiceThread, clock: latestParentVoiceClock() })
-    : mode === 'mine' ? renderMine()
     : mode === 'chat' ? renderChat() : renderPlayerSurface(mode);
-  if (isChildPage(screen) && mode !== 'home') screen.insertAdjacentHTML('beforeend', renderChildPagination(mode));
-  if (state.device.powered && !state.device.locked && state.paywall) screen.innerHTML = `<div class="paywall-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${renderPaywall()}`;
-  if (state.feedback?.mode === mode && !queueOpen) {
-    screen.insertAdjacentHTML('beforeend', `<span class="screen-feedback" role="status">${escapeHTML(state.feedback.message)}</span>`);
-    if (state.feedback.favorite) $('.favorite-button', screen)?.classList.add('favorite-pop');
+  if (isChildPage(screen)) screen.insertAdjacentHTML('beforeend', renderChildPagination(mode));
+  const interactive = state.device.powered && !state.device.locked && !['boot', 'bind', 'sleep', 'bedtime'].includes(mode);
+  if (interactive && !state.overlay && !state.paywall) {
+    if (state.feedback?.mode === mode && !queueOpen) {
+      screen.insertAdjacentHTML('beforeend', `<span class="screen-feedback" role="status">${escapeHTML(state.feedback.message)}</span>`);
+      if (state.feedback.favorite) $('.favorite-button', screen)?.classList.add('favorite-pop');
+    }
+    screen.insertAdjacentHTML('beforeend', renderQuickSettingsHandle() + renderSystemNotices(state));
+    if (companion.active && !state.listeningSession && state.call.state === 'idle') {
+      screen.innerHTML = `<div class="overlay-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${companion.markup()}`;
+    }
   }
+  if (interactive && state.paywall && !state.overlay) screen.innerHTML = `<div class="paywall-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${renderPaywall()}`;
   const overlay = state.device.powered ? renderOverlay(state, { clock: formatClock() }) : '';
   if (overlay) screen.innerHTML = `<div class="overlay-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${overlay}`;
-  if (state.device.powered && !['sleep', 'bedtime'].includes(mode)) screen.insertAdjacentHTML('beforeend', `${!state.overlay && mode !== 'bind' && !state.device.locked ? renderQuickSettingsHandle() : ''}${renderSystemNotices(state)}`);
-  if (companion.active) {
-    screen.innerHTML = `<div class="overlay-underlay" inert aria-hidden="true">${screen.innerHTML}</div>${companion.markup()}`;
-  }
   screen.classList.toggle('is-fading', state.device.fading);
   screen.dataset.fade = state.fadeReason || '';
   const scroller = $('.queue-scroll', screen);
@@ -999,6 +966,7 @@ function renderScreens({ restartBoot = false } = {}) {
     : activeElement?.dataset.action ? `[data-action="${activeElement.dataset.action}"]${activeElement.dataset.trackIndex !== undefined ? `[data-track-index="${activeElement.dataset.trackIndex}"]` : ''}${activeElement.dataset.albumId ? `[data-album-id="${activeElement.dataset.albumId}"]` : ''}`
     : activeElement?.dataset.mode ? `[data-mode="${activeElement.dataset.mode}"]` : null;
   renderDisplay(restartBoot);
+  scheduleUnlockedContinuation();
   if (focusedScreen && focusSelector) {
     const target = state.paywall ? $('.paywall-primary', screen) : $(focusSelector, screen) || $('.queue-track[aria-current="true"], .primary, .personal-album', screen);
     (target || $('.hardware-key')).focus({ preventScroll: true });
@@ -1008,13 +976,14 @@ function renderScreens({ restartBoot = false } = {}) {
   });
   const inGame = Object.hasOwn(playLabels, state.mode) && !state.overlay && !state.device.locked && state.device.powered;
   $('#play-key-hint').hidden = !inGame;
-  for (const [selector, title] of [['.hardware-key:not(.power-key)', 'A 键 · 当前玩法'], ['.power-key', state.mode === 'play-habit' ? 'B 键 · 短按暂停或继续，收玩具时长按提前完成' : 'B 键 · 当前玩法，长按开关机']]) {
+  for (const [selector, title] of [['.hardware-key:not(.power-key)', 'A 键 · 当前玩法'], ['.power-key', state.mode === 'play-habit' ? 'B 键 · 倒计时中暂停或继续，其他时候返回，长按三秒开关机' : 'B 键 · 短按返回，长按三秒开关机']]) {
     const key = $(selector);
     key.dataset.defaultTitle ||= key.title;
     key.dataset.defaultLabel ||= key.getAttribute('aria-label');
     key.title = inGame ? title : key.dataset.defaultTitle;
     key.setAttribute('aria-label', inGame ? title : key.dataset.defaultLabel);
   }
+  $('#demo-age').value = state.ageGroup;
   $('#voice-demo').disabled = ['recording', 'thinking', 'announcing'].includes(state.chat);
   const membership = membershipStatus(commerceState);
   $('#membership-demo-status').textContent = membership.expiresAt
@@ -1044,9 +1013,8 @@ function updateDeviceShortcuts() {
   const statusLabel = $('#device-state-label');
   if (statusLabel.textContent !== status) statusLabel.textContent = status;
 
-  const activeMode = ['album', 'albums', 'catalog', 'world'].includes(mode) ? 'bobo-stories'
-    : mode === 'recent' && state.recentOrigin === 'catalog' ? 'bobo-stories'
-    : ['settings-list', 'mine', 'recent', 'subscriptions'].includes(mode) ? 'bobo-settings'
+  const activeMode = ['album', 'albums', 'catalog', 'recent', 'subscriptions'].includes(mode) ? 'bobo-stories'
+    : mode === 'settings-list' ? 'bobo-settings'
     : mode === 'family-contacts' ? 'bobo-family'
     : ['bobo-growth', 'companion-story'].includes(mode) ? 'home'
     : ['explore-tools', 'camera', 'sound-collection', 'sound-card', 'sound-bean', 'sound-bean-book'].includes(mode) ? 'bobo-explore' : mode;
@@ -1123,11 +1091,10 @@ function returnFromChat() {
   $('.hardware-key').focus({ preventScroll: true });
 }
 
-function selectMode(requestedMode, { origin = state.mode, originScreen, autoplay = true } = {}) {
+function selectMode(requestedMode, { origin = state.mode, originScreen, autoplay = true, returning = false } = {}) {
   const mode = resolveDeviceMode(requestedMode);
   if (companion.active) return companion.dismiss();
   if (mode === 'companion-story' && intimacyStage(readCompanion().points) < 3) return;
-  if (mode === 'sound-collection' && !['sound-card', 'sound-bean-book'].includes(origin)) state.soundOrigin = origin === 'bobo-growth' ? origin : 'explore-tools';
   if (system?.blocked({ allowRestricted: canNavigateWhileRestricted(mode) })) return;
   if (mode === 'camera') return system.openCamera();
   if (mode === 'chat' && !state.device.aiEnabled) return system.showAiDisabled();
@@ -1135,11 +1102,22 @@ function selectMode(requestedMode, { origin = state.mode, originScreen, autoplay
   if (mode === 'home') resetChatSession();
   if (!Object.hasOwn(modeLabels, mode)) return;
   if (mode === 'album' && !state.albumTracks.length) return;
-  if (mode === 'catalog' && origin !== 'albums' && origin !== 'catalog') {
-    state.catalogOrigin = origin === 'subscriptions' || origin === 'recent' && state.recentOrigin === 'mine' ? origin : 'bobo-stories';
+  if (origin !== mode && (mode.startsWith('play-') || mode === 'sound-bean')) {
+    // A nested game or the bean book can return to a game that already has a parent.
+    const parent = origin === 'chat' ? state.chatOrigin || 'home' : origin;
+    if (!returning && parent !== mode && origin !== 'sound-bean-book') routeOrigins.set(mode, parent);
+    state.playOrigin = routeOrigins.get(mode) || (mode === 'sound-bean' ? 'explore-tools' : 'home');
   }
-  if (mode === 'recent' && !['album', 'catalog'].includes(origin)) state.recentOrigin = 'mine';
-  if (mode === 'recent' && origin === 'catalog') state.recentOrigin = 'catalog';
+  if (mode === 'sound-collection') {
+    if (!returning && !['sound-bean-book', 'sound-card'].includes(origin)) routeOrigins.set(mode, origin === 'bobo-growth' ? origin : 'explore-tools');
+    state.soundOrigin = routeOrigins.get(mode) || 'explore-tools';
+    state.soundCollectionTab = 'cards';
+  }
+  if (mode === 'sound-bean-book') {
+    if (!returning) routeOrigins.set(mode, origin === 'sound-bean' ? origin : 'sound-collection');
+    state.soundOrigin = routeOrigins.get(mode) || 'sound-collection';
+    state.soundCollectionTab = 'beans';
+  }
   dismissPaywall({ render: false });
   if (mode === 'chat') rememberChatOrigin(origin, originScreen);
   else if (mode !== 'story') state.chatReturn = null;
@@ -1241,7 +1219,12 @@ function cancelRecording() {
 
 const hardwarePress = createHardwarePress({
   onShortPress: () => {
-    if (activeHold?.immediate || system.aiShort()) return;
+    if (activeHold?.immediate) return;
+    if (!system.unavailable() && !state.paywall && play.key('A', 'press')) {
+      play.key('A', 'release');
+      return;
+    }
+    if (system.aiShort()) return;
     if (state.chat === 'recording') return submitVoiceDemo();
     startTalking(activeHold?.button.closest('.round-screen'));
   },
@@ -1276,12 +1259,12 @@ function restoreStory() {
 }
 
 function beginAIPress(hold) {
-  if (companion.dismiss()) return;
-  if (!system.unavailable() && !state.paywall && play.key('A', 'press')) {
+  if (!state.overlay && !state.paywall && companion.dismiss()) return;
+  if (!system.unavailable() && !state.paywall && play.holdsA() && play.key('A', 'press')) {
     activeHold = { ...hold, play: true };
     return;
   }
-  if (system.beforeAI()) return;
+  if (system.beforeAI({ allowPlay: Object.hasOwn(playLabels, state.mode) })) return;
   activeHold = hold;
   if (!state.overlay && ['speaking', 'announcing'].includes(state.chat)) {
     activeHold.immediate = true;
@@ -1292,17 +1275,7 @@ function beginAIPress(hold) {
 
 window.addEventListener('storage', (event) => {
   if (event.key === setupKey && state.mode === 'chat') renderScreens();
-  if (event.key !== studyListKey) return;
-  state.study = readStudyList();
-  if (state.mode === 'study') renderScreens();
 });
-
-function playStudyItem(albumId) {
-  if (!albumId) return;
-  const album = findAlbum(albumId);
-  if (!album) return system.toast('这个内容已经不在了');
-  return startAlbum({ albumId: album.id, origin: 'study', source: '学习计划' });
-}
 
 const scheduleGracePeriod = 10 * 60000;
 let scheduleWaitingForMembership;
@@ -1369,15 +1342,7 @@ function startBedtime({ album = findAlbum(state.schedule?.albumId ?? 'stories-sl
 
 system = createSystemController({ state, render: renderScreens, syncModeControls, announce, postReview,
   pausePlayers, voice, clearHold, resetChatSession, goBack, cancelStoryReturn,
-  onPlayLongB: () => state.mode === 'play-habit' && play.key('B', 'long'),
-  onPlayB: () => {
-    if (companion.dismiss()) return true;
-    if (system.unavailable() || state.paywall) return false;
-    const mode = state.mode;
-    const pressed = play.key('B', 'press');
-    const released = state.mode === mode && play.key('B', 'release');
-    return pressed || released;
-  },
+  onPlayB: () => !state.paywall && !companion.active && !system.unavailable() && play.key('B', 'press'),
   onSettingsClose: () => { if (state.storyReturnPending === state.chatReturn && state.chatReturn?.player && state.mode === 'chat' && state.chat === 'answered') restoreStory(); },
   loadAudio, startBedtime, endListening: () => bedtime.end(), leaveBedtimeIntro: bedtime.leaveIntro, openStories: () => selectMode('catalog') });
 
@@ -1426,7 +1391,6 @@ function factoryReset() {
   state.aiIntroSeen = false;
   state.voiceMessage = null;
   state.voicePlaying = null;
-  state.english = { index: 0, heard: false, scored: false };
   announce('已恢复出厂设置');
   system.handleMessage({ type: 'device-start-binding' });
   renderScreens();
@@ -1503,58 +1467,43 @@ document.addEventListener('pointerup', (event) => {
   setTimeout(() => { suppressCatalogClick = false; }, 0);
 }));
 
+// On list buttons the first deliberate movement decides between Back and scrolling.
 document.addEventListener('pointerdown', (event) => {
   const screen = event.target.closest?.('.round-screen');
-  if (!screen || system.unavailable({ allowRestricted: screen.dataset.mode === 'family' }) || isChildPage(screen) || state.paywall || event.target.closest?.('button, input, .queue-scroll') || !event.isPrimary || event.button !== 0) return;
-  if (event.clientX > screen.getBoundingClientRect().left + screen.clientWidth * .2) return;
-  edgeSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, screen };
-  screen.setPointerCapture(event.pointerId);
-});
-document.addEventListener('pointerup', (event) => {
-  if (edgeSwipe?.id !== event.pointerId) return;
-  const swipe = edgeSwipe;
-  edgeSwipe = undefined;
-  if (swipe.screen.hasPointerCapture(event.pointerId)) swipe.screen.releasePointerCapture(event.pointerId);
-  const dx = event.clientX - swipe.x;
-  if (dx < 35 || dx < Math.abs(event.clientY - swipe.y) * 1.5) return;
-  suppressCatalogClick = true;
-  setTimeout(() => { suppressCatalogClick = false; }, 0);
-  goBack(swipe.screen.dataset.mode);
-});
-['pointercancel', 'lostpointercapture'].forEach((name) => document.addEventListener(name, (event) => {
-  if (edgeSwipe?.id === event.pointerId) edgeSwipe = undefined;
-}));
-
-// Native touch scrolling stays intact; mouse dragging mirrors the same vertical gesture on desktop.
-document.addEventListener('pointerdown', (event) => {
-  const scroller = event.target.closest?.('.queue-scroll');
-  if (!scroller || system.unavailable({ allowRestricted: scroller.closest('.round-screen')?.dataset.mode === 'family' }) || event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
-  if (isChildPage(scroller.closest('.round-screen'))) return;
-  const target = event.target.closest?.('button') || scroller;
-  queueDrag = { id: event.pointerId, y: event.clientY, top: scroller.scrollTop, scroller, target, moved: false };
+  if (!screen || isChildPage(screen) || !event.isPrimary || event.button !== 0 || event.target.closest('input')
+    || state.paywall || system.unavailable({ allowRestricted: canNavigateWhileRestricted(screen.dataset.mode) })) return;
+  const rect = screen.getBoundingClientRect();
+  const edge = event.clientX <= rect.left + rect.width * .22;
+  const scroller = event.pointerType === 'mouse' && event.target.closest('.queue-scroll');
+  if (!edge && !scroller) return;
+  const target = event.target.closest('button') || scroller || screen;
+  pageDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, mode: screen.dataset.mode,
+    edge, scroller, top: scroller?.scrollTop || 0, axis: null };
   target.setPointerCapture(event.pointerId);
 });
 document.addEventListener('pointermove', (event) => {
-  if (queueDrag?.id !== event.pointerId || !queueDrag.scroller.isConnected) return;
-  const distance = event.clientY - queueDrag.y;
-  queueDrag.moved ||= Math.abs(distance) > 8;
-  if (queueDrag.moved) {
+  if (pageDrag?.id !== event.pointerId) return;
+  const dx = event.clientX - pageDrag.x;
+  const dy = event.clientY - pageDrag.y;
+  if (!pageDrag.axis && Math.hypot(dx, dy) > 8) pageDrag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'horizontal' : 'vertical';
+  if (pageDrag.axis === 'vertical' && pageDrag.scroller) {
     event.preventDefault();
-    queueDrag.scroller.scrollTop = queueDrag.top - distance;
+    pageDrag.scroller.scrollTop = pageDrag.top - dy;
   }
 });
 document.addEventListener('pointerup', (event) => {
-  if (queueDrag?.id !== event.pointerId) return;
-  const drag = queueDrag;
-  queueDrag = undefined;
-  if (drag.target.hasPointerCapture(event.pointerId)) drag.target.releasePointerCapture(event.pointerId);
-  if (drag.moved) {
-    suppressCatalogClick = true;
-    setTimeout(() => { suppressCatalogClick = false; }, 0);
-  }
+  if (pageDrag?.id !== event.pointerId) return;
+  const drag = pageDrag;
+  pageDrag = undefined;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.axis && Math.hypot(dx, dy) <= 8) return;
+  suppressCatalogClick = true;
+  setTimeout(() => { suppressCatalogClick = false; }, 0);
+  if (drag.edge && drag.axis !== 'vertical' && dx >= 35 && dx > Math.abs(dy) * 1.5 && state.mode === drag.mode) goBack(drag.mode);
 });
 ['pointercancel', 'lostpointercapture'].forEach((name) => document.addEventListener(name, (event) => {
-  if (queueDrag?.id === event.pointerId) queueDrag = undefined;
+  if (pageDrag?.id === event.pointerId) pageDrag = undefined;
 }));
 
 function updatePlayerProgress() {
@@ -1583,7 +1532,7 @@ document.addEventListener('click', (event) => {
   if (system.handleAction(actionButton?.dataset.action, actionButton?.dataset)) return;
   const voiceAction = actionButton?.dataset.action;
   if (voiceAction === 'family-voice-inbox') {
-    if (!state.device.powered || state.device.locked) return;
+    if (!state.device.powered || state.device.locked || state.overlay || state.paywall) return;
     state.voicePlaying = null;
     state.overlay = { type: 'voice-inbox' };
     return renderScreens();
@@ -1591,7 +1540,7 @@ document.addEventListener('click', (event) => {
   if (voiceAction === 'voice-inbox-play') {
     const message = state.voiceThread.find((item) => item.id === actionButton.dataset.id);
     if (!message) return;
-    state.voiceThread = markVoicePlayed(message.id).messages;
+    if (message.from === 'parent') state.voiceThread = markVoicePlayed(message.id).messages;
     state.voicePlaying = message.id;
     renderScreens();
     clearTimeout(voiceInboxTimer);
@@ -1609,7 +1558,7 @@ document.addEventListener('click', (event) => {
   if (pageButton) return selectChildPage(pageButton.closest('.round-screen'), pageButton.dataset.childPage);
   const collectionButton = event.target.closest?.('button[data-collection-id]');
   if (collectionButton) {
-    if (!system.blocked()) selectCollection(collectionButton.dataset.collectionId, collectionButton.dataset.collectionOrigin || 'world');
+    if (!system.blocked()) selectCollection(collectionButton.dataset.collectionId, collectionButton.dataset.collectionOrigin || 'catalog');
     return;
   }
   const modeButton = event.target.closest?.('button[data-mode]');
@@ -1624,11 +1573,12 @@ document.addEventListener('click', (event) => {
   const action = actionButton.dataset.action;
   if (action === 'companion-story-play') return companion.toggleStory();
   if (play.action(action, actionButton.dataset)) return;
-  if (action === 'english-listen') { state.english.heard = true; renderScreens(); return announce(englishWords[state.english.index].word); }
-  if (action === 'english-repeat') { state.english.scored = true; renderScreens(); return announce('读得真棒'); }
-  if (action === 'english-next') { state.english = { index: (state.english.index + 1) % englishWords.length, heard: false, scored: false }; renderScreens(); return; }
-  if (action === 'study-play') return playStudyItem(actionButton.dataset.album);
-  if (action === 'study-start') return playStudyItem(nextStudyItem(state.study)?.albumId);
+  if (action === 'demo-games') return selectMode('games');
+  if (action === 'settings-bedtime-info') return system.toast('可在家长 App「我的」中修改晚安仪式');
+  if (action === 'sound-tab' && actionButton.dataset.tab === 'cards') {
+    if (state.mode !== 'sound-collection') selectMode('sound-collection');
+    return;
+  }
   if (action === 'sound-open') {
     const card = soundCards.find(item => item.id === actionButton.dataset.card);
     if (!card) return;
@@ -1639,16 +1589,10 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (action === 'sound-explain' && state.activeSoundCard) return cardNarrator.speak(state.activeSoundCard.narration);
-  if (action === 'continue-listening') {
-    const { album, resume } = worldListeningEntry();
-    return startAlbum({ albumId: album.id, resume, origin: 'world', source: resume ? '继续收听' : '听一个故事' });
-  }
   if (action === 'story-return') return restoreStory();
   if (action === 'world-membership') return openPaywall();
   if (action === 'renew-membership') return renewMembership();
   if (action === 'continue-unlocked') return continueUnlocked();
-  if (action === 'recommend-world') return startAlbum({ albumId: actionButton.dataset.albumId,
-    origin: 'world' });
   if (action === 'factory-reset') {
     if (actionButton.dataset.confirm !== 'true') {
       actionButton.dataset.confirm = 'true';
@@ -1795,25 +1739,8 @@ document.addEventListener('keydown', (event) => {
     beginAIPress({ type: 'keyboard', code: event.code, button: event.target });
     return;
   }
-  if (state.overlay || !state.device.powered || state.device.locked) {
-    if (event.key === 'Escape') { event.preventDefault(); system.back(); }
-    return;
-  }
-  if (state.paywall) {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      dismissPaywall();
-    }
-    return;
-  }
+  if (state.overlay || state.paywall || !state.device.powered || state.device.locked) return;
   const queue = event.target.closest?.('.round-screen[data-view="queue"]');
-  if (queue && event.key === 'Escape') {
-    event.preventDefault();
-    state.players[queue.dataset.mode].queueOpen = false;
-    renderScreens();
-    $('[data-action="open-queue"]', queue)?.focus({ preventScroll: true });
-    return;
-  }
   if (queue && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
     event.preventDefault();
     const items = $$('.queue-track', queue);
@@ -1821,10 +1748,6 @@ document.addEventListener('keydown', (event) => {
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : Math.max(0, Math.min(items.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)));
     items[next]?.focus();
     return;
-  }
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    return goBack(event.target.closest?.('.round-screen')?.dataset.mode || state.mode);
   }
   const childPage = event.target.closest?.('.round-screen');
   if (childPage && canSwipeChildPage(childPage) && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
@@ -1876,8 +1799,8 @@ window.addEventListener('message', (event) => {
       postReview({ type: 'device-playing', title: '恐龙岛大冒险' });
       return;
     }
-    selectMode('world');
-    startAlbum({ albumId: message.albumId, episodeId: message.episodeId, resume: true, autoplay: readDevicePreferences().autoPlay, source: '家长端投播' });
+    selectMode('bobo-stories');
+    startAlbum({ albumId: message.albumId, episodeId: message.episodeId, resume: true, autoplay: readDevicePreferences().autoPlay, origin: 'bobo-stories', source: '家长端投播' });
     return;
   }
   if (type === 'review-scenario-change') {
@@ -2002,7 +1925,6 @@ for (const event of ['ended', 'error']) {
     if (target.matches('.boot-video')) system.finishBoot();
   }, true);
 }
-$('#demo-age').value = state.ageGroup;
 const indexedAlbums = settings.worldCollections.flatMap(group => group.albums).map(album => ({
   title: album.title, numbers: album.episodes.filter(track => voiceStories[track.id]).map(track => track.number),
 })).filter(album => album.numbers.length);

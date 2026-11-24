@@ -2,14 +2,14 @@
   --ink: #f2fbff;
   --tint: #9fe1ff;
   position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column;
-  align-items: center; justify-content: flex-start; padding-top: 12cqw;
+  align-items: center; justify-content: flex-start; padding-top: 24cqw;
   background: radial-gradient(ellipse at 50% 48%, #25445b 0%, #11212e 51%, #080e15 82%);
   color: var(--ink); text-align: center;
 }
 .pm-panel h3 { position: relative; z-index: 1; margin: 0; font-family: inherit; font-weight: 700; font-size: 6cqw; line-height: 1.25; letter-spacing: .13cqw; color: var(--ink); }
 .pm-panel p { margin: 0; }
 .pm-panel button, .pm-home-hint { font-family: inherit; cursor: pointer; touch-action: manipulation; }
-.pm-panel button { position: relative; padding: 1.6cqw 3.5cqw; border-radius: 20cqw; background: #ffffff20; color: var(--ink); font-size: 4cqw; font-weight: 650; line-height: 1.45; }
+.pm-panel button:not(.utility-back) { position: relative; padding: 1.6cqw 3.5cqw; border-radius: 20cqw; background: #ffffff20; color: var(--ink); font-size: 4cqw; font-weight: 650; line-height: 1.45; }
 .pm-panel .pm-primary { background: var(--tint); color: #17232f; }
 .pm-panel .pm-link { background: transparent; color: var(--tint); font-size: 3.4cqw; font-weight: 500; }
 .pm-actions { display: flex; gap: 2cqw; margin: 2cqw 0 .4cqw; }

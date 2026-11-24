@@ -10,9 +10,8 @@ const legacyModes = new Map(Object.entries({
   explore: 'bobo-explore',
   family: 'bobo-family',
   settings: 'bobo-settings',
-  'bobo-english': 'english',
   'bobo-play': 'games',
-  'bobo-study': 'study',
+  mine: 'settings-list',
 }));
 export const resolveDeviceMode = (mode) => legacyModes.get(mode) ?? mode;
 
@@ -22,24 +21,22 @@ export function childPageDestination(mode, direction) {
   return childPages[index + (direction === 'right' ? 1 : -1)] ?? null;
 }
 
-export function backDestination({ mode, queueOpen = false, playerOrigin = 'world', collectionOrigin = 'world', catalogOrigin = 'bobo-stories', recentOrigin = 'mine', chatOrigin = 'home', soundOrigin = 'explore-tools' }) {
+export function backDestination({ mode, queueOpen = false, playerOrigin = 'bobo-stories', collectionOrigin = 'catalog', chatOrigin = 'home', soundOrigin, playOrigin }) {
   if (queueOpen) return 'close-queue';
   if (mode === 'album') return playerOrigin;
   if (mode === 'story') return 'chat';
   if (mode === 'chat') return chatOrigin;
   if (mode === 'albums') return collectionOrigin;
-  if (mode === 'catalog') return catalogOrigin;
-  if (mode === 'recent') return recentOrigin;
-  if (mode === 'subscriptions') return 'mine';
-  if (mode === 'mine') return 'settings-list';
+  if (mode === 'catalog') return 'bobo-stories';
+  if (mode === 'recent' || mode === 'subscriptions') return 'catalog';
   if (mode === 'settings-list') return 'bobo-settings';
   if (mode === 'family-contacts') return 'bobo-family';
-  if (mode === 'sound-bean') return 'explore-tools';
-  if (mode === 'sound-bean-book') return 'sound-collection';
+  if (mode === 'sound-bean') return playOrigin || 'explore-tools';
+  if (mode === 'sound-bean-book') return soundOrigin || 'sound-collection';
   if (mode === 'sound-card') return 'sound-collection';
-  if (mode === 'sound-collection') return soundOrigin;
+  if (mode === 'sound-collection') return soundOrigin || 'explore-tools';
   if (mode === 'explore-tools') return 'bobo-explore';
   if (mode === 'companion-story') return 'bobo-growth';
-  if (mode.startsWith('play-')) return 'games';
+  if (mode.startsWith('play-')) return playOrigin || 'home';
   return 'home';
 }

@@ -10,7 +10,7 @@
   color: #f8f5df;
   text-align: center;
 }
-.island-content { position: relative; display: flex; width: 78%; height: 79%; align-items: center; justify-content: center; flex-direction: column; gap: 2.1cqw; }
+.island-content { position: absolute; top: 26%; display: flex; width: 76%; height: 60%; align-items: center; justify-content: center; flex-direction: column; gap: 2.1cqw; }
 .island-stage h3 { margin: 0; font-size: 7.6cqw; font-weight: 750; line-height: 1.15; letter-spacing: -.22cqw; }
 .island-stage p { margin: 0; color: #d5e2d5; font-size: 3.55cqw; line-height: 1.4; }
 .island-sky {
@@ -26,7 +26,7 @@
 .island-sky::before, .island-sky::after { content: ''; position: absolute; inset: 0; }
 .island-sky::before { background: linear-gradient(140deg,#456a6a,#2a5658 50%,#486b62); clip-path: polygon(0 48%,15% 39%,21% 43%,30% 34%,45% 54%,58% 44%,73% 51%,90% 33%,100% 38%,100% 100%,0 100%); }
 .island-sky::after { background: linear-gradient(#29574e 40%, #0f3034 64%,#0b2128); clip-path: polygon(0 48%,8% 52%,12% 49%,19% 55%,33% 61%,45% 57%,59% 62%,72% 56%,82% 52%,94% 55%,100% 47%,100% 100%,0 100%); }
-.island-picture { display: grid; place-items: center; height: 27cqw; width: 40cqw; font-size: 23cqw; line-height: 1; filter: drop-shadow(0 1.7cqw 1.4cqw #0d2d3573); }
+.island-picture { display: grid; place-items: center; height: 22cqw; width: 40cqw; font-size: 19cqw; line-height: 1; filter: drop-shadow(0 1.7cqw 1.4cqw #0d2d3573); }
 .island-picture > span { animation: island-bob 3s ease-in-out infinite; }
 @keyframes island-bob { 50% { transform: translateY(-1cqw) rotate(3deg); } }
 .island-stage .island-main { background: #f8dd87; color: #323326; border-radius: 99cqw; padding: 2.4cqw 6.5cqw; font-size: 4.6cqw; font-weight: 700; }

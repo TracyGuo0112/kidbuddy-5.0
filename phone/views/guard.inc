@@ -15,7 +15,8 @@
   <section class="guard-sun">
     <div class="guard-status" aria-hidden="true"><time id="guard-clock"></time><span><i data-icon="signal"></i><i data-icon="wifi"></i><i data-icon="battery"></i></span></div>
     <header class="guard-head">
-      <button class="guard-child" type="button" data-guard-action="profile" aria-label="查看宝贝信息"><span class="guard-avatar" id="child-initial" hidden><img src="./assets/onboarding/child.webp" alt=""></span><span><strong data-baby-name>宝贝</strong></span><i data-icon="chevron-down"></i></button>
+      <button class="guard-child" type="button" data-guard-action="profile" aria-label="查看宝贝信息"><span class="guard-avatar" id="child-initial" hidden><img src="./assets/onboarding/child.webp" alt=""></span><span><strong data-baby-name>宝贝</strong></span></button>
+      <button class="messages-entry" type="button" data-guard-action="messages" aria-label="消息"><i data-icon="message-circle"></i><span class="badge" hidden></span></button>
     </header>
     <div class="guard-story"><div class="guard-story-inner">
       <div class="guard-intro"><h1>每一个发现，<br>都有你陪伴。</h1></div>
@@ -42,7 +43,7 @@
     <section class="guard-location" id="guard-location">
       <div class="guard-section-top"><span id="location-caption">最近位置</span><span id="location-time"></span></div>
       <button type="button" class="guard-place" data-guard-action="location"><h2 id="location-name">等待设备上报位置</h2><i data-icon="arrow-up-right"></i></button>
-      <div class="guard-contact"><button type="button" data-parent-action="call"><i data-icon="phone"></i>打给<span data-baby-name>宝贝</span></button><button type="button" data-guard-action="voice"><i data-icon="mic"></i>发语音</button></div>
+      <div class="guard-contact"><button type="button" data-parent-action="call"><i data-icon="phone"></i>打给<span data-baby-name>宝贝</span></button><button type="button" data-guard-action="voice"><i data-icon="message-circle"></i>消息</button></div>
     </section>
     </section>
     <section class="guard-day" id="guard-day" aria-label="今天的守护与陪伴" hidden>
@@ -79,19 +80,8 @@
 </dialog>
 <dialog class="guard-dialog" id="guard-dialog" aria-labelledby="guard-dialog-title"><div id="guard-dialog-body"></div></dialog>
 
-<div class="kb-call" id="call-overlay" role="dialog" aria-modal="true" aria-label="呼叫设备" hidden>
-  <div class="kb-call-avatar"><img src="./assets/children-mascot-transparent.png" alt=""></div>
-  <h3 data-baby-name>宝贝</h3>
-  <p id="call-status">正在呼叫 Kid Buddy…</p>
-  <div class="kb-call-actions">
-    <button type="button" class="hang" id="hangup"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.4 3.4l3.1 3.1-1.9 2.3a12.2 12.2 0 0 0 5.6 5.6l2.3-1.9 3.1 3.1-1.8 1.8a2.2 2.2 0 0 1-2.3.5A16.4 16.4 0 0 1 4.1 6.5a2.2 2.2 0 0 1 .5-2.3l1.8-1.8Z"/><path d="M3 3l18 18" stroke-linecap="round"/></svg></span>挂断</button>
-    <button type="button" class="answer" id="answer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.4 3.4l3.1 3.1-1.9 2.3a12.2 12.2 0 0 0 5.6 5.6l2.3-1.9 3.1 3.1-1.8 1.8a2.2 2.2 0 0 1-2.3.5A16.4 16.4 0 0 1 4.1 6.5a2.2 2.2 0 0 1 .5-2.3l1.8-1.8Z"/></svg></span>接听</button>
-  </div>
-</div>
-
 <div class="kb-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="./phone/parent-device.js"></script>
 <script type="module" src="./phone/guard.js"></script>
 
 </body>

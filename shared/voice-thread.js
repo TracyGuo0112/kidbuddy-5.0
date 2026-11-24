@@ -9,15 +9,6 @@ const storage = () => {
 
 const identifier = () => `voice-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
 
-const seedMessages = () => {
-  const now = Date.now();
-  return [
-    { id: 'voice-demo-1', from: 'parent', sender: '妈妈', at: now - 3 * 3600e3, seconds: 9, played: true },
-    { id: 'voice-demo-2', from: 'child', sender: '', at: now - 95 * 60e3, seconds: 6, played: true },
-    { id: 'voice-demo-3', from: 'parent', sender: '爸爸', at: now - 25 * 60e3, seconds: 14, played: false },
-  ];
-};
-
 const normalize = (value) => {
   const messages = Array.isArray(value?.messages) ? value.messages : [];
   return {
@@ -39,13 +30,8 @@ const normalize = (value) => {
 };
 
 export function readVoiceThread(storageArea = storage()) {
-  try {
-    const raw = storageArea?.getItem(voiceThreadKey);
-    if (raw !== null && raw !== undefined) return normalize(JSON.parse(raw));
-  } catch { /* fall through to seed */ }
-  const seeded = normalize({ messages: seedMessages() });
-  try { storageArea?.setItem(voiceThreadKey, JSON.stringify(seeded)); } catch { /* memory only */ }
-  return seeded;
+  try { return normalize(JSON.parse(storageArea?.getItem(voiceThreadKey) || 'null')); }
+  catch { return normalize(null); }
 }
 
 function writeVoiceThread(messages, storageArea = storage()) {
@@ -59,7 +45,7 @@ function writeVoiceThread(messages, storageArea = storage()) {
 
 export function appendVoiceMessage({ from, sender = '', seconds = 5, at = Date.now(), clipId }, storageArea = storage()) {
   const thread = readVoiceThread(storageArea);
-  const message = { id: identifier(), from: from === 'child' ? 'child' : 'parent', sender, at, seconds, ...(clipId ? { clipId } : {}), played: from === 'child' };
+  const message = { id: identifier(), from: from === 'child' ? 'child' : 'parent', sender, at, seconds, ...(clipId ? { clipId } : {}), played: false };
   return { thread: writeVoiceThread([...thread.messages, message], storageArea), message };
 }
 

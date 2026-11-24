@@ -1,6 +1,6 @@
 .voice-view { position: absolute; inset: 0; color: #f8f5ff; background: #000; }
 .voice-view p, .voice-view h3, .voice-view h4 { margin: 0; }
-.voice-idle-content { position: absolute; top: 10%; left: 10%; width: 80%; height: 78%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1.8cqw; }
+.voice-idle-content { position: absolute; top: 25%; left: 12%; width: 76%; height: 60%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1.8cqw; }
 .voice-idle-mascot { flex: 0 1 20cqw; width: 25cqw; height: 20cqw; min-height: 0; object-fit: contain; }
 .voice-examples-title { flex: none; width: 100%; text-align: center; }
 .voice-examples { flex: none; width: 92%; display: grid; gap: 3cqw; }
@@ -32,7 +32,7 @@
 .voice-thinking .voice-state-symbol { color: #eeebff; background: #484578; animation: voice-pulse 1.1s ease-in-out infinite alternate; }
 .voice-stop { position: absolute; top: 75%; left: 25%; width: 50%; min-height: 13cqw; display: flex; align-items: center; justify-content: center; gap: 2cqw; padding: 2cqw 3cqw; border-radius: 7cqw; color: #2e2b20; background: #fff0c8; font-size: clamp(12px, 4.5cqw, 17px); }
 .voice-stop svg { width: 5cqw; height: 5cqw; }
-.voice-introduction { position: absolute; top: 14%; left: 16%; width: 68%; height: 72%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4cqw; }
+.voice-introduction { position: absolute; top: 25%; left: 16%; width: 68%; height: 60%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4cqw; }
 .voice-introduction p { font-size: clamp(12px, 5cqw, 18px); line-height: 1.55; text-align: center; white-space: pre-line; }
 .voice-results-query { position: absolute; top: 24%; left: 18%; width: 64%; color: #b0bcb5; font-size: clamp(10px, 4cqw, 15px); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voice-results-scroll.queue-scroll { top: 33%; left: 13%; width: 74%; height: 49%; border-radius: 4cqw; }
@@ -63,7 +63,7 @@
 @keyframes voice-wave { to { transform: scaleY(.45); opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .voice-wave i, .voice-thinking .voice-state-symbol { animation: none; } }
 
-.voice-scene { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2cqw; padding:11% 14% 12%; box-sizing:border-box; color:#e6eee2; background:radial-gradient(ellipse at 50% 55%, #28392e, #121a16 75%); text-align:center; }
+.voice-scene { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2cqw; padding:24% 14% 12%; box-sizing:border-box; color:#e6eee2; background:radial-gradient(ellipse at 50% 55%, #28392e, #121a16 75%); text-align:center; }
 .voice-scene h3 { font-size:6.2cqw; font-weight:650; line-height:1.25; }
 .voice-scene-listen { background:radial-gradient(ellipse at 50% 55%,#203f36,#0c1a19 75%); }
 .voice-scene-think { background:radial-gradient(ellipse at 50% 55%,#332d44,#191627 75%); color:#f1e2ff; }
@@ -93,7 +93,7 @@
 .voice-clip-line i::before { content:''; position:absolute; height:3.2cqw; width:3.2cqw; border-radius:50%; background:#eeffc6; top:50%; transform:translateY(-50%); }
 .voice-caption { position:absolute; top:44%; right:7%; z-index:3; }
 .voice-caption summary { list-style:none; color:#dfd9c7; font-size:3.6cqw; text-decoration:underline; cursor:pointer; }
-.voice-caption[open] { inset:16% 12% 15%; border-radius:8cqw; background:#20251ff5; padding:4cqw; text-align:left; }
+.voice-caption[open] { inset:25% 12% 15%; border-radius:8cqw; background:#20251ff5; padding:4cqw; text-align:left; }
 .voice-caption[open] summary { text-align:right; } .voice-caption[open]>div { height:83%; margin-top:1.5cqw; overflow-y:auto; font-size:4.5cqw; }
 .voice-text-form { display:flex; gap:1cqw; width:100%; align-items:center; }
 .voice-text-input { min-width:0; flex:1; border-radius:4cqw; background:#eee; color:#222; padding:1.6cqw 2cqw; font-size:4cqw; }

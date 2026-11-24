@@ -100,44 +100,6 @@
 }
 .onboard-primary:disabled { color: #626461; background: #e6e7e5; }
 
-.onboard-tabs {
-  position: absolute;
-  z-index: 2;
-  inset: auto 3.7cqw max(5.8cqw, env(safe-area-inset-bottom)) 3.7cqw;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-height: 15.3cqw;
-  padding: 1.55cqw 0;
-  border: 1px solid rgba(255, 255, 255, .8);
-  border-radius: 999px;
-  background: rgba(242, 242, 242, .91);
-  box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, .19);
-  backdrop-filter: blur(14px);
-}
-.onboard-tabs button {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: .8cqw;
-  padding: .3cqw;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: #666966;
-  font-size: 2.9cqw;
-}
-.onboard-tabs button[aria-pressed="true"] { color: #101512; font-weight: 650; }
-.onboard-tabs svg {
-  width: 6cqw;
-  height: 6cqw;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.onboard-tabs button[aria-pressed="true"] svg path:first-child { fill: var(--onboard-accent); }
-
 .onboard-step-back {
   position: absolute;
   z-index: 1;

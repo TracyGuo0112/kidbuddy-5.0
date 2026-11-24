@@ -7,21 +7,28 @@
 
 .utility-header {
   position: absolute;
-  inset: 13cqw 15cqw auto;
+  z-index: 4;
+  inset: 12cqw 15cqw auto;
+  pointer-events: none;
   display: grid;
   min-height: 11cqw;
   place-items: center;
 }
 
 .utility-header h3 {
-  padding-inline: 12cqw;
+  max-width: calc(100% - 28cqw);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
   white-space: nowrap;
 }
 
-.utility-back {
+.utility-header button { pointer-events: auto; }
+
+.utility-header .utility-back {
   position: absolute;
-  left: 3cqw;
+  left: 0;
   top: 0;
   display: grid;
   place-items: center;
@@ -91,6 +98,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.utility-label small { display: block; margin-top: .6cqw; overflow: hidden; text-overflow: ellipsis; color: #bcc1b7; font-size: 3.25cqw; font-weight: 500; }
 
 .utility-symbol,
 .utility-call {

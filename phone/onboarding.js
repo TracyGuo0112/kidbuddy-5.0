@@ -1,5 +1,5 @@
 import { clearAccountData, emptyFamilySetup, readFamilySetup, setupKey as storageKey } from '../shared/demo-reset.js';
-import { mountAccount } from './onboarding-account.js';
+import { ageGroupFromBirthday, ageGroups } from '../shared/age-groups.js';
 import { mountScan } from './onboarding-scan.js';
 
 const reloadApp = () => {
@@ -21,7 +21,7 @@ function mountChild(root, { child, onChoose, onBack }) {
     <div class="onboard-screen onboard-child">
       ${back}
       <h1>选择要绑定的宝贝</h1>
-      <button class="onboard-child-option" data-choice="existing" type="button">
+      <button class="onboard-child-option" data-choice="existing" type="button" ${child ? '' : 'hidden'}>
         <img src="./assets/onboarding/child.webp" alt="">
         <span data-child-name></span><i aria-hidden="true"></i>
       </button>
@@ -30,7 +30,7 @@ function mountChild(root, { child, onChoose, onBack }) {
         <span>新建宝贝</span><i aria-hidden="true"></i>
       </button>
     </div>`;
-  root.querySelector('[data-child-name]').textContent = child.name;
+  root.querySelector('[data-child-name]').textContent = child?.name || '';
   root.querySelector('[data-choice="existing"]').onclick = () => onChoose(child);
   root.querySelector('[data-choice="new"]').onclick = () => onChoose({ name: '', gender: '', birthday: '' });
   root.querySelector('[data-step-back]').onclick = onBack;
@@ -162,12 +162,8 @@ function mountReady(root, onFinish) {
 
 export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpenGuard, onFinish, onStepChange, onForgetBinding }) {
   const root = shell.querySelector('.onboard-view');
-  const tabs = shell.querySelector('.onboard-tabs');
-  const bindTab = tabs.querySelector('[data-onboard-tab="scan"]');
-  const accountTab = tabs.querySelector('[data-onboard-tab="account"]');
   let setup = readFamilySetup();
   let cleanup;
-  let flow;
   const save = (patch) => {
     setup = { ...setup, ...patch };
     try { localStorage.setItem(storageKey, JSON.stringify(setup)); } catch { /* Storage can be disabled in a preview. */ }
@@ -178,7 +174,7 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     root.replaceChildren();
   };
   const goToBindingStep = (step, fields = {}) => {
-    save({ progress: { ...setup.progress, ...fields, step } });
+    save({ progress: step === 'scan' ? null : { ...setup.progress, ...fields, step } });
     show(step);
   };
   const pairingStep = () => {
@@ -199,7 +195,6 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     reloadApp();
   };
   const onSubpageChange = (active) => {
-    tabs.hidden = active;
     shell.dataset.scanning = String(active && shell.dataset.step === 'scan');
   };
 
@@ -208,39 +203,22 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     shell.hidden = false;
     shell.dataset.step = step;
     shell.dataset.scanning = 'false';
-    tabs.hidden = step !== 'scan' && step !== 'account';
-    bindTab.setAttribute('aria-pressed', String(step === 'scan'));
-    accountTab.setAttribute('aria-pressed', String(step === 'account'));
-    bindTab.querySelector('span').textContent = flow === 'account' || setup.started ? '返回守护' : '设备绑定';
-    document.title = step === 'account' ? '家庭设置 · Kid Buddy' : '新用户设置 · Kid Buddy';
+    document.title = '扫码绑定 · Kid Buddy';
     onStepChange(step);
 
     switch (step) {
       case 'scan':
         cleanup = mountScan(root, {
           onScan,
-          // 第一次连接还没有宝贝资料时，直接进入身份和资料填写。
-          onBound: () => (setup.profile
-            ? goToBindingStep('child')
-            : goToBindingStep('role', { draft: { name: '', gender: '', birthday: '' }, role: '' })),
-          onBack: onOpenGuard,
-          onSubpageChange,
-        });
-        break;
-      case 'account':
-        cleanup = mountAccount(root, {
-          babyName: setup.profile?.name,
-          avatar: setup.profile?.gender === 'boy' ? './assets/onboarding/account-avatar.webp'
-            : setup.profile?.gender === 'girl' ? './assets/onboarding/child.webp' : '',
-          onDelete: resetFamily,
+          onBound: () => goToBindingStep('child'),
+          onBack: () => { save({ progress: null }); onOpenGuard(); },
           onSubpageChange,
         });
         break;
       case 'child':
-        if (!setup.profile) { show('role'); break; }
         mountChild(root, {
           child: setup.profile,
-          onBack: () => show('scan'),
+          onBack: () => goToBindingStep('scan'),
           onChoose: (child) => {
             const draft = { name: child.name, gender: child.gender, birthday: child.birthday };
             goToBindingStep('role', { draft, role: child.role || '' });
@@ -250,8 +228,7 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
       case 'role':
         mountRole(root, {
           role: setup.progress.role,
-          // 新用户没有宝贝列表可回，返回扫码页。
-          onBack: () => goToBindingStep(setup.profile ? 'child' : 'scan'),
+          onBack: () => goToBindingStep('child'),
           onNext: (role) => goToBindingStep('profile', { role }),
         });
         break;
@@ -300,37 +277,29 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     }
   }
 
-  bindTab.onclick = () => {
-    if (flow === 'account' || setup.bound && setup.started) onOpenGuard();
-    else if (shell.dataset.step !== 'scan') show('scan');
-  };
-  accountTab.onclick = () => { if (shell.dataset.step !== 'account') show('account'); };
   return {
     get needsResume() { return Boolean(setup.progress || setup.bound && !setup.started); },
     get binding() { return setup.bound ? 'bound' : setup.progress ? 'scanned' : 'unbound'; },
     get profile() { return setup.profile; },
-    renameChild(value) {
-      if (!setup.bound || !setup.profile || typeof value !== 'string') return false;
-      const name = value.trim();
-      if (!name || name.length > 16) return false;
-      if (name !== setup.profile.name) {
-        save({ profile: { ...setup.profile, name } });
-        onProfileChange(setup.profile);
-      }
+    updateChildProfile(fields) {
+      if (!setup.bound || !setup.profile) return false;
+      const { gender = setup.profile.gender, birthday = setup.profile.birthday, ageGroup = setup.profile.ageGroup } = fields;
+      const name = typeof fields.name === 'string' ? fields.name.trim() : setup.profile.name;
+      if (!name || name.length > 16 || !['boy', 'girl'].includes(gender) || !ageGroupFromBirthday(birthday)) return false;
+      if (ageGroup !== undefined && !ageGroups.includes(ageGroup)) return false;
+      save({ profile: { ...setup.profile, name, gender, birthday, ...(ageGroup && { ageGroup }) } });
+      onProfileChange(setup.profile);
       return true;
     },
     forgetBinding() {
       if (setup.bound || setup.progress) save({ bound: false, started: false, progress: null });
+      onProfileChange(null);
     },
     resetFamily,
-    open(mode) {
-      if (flow === mode && !shell.hidden) return;
-      flow = mode;
-      if (mode === 'account') show('account');
-      else show(pairingStep());
+    open() {
+      if (shell.hidden) show(pairingStep());
     },
     close() {
-      flow = undefined;
       shell.hidden = true;
       resetView();
     },

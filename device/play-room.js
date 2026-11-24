@@ -1,3 +1,4 @@
+import { renderScreenHeader } from './utility-view.js';
 import { createNarrator } from './narration.js';
 import { createFamilyPlay } from './play-family.js';
 import { createMagicPlay } from './play-magic.js';
@@ -17,10 +18,10 @@ export const playLabels = { ...Object.fromEntries(games.map(([mode, title]) => [
 
 export function renderPlayRoom() {
   const tiles = games.map(([mode, title, symbol, color]) => `<button type="button" data-mode="${mode}" style="--tile:${color}"><span aria-hidden="true">${symbol}</span>${title}</button>`).join('');
-  return `<section class="play-room" aria-label="陪你玩"><h3>陪你玩</h3><div class="play-tiles">${tiles}</div></section>`;
+  return `<section class="play-room" aria-label="陪你玩">${renderScreenHeader('陪你玩')}<div class="play-tiles">${tiles}</div></section>`;
 }
 
-export function createPlayRoom({ state, render, navigate, companionBusy }) {
+export function createPlayRoom({ state, render, navigate, goBack, toast, companionBusy }) {
   let audio;
   let current;
   const { speak, stopSpeech } = createNarrator(() => state.device.volume);
@@ -42,7 +43,7 @@ export function createPlayRoom({ state, render, navigate, companionBusy }) {
     source.stop(now + duration);
     source.onended = () => { source.disconnect(); gain.disconnect(); };
   }
-  const context = { state, render, navigate, speak, stopSpeech, tone };
+  const context = { state, render, navigate, goBack, toast, speak, stopSpeech, tone };
   const magic = createMagicPlay(context);
   const family = createFamilyPlay(context);
   const theatre = createTheatrePlay(context);
@@ -100,8 +101,17 @@ export function createPlayRoom({ state, render, navigate, companionBusy }) {
 
   return {
     sync, action, tick,
-    view: mode => owners[mode]?.view(mode),
+    handleBack: () => owners[current]?.handleBack?.() || false,
+    holdsA: () => current === 'play-blow' || theatre.holdsA(),
+    view(mode) {
+      const content = owners[mode]?.view(mode) || '';
+      if (['play-habit', 'play-secret', 'play-props', 'play-theatre'].includes(mode)) {
+        return content + renderScreenHeader(playLabels[mode]);
+      }
+      return content;
+    },
     key(key, phase) {
+      if (key === 'B') return current === 'play-habit' && family.key(key, phase);
       if (current === 'home' && key === 'A' && phase === 'press') return weather.key(key, phase) || beans.homeKey(key, phase) || magic.key(key, phase);
       return owners[current]?.key(key, phase) || false;
     },

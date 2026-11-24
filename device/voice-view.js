@@ -1,3 +1,5 @@
+import { renderScreenHeader } from './utility-view.js';
+
 const errorStates = new Set(['not-found', 'no-speech', 'timeout', 'offline']);
 export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, examples = [], title = 'AI问问', examplesTitle = '按一下 A 键说话', chatReturn = null, session = {}, introduction = '', aiEnabled = true, cameraEnabled = true, ageGroup = '3-6', icon, escapeHTML, accessBadge = () => '' }) {
   if (!aiEnabled) status = 'idle';
@@ -5,7 +7,7 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
   const image = (className, src, alt) => `<img class="${className}" src="${text(src)}" alt="${text(alt)}" draggable="false">`;
   const mascot = (className) => image(className, artwork.src, artwork.alt);
   const query = (className = 'voice-query') => payload.query ? `<p class="${className}">${text(payload.query)}</p>` : '';
-  const heading = status === 'results' ? '<h3 class="voice-heading device-title page-title">找到好声音啦</h3>' : '';
+  let heading = status === 'results' ? '找到好声音啦' : title;
   const previousTurns = (session.turns || []).slice(-5);
   const lastTurn = previousTurns.at(-1);
   // The current reply already has its own bubble, so history should not repeat it.
@@ -17,14 +19,17 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
   const returnTime = `${String(Math.floor(returnSeconds / 60)).padStart(2, '0')}:${String(returnSeconds % 60).padStart(2, '0')}`;
   const returnTitle = returnAlbum?.title || '故事';
   const returnChip = chatReturn?.player ? `<button class="voice-story-return" data-action="story-return" type="button" aria-label="回到${text(returnTitle)}，${returnTime}继续听">${icon('play')}<span>继续听《${text(returnTitle)}》<time>${returnTime}</time></span></button>` : '';
-  const cameraButton = cameraEnabled ? `<button class="voice-example voice-camera-entry" data-action="voice-camera" type="button"><span>${icon('camera')}</span>看一看</button>` : '';
+  const cameraButton = cameraEnabled ? `<button class="voice-example voice-camera-entry" data-action="voice-camera" type="button"><span>${icon('camera')}</span>拍照识图</button>` : '';
   let content;
 
   const time = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)].map(n => String(n).padStart(2, '0')).join(':');
   const action = (key, label) => `<button class="voice-pill" type="button" data-action="${key}">${label}</button>`;
   const cover = (album, small = false) => image(small ? 'voice-corner-cover' : 'voice-featured-cover', album.cover, album.title);
-  const ornament = (kind, label, art, footer, detail = '') => `<div class="voice-scene voice-scene-${kind}">
-    <h3>${text(label)}</h3><div class="voice-art">${art}</div><div class="voice-scene-footer">${footer}</div>${detail}</div>`;
+  const ornament = (kind, label, art, footer, detail = '') => {
+    heading = label;
+    return `<div class="voice-scene voice-scene-${kind}">
+    <div class="voice-art">${art}</div><div class="voice-scene-footer">${footer}</div>${detail}</div>`;
+  };
   const wave = '<div class="voice-wave" aria-hidden="true">' + '<i></i>'.repeat(13) + '</div>';
   const dots = '<div class="voice-dots" aria-hidden="true"><i></i><i></i><i></i></div>';
   const context = returnAlbum ? cover(returnAlbum, true) : '';
@@ -76,5 +81,5 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
       <div class="voice-examples">${examples.slice(0, 2).map((example) => `<button class="voice-example" data-action="voice-example" data-demo-id="${text(example.id)}" type="button" aria-label="${text(example.label)}"><span aria-hidden="true">${icon('mic')}</span>${text(example.label)}</button>`).join('')}${cameraButton}</div></div>`;
   }
 
-  return `<section class="voice-view voice-${text(status)} voice-age-${text(ageGroup)}" aria-label="${text(title)}语音对话">${heading}${content}</section>`;
+  return `<section class="voice-view voice-${text(status)} voice-age-${text(ageGroup)}" aria-label="${text(title)}语音对话">${renderScreenHeader(heading)}${content}</section>`;
 }

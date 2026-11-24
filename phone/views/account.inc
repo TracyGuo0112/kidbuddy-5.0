@@ -8,50 +8,45 @@
   <link rel="stylesheet" href="./phone/onboarding.css">
   <link rel="stylesheet" href="./phone/onboarding-account.css">
   <link rel="stylesheet" href="./phone/my-account.css">
+  <script type="module" src="./phone/mine.js"></script>
 </head>
 <body class="my-account-body">
 <main class="onboard my-account" aria-label="我的">
   <div class="onboard-status" aria-hidden="true">
-    <span>9:41</span><i></i>
+    <time id="mine-clock"></time><i></i>
     <span class="onboard-status-icons">
       <svg viewBox="0 0 24 18" fill="currentColor"><rect x="1" y="10" width="4" height="7" rx="1.2"/><rect x="7" y="7" width="4" height="10" rx="1.2"/><rect x="13" y="4" width="4" height="13" rx="1.2"/><rect x="19" y="1" width="4" height="16" rx="1.2"/></svg>
       <span>5G</span><span class="onboard-status-battery">80</span>
     </span>
   </div>
-  <div class="my-account-root" id="account-root"></div>
+  <section class="onboard-screen mine-main" id="mine-main" aria-label="我的主页">
+    <h1>我的</h1>
+    <section class="setup-account-list mine-card" aria-label="儿童档案">
+      <div class="mine-profile">
+        <img id="mine-avatar" src="./assets/onboarding/child.webp" alt="">
+        <div><h2 id="mine-name">尚未绑定啵啵</h2><p id="mine-profile-meta" hidden><span id="mine-gender"></span> <span id="mine-age"></span></p></div>
+        <button type="button" class="mine-link" data-mine-panel="profile" hidden>编辑 ›</button>
+      </div>
+      <button type="button" class="onboard-primary" data-mine-connect>连接我的啵啵</button>
+      <div class="mine-receipt" id="ageGroup-receipt" role="status" hidden></div>
+    </section>
+    <section class="setup-account-list mine-card mine-vip" aria-label="VIP 会员权益">
+      <div><h2>VIP 会员权益</h2><p id="mine-member-state"></p></div>
+      <button class="mine-link" data-mine-purchase type="button">立即开通</button>
+    </section>
+    <section class="setup-account-list mine-group" aria-labelledby="settings-label">
+      <h2 id="settings-label">设备与陪伴设置</h2><p id="mine-bound-hint">连接设备后可设置</p>
+      <div id="mine-controls"></div>
+    </section>
+    <section class="setup-account-list mine-group" aria-labelledby="help-label">
+      <h2 id="help-label">帮助与家庭设置</h2><div id="mine-help"></div>
+    </section>
+  </section>
+  <div class="my-account-root" id="account-root" hidden></div>
 </main>
-
-<script type="module">
-  import { mountAccount } from './phone/onboarding-account.js';
-  import { readFamilySetup } from './shared/demo-reset.js';
-
-  const root = document.querySelector('#account-root');
-  const mount = () => {
-    const setup = readFamilySetup();
-    const gender = setup.profile?.gender;
-    return mountAccount(root, {
-      babyName: setup.profile?.name,
-      avatar: gender === 'boy' ? './assets/onboarding/account-avatar.webp' : gender === 'girl' ? './assets/onboarding/child.webp' : '',
-      onSubpageChange: () => {},
-      onDelete: () => window.parent.postMessage({ type: 'account-delete' }, location.origin),
-    });
-  };
-
-  let cleanup = mount();
-
-  window.addEventListener('message', (event) => {
-    if (event.source !== window.parent || event.origin !== location.origin) return;
-    // The parent can preload this iframe before a family profile exists.
-    if (event.data?.type === 'account-refresh') {
-      cleanup?.();
-      cleanup = mount();
-      return;
-    }
-    if (event.data?.type === 'parent-device-state' && typeof event.data.state?.babyName === 'string') {
-      const label = root.querySelector('[data-account-baby]');
-      if (label) label.textContent = event.data.state.babyName;
-    }
-  });
-</script>
+<dialog id="mine-sheet" aria-labelledby="mine-sheet-title">
+  <header><h2 id="mine-sheet-title"></h2><button type="button" class="sheet-close" aria-label="关闭">×</button></header>
+  <div id="mine-sheet-body"></div>
+</dialog>
 </body>
 </html>

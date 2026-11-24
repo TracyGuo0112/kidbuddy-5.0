@@ -3,9 +3,9 @@ import { watchCommerce } from './commerce-watch.js';
 import { contentAccess, createCommerceStore } from '../shared/commerce.js';
 import { guardDate } from '../shared/guard-activity.js';
 import { isCuriosityQuestion } from '../shared/chat-summary.js';
-import { ageGroupLabels } from '../shared/age-groups.js';
+import { mountUnreadBadge } from './unread-badge.js';
 import { isPreviewEpisode } from '../shared/membership-rules.js';
-import { durationOptions, normalizeSchedule, scheduleClock } from '../shared/listening-schedule.js';
+import { scheduleClock } from '../shared/listening-schedule.js';
 import { soundCards } from '../device/sound-cards.js';
 import { voiceStories } from '../device/voice-stories.js';
 import { readFamilySetup } from '../shared/demo-reset.js';
@@ -14,18 +14,17 @@ const $ = selector => document.querySelector(selector);
 const sheet = $('#settings-sheet');
 const body = $('#sheet-body');
 const albums = new Map(playableAlbums.map(album => [album.id, album]));
-const hasBedtimeRecording = album => album?.episodes.some(episode => voiceStories[episode.id]?.src);
 const targetOrigin = location.origin;
 const post = (type, detail = {}) => window.parent.postMessage({ type, ...detail }, targetOrigin);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
 const cover = album => `<img src="${escape(album.cover)}" alt="${escape(album.title)}专辑封面">`;
-const week = ['日','一','二','三','四','五','六'];
-const ageBands = ['3-6', '6-9'];
+const filters = [{ id: 'all', title: '全部', albums: playableAlbums }, ...worldCollections];
 let session = { bound: false, babyName: '', commands: {}, listeningHistory: [], chatHistory: [] };
 let ready = false;
-let sheetMode = '';
-let requestedPanel = '';
-let receiptToReveal = '';
+let selectedCategory = 'all';
+let sheetStack = [];
+let lastSearchQuery = '';
+let lastSearchScroll = 0;
 let toastTimer;
 let lastFeature = '';
 let lastMore = '';
@@ -71,26 +70,11 @@ function accessText(album, state) {
   return contentAccess(album, state).allowed ? '投播到啵啵' : '选集试听';
 }
 
-function displayReceipt(name) {
-  const status = session.commands?.[name];
-  const node = $('#' + name + '-receipt');
-  const visible = session.bound && ['saved','offline','unconfirmed','rejected'].includes(status?.phase);
-  const html = visible ? `<div class="receipt" role="status">${escape(status.text)}${['unconfirmed','rejected'].includes(status.phase) ? `<button type="button" data-retry="${name}">重试</button>` : ''}</div>` : '';
-  if (node.innerHTML !== html) node.innerHTML = html;
-  if (visible && receiptToReveal === name) {
-    receiptToReveal = '';
-    const page = node.closest('.settings-page');
-    const clipped = node.getBoundingClientRect().bottom - page.getBoundingClientRect().bottom;
-    if (clipped > 0) page.scrollTop += clipped + 8;
-  }
-}
-
 function render(state = commerce.getState()) {
   const name = session.babyName;
   $('#child-name').textContent = name || '孩子';
   $('#household-name').textContent = name || (ready ? '没有宝贝信息' : '我的家庭');
   $('.settings-head').dataset.bound = String(session.bound);
-  $('#child-avatar').hidden = !name;
   const picture = avatar();
   if ($('#child-avatar').getAttribute('src') !== picture) $('#child-avatar').src = picture;
   $('#connect-panel').hidden = !ready || session.bound;
@@ -106,19 +90,13 @@ function render(state = commerce.getState()) {
     lastFeature = album.id;
   }
   $('#feature-cast').textContent = accessText(album, state);
-  const suggestions = ['science-magic-school-bus','science-ocean','stories-sleeping-beauty','science-why'].filter(id => id !== album.id).slice(0,3);
-  const more = suggestions.map(id => {
-    const item = albums.get(id);
-    const label = accessText(item, state);
-    return `<button class="sb-tile" type="button" data-album="${id}" aria-label="${escape(item.title)}，${label}"><span class="sb-art">${cover(item)}<i class="sb-play"></i></span><strong>${escape(item.title)}</strong></button>`;
-  }).join('');
+  const category = filters.find(item => item.id === selectedCategory);
+  const more = category.albums.map(item => `<button class="sb-tile" type="button" data-album="${item.id}" aria-label="${escape(item.title)}，${accessText(item, state)}"><span class="sb-art">${cover(item)}<i class="sb-play"></i></span><strong>${escape(item.title)}</strong></button>`).join('');
   if (more !== lastMore) { $('#more-stories').innerHTML = more; lastMore = more; }
-  const schedule = normalizeSchedule(session.schedule);
-  $('#bedtime-value').textContent = !session.bound ? '连接设备后可设置' : !schedule ? '未设置' : `${schedule.enabled ? '' : '已关闭 · '}${schedule.time} · 最长 ${schedule.duration} 分钟 · ${schedule.content || albums.get(schedule.albumId)?.title || '已选专辑'}${hasBedtimeRecording(albums.get(schedule.albumId)) ? '' : '（待换选）'}`;
-  $('#profile-value').textContent = session.bound ? [name, ageGroupLabels[session.ageGroup]].filter(Boolean).join(' · ') : '连接后完善宝贝资料';
-  $('#ai-value').textContent = session.bound ? (session.aiEnabled === false ? '已关闭' : '已开启') : '连接设备后可设置';
-  $('[data-action="ai"]').setAttribute('aria-checked', String(session.bound && session.aiEnabled !== false));
-  for (const key of ['ai','schedule','ageGroup']) displayReceipt(key);
+  for (const filter of document.querySelectorAll('[data-category]')) {
+    filter.setAttribute('aria-pressed', String(filter.dataset.category === selectedCategory));
+  }
+  if (sheetStack.at(-1) === 'episodes') updateCastLabel();
 }
 
 function notice(message) {
@@ -129,31 +107,38 @@ function notice(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
 }
 
-function selectAlbum(id) {
+function selectAlbum(id, { fromSearch = false } = {}) {
   const album = albums.get(id);
   if (!album) return;
-  if (!ready) return notice('正在同步设备状态');
-  if (!session.bound) { sheet.close(); post('open-setup'); return; }
+  if (fromSearch) {
+    lastSearchQuery = $('#album-query').value;
+    lastSearchScroll = sheet.scrollTop;
+    sheetStack.push('episodes');
+  } else sheetStack = ['episodes'];
   const access = contentAccess(album, commerce.getState());
   const options = album.episodes.map((episode, index) => {
     const label = access.allowed ? '' : isPreviewEpisode(index) ? ' · 免费试听' : ' · 会员';
     return `<option value="${escape(episode.id)}">${escape(episode.title + label)}</option>`;
   }).join('');
-  openSheet('episodes', '选集投播', `<form id="cast-form" data-selected-album="${escape(id)}">
+  openSheet('选集投播', `<form id="cast-form" data-selected-album="${escape(id)}">
     <div class="selected-album">${cover(album)}<strong>${escape(album.title)}</strong></div>
     <label class="settings-field">选择分集<select name="episode" required>${options}</select></label>
     <p class="form-error" role="alert" hidden></p><button class="sheet-primary" type="submit">确认投播到啵啵</button></form>`);
-  const form = $('#cast-form');
-  const updateLabel = () => {
-    const unlocked = contentAccess(album, commerce.getState()).allowed || isPreviewEpisode(form.elements.episode.selectedIndex);
-    form.querySelector('.sheet-primary').textContent = unlocked ? '确认投播到啵啵' : '解锁本集';
-  };
-  form.elements.episode.addEventListener('change', updateLabel);
-  updateLabel();
+  $('#cast-form').elements.episode.addEventListener('change', updateCastLabel);
+  updateCastLabel();
+  if (fromSearch) $('.sheet-back').focus({ preventScroll: true });
 }
 
-function openSheet(mode, title, html) {
-  sheetMode = mode;
+function updateCastLabel() {
+  const form = $('#cast-form');
+  if (!form) return;
+  const album = albums.get(form.dataset.selectedAlbum);
+  const unlocked = contentAccess(album, commerce.getState()).allowed || isPreviewEpisode(form.elements.episode.selectedIndex);
+  form.querySelector('.sheet-primary').textContent = session.bound ? (unlocked ? '确认投播到啵啵' : '解锁本集') : '连接设备后投播';
+}
+
+function openSheet(title, html) {
+  $('.sheet-back').hidden = sheetStack.length < 2;
   $('#sheet-title').textContent = title;
   body.innerHTML = html;
   if (!sheet.open) sheet.showModal();
@@ -172,159 +157,95 @@ function searchResults() {
     : '<li class="empty-results">没有找到匹配的专辑，可以换个关键词。</li>';
 }
 
-function openSearch() {
-  openSheet('search','选故事投播','<label class="sheet-search"><input type="search" id="album-query" placeholder="搜索专辑或故事" aria-label="搜索专辑或故事" autocomplete="off"></label><ul class="cast-results" id="cast-results"></ul>');
+function openSearch({ restoreFocus = '' } = {}) {
+  if (restoreFocus) sheetStack.pop();
+  else {
+    sheetStack = ['search'];
+    lastSearchQuery = '';
+    lastSearchScroll = 0;
+  }
+  openSheet('选故事投播', '<label class="sheet-search"><input type="search" id="album-query" placeholder="搜索专辑或故事" aria-label="搜索专辑或故事" autocomplete="off"></label><ul class="cast-results" id="cast-results"></ul>');
+  const input = $('#album-query');
+  input.value = lastSearchQuery;
   searchResults();
-  $('#album-query').addEventListener('input',searchResults);
-  $('#album-query').focus();
+  input.addEventListener('input', searchResults);
+  const focusTarget = restoreFocus && $('#cast-results').querySelector(`[data-album="${CSS.escape(restoreFocus)}"]`);
+  (focusTarget || input).focus({ preventScroll: true });
+  sheet.scrollTop = lastSearchScroll;
 }
 
-function openProfile() {
-  const legacy = !ageBands.includes(session.ageGroup) && ageGroupLabels[session.ageGroup];
-  const choices = ageBands.map(group => `<label><input type="radio" name="age" value="${group}" ${session.ageGroup === group ? 'checked' : ''}>${ageGroupLabels[group]}</label>`).join('');
-  openSheet('profile','儿童档案',`<form id="profile-form"><div class="profile-intro"><img src="${avatar()}" alt=""><p>啵啵会用昵称称呼孩子，并按年龄段调整回答的用词和长短。</p></div><label class="settings-field">孩子昵称<input name="nickname" maxlength="16" required value="${escape(session.babyName)}"></label>
-    <fieldset class="settings-ages"><legend>年龄段${legacy ? ' · 当前 ' + legacy : ''}</legend><div class="age-choices">${choices}</div></fieldset>
-    <button class="sheet-primary" type="submit">保存并同步</button></form>`);
-}
-
-function openBedtime() {
-  const current = normalizeSchedule(session.schedule);
-  const days = current?.days ?? [0,1,2,3,4,5,6];
-  const currentAlbum = current?.albumId ?? 'stories-sleeping-beauty';
-  const legacy = current && !hasBedtimeRecording(albums.get(currentAlbum));
-  const legacyTitle = current?.content || albums.get(currentAlbum)?.title || '原选专辑';
-  const legacyOption = legacy ? `<option selected value="${escape(currentAlbum)}">${escape(legacyTitle)}（暂无录音）</option>` : '';
-  const albumsHtml = legacyOption + playableAlbums.filter(hasBedtimeRecording).map(album => `<option value="${album.id}" ${album.id === currentAlbum ? 'selected' : ''}>${escape(album.title)}</option>`).join('');
-  const duration = current?.duration || 15;
-  const durations = [...new Set([...durationOptions,duration])].sort((a,b)=>a-b).map(n => `<option value="${n}" ${n === duration ? 'selected' : ''}>${n} 分钟</option>`).join('');
-  openSheet('bedtime','晚安仪式',`<form id="bedtime-form">
-    <label class="settings-enabled">开启晚安仪式<input name="enabled" type="checkbox" ${current?.enabled !== false ? 'checked' : ''}></label>
-    <label class="settings-field">开始时间<input required type="time" name="time" value="${current?.time || '20:30'}"></label>
-    <label class="settings-field">播放时长上限<select name="duration">${durations}</select></label>
-    <label class="settings-field">睡前专辑<select name="album">${albumsHtml}</select></label>
-    <p>故事播完会自动停止，最长播放到设定时长。</p>
-    ${legacy ? '<p role="status">原选专辑暂无录音，请换选一本有录音的睡前专辑。</p>' : ''}
-    <fieldset class="settings-ages"><legend>重复星期</legend><div class="repeat-days">${week.map((day,i)=>`<label><input name="days" value="${i}" type="checkbox" ${days.includes(i) ? 'checked' : ''}>周${day}</label>`).join('')}</div></fieldset>
-    <p class="form-error" role="alert" hidden></p><button class="sheet-primary" type="submit">保存晚安安排</button></form>`);
-}
-
-const submit = (name, value) => {
-  receiptToReveal = name;
-  post('parent-send-command', { name, value });
-};
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   if (button.classList.contains('sheet-close')) return sheet.close();
-  if (button.dataset.album) return selectAlbum(button.dataset.album);
-  const action = button.dataset.action;
-  if (action === 'account') return post('open-account');
-  if (action === 'connect') return post('open-setup');
-  if (action === 'search') return openSearch();
-  if (!action && !button.dataset.retry) return;
-  if (!ready) return notice('正在同步设备状态');
-  if (!session.bound) return post('open-setup');
-  const retry = button.dataset.retry;
-  if (retry && session.commands?.[retry]) return submit(retry, session.commands[retry].value);
-  if (action === 'profile') openProfile();
-  if (action === 'bedtime') openBedtime();
-  if (action === 'ai') submit('ai',session.aiEnabled === false);
-});
-
-sheet.addEventListener('submit',event => {
-  event.preventDefault();
-  if (!session.bound) return sheet.close();
-  const form = event.target;
-  const data = new FormData(form);
-  if (form.id === 'cast-form') {
-    const album = albums.get(form.dataset.selectedAlbum);
-    const episodeId = data.get('episode');
-    const index = album?.episodes.findIndex(episode => episode.id === episodeId);
-    if (!album || index < 0) return;
-    if (!contentAccess(album, commerce.getState()).allowed && !isPreviewEpisode(index)) {
-      sheet.close();
-      return post('open-purchase', { albumId: album.id });
-    }
-    if (session.online !== true || session.powered === false) {
-      const error = form.querySelector('.form-error');
-      error.textContent = '啵啵当前离线，开机联网后可重新确认投播。';
-      error.hidden = false;
-      return;
-    }
-    post('cast-album', { albumId: album.id, episodeId });
-    notice('已发起投播');
-  } else if (form.id === 'profile-form') {
-    const name = String(data.get('nickname') || '').trim();
-    if (!name) {
-      const input = form.elements.nickname;
-      input.setCustomValidity('请输入孩子昵称');
-      input.reportValidity();
-      input.addEventListener('input',()=>input.setCustomValidity(''),{once:true});
-      return;
-    }
-    if (name !== session.babyName) post('update-child-name',{name});
-    const age = data.get('age');
-    if (ageBands.includes(age) && age !== session.ageGroup) submit('ageGroup',age);
-  } else if (form.id === 'bedtime-form') {
-    const album = albums.get(data.get('album'));
-    const enabled = data.has('enabled');
-    if (enabled && !hasBedtimeRecording(album)) {
-      const error = form.querySelector('.form-error');
-      error.textContent = '请先换选一本有录音的睡前专辑';
-      error.hidden = false;
-      return;
-    }
-    const schedule = normalizeSchedule({ time:data.get('time'), days:data.getAll('days'), duration:Number(data.get('duration')), albumId:album?.id || session.schedule?.albumId, content:album?.title || session.schedule?.content, enabled });
-    if (!schedule) {
-      const error = form.querySelector('.form-error');
-      error.textContent = '请选择至少一个重复星期和有效的播放时间';
-      error.hidden = false;
-      return;
-    }
-    submit('schedule',schedule);
-  }
-  sheet.close();
-});
-
-sheet.addEventListener('close',()=>{
-  sheetMode = '';
-  post('kidbuddy-immersive',{on:false});
-});
-sheet.addEventListener('click', event => { if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) sheet.close(); });
-
-function openRequestedPanel() {
-  if (!ready || !requestedPanel) return;
-  const panel = requestedPanel;
-  requestedPanel = '';
-  if (!session.bound) {
-    $('#connect-panel').scrollIntoView({block:'center'});
+  if (button.classList.contains('sheet-back')) return openSearch({ restoreFocus: $('#cast-form').dataset.selectedAlbum });
+  if (button.dataset.album) return selectAlbum(button.dataset.album, { fromSearch: Boolean(button.closest('#cast-results')) });
+  if (button.dataset.category) {
+    selectedCategory = button.dataset.category;
+    render();
     return;
   }
-  if (sheet.open) return;
-  if (panel === 'profile') openProfile();
-  if (panel === 'cast') openSearch();
-}
-
-window.addEventListener('message',event=>{
-  if (event.source !== window.parent || event.origin !== targetOrigin) return;
-  if (event.data?.type === 'phone-screen-active') {
-    if (!event.data.active) {
-      requestedPanel = '';
-      if (sheet.open) sheet.close();
-    }
-    if (event.data.active) { post('parent-device-ready'); render(); }
-  } else if (event.data?.type === 'content-open' && ['profile','cast'].includes(event.data.panel)) {
-    requestedPanel = event.data.panel;
-    openRequestedPanel();
-  } else if (event.data?.type === 'parent-device-state' && event.data.state) {
-    session = event.data.state;
-    ready = true;
-    if (!session.bound && sheet.open && sheetMode !== 'search') sheet.close();
-    render();
-    openRequestedPanel();
+  switch (button.dataset.action) {
+    case 'connect': post('open-setup'); break;
+    case 'messages': post('open-messages'); break;
+    case 'profile': session.bound ? post('open-mine', { panel: 'profile' }) : post('open-setup'); break;
+    case 'search': openSearch(); break;
   }
 });
-const commerce = createCommerceStore({ onChange: state => { render(state); if (sheet.open && sheetMode === 'search') searchResults(); } });
+
+sheet.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!ready) return notice('正在同步设备状态');
+  if (!session.bound) { sheet.close(); post('open-setup'); return; }
+  const form = event.target;
+  const album = albums.get(form.dataset.selectedAlbum);
+  const episodeId = form.elements.episode.value;
+  const index = album?.episodes.findIndex(episode => episode.id === episodeId);
+  if (!album || index < 0) return;
+  if (!contentAccess(album, commerce.getState()).allowed && !isPreviewEpisode(index)) {
+    sheet.close();
+    return post('open-purchase', { albumId: album.id });
+  }
+  if (session.online !== true || session.powered === false) {
+    const error = form.querySelector('.form-error');
+    error.textContent = '啵啵当前离线，开机联网后可重新确认投播。';
+    error.hidden = false;
+    return;
+  }
+  post('cast-album', { albumId: album.id, episodeId });
+  sheet.close();
+  notice('已发起投播');
+});
+
+sheet.addEventListener('close', () => {
+  if (sheet.open) return;
+  sheetStack = [];
+  post('kidbuddy-immersive', { on: false });
+});
+sheet.addEventListener('click', event => {
+  if (event.target !== sheet) return;
+  const { top, left, bottom, right } = sheet.getBoundingClientRect();
+  if (event.clientY < top || event.clientY > bottom || event.clientX < left || event.clientX > right) sheet.close();
+});
+
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.origin !== targetOrigin) return;
+  const message = event.data;
+  if (message?.type === 'phone-screen-active') {
+    if (!message.active && sheet.open) sheet.close();
+    if (message.active) { post('parent-device-ready'); render(); }
+  } else if (['stories-open', 'content-open'].includes(message?.type)) {
+    if (['search', 'cast'].includes(message.panel)) openSearch();
+    if (message.panel === 'profile') post('open-mine', { panel: 'profile' });
+  } else if (message?.type === 'parent-device-state' && message.state) {
+    session = message.state;
+    ready = true;
+    render();
+  }
+});
+$('.story-filters').innerHTML = filters.map(({ id, title }) => `<button type="button" data-category="${id}">${escape(title)}</button>`).join('');
+mountUnreadBadge($('.messages-entry'));
+const commerce = createCommerceStore({ onChange: state => { render(state); if (sheet.open && sheetStack.at(-1) === 'search') searchResults(); } });
 watchCommerce(commerce);
 let displayedDate = guardDate();
 function updateClock() {

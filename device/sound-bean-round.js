@@ -220,6 +220,17 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
   return {
     start,
     stop,
+    restore(snapshot) {
+      model = snapshot.model;
+      if (model.phase === 'capture' && state.camera.enabled) {
+        if (snapshot.sample) camera.useSample(snapshot.sample);
+        else camera.start();
+      }
+    },
+    endStory() {
+      stopStory();
+      model.phase = 'reward';
+    },
     capture,
     mix: shake,
     startStory,

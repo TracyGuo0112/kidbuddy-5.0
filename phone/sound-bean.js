@@ -33,6 +33,7 @@ export function mountSoundBeanParent(host, { isBound }) {
       if (dialog.open) dialog.close();
       dialog.remove();
       dialog = null;
+      window.parent.postMessage({ type: 'kidbuddy-immersive', on: false }, location.origin);
     }
     detail = null;
   }
@@ -55,7 +56,13 @@ export function mountSoundBeanParent(host, { isBound }) {
       },
       { once: true },
     );
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
+    });
     dialog.showModal();
+    window.parent.postMessage({ type: 'kidbuddy-immersive', on: true }, location.origin);
     dialog.querySelector('audio').play().catch(() => {});
   }
   function refresh() {

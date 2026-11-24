@@ -11,12 +11,10 @@
   <link rel="stylesheet" href="./device/children-library.css">
   <link rel="stylesheet" href="./device/home-carousel.css">
   <link rel="stylesheet" href="./device/utility.css">
-  <link rel="stylesheet" href="./device/world-home.css">
   <link rel="stylesheet" href="./device/companion.css">
   <link rel="stylesheet" href="./device/voice-player.css">
   <link rel="stylesheet" href="./device/voice-chat.css">
   <link rel="stylesheet" href="./device/content-access.css">
-  <link rel="stylesheet" href="./device/activity.css">
   <link rel="stylesheet" href="./device/play-room.css">
   <link rel="stylesheet" href="./device/sound-bean.css">
   <link rel="stylesheet" href="./device/weather.css">
@@ -60,6 +58,7 @@
         <details class="demo-panel">
           <summary>演示控制台</summary>
           <div class="demo-actions">
+            <button type="button" data-action="demo-games">陪你玩合集</button>
             <button type="button" data-action="demo-power" aria-label="模拟开机或关机">开机 / 关机</button>
             <button type="button" data-action="demo-lock" aria-label="模拟锁屏或亮屏">锁屏 / 亮屏</button>
             <button type="button" data-action="demo-incoming-call" aria-label="模拟家长来电">家长来电</button>

@@ -5,11 +5,11 @@ const roleIds = Object.keys(propRoles);
 const effects = { fire: 'siren', doctor: 'pulse', space: 'rocket' };
 const effectFiles = new Set(Object.values(effects));
 const keyedButton = (key, label, action, icon = '') =>
-  `<button type="button" data-action="theatre-${action}" class="island-key island-key-${key.toLowerCase()}"><b>${key}</b><span>${label}</span><i aria-hidden="true">${icon}</i></button>`;
-const exitButton = (label = '返回玩法') => `<button type="button" class="island-exit" data-action="theatre-back">${label}</button>`;
+  `<button type="button" data-action="theatre-${action}" class="island-key island-key-${key ? 'a' : 'b'}">${key ? `<b>${key}</b>` : ''}<span>${label}</span><i aria-hidden="true">${icon}</i></button>`;
+const exitButton = (label = '返回') => `<button type="button" class="island-exit" data-action="theatre-back">${label}</button>`;
 const badge = (icon, kind) => `<div class="island-picture island-picture-${kind}" aria-hidden="true"><span>${icon}</span></div>`;
 
-export function createTheatrePlay({ state, render, navigate, tone }) {
+export function createTheatrePlay({ state, render, goBack, tone }) {
   const clips = new Map();
   let mode = '';
   let chapter = 'shore';
@@ -18,7 +18,6 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
   let cursor = 0;
   let display = '';
   let holdingPulse = false;
-  let lastB = null;
   let currentAudio;
   let reminderTimer, advanceTimer, playbackTimer;
   let collected = new Set();
@@ -108,7 +107,6 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
     silence();
     role = null;
     display = '';
-    lastB = null;
     holdingPulse = false;
     render();
   }
@@ -118,7 +116,6 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
     silence();
     role = id;
     cursor = roleIds.indexOf(id);
-    lastB = null;
     display = '';
     holdingPulse = false;
     preload(effects[id]);
@@ -176,7 +173,7 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
     } else if (stage === 'choose') {
       content = `<div class="island-steps" aria-hidden="true"><i></i><i class="${chapter === 'shore' ? '' : 'is-on'}"></i></div>
         <h3>${chapter === 'shore' ? '往哪边走？' : '你会怎么做？'}</h3>
-        <div class="island-choices">${scene.choices.map(([, label, icon], index) => keyedButton(index ? 'B' : 'A', label, index ? 'b' : 'a', icon)).join('')}</div>
+        <div class="island-choices">${scene.choices.map(([, label, icon], index) => keyedButton(index ? '' : 'A', label, index ? 'b' : 'a', icon)).join('')}</div>
         ${exitButton()}`;
     } else if (stage === 'ending') {
       content = `${badge(scene.icon, 'ending')}<h3>${scene.title}</h3>
@@ -192,27 +189,28 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
   function propView() {
     if (!role) return `<section class="island-stage island-wardrobe" aria-label="职业道具"><div class="island-content"><h3>今天当什么？</h3>
       <div class="island-role-list">${roleIds.map((id, index) => `<button type="button" data-action="theatre-role" data-role="${id}" class="${cursor === index ? 'is-current' : ''}" aria-label="${propRoles[id].tool}"><i aria-hidden="true">${propRoles[id].icon}</i><strong>${propRoles[id].name}</strong></button>`).join('')}</div>
-      <p>B 换一个 · A 选中</p>${exitButton()}</div></section>`;
+      <p>点选角色 · A 选中 · B 返回</p>${exitButton()}</div></section>`;
 
     const prop = propRoles[role];
     const caption = display === 'effect' ? prop.effect : display === 'dispatch' ? prop.dispatch
-      : role === 'doctor' ? '按住 A 键听听小熊的心跳' : '双击 B 键回到首页';
+      : role === 'doctor' ? '按住 A 键听听小熊的心跳' : 'A 触发效果 · 点右侧发调度 · B 换道具';
     return `<section class="island-stage island-instrument island-${role} ${display ? 'instrument-active' : ''}" aria-label="${prop.tool}">
       <div class="island-content"><h3>${prop.tool}</h3><div class="instrument-face" aria-hidden="true"><i></i><span>${prop.icon}</span></div>
       <p class="instrument-caption" aria-live="polite">${caption}</p>
-      <div class="island-prop-keys">${keyedButton('A', prop.primary, 'effect')}${keyedButton('B', prop.secondary, 'dispatch')}</div>
+      <div class="island-prop-keys">${keyedButton('A', prop.primary, 'effect')}${keyedButton('', prop.secondary, 'dispatch')}</div>
       ${exitButton('换道具')}</div></section>`;
   }
 
-  function back() {
-    if (mode === 'play-props' && role) showProps();
-    else navigate('games');
+  function handleBack() {
+    if (mode !== 'play-props' || !role) return false;
+    showProps();
+    return true;
   }
 
   function action(name, dataset = {}) {
     if (!mode || !name.startsWith('theatre-')) return false;
     switch (name) {
-      case 'theatre-back': back(); break;
+      case 'theatre-back': goBack(); break;
       case 'theatre-start': if (mode === 'play-theatre') runScene('shore'); break;
       case 'theatre-next': showChoices(); break;
       case 'theatre-a': choose(0); break;
@@ -226,24 +224,15 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
   }
 
   function key(key, phase) {
-    if (!mode || !['A', 'B'].includes(key)) return false;
+    if (!mode || key !== 'A') return false;
     if (mode === 'play-props' && role) {
-      if (key === 'A') {
-        if (phase === 'press') useProp(true);
-        if (phase !== 'press' && holdingPulse) resetEffect();
-      } else if (phase === 'release') {
-        const now = performance.now();
-        if (lastB !== null && now - lastB < 420) navigate('home');
-        else { lastB = now; dispatch(); }
-      }
+      if (phase === 'press') useProp(true);
+      if (phase !== 'press' && holdingPulse) resetEffect();
       return true;
     }
     if (phase !== 'release') return true;
-    if (mode === 'play-props') {
-      if (key === 'A') selectRole(roleIds[cursor]);
-      else { cursor = (cursor + 1) % roleIds.length; render(); }
-    } else if (stage === 'choose') choose(key === 'A' ? 0 : 1);
-    else if (key === 'B') back();
+    if (mode === 'play-props') selectRole(roleIds[cursor]);
+    else if (stage === 'choose') choose(0);
     else if (stage === 'narrating') showChoices();
     else runScene('shore');
     return true;
@@ -251,7 +240,8 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
 
   return {
     view: next => next === 'play-theatre' ? storyView() : next === 'play-props' ? propView() : '',
-    action, key,
+    action, key, handleBack,
+    holdsA: () => mode === 'play-props' && role === 'doctor',
     enter(next) {
       if (!['play-props', 'play-theatre'].includes(next)) return;
       mode = next;
@@ -267,7 +257,6 @@ export function createTheatrePlay({ state, render, navigate, tone }) {
       clearWait();
       silence();
       holdingPulse = false;
-      lastB = null;
       mode = '';
     },
   };

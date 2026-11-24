@@ -7,7 +7,7 @@
     <meta name="description" content="Kid Buddy 家长端，查看孩子动态、联系设备、投播故事和设置晚安陪伴。" />
     <title>守护 · Kid Buddy</title>
     <link rel="stylesheet" href="./phone/onboarding.css" />
-    <link rel="stylesheet" href="./phone/onboarding-account.css" />
+    <link rel="stylesheet" href="./shared/kidbuddy.css" />
     <link rel="stylesheet" href="./phone/onboarding-scan.css" />
     <style>
       :root {
@@ -99,7 +99,7 @@
         inset: auto 0 0;
         display: grid;
         height: clamp(75px, 20.56cqw, 88px);
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         padding: 9px 10px 5px;
         border-radius: clamp(14px, 3.9cqw, 17px) clamp(14px, 3.9cqw, 17px) 0 0;
         background: #fff;
@@ -220,11 +220,13 @@
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:first-child { fill:none; }
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:last-child { stroke:currentColor; }
       .bottom-nav::after { width:112px; bottom:8px; background:#2f352b; }
+      dialog.kb-call { width: min(390px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0 auto; border: 0; }
+      dialog.kb-call:not([open]) { display: none; }
     </style>
   </head>
   <body>
     <main class="prototype-stage" aria-label="儿童内容原型">
-      <section class="onboard" aria-label="新用户设置和家庭设置" hidden>
+      <section class="onboard" aria-label="扫码绑定" hidden>
         <div class="onboard-status" aria-hidden="true">
           <span>9:41</span><i></i>
           <span class="onboard-status-icons">
@@ -233,27 +235,17 @@
           </span>
         </div>
         <div class="onboard-view"></div>
-        <nav class="onboard-tabs" aria-label="新用户设置导航" hidden>
-          <button type="button" data-onboard-tab="scan" aria-pressed="true">
-            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="m3 13 9-8a3 3 0 0 1 4 0l9 8-3 1v6a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5v-6Z"/><path d="M10 16a4.5 4.5 0 0 0 8 0"/></svg>
-            <span>设备绑定</span>
-          </button>
-          <button type="button" data-onboard-tab="account" aria-pressed="false">
-            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 4h10l6 10-6 10H9L3 14Z"/><circle cx="14" cy="14" r="3.2"/></svg>
-            <span>家庭设置</span>
-          </button>
-        </nav>
       </section>
       <section class="device-frame" data-screen="home" aria-label="儿童内容移动端原型" hidden>
         <div class="device-content">
           <section class="screen-panel" id="screen-home" aria-label="守护">
             <iframe allow="microphone; autoplay" title="守护" src="./interaction.html?frame=guard"></iframe>
           </section>
-          <section class="screen-panel" id="screen-content-settings" aria-label="内容与设置" hidden>
-            <iframe title="内容与设置" src="./interaction.html?frame=content-settings"></iframe>
+          <section class="screen-panel" id="screen-stories" aria-label="故事" hidden>
+            <iframe title="故事" src="./interaction.html?frame=stories"></iframe>
           </section>
-          <section class="screen-panel" id="screen-profile" aria-label="家庭设置" hidden>
-            <iframe title="家庭设置" src="./interaction.html?frame=account"></iframe>
+          <section class="screen-panel" id="screen-mine" aria-label="我的" hidden>
+            <iframe title="我的" src="./interaction.html?frame=mine"></iframe>
           </section>
           <section class="screen-panel" id="screen-messages" aria-label="消息" hidden>
             <iframe allow="microphone; autoplay" title="消息" src="./interaction.html?frame=messages"></iframe>
@@ -268,27 +260,41 @@
               </span>
               <span class="nav-label">守护</span>
             </button>
-            <button class="nav-item" type="button" data-nav="content-settings" aria-pressed="false" aria-controls="screen-content-settings">
+            <button class="nav-item" type="button" data-nav="stories" aria-pressed="false" aria-controls="screen-stories">
               <span class="nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path d="M6 10h5m7 0h8M6 22h12m6 0h2"/><circle cx="14" cy="10" r="3"/><circle cx="21" cy="22" r="3"/></svg>
+                <svg viewBox="0 0 32 32"><path d="M16 8Q10 4 3 7v18q7-3 13 1 6-4 13-1V7q-7-3-13 1ZM16 8v18"/></svg>
               </span>
-              <span class="nav-label">内容与设置</span>
+              <span class="nav-label">故事</span>
+            </button>
+            <button class="nav-item" type="button" data-nav="mine" aria-pressed="false" aria-controls="screen-mine">
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="5"/><path d="M5 27v-2a11 11 0 0 1 22 0v2"/></svg></span>
+              <span class="nav-label">我的</span>
             </button>
           </nav>
         </div>
           <p class="screen-status" aria-live="polite">当前页面：守护</p>
       </section>
+      <dialog class="kb-call" id="global-call-dialog" aria-labelledby="call-name" aria-describedby="call-status">
+        <div class="kb-call-avatar"><img src="./assets/children-mascot-transparent.png" alt=""></div>
+        <h3 id="call-name"></h3><p id="call-status" role="status"></p>
+        <div class="kb-call-actions">
+          <button class="hang" type="button"><span aria-hidden="true">☎</span>挂断</button>
+          <button class="answer" type="button"><span aria-hidden="true">☎</span>接听</button>
+        </div>
+      </dialog>
+      <div class="kb-toast" id="call-toast" role="status"></div>
     </main>
 
     <script type="module">
       import { createOnboarding } from "./phone/onboarding.js";
-      import { bindParentDevice, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js";
+      import { mountGlobalCall } from "./phone/global-call.js";
+      import { bindParentDevice, getParentDeviceState, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js";
 
       const screens = Object.fromEntries([...document.querySelectorAll(".screen-panel")].map((panel) => [panel.id.slice("screen-".length), panel]));
-      const screenLabels = { home: "守护", "content-settings": "内容与设置", messages: "消息", membership: "会员中心", profile: "家庭设置" };
+      const screenLabels = { home: "守护", stories: "故事", mine: "我的", messages: "消息", membership: "会员中心" };
       const aliases = new Map([
-        ["listen", "content-settings"], ["resources", "content-settings"], ["children", "content-settings"], ["featured", "content-settings"],
-        ["manage", "content-settings"], ["play", "home"], ["account", "profile"],
+        ...["content-settings", "listen", "resources", "children", "featured", "manage"].map(name => [name, "stories"]),
+        ["account", "mine"], ["profile", "mine"], ["play", "home"],
       ]);
       const frameFor = (name) => screens[name].querySelector("iframe");
       const entry = new URL(location.href);
@@ -297,7 +303,14 @@
       const status = document.querySelector(".screen-status");
       const navigationItems = [...document.querySelectorAll(".nav-item")];
       let lastPurchaseRoute = "";
-      let membershipReturn = "home";
+      let membershipReturn = "mine";
+      const immersive = new Set();
+      const navigation = document.querySelector(".bottom-nav");
+      const callDialog = document.querySelector("#global-call-dialog");
+      const syncNavigation = () => {
+        const active = device.dataset.screen;
+        navigation.hidden = device.hidden || callDialog.open || !["home", "stories", "mine"].includes(active) || immersive.has(active);
+      };
       let pendingDetail = null;
       const loadedFrames = new Set();
       let pendingScenarioRequest = null;
@@ -318,20 +331,21 @@
           navigationItems[0].focus({ preventScroll: true });
         },
       });
-      setParentProfile(onboarding.profile);
+      setParentProfile(onboarding.binding === "bound" ? onboarding.profile : null);
       const setupComplete = () => onboarding.binding === "bound";
-      const openOnboarding = (mode, { historyMode = "push" } = {}) => {
+      const openOnboarding = ({ historyMode = "push" } = {}) => {
         device.hidden = true;
         pendingDetail = null;
+        syncNavigation();
         syncActivePanels();
-        const hash = `#${mode}`;
+        const hash = "#setup";
         if (location.hash !== hash && historyMode !== "none") {
           history[historyMode === "replace" ? "replaceState" : "pushState"](null, "", hash);
         }
-        onboarding.open(mode);
+        onboarding.open();
       };
       const syncActivePanels = () => {
-        ["content-settings", "messages", "membership"].forEach((screen) => frameFor(screen).contentWindow.postMessage({
+        Object.keys(screens).forEach((screen) => frameFor(screen).contentWindow.postMessage({
           type: "phone-screen-active", active: !device.hidden && device.dataset.screen === screen,
         }, targetOrigin));
         if (pendingDetail && !device.hidden && pendingDetail.screen === device.dataset.screen && loadedFrames.has(pendingDetail.screen)) {
@@ -340,7 +354,7 @@
         }
         const frame = screens.membership.querySelector("iframe").contentWindow;
         const albumId = new URLSearchParams(location.hash.split("?")[1] || "").get("purchase");
-        if (device.dataset.screen === "membership" && albumId && lastPurchaseRoute !== location.hash) {
+        if (!device.hidden && device.dataset.screen === "membership" && loadedFrames.has("membership") && albumId && lastPurchaseRoute !== location.hash) {
           frame.postMessage({ type: "open-purchase", albumId }, targetOrigin);
           lastPurchaseRoute = location.hash;
         }
@@ -349,21 +363,17 @@
       const switchScreen = (screen, historyMode = "push") => {
         screen = aliases.get(screen) ?? screen;
         if (!Object.hasOwn(screens, screen)) return;
-        if (!setupComplete() && ["messages", "membership"].includes(screen)) screen = "home";
         if (pendingDetail?.screen !== screen) pendingDetail = null;
         onboarding.close();
         device.hidden = false;
         device.dataset.screen = screen;
-        document.querySelector(".bottom-nav").hidden = screen === "membership";
+        syncNavigation();
         Object.entries(screens).forEach(([name, frame]) => {
           frame.hidden = name !== screen;
         });
-        // 切页后把焦点交给新页面，键盘用户不会掉回 body。
-        screens[screen].querySelector("iframe")?.focus({ preventScroll: true });
-        if (screen === "profile") screens.profile.querySelector("iframe").contentWindow.postMessage({ type: "account-refresh" }, targetOrigin);
+        if (!callDialog.open) frameFor(screen).focus({ preventScroll: true });
         navigationItems.forEach((item) => {
-          const destination = ["profile", "content-settings"].includes(screen) ? "content-settings" : "home";
-          item.setAttribute("aria-pressed", String(item.dataset.nav === destination));
+          item.setAttribute("aria-pressed", String(item.dataset.nav === screen));
         });
         status.textContent = `当前页面：${screenLabels[screen]}`;
         document.title = `${screenLabels[screen]} · Kid Buddy`;
@@ -383,13 +393,18 @@
       }
 
       const openMembership = (requested) => {
-        if (!setupComplete()) return switchScreen("home", "replace");
         const albumId = typeof requested === "string" && /^[a-z0-9-]{1,80}$/.test(requested) ? requested : "membership";
         if (device.dataset.screen !== "membership") membershipReturn = device.dataset.screen;
-        history.pushState({ membershipReturn }, "", `#membership?purchase=${encodeURIComponent(albumId)}`);
+        history[device.dataset.screen === "membership" ? "replaceState" : "pushState"]({ membershipReturn }, "", `#membership?purchase=${encodeURIComponent(albumId)}`);
         lastPurchaseRoute = "";
         switchScreen("membership", "none");
       };
+
+      const openDetail = (screen, message) => {
+        pendingDetail = { screen, message };
+        switchScreen(screen);
+      };
+      const calls = mountGlobalCall(callDialog, { getState: getParentDeviceState, send: sendDemo, onChange: syncNavigation, openSetup: openOnboarding });
 
       navigationItems.forEach((button) => {
         button.addEventListener("click", () => switchScreen(button.dataset.nav));
@@ -403,12 +418,10 @@
             switchScreen(event.data.screen);
           }
           if (event.data?.type === "phone-setup") onboarding.resetFamily();
-          if (event.data?.type === "device-call-state" && event.data.state === "outgoing") switchScreen("home");
+          if (event.data?.type === "device-call-state") calls.update(event.data);
           if (event.data?.type === "device-bind-state" && event.data.activated === false && onboarding.binding !== "unbound") {
             onboarding.forgetBinding();
-            if (onboardingShell.hidden || onboardingShell.dataset.step !== "account") {
-              switchScreen("home", "replace");
-            }
+            switchScreen("home", "replace");
           }
           if (event.data?.type === "review-scenario-change") {
             pendingScenarioRequest = event.data.requestId;
@@ -418,30 +431,29 @@
           return;
         }
         const active = device.dataset.screen;
-        if (!device.hidden && event.source === frameFor(active).contentWindow) {
-          const message = event.data;
-          if (active === "home" && ["open-manage", "open-resources"].includes(message?.type)) {
-            pendingDetail = { screen: "content-settings", message: { type: "content-open", panel: message.type === "open-manage" ? "profile" : "cast" } };
-            switchScreen("content-settings");
+        const sender = Object.keys(screens).find(name => frameFor(name).contentWindow === event.source);
+        const message = event.data;
+        if (["home", "stories", "mine"].includes(sender) && message?.type === "kidbuddy-immersive") {
+          if (message.on) immersive.add(sender);
+          else immersive.delete(sender);
+          syncNavigation();
+        }
+        if (!device.hidden && sender === active) {
+          if (["open-stories", "open-resources"].includes(message?.type)) openDetail("stories", { type: "stories-open", panel: message.panel || "search" });
+          if (["open-mine", "open-manage"].includes(message?.type)) openDetail("mine", { type: "mine-open", panel: message.panel || "profile" });
+          if (message?.type === "open-setup") openOnboarding();
+          if (message?.type === "open-messages") openDetail("messages", { type: "contact-open", action: message.action });
+          if (message?.type === "phone-start-call") calls.start();
+          if (active === "messages" && message?.type === "open-home") {
+            const from = history.state?.from;
+            returnTo(["home", "mine", "stories"].includes(from) ? from : "home");
           }
-          if (["home", "content-settings"].includes(active) && message?.type === "open-setup") openOnboarding("setup");
-          if (active === "home" && message?.type === "open-messages") {
-            pendingDetail = { screen: "messages", message: { type: "contact-open", action: message.action } };
-            switchScreen("messages");
-          }
-          if (active === "messages" && message?.type === "open-home") returnTo("home");
-          if (active === "content-settings" && message?.type === "update-child-name") onboarding.renameChild(message.name);
-          if (active === "content-settings" && message?.type === "open-account") {
-            switchScreen("profile");
-          }
-          if (active === "profile" && message?.type === "account-delete") onboarding.resetFamily();
-          if (["home", "content-settings"].includes(active) && message?.type === "kidbuddy-immersive") {
-            document.querySelector(".bottom-nav").hidden = Boolean(message.on);
-          }
-          if (["content-settings", "messages"].includes(active) && message?.type === "open-purchase") {
-            openMembership(message.albumId);
-          }
-          if (active === "content-settings" && message?.type === "cast-album" && setupComplete() && typeof message.albumId === "string") {
+          if (active === "mine" && message?.type === "update-child-profile") onboarding.updateChildProfile(message.profile || message);
+          if (message?.type === "update-child-name") onboarding.updateChildProfile({ name: message.name });
+          if (message?.type === "open-account") switchScreen("mine");
+          if (active === "mine" && message?.type === "account-delete") onboarding.resetFamily();
+          if (message?.type === "open-purchase") openMembership(message.albumId);
+          if (active === "stories" && message?.type === "cast-album" && setupComplete() && typeof message.albumId === "string") {
             sendDemo("cast-album", { albumId: message.albumId, episodeId: message.episodeId });
           }
           if (active === "membership" && message?.type === "membership-back") returnTo(membershipReturn);
@@ -459,24 +471,21 @@
       };
       const followLocation = (historyMode = "none") => {
         const route = location.hash.slice(1);
-        if (route === "account") return switchScreen("profile", "replace");
-        if (route === "setup" || onboarding.needsResume) return openOnboarding("setup", { historyMode });
+        if (route === "setup" || !route && onboarding.needsResume) return openOnboarding({ historyMode });
         const screen = screenFromHash();
         if (screen === "membership" && Object.hasOwn(screens, history.state?.membershipReturn)) membershipReturn = history.state.membershipReturn;
         switchScreen(screen, historyMode);
       };
       window.addEventListener("popstate", () => followLocation());
       window.addEventListener("hashchange", () => followLocation());
-      ["content-settings", "messages"].forEach((screen) => {
+      Object.keys(screens).forEach((screen) => {
         frameFor(screen).addEventListener("load", () => {
           loadedFrames.add(screen);
+          if (screen === "membership") lastPurchaseRoute = "";
           syncActivePanels();
+          if (screen === "membership" && pendingScenarioRequest) frameFor(screen).contentWindow.postMessage({ type: "review-scenario-change", requestId: pendingScenarioRequest }, targetOrigin);
         });
         if (frameFor(screen).contentDocument?.readyState === "complete" && frameFor(screen).contentDocument.URL !== "about:blank") loadedFrames.add(screen);
-      });
-      frameFor("membership").addEventListener("load", () => {
-        lastPurchaseRoute = ""; syncActivePanels();
-        if (pendingScenarioRequest) frameFor("membership").contentWindow.postMessage({ type: "review-scenario-change", requestId: pendingScenarioRequest }, targetOrigin);
       });
       if (entry.searchParams.get("setup") === "1") {
         entry.searchParams.delete("setup");

@@ -9,15 +9,16 @@ import { companionKey, readCompanion } from '../device/companion-progress.js';
 import { guardChatKey, guardUsageKey, guardDate } from './guard-activity.js';
 import { listeningDiaryKey } from './listening-diary.js';
 import { familyMembersKey } from './family-members.js';
-import { deviceScheduleKey, parentScheduleKey, writeSchedule } from './listening-schedule.js';
-import { defaultFocusPlan, deviceFocusKey, parentFocusKey, writeFocusPlan } from './focus-plan.js';
+import { voiceThreadKey } from './voice-thread.js';
+import { deviceScheduleKey, parentScheduleKey } from './listening-schedule.js';
+import { defaultFocusPlan, deviceFocusKey, parentFocusKey } from './focus-plan.js';
 import { clearAccountData, clearDemoData, setupKey } from './demo-reset.js';
 
 const day = 24 * 60 * 60 * 1000;
 
 const write = (key, value) => {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
-}; 
+};
 
 const demoFamily = {
   profile: { name: '朵朵', gender: 'girl', birthday: '2020-05-01', role: '妈妈' },
@@ -34,6 +35,8 @@ export function preparePlayPreview() {
 
 export function stageDemo(now = Date.now()) {
   clearAccountData();
+  const schedule = { enabled: true, time: '20:30', albumId: 'stories-sleeping-beauty', content: '睡美人', days: [1, 2, 3, 4, 5], duration: 30 };
+  const focus = { ...defaultFocusPlan(), enabled: false };
   const ok = [
     write(setupKey, demoFamily),
     write(commerceKey, {
@@ -66,10 +69,14 @@ export function stageDemo(now = Date.now()) {
       { id: 'demo-chat-2', question: '为什么要多喝水？', answer: '喝水能让身体保持水分，运动出汗以后更要记得补水。', askedAt: now - 20 * 60 * 60 * 1000 },
     ]),
     write(familyMembersKey, ['爸爸', '奶奶']),
-    writeSchedule(parentScheduleKey, { time: '20:30', albumId: 'stories-sleeping-beauty', content: '睡美人', days: [1, 2, 3, 4, 5], duration: 30 }),
-    writeSchedule(deviceScheduleKey, { time: '20:30', albumId: 'stories-sleeping-beauty', content: '睡美人', days: [1, 2, 3, 4, 5], duration: 30 }),
-    writeFocusPlan(parentFocusKey, { ...defaultFocusPlan(), enabled: false }),
-    writeFocusPlan(deviceFocusKey, { ...defaultFocusPlan(), enabled: false }),
+    write(voiceThreadKey, { version: 1, messages: [
+      { id: 'demo-voice-parent', from: 'parent', sender: '妈妈', at: now - 35 * 60000, seconds: 11, played: true, clipId: 'sample-family-stage' },
+      { id: 'demo-voice-child', from: 'child', sender: '', at: now - 22 * 60000, seconds: 4, played: false, clipId: 'sample-signal-reply' },
+    ] }),
+    write(parentScheduleKey, schedule),
+    write(deviceScheduleKey, schedule),
+    write(parentFocusKey, focus),
+    write(deviceFocusKey, focus),
   ];
   return ok.every(Boolean);
 }

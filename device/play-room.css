@@ -1,6 +1,7 @@
 .play-room {
   position: absolute;
   inset: 0;
+  padding-top: 12cqw;
   display: flex;
   flex-direction: column;
   align-items: center;

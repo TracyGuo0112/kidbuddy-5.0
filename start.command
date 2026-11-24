@@ -6,7 +6,13 @@ cd "$(dirname "$0")" || exit 1
 PORT=62528
 URL="http://127.0.0.1:${PORT}/interaction.html"
 
-if curl --noproxy '*' -fsS --max-time 2 -H 'Sec-Fetch-Dest: iframe' "${URL}?frame=phone" 2>/dev/null | cmp -s phone/views/shell.inc -; then
+set -o pipefail
+frame_matches() {
+  curl --noproxy '*' -fsS --max-time 2 -H 'Sec-Fetch-Dest: iframe' "${URL}?frame=$1" 2>/dev/null | cmp -s "phone/views/$2.inc" -
+}
+
+# The server reads the shell from disk but loads its frame routes only at startup.
+if frame_matches phone shell && frame_matches stories content-settings && frame_matches mine account; then
   exec open "${URL}"
 fi
 

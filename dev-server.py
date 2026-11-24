@@ -21,6 +21,8 @@ ENTRY = '/interaction.html'
 FRAME_VIEWS = {
     'phone': 'phone/views/shell.inc',
     'guard': 'phone/views/guard.inc',
+    'stories': 'phone/views/content-settings.inc',
+    'mine': 'phone/views/account.inc',
     'content-settings': 'phone/views/content-settings.inc',
     'account': 'phone/views/account.inc',
     'messages': 'phone/views/messages.inc',

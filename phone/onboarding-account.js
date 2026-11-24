@@ -26,22 +26,22 @@ const guideGroups = {
   device: {
     label: '设备操作', cover: './assets/onboarding-device.webp',
     topics: [
-      ['首页与按键', '在首页左右滑动切换频道。点击啵啵或短按 AI 键进入 AI 问问；短按侧面电源键返回或解锁，长按可开关机。'],
-      ['最近收听与找故事', '从啵啵主页向左滑，点「找故事」按分类选专辑。听过故事后，可以在分类清单里点「最近收听」接着听。家长也可以在 App 的「内容与设置」里搜索并投播。', 'stories'],
-      ['爱探索', '点「爱探索」可以拍照识图，也可以打开「彩虹调音瓶子」，拍两种颜色合成声音豆。收集到的声音和声音豆图鉴都在「声音收集」里。', 'explore'],
+      ['首页与按键', '在主屏左右滑动可切换五个频道。点啵啵或短按 A 键进入 AI 问问，按住 A 说话。短按 B 返回或解锁。挑战倒计时中短按 B 暂停或继续。长按 B 三秒开关机。'],
+      ['最近收听与找故事', '从啵啵主页向左滑，点「找故事」按分类选专辑。清单顶部有「最近收听」和「我的收藏」。家长可在 App 底部的「故事」搜索专辑、选集投播。', 'stories'],
+      ['爱探索', '点「爱探索」可以拍照识图，也可以打开「彩虹调音瓶子」，拍两种颜色合成声音豆。在「声音收集」切换声音卡和声音豆，或点调音瓶右上角的图鉴查看已收集的声音豆。', 'explore'],
       ['啵啵养成', '点啵啵主屏上的爱心，查看你和啵啵的亲密度。'],
       ['家庭与好友', '滑到「家庭与好友」，点大图标打开联系人列表，再点家人的名字拨打电话。收到来电时可点「接听」或短按 AI 键。', 'family'],
-      ['设置与快捷设置', '滑到「设置」可以调整设备；也可以从屏幕上沿向下滑动打开快捷设置，调整声音、亮度。', 'settings'],
+      ['设置与快捷设置', '滑到「设置」可直接调整声音与亮度、查看会员权益和晚安计划，也可恢复出厂设置。从屏幕上沿下滑可打开快捷设置。', 'settings'],
     ],
   },
   app: {
     label: '家长 App', cover: './assets/children-mascot-transparent.png',
     topics: [
       ['连接我的啵啵', '在「守护」点「连接我的啵啵」。设备显示二维码后，在手机点「识别演示二维码」，选择家庭身份、填写宝贝资料，再点「与设备建立连接」。设备自动确认后，点「开始陪伴」。'],
-      ['守护与动态', '在「守护」查看设备状态和最近位置。「陪伴时刻」可以发起刷牙、收玩具挑战或寄出秘密信号。完成的挑战会出现在「今天」里，往下滑可以打开「声音豆图鉴」。'],
-      ['给孩子打电话或发语音', '在「守护」的设备卡上，点带有宝贝昵称的「打给」按钮呼叫设备。要留言，点「发语音」进入会话，按住说话，松开发送。', 'family'],
-      ['选故事和定时播放', '在「内容与设置」选择专辑投播到设备，也可以设置睡前播放时间、时长和内容。', 'stories'],
-      ['儿童档案与 AI 对话', '在「内容与设置」编辑昵称、年龄段和 AI 对话开关。', 'settings'],
+      ['守护与动态', '底部三个标签分别是「守护」「故事」「我的」。在「守护」查看设备状态和最近位置。「陪伴时刻」可以发起刷牙、收玩具挑战或寄出秘密信号。完成的挑战会出现在「今天」里，往下滑可以打开「声音豆图鉴」。'],
+      ['给孩子打电话或发语音', '在「守护」的设备卡上，点带有宝贝昵称的「打给」按钮呼叫设备。点「消息」可听孩子的回信，或按住说话、松开发送。', 'family'],
+      ['选故事和定时播放', '在「故事」搜索并选择专辑和分集，确认后投播到设备。在「我的 → 晚安仪式」设置睡前播放时间、时长、专辑和重复星期。', 'stories'],
+      ['儿童档案与 AI 对话', '在「我的」点儿童档案旁的「编辑」，可调整昵称、性别、生日和年龄段。在「设备与陪伴设置」调整 AI 对话、上课禁用、每日时长、拍照权限和家庭通讯录。', 'settings'],
     ],
   },
 };
@@ -51,8 +51,11 @@ const decisions = {
   delete: ['清除本地家庭数据？', '此操作将清除当前浏览器里的宝贝资料、设备绑定、使用记录和会员演示数据。清除后需要重新连接设备。', '确认清除'],
 };
 
-export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageChange }) {
-  const controller = new AbortController();
+export const renderAccountLinks = () => [
+  ['guide', '使用指南'], ['log', titles.log], ['support', titles.support], ['about', titles.about], ['settings', titles.settings],
+].map(([route, label]) => row(label, route, { icon: route })).join('');
+
+export function mountAccountSubpages(root, { onDelete, onSubpageChange }) {
   const stack = ['main'];
   let guideGroup = 'device';
   let topic;
@@ -72,10 +75,6 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
 
   function content(page) {
     switch (page) {
-      case 'main':
-        return `<header class="setup-account-hero">${avatar ? `<img src="${avatar}" alt="">` : ''}<h1 data-account-baby></h1></header>
-          ${list(row(titles.settings, 'settings', { icon: 'settings' }))}
-          ${list(row('使用指南', 'guide', { icon: 'guide' }) + row('上传日志', 'log', { icon: 'log' }) + row('关于我们', 'about', { icon: 'about' }) + row('联系客服', 'support', { icon: 'support' }))}`;
       case 'settings':
         return list(row('清除本地家庭数据', 'delete'));
       case 'guide': {
@@ -112,17 +111,16 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
     clearTimeout(timer);
     const page = stack.at(-1);
     const subpage = page !== 'main';
-    root.innerHTML = `<section class="onboard-screen setup-account-screen" data-account-page="${page}">
-      ${subpage ? `<header class="setup-account-nav">${back}<h1>${titles[page]}</h1></header>` : ''}${content(page)}
-      <p class="setup-account-toast" role="status" hidden></p></section>`;
-    if (!subpage) root.querySelector('[data-account-baby]').textContent = babyName || '没有宝贝信息';
-    root.querySelector('.setup-account-screen').scrollTop = scrollTop;
+    root.hidden = !subpage;
     onSubpageChange(subpage);
-    if (subpage) {
-      const heading = root.querySelector('h1');
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-    }
+    if (!subpage) { root.replaceChildren(); return; }
+    root.innerHTML = `<section class="onboard-screen setup-account-screen" data-account-page="${page}">
+      <header class="setup-account-nav">${back}<h1>${titles[page]}</h1></header>${content(page)}
+      <p class="setup-account-toast" role="status" hidden></p></section>`;
+    root.querySelector('.setup-account-screen').scrollTop = scrollTop;
+    const heading = root.querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
   }
 
   function closeDialog() {
@@ -187,7 +185,7 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
     if (Object.hasOwn(button.dataset, 'accountUpload')) return toast('日志演示提交完成');
     if (Object.hasOwn(decisions, accountRoute)) return showDecision(accountRoute, button);
     if (Object.hasOwn(titles, accountRoute)) navigate(accountRoute);
-  }, { signal: controller.signal });
+  });
 
   root.addEventListener('keydown', (event) => {
     if (dialog && event.key === 'Tab') {
@@ -201,7 +199,13 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
     if (event.key !== 'Escape') return;
     if (dialog) closeDialog();
     else goBack();
-  }, { signal: controller.signal });
+  });
   render();
-  return () => { clearTimeout(timer); controller.abort(); };
+  return {
+    open(route) { if (Object.hasOwn(titles, route)) navigate(route); },
+    reset() {
+      if (dialog) closeDialog();
+      if (stack.length > 1) { stack.length = 1; render(); }
+    },
+  };
 }

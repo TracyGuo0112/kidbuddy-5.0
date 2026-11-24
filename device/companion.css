@@ -31,5 +31,8 @@
   font-size: 4.4cqw;
 }
 .explore-bean span { font-size: 5.4cqw; }
-.bean-book-link { align-content: center; gap: 1cqw; color: #f4e7bb; font-size: 3.4cqw; }
-.bean-book-link b { font-size: 7cqw; }
+.sound-tabs { display: flex; justify-content: center; width: max-content; max-width: 72%; margin-inline: auto; padding: .7cqw; border-radius: 10cqw; background: #2e382f; }
+.sound-tabs button { min-width: 24cqw; padding: 1.7cqw 3cqw; border-radius: inherit; font-size: 3.9cqw; color: inherit; }
+.sound-tabs button[aria-current='page'] { color: var(--accent-ink); background: var(--accent-color); }
+.sound-collection .sound-tabs { position: absolute; inset: 25cqw 0 auto; }
+.sound-collection .sound-grid.queue-scroll { top: 37cqw; height: 43cqw; }

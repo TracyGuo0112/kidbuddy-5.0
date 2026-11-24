@@ -1,3 +1,4 @@
+import { renderScreenHeader } from './utility-view.js';
 import { readControls } from '../shared/device-controls.js';
 import { createWeatherEnvironment, greetingKey, skies } from './weather-environment.js';
 
@@ -95,7 +96,7 @@ export function createWeatherPlay({ state, render, navigate, speak, stopSpeech, 
     view() {
       const moment = current || environment.current(), { sky } = moment, item = skies[sky];
       return `<section class="pm-panel pm-weather pm-${sky}${inStory ? ' pm-story' : ''}"><div class="pm-fall" aria-hidden="true">${flakes}</div>
-        <h3>${inStory ? item.title : '天气彩蛋'}</h3><div class="pm-portrait" aria-hidden="true">${portrait(sky)}</div>
+        ${renderScreenHeader(inStory ? item.title : '天气彩蛋')}<div class="pm-portrait" aria-hidden="true">${portrait(sky)}</div>
         ${inStory ? `<p class="pm-text">${item.story}</p><button type="button" data-action="weather-open" class="pm-primary">${ended ? '再听一遍' : '从头听'}</button>` :
           `<p class="pm-weather-title"><small>${moment.source} · ${item.label}</small><b>${item.title}</b></p><button type="button" data-action="weather-open" class="pm-primary">${sky === 'birthday' ? 'A　吹蜡烛' : 'A　听故事'}</button>`}
         <button type="button" data-action="weather-sky" class="pm-link">换个天气 ›</button></section>`;
