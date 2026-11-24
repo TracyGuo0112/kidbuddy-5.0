@@ -85,7 +85,7 @@
   <p id="call-status">正在呼叫 Kid Buddy…</p>
   <div class="kb-call-actions">
     <button type="button" class="hang" id="hangup"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.4 3.4l3.1 3.1-1.9 2.3a12.2 12.2 0 0 0 5.6 5.6l2.3-1.9 3.1 3.1-1.8 1.8a2.2 2.2 0 0 1-2.3.5A16.4 16.4 0 0 1 4.1 6.5a2.2 2.2 0 0 1 .5-2.3l1.8-1.8Z"/><path d="M3 3l18 18" stroke-linecap="round"/></svg></span>挂断</button>
-    <button type="button" class="answer" id="answer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.4 3.4l3.1 3.1-1.9 2.3a12.2 12.2 0 0 0 5.6 5.6l2.3-1.9 3.1 3.1-1.8 1.8a2.2 2.2 0 0 1-2.3.5A16.4 16.4 0 0 1 4.1 6.5a2.2 2.2 0 0 1 .5-2.3l1.8-1.8Z"/></svg></span>设备接听</button>
+    <button type="button" class="answer" id="answer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.4 3.4l3.1 3.1-1.9 2.3a12.2 12.2 0 0 0 5.6 5.6l2.3-1.9 3.1 3.1-1.8 1.8a2.2 2.2 0 0 1-2.3.5A16.4 16.4 0 0 1 4.1 6.5a2.2 2.2 0 0 1 .5-2.3l1.8-1.8Z"/></svg></span>接听</button>
   </div>
 </div>
 

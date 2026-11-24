@@ -14,7 +14,6 @@ import { notifySettingsKey } from './notify-settings.js';
 import { personalLibraryKey } from './personal-library-store.js';
 import { listeningDiaryKey } from './listening-diary.js';
 import { studyListKey } from './study-list.js';
-import { trafficDemoKey } from './traffic-demo.js';
 import { voiceThreadKey } from './voice-thread.js';
 import { firmwareVersionKey } from './demo-version.js';
 
@@ -41,7 +40,7 @@ const accountKeys = [
   ...deviceKeys, 'kidbuddy.activity-center.v1', callLogKey, commerceKey, familyMembersKey, guardChatKey,
   guardUsageKey, notifySettingsKey, parentControlsKey, parentFocusKey, parentScheduleKey,
   pendingCommandsKey, pendingDailyLimitKey, personalLibraryKey, studyListKey, voiceThreadKey,
-  devicePreferencesKey, trafficDemoKey, companionKey, 'kidbuddy.companion.v1', listeningDiaryKey,
+  devicePreferencesKey, 'kidbuddy.traffic-demo.v1', companionKey, 'kidbuddy.companion.v1', listeningDiaryKey,
 ];
 const clear = (keys) => {
   try { keys.forEach((key) => localStorage.removeItem(key)); }

@@ -19,9 +19,9 @@
 .device-member-card small { font-size: 3.6cqw; line-height: 1.4; }
 .member-benefits .paywall-primary { top: 77%; left: 28%; width: 44%; min-height: 11cqw; font-size: 4.6cqw; }
 .is-renewing .paywall-qr { top: 33%; height: 42%; }
-.parent-purchase-preview { display: block; width: max-content; max-width: 100%; margin: 16px auto 0; padding: 12px 20px; border-radius: 999px; color: #33391f; background: #ffe27b; font-size: 13px; font-weight: 650; text-decoration: none; }
+.parent-purchase-preview { display: block; width: max-content; max-width: 100%; margin: 12px auto 0; padding: 12px 20px; border-radius: 999px; color: #33391f; background: #ffe27b; font-size: 13px; font-weight: 650; text-decoration: none; }
 .parent-purchase-preview[hidden] { display: none; }
-.membership-tts { max-width: 420px; margin: 13px auto 0; color: #72796f; font-size: 12px; line-height: 1.7; }
+.membership-tts { max-width: 520px; margin: 10px auto 0; color: #72796f; font-size: 12px; line-height: 1.7; }
 .membership-demo-reset { border: 1px solid #dce0d4; border-radius: 999px; padding: 8px 14px; color: #57604c; background: #fff; font: inherit; font-size: 12px; }
 
 /* 付费墙补充说明：试听结束或已通知家长 */

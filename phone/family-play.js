@@ -33,7 +33,7 @@ function reset() {
   status('请录音或选择示例。'); updateControls();
 }
 const immersive = on => {
-  if (window.parent !== window) window.parent.postMessage({ type: 'kidbuddy-immersive', on }, location.origin);
+  window.parent.postMessage({ type: 'kidbuddy-immersive', on }, location.origin);
 };
 $('open').onclick = () => { if (!bound) return; reset(); dialog.showModal(); immersive(true); };
 $('close').onclick = () => dialog.close();
@@ -105,4 +105,4 @@ window.addEventListener('storage', ({key}) => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && dialog.open) dialog.close(); });
 window.addEventListener('pagehide', reset);
 refresh();
-if (window.parent !== window) window.parent.postMessage({type:'parent-device-ready'}, location.origin);
+window.parent.postMessage({type:'parent-device-ready'}, location.origin);

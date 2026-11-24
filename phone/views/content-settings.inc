@@ -7,9 +7,6 @@
   <title>内容与设置 · Kid Buddy</title>
   <link rel="stylesheet" href="./shared/kidbuddy.css">
   <link rel="stylesheet" href="./phone/content-settings.css">
-  <script>
-    if (window.parent === window && location.protocol !== 'file:') location.replace('./interaction.html?phoneScreen=content-settings');
-  </script>
   <script type="module" src="./phone/content-settings.js"></script>
 </head>
 <body>

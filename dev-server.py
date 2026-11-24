@@ -9,15 +9,65 @@
 """
 import argparse
 import errno
+import io
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
+ENTRY = '/interaction.html'
+FRAME_VIEWS = {
+    'phone': 'phone/views/shell.inc',
+    'guard': 'phone/views/guard.inc',
+    'content-settings': 'phone/views/content-settings.inc',
+    'account': 'phone/views/account.inc',
+    'messages': 'phone/views/messages.inc',
+    'membership': 'phone/views/membership.inc',
+    'device': 'device/view.inc',
+}
 
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
+    def redirect_to_entry(self, query=''):
+        self.send_response(302)
+        self.send_header('Location', ENTRY + ('?' + query if query else ''))
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
+    def send_head(self):
+        url = urlsplit(self.path)
+        if url.path == '/':
+            return self.redirect_to_entry(url.query)
+        if url.path == ENTRY:
+            frames = parse_qs(url.query, keep_blank_values=True).get('frame')
+            if frames is None:
+                return super().send_head()
+            if len(frames) != 1 or frames[0] not in FRAME_VIEWS:
+                return self.send_error(404)
+            dest = self.headers.get('Sec-Fetch-Dest')
+            # Older browsers may identify same-origin frames only by their referrer.
+            if dest is None:
+                referrer = urlsplit(self.headers.get('Referer', ''))
+                dest = 'iframe' if referrer.path == ENTRY and referrer.netloc == self.headers['Host'] else 'document'
+            if dest not in ('iframe', 'frame'):
+                return self.redirect_to_entry()
+            content = (ROOT / FRAME_VIEWS[frames[0]]).read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(content)))
+            self.end_headers()
+            return io.BytesIO(content)
+        resource = Path(self.translate_path(self.path)).resolve()
+        if ROOT not in resource.parents:
+            return self.send_error(404)
+        parts = resource.relative_to(ROOT).parts
+        if (parts[0] not in ('assets', 'device', 'phone', 'shared') or
+                any(part.startswith('.') for part in parts) or resource.suffix == '.inc' or not resource.is_file()):
+            return self.send_error(404)
+        return super().send_head()
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         self.send_header('Pragma', 'no-cache')

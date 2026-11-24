@@ -1,16 +1,8 @@
-import { demoVersion } from '../shared/demo-version.js';
 import { worldCollections } from './world-library.js';
 
 export { normalizeAgeGroup } from '../shared/age-groups.js';
 
 export const deviceConfig = {
-  title: `Kid Buddy ${demoVersion} · 设备端`,
-  screenSize: 60,
-  colors: {
-    shell: '#ffdc25',
-    accent: '#ffdf22',
-    screen: '#000000',
-  },
   worldCollections,
   albumPlaybackDemoSeconds: 600,
   playlists: {

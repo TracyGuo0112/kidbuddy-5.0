@@ -30,27 +30,12 @@
   <link rel="stylesheet" href="./device/camera.css">
   <link rel="stylesheet" href="./device/call.css">
   <link rel="stylesheet" href="./device/quick-settings.css">
-  <script>
-    const embeddedDemo = window.parent !== window && new URLSearchParams(location.search).get('embedded') === '1';
-    document.documentElement.dataset.embedded = String(embeddedDemo);
-    if (!embeddedDemo && location.protocol !== 'file:') location.replace('./interaction.html');
-  </script>
   <script type="module" src="./device/device.js"></script>
 </head>
 <body>
   <main class="prototype">
-    <header class="page-header">
-      <div>
-        <h1 id="prototype-title">Kid Buddy 5.0 · 设备端</h1>
-      </div>
-      <div class="header-tools">
-        <a class="phone-link" href="./interaction.html">手机 + 设备联动预览 <span aria-hidden="true">↗</span></a>
-      </div>
-    </header>
-
     <section class="prototype-board" aria-label="圆屏设备与界面状态">
       <article class="device-column">
-        <header class="column-heading"><h2><span>01</span> 设备预览</h2></header>
         <div class="device-stage">
           <div class="device-shell" id="device-shell">
             <div class="shell-art" id="shell-art" aria-hidden="true"></div>
@@ -145,41 +130,11 @@
           </div>
         </div>
         </details>
-        <a class="parent-purchase-preview" id="parent-purchase-preview" href="./index.html#membership" target="_blank" rel="noopener" hidden>打开家长会员页 ↗</a>
+        <button type="button" class="parent-purchase-preview" id="parent-purchase-preview" hidden>打开家长会员页 ↗</button>
         <p class="membership-tts" id="membership-tts" role="status" hidden></p>
       </article>
-
-      <article class="preview-column">
-        <header class="column-heading"><h2><span>02</span> <span id="library-heading">听故事</span></h2><button class="load-screen" id="load-library" data-mode="world" type="button" aria-label="在设备上查看听故事">上屏 <span aria-hidden="true">↗</span></button></header>
-        <div class="preview-display"><div class="round-screen" id="world-screen" role="region" aria-label="听故事预览"></div></div>
-        <div class="library-demo-controls"><label for="collection-preview">快速预览分类听单</label><select id="collection-preview"></select></div>
-      </article>
-
-      <article class="preview-column">
-        <header class="column-heading"><h2><span>03</span> 语音对话</h2><button class="load-screen" data-mode="chat" type="button" aria-label="在设备上查看语音对话">上屏 <span aria-hidden="true">↗</span></button></header>
-        <div class="preview-display"><div class="round-screen" id="chat-screen" role="region" aria-label="语音对话交互预览"></div></div>
-
-      </article>
     </section>
-
-
-    <details class="editor">
-      <summary><span>调整原型参数</span><span class="editor-chevron" aria-hidden="true">⌄</span></summary>
-      <form id="prototype-settings" class="editor-fields">
-        <label class="title-field">原型标题<input name="title" type="text" maxlength="32" value="Kid Buddy 5.0 · 设备端"></label>
-        <label>机身颜色<input name="shell" type="color" value="#ffdc25"></label>
-        <label>主题强调色<input name="accent" type="color" value="#ffdf22"></label>
-        <label>屏幕底色<input name="screen" type="color" value="#000000"></label>
-        <label class="size-field">圆屏占比 <output id="screen-size-value">60%</output><input name="screenSize" type="range" min="52" max="66" value="60" aria-label="圆屏占机身宽度比例"></label>
-        <button class="reset-button" type="button" id="reset-settings">恢复默认</button>
-      </form>
-    </details>
     <p class="sr-only" id="interaction-status" role="status" aria-live="polite"></p>
   </main>
-  <script>
-    if (location.protocol === 'file:') {
-      document.body.insertAdjacentHTML('afterbegin', '<div class="file-warning" role="alert">此原型需通过本地服务器打开。在项目目录双击 <code>start.command</code>，即可打开 <a href="http://127.0.0.1:62528/interaction.html">联动 Demo</a>。</div>');
-    }
-  </script>
 </body>
 </html>

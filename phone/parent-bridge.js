@@ -16,7 +16,6 @@ import {
 
 const origin = location.origin;
 const frames = [...document.querySelectorAll('.screen-panel iframe')];
-const linked = () => window.parent !== window;
 const usage = readGuardUsage();
 const saveSchedule = (value) => writeSchedule(parentScheduleKey, value);
 const parentSetup = readFamilySetup();
@@ -68,7 +67,7 @@ const publish = () => broadcast({ type: 'parent-device-state', state: stateForFr
 const update = (patch) => { session = { ...session, ...patch }; publish(); };
 
 function syncFamily() {
-  if (!linked() || session.online !== true) {
+  if (session.online !== true) {
     lastSyncedFamily = null;
     return;
   }
@@ -132,7 +131,7 @@ export const bindParentDevice = () => sendPairingRequest(
   'device-bind-complete', 'device-bind-result', '未收到设备确认，请检查设备是否开机联网。',
 );
 const commands = createParentCommands({
-  getState: () => session, update, linked, persist: true,
+  getState: () => session, update, persist: true,
   send: (type, detail) => window.parent.postMessage({ type, ...detail }, origin),
 });
 
@@ -171,7 +170,7 @@ const replyTypes = DEVICE_REPLY_RELAY;
 window.addEventListener('message', (event) => {
   if (event.origin !== origin) return;
   const message = event.data;
-  if (linked() && event.source === window.parent) {
+  if (event.source === window.parent) {
     if (replyTypes.has(message?.type)) broadcast(message);
     // 通话结束就记一条流水，不管家长当时在看哪一页。
     if (message?.type === 'device-call-state' && message.state === 'ended') {
@@ -230,8 +229,7 @@ window.addEventListener('message', (event) => {
   if (!frames.some((frame) => frame.contentWindow === event.source)) return;
   if (message?.type === 'parent-device-ready') {
     event.source.postMessage({ type: 'parent-device-state', state: stateForFrames() }, origin);
-    event.source.postMessage({ type: 'parent-device-linked', value: linked() }, origin);
-    if (linked()) window.parent.postMessage({ type: 'device-status-request' }, origin);
+    window.parent.postMessage({ type: 'device-status-request' }, origin);
   }
   if (message?.type === 'parent-send-command' && session.bound) {
     if (message.name === 'schedule') saveSchedule(message.value);
@@ -239,12 +237,11 @@ window.addEventListener('message', (event) => {
     if (['ai', 'ageGroup', 'camera'].includes(message.name)) saveControl(parentControlsKey, message.name, message.value);
     commands.submit(message.name, message.value);
   }
-  if (commandTypes.has(message?.type) && linked()) window.parent.postMessage(message, origin);
-  if (message?.type === 'device-location-request' && linked() && session.bound && session.online) {
+  if (commandTypes.has(message?.type)) window.parent.postMessage(message, origin);
+  if (message?.type === 'device-location-request' && session.bound && session.online) {
     window.parent.postMessage({ type: 'device-location-request' }, origin);
   }
 });
 frames.forEach((frame) => frame.addEventListener('load', publish));
 commands.reconnect();
 publish();
-broadcast({ type: 'parent-device-linked', value: linked() });

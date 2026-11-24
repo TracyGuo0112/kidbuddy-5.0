@@ -23,19 +23,9 @@
 
 <script type="module">
   import { mountAccount } from './phone/onboarding-account.js';
-  import { clearAccountData, readFamilySetup, setupKey } from './shared/demo-reset.js';
+  import { readFamilySetup } from './shared/demo-reset.js';
 
-  const embedded = window.parent !== window;
-  const post = (type) => { if (embedded) window.parent.postMessage({ type }, location.origin); };
   const root = document.querySelector('#account-root');
-
-  const clearFamily = () => {
-    if (embedded) return post('account-delete');
-    clearAccountData();
-    localStorage.removeItem(setupKey);
-    location.replace('./index.html');
-  };
-
   const mount = () => {
     const setup = readFamilySetup();
     const gender = setup.profile?.gender;
@@ -43,30 +33,18 @@
       babyName: setup.profile?.name,
       avatar: gender === 'boy' ? './assets/onboarding/account-avatar.webp' : gender === 'girl' ? './assets/onboarding/child.webp' : '',
       onSubpageChange: () => {},
-      onDelete: clearFamily,
-      onDirectBack: () => post('account-back'),
+      onDelete: () => window.parent.postMessage({ type: 'account-delete' }, location.origin),
     });
   };
 
-  // A route must survive iframe refreshes until the outer page handles back navigation.
-  const takeRoute = () => {
-    try { return sessionStorage.getItem('kidbuddy.account-route'); } catch { return null; }
-  };
   let cleanup = mount();
-  const applyRoute = () => {
-    const linkedRoute = embedded ? takeRoute() : null;
-    const route = linkedRoute || new URLSearchParams(location.search).get('route');
-    if (route) cleanup?.navigate?.(route, { fromMy: Boolean(linkedRoute) });
-  };
-  applyRoute();
 
   window.addEventListener('message', (event) => {
-    if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+    if (event.source !== window.parent || event.origin !== location.origin) return;
     // The parent can preload this iframe before a family profile exists.
     if (event.data?.type === 'account-refresh') {
       cleanup?.();
       cleanup = mount();
-      applyRoute();
       return;
     }
     if (event.data?.type === 'parent-device-state' && typeof event.data.state?.babyName === 'string') {

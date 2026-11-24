@@ -1,7 +1,7 @@
 import qrcode from './vendor/qrcode-generator.mjs';
 
 export function purchaseLink(base, albumId = null) {
-  const url = new URL('./index.html', base);
+  const url = new URL('./interaction.html', base);
   url.hash = `membership?purchase=${encodeURIComponent(albumId || 'membership')}`;
   return url.href;
 }

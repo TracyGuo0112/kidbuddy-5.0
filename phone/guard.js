@@ -10,8 +10,7 @@ import { renderGuardTimeline } from './guard-timeline.js';
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
-const embedded = window.parent !== window;
-const post = (type, detail = {}) => { if (embedded) window.parent.postMessage({ type, ...detail }, location.origin); };
+const post = (type, detail = {}) => window.parent.postMessage({ type, ...detail }, location.origin);
 const page = $('.guard-page');
 const dialog = $('#guard-dialog');
 const mapSection = $('.guard-map-expand');
@@ -135,8 +134,7 @@ function openDialog(title, html) {
 }
 function openBinding() {
   if (dialog.open) dialog.close();
-  if (embedded) post('open-setup');
-  else location.href = './interaction.html';
+  post('open-setup');
 }
 function openRecord(kind, index) {
   const record = (kind === 'listen' ? session.listeningHistory : session.chatHistory)?.[index];
@@ -177,14 +175,10 @@ document.addEventListener('click', (event) => {
   if (action === 'profile') openDialog('宝贝信息', `<div class="guard-transcript"><strong>${escapeHTML(session.babyName || '没有宝贝信息')}</strong><p>${session.bound ? `家庭身份：${escapeHTML(session.familyRole || '家长')}<br>已绑定 Kid Buddy` : '还没有绑定设备，连接后完善宝贝资料。'}</p></div><button class="guard-primary" type="button" data-guard-action="${session.bound ? 'manage' : 'bind'}">${session.bound ? '查看儿童档案' : '连接设备'}${icon('arrow-right')}</button>`);
   if (action === 'refresh-location') requestLocation();
   if (action === 'location') openLocation();
-  if (action === 'voice' && session.bound) {
-    if (embedded) post('open-messages', { action: 'voice' });
-    else location.href = './index.html#messages';
-  }
+  if (action === 'voice' && session.bound) post('open-messages', { action: 'voice' });
   if (action === 'resources' || action === 'manage') {
     if (dialog.open) dialog.close();
-    if (embedded) post(action === 'resources' ? 'open-resources' : 'open-manage');
-    else location.href = `./interaction.html?phoneScreen=${action}`;
+    post(action === 'resources' ? 'open-resources' : 'open-manage');
   }
 });
 dialog.addEventListener('close', () => post('kidbuddy-immersive', { on: false }));

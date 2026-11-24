@@ -53,7 +53,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     activity();
     refresh();
   }
-  function boot(bindStep = state.device.activated ? 'sim' : state.bind.step) {
+  function boot(bindStep = state.device.activated ? 'qr' : state.bind.step) {
     stopAll();
     cancelStoryReturn();
     clearHold();
@@ -82,10 +82,10 @@ export function createSystemController({ state, render, syncModeControls, announ
     document.querySelector('#demo-activated').value = String(activated);
     postReview({ type: 'device-bind-state', activated });
   }
-  function restartWithActivation(activated, step = 'sim') {
+  function restartWithActivation(activated) {
     if (state.call.state !== 'idle') endCall();
     setActivation(activated);
-    boot(step);
+    boot('qr');
   }
   function showBindingSuccess() {
     state.mode = 'bind';
@@ -113,7 +113,7 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function completeBinding({ requestId } = {}) {
     const reason = bindingUnavailable()
-      || (state.bind.linked && !state.device.activated && state.bind.step !== 'scanned' ? '请先扫描当前设备的绑定二维码。' : '');
+      || (!state.device.activated && state.bind.step !== 'scanned' ? '请先扫描当前设备的绑定二维码。' : '');
     if (reason) {
       postReview({ type: 'device-bind-result', requestId, ok: false, reason });
       if (state.device.powered) toast(reason);
@@ -328,9 +328,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     });
   }
   const callDuration = () => state.call.startedAt ? Math.floor((Date.now() - state.call.startedAt) / 1000) : 0;
-  // A linked device only shows contacts supplied by the parent app.
-  const familyContacts = () => state.bind.linked ? state.family : ['妈妈', '爸爸', '奶奶'];
-  const primaryContact = () => familyContacts()[0] || '家长';
+  const primaryContact = () => state.family[0] || '家长';
   function setFamily(members) {
     if (!state.device.activated || !Array.isArray(members)) return;
     const list = members
@@ -347,7 +345,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (!state.device.powered || updating() || state.overlay?.type === 'sos' || state.call.state !== 'idle') return;
     const contact = caller || primaryContact();
     // Only the child can dial a contact other than the paired parent.
-    if (outgoing && !familyContacts().includes(contact)) return toast(`${contact}不在通讯录里，不能拨打哦`);
+    if (outgoing && !state.family.includes(contact)) return toast(`${contact}不在通讯录里，不能拨打哦`);
     if (!state.device.network) return toast('没有网络，等会儿再打吧');
     suspend();
     state.call = { state: outgoing ? 'outgoing' : 'incoming', outgoing, caller: contact, startedAt: 0 };
@@ -560,9 +558,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       'boot-skip': finishBoot, 'demo-power': () => state.device.powered ? shutdown() : boot(), 'demo-lock': toggleLock,
       'demo-incoming-call': () => startCall(primaryContact()), 'demo-outgoing-call': () => startCall(primaryContact(), true), 'demo-ota': otaPrompt, 'demo-voice-message': receiveVoice, 'demo-sos': startSOS, 'demo-end-listening': () => endListening?.(),
       'demo-schedule': () => startBedtime(),
-      'bind-sim': () => { state.bind.step = 'qr'; render(); },
       'bind-reset': () => { state.bind.step = 'qr'; render(); },
-      'bind-complete': completeBinding,
       'camera-shutter': shoot, 'camera-again': cameraAgain, 'camera-home': () => exitCamera('home'),
       'call-answer': answerCall, 'call-end': () => endCall(), 'sos-cancel': cancelSOS, 'sos-retry': startSOS, 'sos-done': finishSOS,
       'ota-start': otaStart, 'overlay-close': () => state.overlay?.type === 'camera-result' ? cameraAgain() : resume(),
@@ -616,7 +612,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       'device-set-camera-enabled': () => { state.camera.enabled = Boolean(message.value); saveControl(deviceControlsKey, 'camera', state.camera.enabled); if (!state.camera.enabled && state.mode === 'camera') exitCamera(); render(); },
       'device-binding-scan': () => scanBinding(message),
       'device-bind-complete': () => completeBinding(message),
-      'device-start-binding': () => restartWithActivation(false, 'qr'),
+      'device-start-binding': () => restartWithActivation(false),
       'device-set-network': () => { if (typeof message.online === 'boolean') setNetwork(message.online); },
     };
     if (!handlers[message?.type]) return false;
@@ -637,8 +633,8 @@ export function createSystemController({ state, render, syncModeControls, announ
       'demo-battery': () => setBattery(Number(value)),
       'demo-charging': () => { state.device.charging = checked; setBattery(state.device.battery); },
       'demo-activated': () => {
-        if (state.bind.linked && value === 'true' && !state.device.activated) return refresh();
-        restartWithActivation(value === 'true', state.bind.linked ? 'qr' : 'sim');
+        if (value === 'true' && !state.device.activated) return refresh();
+        restartWithActivation(value === 'true');
       },
       'demo-network': () => setNetwork(value === 'true'), 'demo-disabled': () => setManualDisabled(checked),
       'demo-camera-item': () => { state.camera.item = value; }, 'demo-age': () => { state.ageGroup = normalizeAgeGroup(value); },
@@ -731,5 +727,5 @@ export function createSystemController({ state, render, syncModeControls, announ
     document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
   }
   return { boot, finishBoot, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
-    openCamera, startCall, familyContacts, setNetwork, sleepDisplay, wakeDisplay, startBedtime, showAiDisabled, toast, tick };
+    openCamera, startCall, setNetwork, sleepDisplay, wakeDisplay, startBedtime, showAiDisabled, toast, tick };
 }

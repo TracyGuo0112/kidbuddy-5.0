@@ -1,11 +1,10 @@
 import { demoVersion } from '../shared/demo-version.js';
-import { formatTrafficExpiry, readTrafficDemo, renewTrafficDemo, trafficPlan } from '../shared/traffic-demo.js';
 
 const caret = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 const back = '<button class="onboard-icon-button" data-account-back type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>';
 const titles = {
   settings: '家庭设置', guide: '产品使用指南', topic: '产品使用指南', about: '关于我们',
-  privacy: '隐私政策', agreement: '用户协议', support: '联系客服', reminder: '来电提醒指引', log: '上传日志', traffic: '流量专区',
+  privacy: '隐私政策', agreement: '用户协议', support: '联系客服', reminder: '来电提醒指引', log: '上传日志',
 };
 const documents = {
   agreement: 'Kid Buddy 是亲子陪伴产品的交互演示。你可以连接演示设备，创建宝贝资料，体验通话、故事播放和家庭互动。',
@@ -49,11 +48,10 @@ const guideGroups = {
 const guideImage = (asset) => asset ? `./assets/bobo-modes/${asset}.webp` : './assets/onboarding-device.webp';
 const handsets = ['华为手机', '小米手机', 'OPPO 手机', '荣耀手机', 'iPhone 手机', 'vivo 手机'];
 const decisions = {
-  traffic: ['模拟续订流量套餐？', '有效期延长 30 天。本次操作仅用于演示。', '确认模拟续订'],
   delete: ['清除本地家庭数据？', '此操作将清除当前浏览器里的宝贝资料、设备绑定、使用记录和会员演示数据。清除后需要重新连接设备。', '确认清除'],
 };
 
-export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageChange, onDirectBack = () => {} }) {
+export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageChange }) {
   const controller = new AbortController();
   const stack = ['main'];
   let guideGroup = 'device';
@@ -63,7 +61,6 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
   let dialog;
   let opener;
   let timer;
-  let directEntry = false;
 
   function toast(text) {
     const popup = root.querySelector('.setup-account-toast');
@@ -108,15 +105,6 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
       case 'log':
         return `<article class="setup-account-document"><h2>演示提交</h2><p>模拟提交最近 7 天的设备和 App 日志，用于展示故障反馈流程。</p></article>
           <footer class="setup-account-footer"><button class="onboard-primary" type="button" data-account-upload>模拟提交日志</button></footer>`;
-      case 'traffic': {
-        const until = readTrafficDemo();
-        return `<article class="setup-account-document setup-traffic"><h2>示例套餐</h2><p><strong>${trafficPlan.name}</strong></p>
-          <p data-traffic-expiry>${until > Date.now() ? '有效期至' : '已到期于'} ${formatTrafficExpiry(until)}</p>
-          <label for="traffic-usage">示例用量 ${trafficPlan.usedGB} / ${trafficPlan.totalGB} GB</label>
-          <meter id="traffic-usage" min="0" max="${trafficPlan.totalGB}" value="${trafficPlan.usedGB}">${trafficPlan.usedGB} GB</meter>
-          <p>套餐、用量和续订均为演示数据。</p></article>
-          <footer class="setup-account-footer"><button class="onboard-primary" type="button" data-account-action="traffic">模拟续订</button></footer>`;
-      }
     }
   }
 
@@ -164,7 +152,6 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
 
   function goBack() {
     if (stack.length <= 1) return;
-    if (stack.length === 2 && directEntry) return onDirectBack();
     stack.pop();
     render(stack.at(-1) === 'guide' ? guideScroll : 0);
   }
@@ -172,16 +159,11 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
   root.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    const { accountRoute, accountAction, accountDecision, accountGroup, accountTopic } = button.dataset;
+    const { accountRoute, accountDecision, accountGroup, accountTopic } = button.dataset;
     if (dialog && !accountDecision) return;
     if (accountDecision) {
       closeDialog();
       if (accountDecision === 'delete') onDelete();
-      if (accountDecision === 'traffic') {
-        const until = renewTrafficDemo();
-        root.querySelector('[data-traffic-expiry]').textContent = `有效期至 ${formatTrafficExpiry(until)}`;
-        toast('模拟续订成功');
-      }
       return;
     }
     if (Object.hasOwn(button.dataset, 'accountBack')) return goBack();
@@ -203,7 +185,6 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
       return navigate('topic');
     }
     if (Object.hasOwn(button.dataset, 'accountUpload')) return toast('日志演示提交完成');
-    if (Object.hasOwn(decisions, accountAction)) return showDecision(accountAction, button);
     if (Object.hasOwn(decisions, accountRoute)) return showDecision(accountRoute, button);
     if (Object.hasOwn(titles, accountRoute)) navigate(accountRoute);
   }, { signal: controller.signal });
@@ -222,15 +203,5 @@ export function mountAccount(root, { babyName, avatar = '', onDelete, onSubpageC
     else goBack();
   }, { signal: controller.signal });
   render();
-  const destroy = () => { clearTimeout(timer); controller.abort(); };
-  // 供「我的」直接跳到某个子页（使用指南/上传日志/关于我们/联系客服）。
-  destroy.navigate = (route, { fromMy = false } = {}) => {
-    if (!Object.hasOwn(titles, route)) return false;
-    directEntry = fromMy;
-    stack.length = 1;
-    stack.push(route);
-    render();
-    return true;
-  };
-  return destroy;
+  return () => { clearTimeout(timer); controller.abort(); };
 }

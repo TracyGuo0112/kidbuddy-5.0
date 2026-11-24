@@ -23,7 +23,7 @@ function readPendingCommands() {
   } catch { return []; }
 }
 
-export function createParentCommands({ getState, update, send, linked, persist = false, schedule = setTimeout, cancel = clearTimeout }) {
+export function createParentCommands({ getState, update, send, persist = false, schedule = setTimeout, cancel = clearTimeout }) {
   const pending = new Map();
   const timers = new Map();
   let sequence = 0;
@@ -82,7 +82,6 @@ export function createParentCommands({ getState, update, send, linked, persist =
       pending.set(name, command);
       savePending();
       update({ [fields[name]]: value });
-      if (!linked()) return setStatus(command, 'saved', '已保存，连接设备后下发');
       dispatch(command);
     },
     receive(message) {
@@ -104,7 +103,7 @@ export function createParentCommands({ getState, update, send, linked, persist =
     reconnect() {
       pending.forEach((command) => {
         const phase = getState().commands[command.name]?.phase;
-        if (linked() && canDeliver() && ['offline', 'saved'].includes(phase)) dispatch(command);
+        if (canDeliver() && phase === 'offline') dispatch(command);
         if (!canDeliver() && phase === 'pending') {
           cancelTimer(command.name);
           waitForOnline(command);

@@ -11,7 +11,7 @@ cd kidbuddy-5.0
 python3 dev-server.py        # 默认 62528 端口
 ```
 
-打开[手机与设备联动 Demo](http://127.0.0.1:62528/interaction.html)。需要单看一端时可打开[家长端外壳](http://127.0.0.1:62528/index.html)或[设备端](http://127.0.0.1:62528/device.html)，双端投播、收信和回执通过联动页演示。
+打开联动页，左侧操作家长手机，右侧操作孩子设备。绑定、投播、收信和回执都在同一页完成。[打开手机与设备联动 Demo](http://127.0.0.1:62528/interaction.html)
 
 首次使用时，在手机点「守护 → 连接我的啵啵」，按手机提示识别设备演示二维码，在设备确认，选择家庭身份并补全宝贝资料，最后点「开始陪伴」。需要快速走查时，联动页顶部的「一键布景」会用示例家庭和示例数据替换当前浏览器中的演示记录。`dev-server.py` 默认禁用缓存，修改源码后刷新页面即可。
 
@@ -73,6 +73,6 @@ python3 dev-server.py        # 默认 62528 端口
 
 - `device/device.js`、`device/navigation.js` 和 `device/system-controller.js` 处理圆屏状态、导航、按键和系统控制。`device/play-room.js` 协调五项玩法的设备入口与首页提示。
 - `phone/guard.js`、`phone/guard-timeline.js`、`phone/sound-bean.js` 和 `phone/family-play.js` 提供守护页的今日动态、声音豆图鉴及陪伴时刻。`phone/messages.js` 播放家庭双方的留言。
-- `content-settings.html` 与 `phone/content-settings.js` 提供选故事、投播和陪伴设置。`shared/interaction.js` 连接手机和设备，`shared/demo-reset.js` 管理本地演示数据。
+- `phone/content-settings.js` 提供选故事、投播和陪伴设置。`shared/interaction.js` 连接手机和设备，`shared/demo-reset.js` 管理本地演示数据。家长端和设备端的内嵌视图由 `dev-server.py` 提供。
 - 拍照识图使用示例物体，声音豆则在浏览器里从相机画面取色。相机与麦克风权限由浏览器管理，录音、图鉴和相册数据保存在本机。天气使用演示城市与标签，玩法里的故事使用本地中文音轨。支付、通话、定位、OTA 和业务回执以演示流程呈现。
 - 早期设计稿可在 Figma 查看。Git 提交 `32da9ea` 保留了当时归档的评审截图、需求走查和设计交付记录。[设计稿](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334) · [Figma 原型](https://www.figma.com/proto/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334&starting-point-node-id=6%3A4334)

@@ -1,5 +1,5 @@
 const navigationFields = [
-  'worldIndex', 'libraryView', 'collectionOrigin',
+  'worldIndex', 'collectionOrigin',
   'playingCollectionId', 'playingAlbum', 'playerOrigin', 'albumTracks',
   'voiceAlbum', 'voiceTracks',
 ];

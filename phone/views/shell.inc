@@ -9,19 +9,12 @@
     <link rel="stylesheet" href="./phone/onboarding.css" />
     <link rel="stylesheet" href="./phone/onboarding-account.css" />
     <link rel="stylesheet" href="./phone/onboarding-scan.css" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23ffe14d'/%3E%3Cpath d='M9 8h14M9 16h14M9 24h9' stroke='%23171917' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
-    />
     <style>
       :root {
         color-scheme: light;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
           "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-        --device-width: 430px;
         --primary-nav-height: 88px;
-        --frame: #1d201e;
       }
 
       * {
@@ -36,9 +29,7 @@
 
       body {
         color: #171917;
-        background:
-          radial-gradient(circle at 50% 8%, rgba(255, 225, 101, 0.22), transparent 32%),
-          linear-gradient(155deg, #eef0ed 0%, #dfe3df 100%);
+        background: transparent;
       }
 
       button {
@@ -58,74 +49,24 @@
       .prototype-stage {
         position: relative;
         display: grid;
-        min-height: 100dvh;
-        place-items: center;
-        padding: 24px 16px 36px;
-      }
-
-      .device-preview-link {
-        position: fixed;
-        z-index: 20;
-        top: max(18px, env(safe-area-inset-top));
-        right: max(18px, env(safe-area-inset-right));
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        padding: 11px 15px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 999px;
-        color: #fff;
-        background: rgba(29, 32, 30, 0.94);
-        box-shadow: 0 8px 24px rgba(20, 24, 21, 0.18);
-        font-size: 13px;
-        font-weight: 650;
-        line-height: 1;
-        text-decoration: none;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        transition: background-color 150ms ease, transform 150ms ease;
-      }
-
-      .device-preview-link::before {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--onboard-accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--onboard-accent) 14%, transparent);
-        content: "";
-      }
-
-      .device-preview-link:hover {
-        background: #292d2a;
-        transform: translateY(-1px);
-      }
-
-      .device-preview-link:focus-visible {
-        outline: 3px solid var(--onboard-accent);
-        outline-offset: 3px;
-      }
-
-      .device-preview-link span {
-        color: var(--onboard-accent);
-        font-size: 15px;
+        place-items: start center;
       }
 
       .device-frame {
-        width: min(var(--device-width), calc(100vw - 32px));
+        display: flex;
+        flex-direction: column;
+        width: min(390px, 100vw);
+        height: 100dvh;
         overflow: hidden;
-        border: 1px solid var(--frame);
-        border-radius: 20px;
-        background: var(--frame);
-        box-shadow:
-          0 26px 70px rgba(20, 24, 21, 0.24),
-          0 4px 16px rgba(20, 24, 21, 0.16);
+        background: #fffefa;
       }
 
       .device-content {
         position: relative;
         container-type: inline-size;
         width: 100%;
-        aspect-ratio: 1320 / 2868;
+        flex: 1;
+        min-height: 0;
         overflow: hidden;
         background: #fff;
       }
@@ -260,47 +201,6 @@
         white-space: nowrap;
       }
 
-      @media (max-width: 780px) {
-        .prototype-stage {
-          padding-top: calc(70px + env(safe-area-inset-top));
-        }
-
-        .device-preview-link {
-          position: absolute;
-          top: calc(16px + env(safe-area-inset-top));
-          right: 16px;
-        }
-      }
-
-      @media (max-width: 480px) {
-        .prototype-stage {
-          place-items: start center;
-          padding: calc(58px + env(safe-area-inset-top)) 4px calc(4px + env(safe-area-inset-bottom));
-        }
-
-        .device-preview-link {
-          position: absolute;
-          top: calc(12px + env(safe-area-inset-top));
-          right: 12px;
-          padding: 10px 13px;
-        }
-
-        .device-frame {
-          display: flex;
-          width: calc(100vw - 8px);
-          height: calc(100dvh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-          flex-direction: column;
-          border-width: 1px;
-          border-radius: 16px;
-        }
-
-        .device-content {
-          flex: 1;
-          min-height: 0;
-          aspect-ratio: auto;
-        }
-      }
-
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -311,12 +211,6 @@
           animation-iteration-count: 1 !important;
         }
       }
-      html[data-embedded="true"] body { background: transparent; }
-      html[data-embedded="true"] .prototype-stage { min-height: 0; padding: 0; }
-      html[data-embedded="true"] .device-preview-link { display: none; }
-      html[data-embedded="true"] .device-frame { display: flex; width: min(390px, 100vw); height: 100dvh; flex-direction: column; box-shadow: none; }
-      html[data-embedded="true"] .device-frame .device-content { flex: 1; min-height: 0; aspect-ratio: auto; }
-      .device-frame { border:1px solid #dedfd6; border-radius:34px; background:#fffefa; box-shadow:0 20px 60px #333c2413; }
       .bottom-nav { border-radius:0; height:var(--primary-nav-height); padding:12px 18px 20px; background:#fffefa; border-top:1px solid #efefe8; box-shadow:none; }
       .nav-item { position:relative; font-size:10px; gap:5px; color:#969b8d; }
       .nav-icon { width:40px; height:28px; border-radius:10px; color:#8c9383; }
@@ -326,27 +220,10 @@
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:first-child { fill:none; }
       .nav-item[data-nav="home"][aria-pressed="true"] svg path:last-child { stroke:currentColor; }
       .bottom-nav::after { width:112px; bottom:8px; background:#2f352b; }
-      html[data-embedded="true"] .device-frame { border-radius:0; border:0; }
     </style>
-    <script>
-      const embeddedDemo = window.parent !== window && new URLSearchParams(location.search).get('embedded') === '1';
-      document.documentElement.dataset.embedded = String(embeddedDemo);
-      if (!embeddedDemo && location.protocol !== 'file:') {
-        const entry = new URL('./interaction.html', location.href);
-        entry.search = location.search;
-        entry.searchParams.delete('embedded');
-        entry.searchParams.delete('preview');
-        entry.searchParams.delete('state');
-        entry.hash = location.hash;
-        location.replace(entry);
-      }
-    </script>
   </head>
   <body>
     <main class="prototype-stage" aria-label="儿童内容原型">
-      <a class="device-preview-link" href="./interaction.html">
-        手机 + 设备联动预览 <span aria-hidden="true">↗</span>
-      </a>
       <section class="onboard" aria-label="新用户设置和家庭设置" hidden>
         <div class="onboard-status" aria-hidden="true">
           <span>9:41</span><i></i>
@@ -370,19 +247,19 @@
       <section class="device-frame" data-screen="home" aria-label="儿童内容移动端原型" hidden>
         <div class="device-content">
           <section class="screen-panel" id="screen-home" aria-label="守护">
-            <iframe allow="microphone; autoplay" title="守护" src="./home.html"></iframe>
+            <iframe allow="microphone; autoplay" title="守护" src="./interaction.html?frame=guard"></iframe>
           </section>
           <section class="screen-panel" id="screen-content-settings" aria-label="内容与设置" hidden>
-            <iframe title="内容与设置" src="./content-settings.html"></iframe>
+            <iframe title="内容与设置" src="./interaction.html?frame=content-settings"></iframe>
           </section>
           <section class="screen-panel" id="screen-profile" aria-label="家庭设置" hidden>
-            <iframe title="家庭设置" src="./account.html"></iframe>
+            <iframe title="家庭设置" src="./interaction.html?frame=account"></iframe>
           </section>
           <section class="screen-panel" id="screen-messages" aria-label="消息" hidden>
-            <iframe allow="microphone; autoplay" title="消息" src="./messages.html"></iframe>
+            <iframe allow="microphone; autoplay" title="消息" src="./interaction.html?frame=messages"></iframe>
           </section>
           <section class="screen-panel" id="screen-membership" aria-label="会员中心" hidden>
-            <iframe title="会员中心" src="./membership.html"></iframe>
+            <iframe title="会员中心" src="./interaction.html?frame=membership"></iframe>
           </section>
           <nav class="bottom-nav" aria-label="主导航">
             <button class="nav-item" type="button" data-nav="home" aria-pressed="true" aria-controls="screen-home">
@@ -415,19 +292,17 @@
       ]);
       const frameFor = (name) => screens[name].querySelector("iframe");
       const entry = new URL(location.href);
-      const embedded = document.documentElement.dataset.embedded === "true";
-      const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+      const targetOrigin = location.origin;
       const device = document.querySelector(".device-frame");
       const status = document.querySelector(".screen-status");
       const navigationItems = [...document.querySelectorAll(".nav-item")];
-      const devicePreviewLink = document.querySelector(".device-preview-link");
       let lastPurchaseRoute = "";
       let membershipReturn = "home";
       let pendingDetail = null;
       const loadedFrames = new Set();
       let pendingScenarioRequest = null;
       const sendDemo = (type, detail = {}) => {
-        if (embedded) window.parent.postMessage({ type, ...detail }, targetOrigin);
+        window.parent.postMessage({ type, ...detail }, targetOrigin);
       };
       const onboardingShell = document.querySelector(".onboard");
       const onboarding = createOnboarding(onboardingShell, {
@@ -486,14 +361,12 @@
         // 切页后把焦点交给新页面，键盘用户不会掉回 body。
         screens[screen].querySelector("iframe")?.focus({ preventScroll: true });
         if (screen === "profile") screens.profile.querySelector("iframe").contentWindow.postMessage({ type: "account-refresh" }, targetOrigin);
-        else { try { sessionStorage.removeItem("kidbuddy.account-route"); } catch { /* 预览环境可能禁用存储 */ } }
         navigationItems.forEach((item) => {
           const destination = ["profile", "content-settings"].includes(screen) ? "content-settings" : "home";
           item.setAttribute("aria-pressed", String(item.dataset.nav === destination));
         });
         status.textContent = `当前页面：${screenLabels[screen]}`;
         document.title = `${screenLabels[screen]} · Kid Buddy`;
-        devicePreviewLink.href = `./interaction.html?phoneScreen=${encodeURIComponent(screen)}`;
         const targetHash = screen === "membership" && historyMode !== "push" && location.hash.startsWith("#membership?") ? location.hash : `#${screen}`;
         if (historyMode !== "none" && location.hash !== targetHash) {
           const method = historyMode === "replace" ? "replaceState" : "pushState";
@@ -523,8 +396,8 @@
       });
 
       window.addEventListener("message", (event) => {
-        if (location.protocol !== "file:" && event.origin !== location.origin) return;
-        if (embedded && event.source === window.parent) {
+        if (event.origin !== targetOrigin) return;
+        if (event.source === window.parent) {
           if (event.data?.type === "open-purchase") openMembership(event.data.albumId);
           if (event.data?.type === "phone-navigate") {
             switchScreen(event.data.screen);
@@ -561,7 +434,6 @@
           if (active === "content-settings" && message?.type === "open-account") {
             switchScreen("profile");
           }
-          if (active === "profile" && message?.type === "account-back") returnTo("content-settings");
           if (active === "profile" && message?.type === "account-delete") onboarding.resetFamily();
           if (["home", "content-settings"].includes(active) && message?.type === "kidbuddy-immersive") {
             document.querySelector(".bottom-nav").hidden = Boolean(message.on);
@@ -577,7 +449,7 @@
         }
         if (event.source === screens.membership.querySelector("iframe").contentWindow && event.data?.type === "review-scenario-ready" && event.data.requestId === pendingScenarioRequest) {
           pendingScenarioRequest = null;
-          if (embedded) window.parent.postMessage(event.data, targetOrigin);
+          window.parent.postMessage(event.data, targetOrigin);
         }
       });
 

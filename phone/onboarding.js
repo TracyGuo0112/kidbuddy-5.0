@@ -3,8 +3,7 @@ import { mountAccount } from './onboarding-account.js';
 import { mountScan } from './onboarding-scan.js';
 
 const reloadApp = () => {
-  if (window.parent === window) location.reload();
-  else window.parent.postMessage({ type: 'phone-reload-demo' }, location.origin);
+  window.parent.postMessage({ type: 'phone-reload-demo' }, location.origin);
 };
 const familyRoles = [
   ['爸爸', 'father'], ['妈妈', 'mother'], ['爷爷', 'paternal-grandfather'],

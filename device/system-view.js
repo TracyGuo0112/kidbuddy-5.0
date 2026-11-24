@@ -26,8 +26,8 @@ function renderStatusBar(state, clock) {
   </div>`;
 }
 
-export function renderBoot(showVideo) {
-  return `<button type="button" class="system-screen boot-screen" data-action="boot-skip" aria-label="跳过开机动画">${showVideo ? '<video class="boot-video" src="./assets/bobo-boot-animation.mp4" autoplay muted playsinline aria-hidden="true"></video>' : ''}</button>`;
+export function renderBoot() {
+  return `<button type="button" class="system-screen boot-screen" data-action="boot-skip" aria-label="跳过开机动画"><video class="boot-video" src="./assets/bobo-boot-animation.mp4" autoplay muted playsinline aria-hidden="true"></video></button>`;
 }
 
 export function renderPowerOff(state) {
@@ -55,9 +55,7 @@ function renderAiDisabled() {
 export function renderBind(state) {
   const { step } = state.bind;
   let content;
-  if (step === 'sim') {
-    content = `<span class="system-symbol sim-symbol">▤</span><h3>请插入 SIM 卡</h3>${button('bind-sim', '我已插卡')}`;
-  } else if (step === 'qr') {
+  if (step === 'qr') {
     // 绑定只需要二维码：数字码是内部校验值，不对外展示，避免被当成验证码或设备编号。
     content = `<h3>扫描绑定设备</h3>
       <div class="binding-qr" role="img" aria-label="演示绑定二维码">${bindingQrMarkup}</div>

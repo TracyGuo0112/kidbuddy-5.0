@@ -6,7 +6,7 @@ const planNames = { annual: '年卡', monthly: '月卡', quarterly: '季卡' };
 const referenceOriginalPrices = { annual: 358, monthly: 30, quarterly: 88 };
 const expiryDate = (value) => new Intl.DateTimeFormat('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', timeZone:'Asia/Shanghai' }).format(value).replaceAll('/', '-');
 const parentMessage = (message) => {
-  if (window.parent !== window) window.parent.postMessage(message, location.protocol === 'file:' ? '*' : location.origin);
+  window.parent.postMessage(message, location.origin);
 };
 let selectedPlanId = 'annual';
 let selectedAlbumId = null;
@@ -58,10 +58,6 @@ const goBack = () => {
   // The app shell tracks the page that opened checkout.
   paidReturnPending = false;
   cancelPending();
-  if (window.parent === window) {
-    location.href = './index.html#messages';
-    return;
-  }
   parentMessage({ type:'membership-back' });
 };
 const returnAfterPayment = () => {
@@ -120,8 +116,7 @@ document.querySelector('#membership-plans').addEventListener('click', (event) =>
   render();
 });
 window.addEventListener('message', (event) => {
-  if (event.source !== window.parent) return;
-  if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+  if (event.source !== window.parent || event.origin !== location.origin) return;
   if (event.data?.type === 'open-purchase') openPurchase(event.data.albumId);
   if (event.data?.type === 'phone-screen-active') {
     pageActive = event.data.active === true;
@@ -142,5 +137,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) cancelPending();
   resume();
 });
-openPurchase(new URLSearchParams(location.search).get('purchase'));
+render();
 watchCommerce(commerce);

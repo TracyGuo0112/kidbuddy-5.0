@@ -16,7 +16,7 @@ const phoneViewport = phone.parentElement;
 new ResizeObserver(([entry]) => {
   phoneViewport.style.setProperty('--phone-scale', entry.contentRect.width / phone.offsetWidth);
 }).observe(phoneViewport);
-const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+const targetOrigin = location.origin;
 const sendPhone = (message) => phone.contentWindow.postMessage(message, targetOrigin);
 const sendDevice = (message) => device.contentWindow.postMessage(message, targetOrigin);
 const notice = (step, detail = '') => {
@@ -166,7 +166,7 @@ restartSetup.addEventListener('click', () => {
 });
 
 window.addEventListener('message', (event) => {
-  if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+  if (event.origin !== targetOrigin) return;
   if (pendingScenario && event.data?.type === 'review-scenario-ready' && event.data.requestId === pendingScenario.id) {
     if (event.source === phone.contentWindow) pendingScenario.ready.add('phone');
     if (event.source === device.contentWindow) pendingScenario.ready.add('device');
@@ -179,7 +179,7 @@ window.addEventListener('message', (event) => {
       const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
       phoneBinding = binding;
       updateReviewControls();
-      device.src = `./device.html?embedded=1&binding=${binding}`;
+      device.src = `./interaction.html?frame=device&binding=${binding}`;
     }
     if (event.data?.type === 'phone-demo-stage') {
       const stepChanged = phoneStep !== event.data.step;
@@ -272,7 +272,7 @@ window.addEventListener('message', (event) => {
   }
 });
 
-const phoneEntry = new URL('./index.html?embedded=1', location.href);
+const phoneEntry = new URL('./interaction.html?frame=phone', location.href);
 const setupRequested = params.get('setup') === '1';
 if (setupRequested) phoneEntry.searchParams.set('setup', '1');
 phoneEntry.hash = location.hash || params.get('phoneScreen') || 'home';

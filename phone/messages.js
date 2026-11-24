@@ -87,7 +87,7 @@ const renderChats = () => {
   syncEmpty();
 };
 const parentMessage = (message) => {
-  if (window.parent !== window) window.parent.postMessage(message, location.protocol === 'file:' ? '*' : location.origin);
+  window.parent.postMessage(message, location.origin);
 };
 let recording = null;
 let activeVoice = null;
@@ -163,10 +163,6 @@ const renderSos = (message) => {
 };
 const openPurchase = (albumId = 'membership') => {
   stopInteractions();
-  if (window.parent === window) {
-    location.href = `./index.html#membership?purchase=${encodeURIComponent(albumId || 'membership')}`;
-    return;
-  }
   parentMessage({ type: 'open-purchase', albumId: albumId || 'membership' });
 };
 
@@ -307,15 +303,10 @@ callDialog.addEventListener('close', () => {
 document.querySelector('#message-member-action').addEventListener('click', () => openPurchase());
 document.querySelector('#back-home').addEventListener('click', () => {
   stopInteractions();
-  if (window.parent === window) {
-    location.href = './index.html#home';
-    return;
-  }
-  window.parent.postMessage({ type: 'open-home' }, location.protocol === 'file:' ? '*' : location.origin);
+  parentMessage({ type: 'open-home' });
 });
 window.addEventListener('message', (event) => {
-  if (event.source !== window.parent) return;
-  if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+  if (event.source !== window.parent || event.origin !== location.origin) return;
   if (event.data?.type === 'parent-device-state' && typeof event.data.state?.babyName === 'string') {
     document.querySelector('#messages-baby-name').textContent = event.data.state.babyName;
   }
@@ -367,8 +358,6 @@ window.addEventListener('storage', (event) => {
   }
   if (event.key === null || event.key === guardChatKey) renderChats();
 });
-const requestedAlbum = new URLSearchParams(location.search).get('purchase');
-if (requestedAlbum) openPurchase(requestedAlbum);
 watchCommerce(commerce);
 // An expired reminder must disappear even when no new storage event arrives.
 setInterval(() => {

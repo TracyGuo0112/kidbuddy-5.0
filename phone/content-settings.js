@@ -15,7 +15,7 @@ const sheet = $('#settings-sheet');
 const body = $('#sheet-body');
 const albums = new Map(playableAlbums.map(album => [album.id, album]));
 const hasBedtimeRecording = album => album?.episodes.some(episode => voiceStories[episode.id]?.src);
-const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+const targetOrigin = location.origin;
 const post = (type, detail = {}) => window.parent.postMessage({ type, ...detail }, targetOrigin);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
 const cover = album => `<img src="${escape(album.cover)}" alt="${escape(album.title)}专辑封面">`;
@@ -306,7 +306,7 @@ function openRequestedPanel() {
 }
 
 window.addEventListener('message',event=>{
-  if (event.source !== window.parent || (location.protocol !== 'file:' && event.origin !== location.origin)) return;
+  if (event.source !== window.parent || event.origin !== targetOrigin) return;
   if (event.data?.type === 'phone-screen-active') {
     if (!event.data.active) {
       requestedPanel = '';
