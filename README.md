@@ -1,19 +1,20 @@
 # KidBuddy 5.0 · 设备与家长端联动原型
 
-在同一个浏览器里操作孩子的圆屏设备和家长手机，体验听故事、AI 问问、拍照、五项互动玩法、家庭通信及陪伴设置。页面直接加载 ES modules，使用 Python 3 自带的本地服务即可运行。
+在同一个浏览器里操作孩子的圆屏设备和家长手机，体验听故事、AI 问问、拍照、五项互动玩法、家庭通信及陪伴设置。项目自带的 `dev-server.py` 使用 Python 3 标准库，同时提供联动页和两端的内嵌视图。
 
 ## 打开方式
 
-双击项目里的 `start.command` 即可打开手机与设备联动页。服务运行时，双击 `interaction.html` 也会进入同一个页面。也可以从终端启动：
+在 macOS 上双击 `start.command` 即可启动服务并打开联动页。也可以在项目目录里运行以下命令，默认端口为 62528。
 
 ```bash
-cd kidbuddy-5.0
-python3 dev-server.py        # 默认 62528 端口
+python3 dev-server.py
 ```
 
 打开联动页，左侧操作家长手机，右侧操作孩子设备。绑定、投播、收信和回执都在同一页完成。[打开手机与设备联动 Demo](http://127.0.0.1:62528/interaction.html)
 
-首次使用时，在手机点「守护 → 连接我的啵啵」，按手机提示识别设备演示二维码，在设备确认，选择家庭身份并补全宝贝资料，最后点「开始陪伴」。需要快速走查时，联动页顶部的「一键布景」会用示例家庭和示例数据替换当前浏览器中的演示记录。`dev-server.py` 默认禁用缓存，修改源码后刷新页面即可。
+首次绑定时，在左侧手机点「守护 → 连接我的啵啵」。右侧设备显示二维码后，在手机点「识别演示二维码」，选择家庭身份、填写宝贝资料，再点「与设备建立连接」。设备自动确认后，在手机点「开始陪伴」。
+
+快速评审时，联动页顶部的「一键布景」会用示例家庭和数据替换当前浏览器中的演示记录。
 
 ## 五项互动玩法
 
@@ -69,10 +70,10 @@ python3 dev-server.py        # 默认 62528 端口
 | 会员购买与回到播放 | 联动页顶部切到「VIP 已到期」。家长在「内容与设置」选未解锁会员专辑的第 3 集，点「解锁本集」进入会员页。也可从孩子设备点播锁定集，看到二维码后用设备下方「模拟扫码续费」进入家长购买流程。选择套餐并点「确认协议并支付」，观察会员状态和设备播放反馈。前两集可试听。 |
 | 设备状态与系统更新 | 展开设备「演示控制台」，可切换网络、电量或「上课禁用」。点「有可用更新」可走查模拟更新和重启。产品版本为 5.0，本例的设备固件从 `v4.0.0` 更新至 `v4.0.1`。 |
 
-## 实现与设计资料
+## 联动页实现
 
 - `device/device.js`、`device/navigation.js` 和 `device/system-controller.js` 处理圆屏状态、导航、按键和系统控制。`device/play-room.js` 协调五项玩法的设备入口与首页提示。
 - `phone/guard.js`、`phone/guard-timeline.js`、`phone/sound-bean.js` 和 `phone/family-play.js` 提供守护页的今日动态、声音豆图鉴及陪伴时刻。`phone/messages.js` 播放家庭双方的留言。
-- `phone/content-settings.js` 提供选故事、投播和陪伴设置。`shared/interaction.js` 连接手机和设备，`shared/demo-reset.js` 管理本地演示数据。家长端和设备端的内嵌视图由 `dev-server.py` 提供。
+- `phone/content-settings.js` 提供选故事、投播和陪伴设置。`shared/interaction.js` 连接手机和设备，`shared/demo-reset.js` 管理本地演示数据。
+- `interaction.html` 是唯一页面入口。`dev-server.py` 将 `phone/views/` 中的家长端视图和 `device/view.inc` 中的设备视图加载到同一页。
 - 拍照识图使用示例物体，声音豆则在浏览器里从相机画面取色。相机与麦克风权限由浏览器管理，录音、图鉴和相册数据保存在本机。天气使用演示城市与标签，玩法里的故事使用本地中文音轨。支付、通话、定位、OTA 和业务回执以演示流程呈现。
-- 早期设计稿可在 Figma 查看。Git 提交 `32da9ea` 保留了当时归档的评审截图、需求走查和设计交付记录。[设计稿](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334) · [Figma 原型](https://www.figma.com/proto/d8ZdP6p7BSj6in4cDTRIFW?node-id=6-4334&starting-point-node-id=6%3A4334)
