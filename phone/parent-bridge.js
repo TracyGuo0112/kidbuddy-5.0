@@ -10,6 +10,7 @@ import { appendCall } from '../shared/call-log.js';
 import { ageGroupFromBirthday, normalizeAgeGroup } from '../shared/age-groups.js';
 import { parentControlsKey, readControls, saveControl } from '../shared/device-controls.js';
 import { readFamilySetup } from '../shared/demo-reset.js';
+import { parentWhitelistKey, normalizeWhitelist, readWhitelist, writeWhitelist } from '../shared/content-whitelist.js';
 import {
   guardChatKey, guardUsageKey, guardDate, isDailyLimit, readChatHistory, readGuardUsage,
 } from '../shared/guard-activity.js';
@@ -25,6 +26,8 @@ const inferredAgeGroup = ageGroupFromBirthday(parentSetup?.profile?.birthday) ||
 let session = { ...initialParentState(), bound: false, powered: null, babyName: null, familyRole: null, schedule: readSchedule(parentScheduleKey) || initialParentState().schedule,
   manualDisabled: savedControls.focus === true,
   aiEnabled: savedControls.ai !== false,
+  proactiveEnabled: savedControls.proactive !== false,
+  whitelist: readWhitelist(parentWhitelistKey),
   cameraEnabled: savedControls.camera !== false,
   ageGroup: normalizeAgeGroup(savedControls.ageGroup ?? inferredAgeGroup),
   focusPlan: readFocusPlan(parentFocusKey), dailyLimit: usage.dailyLimit,
@@ -119,6 +122,7 @@ export function setParentProfile(nextProfile, { paired = false } = {}) {
       ageGroup: controls.ageGroup ?? profile?.ageGroup ?? ageGroupFromBirthday(profile?.birthday) ?? '3-6',
       focusPlan: readFocusPlan(parentFocusKey),
       schedule: readSchedule(parentScheduleKey),
+      whitelist: readWhitelist(parentWhitelistKey),
     };
     for (const [name, value] of Object.entries(desired)) {
       if ((value !== null || name === 'dailyLimit') && !commands.has(name)) commands.submit(name, value);
@@ -206,7 +210,7 @@ window.addEventListener('message', (event) => {
       if (typeof message.powered === 'boolean') patch.powered = message.powered;
       // 设备侧也能改设置（快捷设置/演示控制台），没有待下发命令时以设备上报为准。
       if (typeof message.disabled === 'boolean') patch.disabled = message.disabled;
-      [['manualDisabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['aiEnabled', 'ai', 'boolean'],
+      [['manualDisabled', 'focus', 'boolean'], ['cameraEnabled', 'camera', 'boolean'], ['aiEnabled', 'ai', 'boolean'], ['proactiveEnabled', 'proactive', 'boolean'],
         ['ageGroup', 'ageGroup', 'string'], ['volume', 'volume', 'number'], ['brightness', 'brightness', 'number']]
         .forEach(([key, command, type]) => {
           if (typeof message[key] !== type || commands.has(command)) return;
@@ -220,6 +224,7 @@ window.addEventListener('message', (event) => {
       if (message.playback === null || typeof message.playback?.title === 'string') patch.playback = message.playback;
       if (!commands.has('dailyLimit') && isDailyLimit(message.dailyLimit)) patch.dailyLimit = message.dailyLimit;
       if (message.online === true) {
+        if (!commands.has('whitelist') && message.whitelist) patch.whitelist = normalizeWhitelist(message.whitelist);
         if (Array.isArray(message.family)) reportedFamily = JSON.stringify(message.family);
         for (const name of ['focusPlan', 'schedule']) {
           if (!commands.has(name) && Object.hasOwn(message, name)) patch[name] = message[name];
@@ -256,9 +261,14 @@ window.addEventListener('message', (event) => {
     window.parent.postMessage({ type: 'device-status-request' }, origin);
   }
   if (message?.type === 'parent-send-command' && session.bound) {
+    if (message.name === 'whitelist') {
+      const value = normalizeWhitelist(message.value);
+      writeWhitelist(parentWhitelistKey, value);
+      return commands.submit('whitelist', value);
+    }
     if (message.name === 'schedule') saveSchedule(message.value);
     if (message.name === 'focusPlan') writeFocusPlan(parentFocusKey, message.value);
-    if (['ai', 'ageGroup', 'camera', 'focus', 'dailyLimit'].includes(message.name)) saveControl(parentControlsKey, message.name, message.value);
+    if (['ai', 'proactive', 'ageGroup', 'camera', 'focus', 'dailyLimit'].includes(message.name)) saveControl(parentControlsKey, message.name, message.value);
     commands.submit(message.name, message.value);
   }
   if (commandTypes.has(message?.type)) window.parent.postMessage(message, origin);

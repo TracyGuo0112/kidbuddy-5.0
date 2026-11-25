@@ -4,6 +4,16 @@ import { extraVoiceStories } from './voice-stories-extra.js';
 export const voiceStories = {
   ...extraVoiceStories,
   "classics-west-episode-01": {
+    "quiz": {
+      "question": "石猴在哪里为伙伴们找到了新家？",
+      "options": [
+        "瀑布后面的山洞",
+        "天上的宫殿"
+      ],
+      "answerIndex": 0,
+      "praise": "石猴跳过瀑布，发现了水帘洞。",
+      "hint": "想想石猴纵身跳进了哪里。"
+    },
     "src": "./assets/voice-stories/classics-west.m4a",
     "duration": 27,
     "cues": [
@@ -46,6 +56,16 @@ export const voiceStories = {
     ]
   },
   "classics-under-sea-episode-01": {
+    "quiz": {
+      "question": "海里的那只「眼睛」是什么？",
+      "options": [
+        "发光的贝壳",
+        "潜艇的玻璃窗"
+      ],
+      "answerIndex": 1,
+      "praise": "对啦，透过玻璃窗就能观察海底。",
+      "hint": "想想潜艇里的人怎样看见海底。"
+    },
     "src": "./assets/voice-stories/classics-under-sea.m4a",
     "duration": 22,
     "cues": [
@@ -85,6 +105,16 @@ export const voiceStories = {
     ]
   },
   "science-why-episode-01": {
+    "quiz": {
+      "question": "为什么先看见闪电，后听见雷声？",
+      "options": [
+        "光比声音跑得快",
+        "声音忘记出发了"
+      ],
+      "answerIndex": 0,
+      "praise": "答对啦！光比声音跑得快，奖励你一颗能量豆！",
+      "hint": "再想想，光和声音谁跑得更快呀？"
+    },
     "src": "./assets/voice-stories/science-why.m4a",
     "duration": 30,
     "cues": [
@@ -128,6 +158,16 @@ export const voiceStories = {
     ]
   },
   "science-animals-episode-01": {
+    "quiz": {
+      "question": "长颈鹿怎样吃到树梢的嫩叶？",
+      "options": [
+        "跳到树枝上",
+        "伸出长脖子"
+      ],
+      "answerIndex": 1,
+      "praise": "答对啦，长脖子帮它够到了高处的叶子。",
+      "hint": "想想长颈鹿身体哪个地方特别长。"
+    },
     "src": "./assets/voice-stories/science-animals.m4a",
     "duration": 19,
     "cues": [

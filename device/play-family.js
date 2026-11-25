@@ -1,3 +1,4 @@
+import { recordHabitCompletion } from '../shared/growth-ledger.js';
 import { childPages } from './navigation.js';
 import { appendVoiceMessage, markVoicePlayed, readVoiceThread } from '../shared/voice-thread.js';
 import { discardClip, familySignalPrefix, habitRequestKey, habits, listSignals, makePlayId, readFamilyItem, recordHabitResult, recordPlayClip, saveClip, saveSignal, signalSource } from '../shared/family-play.js';
@@ -93,6 +94,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     const left = habit.paused ? habit.left : remaining();
     habit.done = true;
     habit.left = 0;
+    habit.reward = recordHabitCompletion(habit.kind);
     recordHabitResult(habit.kind, habits[habit.kind].seconds - (early ? left : 0), early && left > 0);
     tone(740, .14, 'sine', .07);
     playCue(habit.kind, 'done');
@@ -209,7 +211,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
   const habitView = () => {
     if (!habit) return `<section class="fp-screen fp-habit"><span class="fp-art">🪥</span><h2>习惯小挑战</h2><div class="fp-options">${button('brush','刷牙 · 2 分钟')}${button('tidy','收玩具 · 3 分钟')}</div>${button('speed',fast ? '✓ 快速演示 ×10' : '快速演示 ×10',true)}</section>`;
     const config = habits[habit.kind];
-    if (habit.done) return `<section class="fp-screen fp-win"><span class="fp-art">🌟</span><h2>${config.done}！</h2><p>今日${config.title}挑战完成</p>${button('back','完成返回')}</section>`;
+    if (habit.done) return `<section class="fp-screen fp-win"><span class="fp-art">🌟</span><h2>${config.done}！</h2><p>亲密度 +${habit.reward.pointsDelta} · 能量豆 +${habit.reward.energyDelta}</p>${button('back','完成返回')}</section>`;
     if (habit.confirmExit) return `<section class="fp-screen fp-habit"><h2>退出挑战？</h2>
       <div class="fp-options">${button('continue', '继续挑战')}${button('confirm-exit', '确认退出', true)}</div></section>`;
     return `<section class="fp-screen fp-habit"><div class="fp-ring" style="--arc:${habit.left / config.seconds * 360}deg"></div><span class="fp-tool"><img src="./assets/family-play/${habit.kind}.webp" alt=""></span><strong class="fp-clock">${stamp(habit.left)}</strong><h2>${habit.paused ? '休息一下' : config.title + '时间'}</h2><p>${habit.paused ? '准备好了就继续吧' : config.cues[habit.cue][1]}</p><div class="fp-options">${button('pause',habit.paused ? 'B 继续' : 'B 暂停')}${habit.kind === 'tidy' ? button('finish','收好啦') : ''}${button('exit','退出挑战',true)}</div></section>`;

@@ -1,3 +1,4 @@
+import { readCompanion } from '../shared/growth-ledger.js';
 import { renderScreenHeader } from './utility-view.js';
 import { renderCollectionTabs } from './companion-view.js';
 import { beanColors, beanRecipes, readBeanEvents, syncBeans } from '../shared/sound-bean.js';
@@ -80,7 +81,7 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
   function leave() {
     if (mode === 'sound-bean' && state.mode === 'sound-bean-book') {
       bottleSnapshot = { model: round.model, sample: round.camera.kind === 'sample' ? round.camera.color : null };
-    } else if (state.mode !== 'sound-bean') bottleSnapshot = null;
+    } else if (!['sound-bean', 'sound-collection', 'sound-bean-book', 'adventure-book', 'sound-card', 'adventure-card'].includes(state.mode)) bottleSnapshot = null;
     openingHomePress = false;
     mode = null;
     card = null;
@@ -128,11 +129,11 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
         : r.id === 'red-blue'
           ? './assets/sound-beans/fire-bobo.webp'
           : './assets/bobo-front-idle.webp';
-    const caption = first ? (hidden ? '隐藏收藏' : '新收集 ' + m.award.count + ' / 15') : '声音能量豆 +1';
+    const caption = first ? (hidden ? '隐藏收藏' : '新收集 ' + m.award.count + ' / 15') : '能量豆 +' + m.award.energyDelta;
     return `<section class="bean-scene bean-result ${show ? 'settled' : 'revealing'}" aria-label="${r.name}">${bottleHeader(show)}
       <div class="bean-reward-badge" role="img" aria-label="${r.name}">${art(r)}</div>
       <img class="bean-fed" src="${character}" alt="啵啵吸收了声音能量">
-      <h3>${r.name}</h3><span class="bean-reward-count">${caption}</span>
+      <h3>${r.name}</h3><span class="bean-reward-count">${caption} · 亲密度 +${m.award.pointsDelta}</span>
       ${show ? button('story', '▶ 听故事', '听《' + r.story + '》', 'class="bean-cta"') : ''}</section>`;
   }
   function player(r) {
@@ -155,7 +156,7 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
     }
     const tile = (r) =>
       `<button type="button" data-action="bean-card" data-id="${r.id}" ${unlocked.has(r.id) ? '' : 'disabled'} aria-label="${unlocked.has(r.id) ? r.name : '未收集'}"><span>${unlocked.has(r.id) ? art(r) : '·'}</span></button>`;
-    return `<section class="bean-scene bean-book">${renderScreenHeader('声音豆图鉴')}${state.soundOrigin === 'sound-collection' ? renderCollectionTabs(state.soundCollectionTab) : ''}<p>${count} / 15 · 能量豆 ${events.length - unlocked.size}</p><div class="bean-book-scroll queue-scroll"><div class="bean-tiles">${beanRecipes.slice(0, 15).map(tile).join('')}</div><div class="bean-night-slot"><small>隐藏彩蛋</small>${tile(beanRecipes.at(-1))}</div></div></section>`;
+    return `<section class="bean-scene bean-book">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('beans')}<p>${count} / 15 · 能量豆 ${readCompanion().energyBeans}</p><div class="bean-book-scroll queue-scroll"><div class="bean-tiles">${beanRecipes.slice(0, 15).map(tile).join('')}</div><div class="bean-night-slot"><small>隐藏彩蛋</small>${tile(beanRecipes.at(-1))}</div></div></section>`;
   }
   function view(requested) {
     if (!mode) return '';

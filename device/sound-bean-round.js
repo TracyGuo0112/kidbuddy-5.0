@@ -1,3 +1,4 @@
+import { readCompanion, recordBeanSynthesis } from '../shared/growth-ledger.js';
 import { beanAlbumEnabled, beanRecipe, collectBean, noteBeanListening } from '../shared/sound-bean.js';
 import { createBeanCamera } from './sound-bean-camera.js';
 
@@ -137,7 +138,10 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     camera.stop();
     stopSpeech();
     model.recipe = beanRecipe(model.colors[0], model.colors[1]);
+    // Migrate historical repeats before this round becomes a stored event.
+    readCompanion();
     model.award = collectBean(model.recipe, model.colors, model.photos, Boolean(state.device.network));
+    Object.assign(model.award, recordBeanSynthesis({ fresh: model.award.fresh, recipeId: model.recipe.id }));
     model.photos = [];
     model.phase = 'reveal';
     const fx = new Audio('./assets/sound-beans/' + model.recipe.id + '-fx.m4a');

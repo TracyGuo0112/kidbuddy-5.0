@@ -1,7 +1,7 @@
 import { renderScreenHeader } from './utility-view.js';
 
 const errorStates = new Set(['not-found', 'no-speech', 'timeout', 'offline']);
-export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, examples = [], title = 'AI问问', examplesTitle = '按一下 A 键说话', chatReturn = null, session = {}, introduction = '', aiEnabled = true, cameraEnabled = true, ageGroup = '3-6', icon, escapeHTML, accessBadge = () => '' }) {
+export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, examples = [], title = 'AI问问', examplesTitle = '按一下 A 键说话', chatReturn = null, activeStory, session = {}, introduction = '', aiEnabled = true, cameraEnabled = true, ageGroup = '3-6', icon, escapeHTML, accessBadge = () => '' }) {
   if (!aiEnabled) status = 'idle';
   const text = (value) => escapeHTML(value ?? '');
   const image = (className, src, alt) => `<img class="${className}" src="${text(src)}" alt="${text(alt)}" draggable="false">`;
@@ -20,6 +20,11 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
   const returnTitle = returnAlbum?.title || '故事';
   const returnChip = chatReturn?.player ? `<button class="voice-story-return" data-action="story-return" type="button" aria-label="回到${text(returnTitle)}，${returnTime}继续听">${icon('play')}<span>继续听《${text(returnTitle)}》<time>${returnTime}</time></span></button>` : '';
   const cameraButton = cameraEnabled ? `<button class="voice-example voice-camera-entry" data-action="voice-camera" type="button"><span>${icon('camera')}</span>拍照识图</button>` : '';
+  const practice = session.englishMode && aiEnabled;
+  const practiceBar = practice ? '<div class="english-practice"><b>ABC 英语陪练</b><button type="button" data-action="voice-exit-english">切回中文</button></div>' : '';
+  const suggest = aiEnabled && !practice && ['idle', 'recording'].includes(status) && activeStory?.heard?.length;
+  const suggestions = suggest ? `<div class="story-suggestions">${['刚才讲了什么？', '再听一遍「' + activeStory.cue.title + '」'].map(prompt =>
+    `<button type="button" data-action="voice-suggestion" data-prompt="${text(prompt)}" title="${text(prompt)}">${text(prompt)}</button>`).join('')}</div>` : '';
   let content;
 
   const time = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)].map(n => String(n).padStart(2, '0')).join(':');
@@ -46,7 +51,7 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
     } else {
       const inStory = !!payload.album;
       content = ornament(inStory ? 'context' : 'answer', inStory ? '关于这个故事' : status === 'speaking' ? '啵啵说' : payload.stopped ? '已停止播报' : '我说完啦',
-        (inStory ? context : '') + character(inStory ? 'stories' : ''), status === 'speaking' ? wave + action('voice-stop', '停止播报') : inStory ? returnChip : action('voice-retry', '再聊一句'), transcript);
+        payload.englishPhrase ? `<p class="english-phrase" lang="en">${text(payload.englishPhrase)}</p>` : (inStory ? context : '') + character(inStory ? 'stories' : ''), status === 'speaking' ? wave + action('voice-stop', '停止播报') : inStory ? returnChip : action('voice-retry', '再聊一句'), transcript);
     }
   } else if (status === 'results') {
     const results = payload.results || [];
@@ -74,6 +79,8 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
     content = ornament(weak ? 'offline' : 'miss', title, character(''), buttons);
   } else if (!aiEnabled) {
     content = `<div class="voice-idle-content">${mascot('voice-idle-mascot')}<p class="voice-examples-title device-subtitle">家长已关闭 AI 对话</p><div class="voice-examples">${cameraButton}</div></div>`;
+  } else if (introduction && suggest) {
+    content = '<div class="voice-idle-content"><h4 class="voice-examples-title">可以问问刚听到的故事</h4><button class="voice-retry" data-action="voice-intro-confirm" type="button">我来说</button></div>';
   } else if (introduction) {
     content = `<div class="voice-introduction">${mascot('voice-idle-mascot')}<p>${text(introduction)}</p><button class="voice-retry" data-action="voice-intro-confirm" type="button">知道啦</button></div>`;
   } else {
@@ -81,5 +88,5 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
       <div class="voice-examples">${examples.slice(0, 2).map((example) => `<button class="voice-example" data-action="voice-example" data-demo-id="${text(example.id)}" type="button" aria-label="${text(example.label)}"><span aria-hidden="true">${icon('mic')}</span>${text(example.label)}</button>`).join('')}${cameraButton}</div></div>`;
   }
 
-  return `<section class="voice-view voice-${text(status)} voice-age-${text(ageGroup)}" aria-label="${text(title)}语音对话">${renderScreenHeader(heading)}${content}</section>`;
+  return `<section class="voice-view voice-${text(status)} voice-age-${text(ageGroup)}${practice ? ' is-practicing' : ''}${suggest ? ' has-suggestions' : ''}" aria-label="${text(title)}语音对话">${renderScreenHeader(heading)}${practiceBar}${content}${suggestions}</section>`;
 }

@@ -1,8 +1,10 @@
+import { readCompanion, recordBlowCompletion, recordSeedTravel, setActiveGuest } from '../shared/growth-ledger.js';
+import { ipFriends } from '../shared/ip-friends.js';
 import { renderScreenHeader } from './utility-view.js';
 const scenes = {
   cloud: { title: '吹走小乌云', prompt: ['guide', '深吸一口气，对着我的小嘴巴吹，把乌云吹跑吧！'], win: ['sun', '哇，太阳出来啦！'], effect: 'chime' },
   cake: { title: '吹生日蜡烛', prompt: ['cake', '生日快乐！许个心愿，一起吹蜡烛吧。'], win: ['cakewin', '心愿收好啦！'], effect: 'snuff' },
-  flower: { title: '吹飞蒲公英', prompt: ['flower', '吹口气，送小种子去旅行！'], win: ['seedwin', '小种子，出发啦！'], effect: 'seeds' },
+  flower: { title: '种子旅行', prompt: ['flower', '吹口气，送小种子去旅行！'], win: ['seedwin', '小种子，出发啦！'], effect: 'seeds' },
 };
 const goal = 1500;
 const qualify = 500;
@@ -76,9 +78,11 @@ export function createBreathMeter() {
   };
 }
 
-export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) {
+export function createMagicPlay({ state, render, navigate, speak, stopSpeech, toast, openAlbum }) {
   let scene = 'cloud';
   let requestedScene;
+  let reward;
+  let arrival, returningArrival, arrivalTimer;
   let idleUntil = 0;
   let meter = createBreathMeter();
   let classify = createAirflowGate();
@@ -148,10 +152,13 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) 
     micStatus = 'off';
   }
   function reset(sceneName) {
+    clearTimeout(arrivalTimer);
+    arrival = null;
     closeInput();
     stopVoice();
     stopEffect();
     scene = sceneName;
+    reward = null;
     meter = createBreathMeter();
     classify = createAirflowGate();
     hintSpoken = false;
@@ -195,7 +202,20 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) 
       if (scene !== 'cloud' && playing() && won()) playEffect('chime');
     });
     navigator.vibrate?.(55);
-    say(assisted && scene === 'cloud' ? ['win2', '你看，这一小口也吹出彩虹啦！'] : scenes[scene].win);
+    if (scene === 'flower') {
+      const visited = readCompanion().seedTravels;
+      const friend = ipFriends.find(item => !visited.includes(item.id)) || ipFriends[Math.floor(Math.random() * ipFriends.length)];
+      reward = recordSeedTravel(friend.id);
+      arrivalTimer = setTimeout(() => {
+        if (!playing()) return;
+        arrival = { friend, reward };
+        speak(friend.greeting, undefined, { pitch: friend.pitch, rate: friend.rate });
+        render();
+      }, 1100);
+    } else {
+      reward = recordBlowCompletion(scene);
+      say(assisted && scene === 'cloud' ? ['win2', '你看，这一小口也吹出彩虹啦！'] : scenes[scene].win);
+    }
     render();
   }
   function readPressure() {
@@ -294,22 +314,34 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) 
       } catch { /* Other browsers use the existing explicit microphone button. */ }
     });
   }
-  function openScene(next) {
+  function openScene(next = 'cloud') {
     if (!Object.hasOwn(scenes, next) || !available()) return false;
     idleUntil = 0;
+    returningArrival = null;
     if (state.mode === 'play-blow') { start(next); render(); }
     else { requestedScene = next; navigate('play-blow'); }
     return true;
   }
   function view(mode) {
     if (mode !== 'play-blow') return '';
+    if (arrival) {
+      const { friend, reward } = arrival;
+      return `<section class="pm-panel pm-flower pm-arrival">${renderScreenHeader('种子旅行')}
+        <span class="pm-friend-icon" aria-hidden="true">${friend.icon}</span><h3>落到了 · ${friend.homeland}</h3>
+        <small class="pm-trip-award">${reward.newlyUnlocked ? '新家园 · ' : ''}亲密度 +${reward.pointsDelta} · 能量豆 +${reward.energyDelta}</small>
+        <p class="pm-letter">${friend.greeting}</p>
+        ${btn('open-album', '▶ 听《' + friend.albumTitle + '》', 'pm-primary')}
+        ${btn('invite-guest', '请' + friend.name + '来做客')}
+        ${btn('again', '再吹一颗种子', 'pm-link')}
+      </section>`;
+    }
     const text = scenes[scene];
     const { progress, wind: flow, assisted } = meter.result;
     const done = won();
     const tip = done ? text.win[1] : assisted ? '再吹一小口，就快好啦！' : micStatus === 'ready' ? '先静一静，再朝麦克风吹气' : micStatus === 'unavailable' ? '麦克风未开启，可模拟吹气' : '开麦轻吹，或按住 A 模拟';
     return `<section class="pm-panel pm-blow pm-${scene}${done ? ' pm-won' : ''}" style="--progress:${progress / goal};--tilt:${flow * 25}deg;--wind:${flow}">
       ${renderScreenHeader(text.title)}<div class="pm-art" aria-hidden="true">${art(scene, done)}</div>
-      <p class="pm-tip" role="status">${tip}</p>
+      <p class="pm-tip" role="status">${tip}${reward ? `<small>亲密度 +${reward.pointsDelta} · 能量豆 +${reward.energyDelta}</small>` : ''}</p>
       <progress value="${progress}" max="${goal}" aria-label="吹气进度"></progress>
       <div class="pm-actions">${done ? btn('again','再玩一次','pm-primary') : `${btn('mic',micStatus === 'pending' ? '等待授权' : micStatus === 'ready' ? '已收音' : '开麦吹气','pm-primary')}${btn('demo','模拟吹气')}`}</div>
       ${btn('object','换个魔法 ›','pm-link')}
@@ -319,7 +351,15 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) 
     if (!available()) return false;
     if (name === 'magic-hint' && idleUntil > Date.now() && state.mode === 'home') return openScene('flower');
     if (!playing()) return false;
-    if (name === 'magic-mic') mic();
+    if (name === 'magic-open-album' && arrival) {
+      returningArrival = arrival;
+      openAlbum(arrival.friend.albumId);
+    } else if (name === 'magic-invite-guest' && arrival) {
+      const { friend } = arrival;
+      setActiveGuest(friend.id);
+      navigate('home');
+      toast(`已请${friend.name}来主屏做客！`);
+    } else if (name === 'magic-mic') mic();
     else if (name === 'magic-demo') simulate(true);
     else if (name === 'magic-again') openScene(scene);
     else if (name === 'magic-object') {
@@ -335,10 +375,23 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) 
   }
   return {
     openScene, action, view,
-    enter(mode) { if (mode === 'play-blow') { start(requestedScene || 'cloud'); requestedScene = null; } },
+    syncRoute() {
+      if (!['play-blow', 'album', 'play-theatre'].includes(state.mode)) returningArrival = null;
+    },
+    enter(mode) {
+      if (mode !== 'play-blow') return;
+      if (returningArrival && !requestedScene) {
+        reset('flower');
+        arrival = returningArrival;
+        meter.result.progress = goal;
+        returningArrival = null;
+      } else start(requestedScene || 'cloud');
+      requestedScene = null;
+    },
     leave(mode) {
       if (mode === 'home') dismissHint();
       if (mode !== 'play-blow') return;
+      if (state.mode === 'play-blow' && arrival) returningArrival = arrival;
       reset(scene);
     },
     key(key, phase) {
@@ -361,7 +414,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech }) 
       if (idleUntil && (Date.now() >= idleUntil || !available() || state.mode !== 'home')) { dismissHint(); render(); }
     },
     homeHint() {
-      return idleUntil > Date.now() && state.mode === 'home' && available() ? '<button type="button" data-action="magic-hint" class="pm-home-hint">A · 吹飞蒲公英</button>' : '';
+      return idleUntil > Date.now() && state.mode === 'home' && available() ? '<button type="button" data-action="magic-hint" class="pm-home-hint">A · 吹种子去旅行</button>' : '';
     },
   };
 }

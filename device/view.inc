@@ -81,6 +81,7 @@
           </div>
           <div class="demo-toggles">
             <label><input type="checkbox" id="demo-disabled">上课禁用</label>
+            <label><input type="checkbox" id="demo-proactive" checked>主动陪伴</label>
             <label><input type="checkbox" id="demo-camera-enabled" checked>允许拍照</label>
             <label><input type="checkbox" id="demo-auto-lock">30 秒自动锁屏</label>
             <label><input type="checkbox" id="demo-charging">正在充电</label>
@@ -97,6 +98,8 @@
           <div class="voice-demo-row">
             <select id="voice-demo">
               <option value="live">使用麦克风</option>
+              <option value="english-start">跟我练英语</option>
+              <option value="english-reply">I like blue</option>
               <option value="thunder">为什么会打雷</option>
               <option value="accept">好呀，听推荐的故事</option>
               <option value="contextual">刚才讲了什么</option>
@@ -113,6 +116,8 @@
               <option value="play-island">陪你玩 · 听恐龙岛大冒险</option>
               <option value="play-fire">陪你玩 · 我要当消防员</option>
               <option value="play-doctor">陪你玩 · 我要当小医生</option>
+              <option value="play-space">陪你玩 · 我要当宇航员</option>
+              <option value="play-seed">陪你玩 · 吹蒲公英去种子旅行</option>
               <option value="long-answer">长回答 · 白天的月亮</option>
               <option value="story-qa">故事内问答 · 孙悟空</option>
               <option value="not-found">未找到资源</option>

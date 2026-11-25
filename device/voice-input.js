@@ -27,13 +27,13 @@ export function createVoiceInput({ onWords, onFailure, onLevel, onUnavailable, o
     turn.finalTimeout = setTimeout(() => complete(turn, turn.words), 1500);
     try { turn.recognition.stop(); } catch { complete(turn, turn.words); }
   }
-  function start() {
+  function start(lang = 'zh-CN') {
     cancel();
     const turn = active = { words: '', ending: false, lastSound: 0 };
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) { onUnavailable(); return; }
     const recognition = turn.recognition = new Recognition();
-    recognition.lang = 'zh-CN';
+    recognition.lang = lang;
     recognition.interimResults = true;
     recognition.continuous = false;
     recognition.onspeechstart = () => { if (active === turn) onSpeech?.(); };

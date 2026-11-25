@@ -54,6 +54,16 @@
 .guard-map-refresh { top: 9px; left: 10px; padding: 6px 9px; }
 .guard-map-refresh:disabled { opacity: .62; cursor: default; }
 .guard-map-demo { bottom: 16px; left: 8px; }
+.guard-location-tabs {display:flex;gap:4px;padding:4px;border-radius:12px;background:#eff1e8}
+.guard-location-tabs button {flex:1;padding:7px;border-radius:9px;background:transparent;color:#52604e}
+.guard-location-tabs [aria-pressed="true"] {background:#fff;color:var(--guard-ink);font-weight:650}
+.guard-track-map {position:relative;overflow:hidden;aspect-ratio:16/9;margin-top:10px;border-radius:16px}
+.guard-track-map img,.guard-track-map .guard-track-svg {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guard-track-svg path {fill:none;stroke:#526c40;stroke-width:3;stroke-dasharray:5 4}
+.guard-track-svg circle {fill:#ffe14d;stroke:#405237;stroke-width:2}
+.guard-track-map small {position:absolute;bottom:7px;left:8px;padding:2px 7px;background:#fffefa;border-radius:10px;color:#56634e;font-size:10px}
+.guard-track-list {list-style:none;margin:12px 0;padding:0}.guard-track-list li {display:flex;gap:10px;padding:6px 0;font-size:13px}
+.guard-track-list time {color:#586a51;font-variant-numeric:tabular-nums}
 .guard-recenter { bottom: 16px; right: 9px; width: 32px; height: 32px; border-radius: 10px; }
 .guard-attribution { bottom: 3px; }
 .guard-location { padding: 10px 12px 12px; }
@@ -88,3 +98,5 @@
 .timeline-sound { display: grid; place-items: center; background: #eeedf5; font-size: 23px; }
 .timeline-question { border-left: 2px solid #dce6d6; padding-left: 8px; color: #4e5f4e; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .guard-page .timeline-place { color: #557253; padding: 4px 0; text-align: left; font-size: 13px; }
+
+.guard-camera-photo { display: block; width: 112px; height: 112px; object-fit: cover; margin: 8px auto; border-radius: 14px; }

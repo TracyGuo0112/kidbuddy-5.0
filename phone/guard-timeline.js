@@ -1,8 +1,11 @@
 import { readHabitResults, habitReceipt } from '../shared/family-play.js';
-import { guardDate } from '../shared/guard-activity.js';
+import { guardDate, readCameraHistory } from '../shared/guard-activity.js';
 import { isCuriosityQuestion } from '../shared/chat-summary.js';
 import { intimacyStage } from '../device/companion-progress.js';
 import { soundCards } from '../device/sound-cards.js';
+import { ipFriends } from '../shared/ip-friends.js';
+import { beanRecipes, readBeanEvents } from '../shared/sound-bean.js';
+import { endings } from '../device/play-theatre-story.js';
 
 const dateLabel = new Intl.DateTimeFormat('zh-CN', {
   month: 'long', day: 'numeric', weekday: 'short', timeZone: 'Asia/Shanghai',
@@ -24,11 +27,32 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
       <img class="timeline-cover" src="${escapeHTML(record.cover || './assets/bobo-modes/stories.webp')}" alt="">
       <span><strong>${escapeHTML(record.title)}</strong><small>${escapeHTML(record.episodeTitle || '查看收听足迹')}</small></span>`)}`);
   }
+  for (const { record } of todayEntries(readCameraHistory(), 'at', date)) {
+    add(record.at, `<h3>拍照探索</h3><button type="button" class="timeline-record" data-camera-record="${escapeHTML(record.id)}">认出了 ${escapeHTML(record.label)} · ${escapeHTML(record.english)}</button>`);
+  }
   for (const { record, index } of questions) {
     add(record.askedAt, `<h3>和啵啵聊了聊</h3>${recordButton('chat', index, `<span class="timeline-question">${escapeHTML(record.question || record.summary)}</span>`)}`);
   }
   for (const { record } of todayEntries(readHabitResults(), 'at', date)) {
     add(record.at, `<h3>完成习惯挑战</h3><p>${escapeHTML(habitReceipt(record))}</p>`);
+  }
+  for (const { record } of todayEntries(readBeanEvents(true), 'at', date)) {
+    const recipe = beanRecipes.find(r => r.id === record.recipe);
+    if (recipe) add(record.at, `<h3>调出声音豆</h3><p>${recipe.icon} ${recipe.name}</p>`);
+  }
+  for (const id of progress.theatreEndings) {
+    const first = progress.theatreUnlockedAt[id];
+    const at = progress.theatreLastAt[id] ?? first;
+    if (endings[id] && Number.isFinite(at) && guardDate(at) === date) {
+      const unlockedToday = Number.isFinite(first) && guardDate(first) === date;
+      add(at, `<h3>${unlockedToday ? '解锁' : '抵达'}互动剧场结局</h3><p>《${endings[id].title}》</p>`);
+    }
+  }
+  for (const friend of ipFriends) {
+    const at = progress.seedTravelLastAt[friend.id] ?? progress.seedTravelUnlockedAt[friend.id];
+    if (Number.isFinite(at) && guardDate(at) === date) {
+      add(at, `<h3>种子旅行到达了 ${friend.homeland}</h3><p>${friend.icon} 收到了${friend.name}的回信</p>`);
+    }
   }
   const { location } = session;
   if (Number.isFinite(location?.updatedAt) && guardDate(location.updatedAt) === date) {
@@ -38,7 +62,7 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
     if (!progress.cards.includes(card.id)) continue;
     const at = progress.cardUnlockedAt?.[card.id];
     if (Number.isFinite(at) && guardDate(at) === date) {
-      add(at, `<h3>点亮一张声音卡</h3><div class="timeline-record"><span class="timeline-sound" aria-hidden="true">${card.symbol}</span><span><strong>${escapeHTML(card.title)}</strong><small>已收集 ${progress.cards.length} / ${soundCards.length} 张</small></span></div>`);
+      add(at, `<h3>点亮一张${card.kind === 'knowledge' ? '知识' : '声音'}卡</h3><div class="timeline-record"><span class="timeline-sound" aria-hidden="true">${card.symbol}</span><span><strong>${escapeHTML(card.title)}</strong><small>已收集 ${progress.cards.length} / ${soundCards.length} 张</small></span></div>`);
     }
   }
 

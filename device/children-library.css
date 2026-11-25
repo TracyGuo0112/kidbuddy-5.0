@@ -18,3 +18,4 @@ button.mine-row:hover { background: var(--accent-surface-hover); }
 button.mine-row:active { background: var(--accent-surface); }
 button.mine-row:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
 .round-screen[data-mode='chat'] { touch-action: pan-y; }
+.catalog-whitelist { display: block; margin: 0 auto 2cqw; text-align: center; color: var(--accent-color); font-size: 3.7cqw; }

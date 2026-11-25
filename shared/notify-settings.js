@@ -10,3 +10,11 @@ export function readNotifySettings() {
     return { ...defaultNotifySettings };
   }
 }
+
+export function writeNotifySettings(patch) {
+  const settings = { ...readNotifySettings(), ...patch };
+  try { localStorage.setItem(notifySettingsKey, JSON.stringify(settings)); }
+  catch { return false; }
+  window.dispatchEvent(new Event('notify-settings-change'));
+  return true;
+}

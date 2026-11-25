@@ -439,7 +439,7 @@
           syncNavigation();
         }
         if (!device.hidden && sender === active) {
-          if (["open-stories", "open-resources"].includes(message?.type)) openDetail("stories", { type: "stories-open", panel: message.panel || "search" });
+          if (["open-stories", "open-resources"].includes(message?.type)) openDetail("stories", { type: "stories-open", panel: message.panel || "search", albumId: message.albumId });
           if (["open-mine", "open-manage"].includes(message?.type)) openDetail("mine", { type: "mine-open", panel: message.panel || "profile" });
           if (message?.type === "open-setup") openOnboarding();
           if (message?.type === "open-messages") openDetail("messages", { type: "contact-open", action: message.action });

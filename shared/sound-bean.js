@@ -140,11 +140,11 @@ export function beanRecipe(a, b) {
 
 export const beanPrefix = 'kidbuddy.sound-bean.';
 export const beanPhotoSetting = beanPrefix + 'photos-enabled';
-const eventPrefix = beanPrefix + 'event.';
+export const beanEventPrefix = beanPrefix + 'event.';
 const photoPrefix = beanPrefix + 'photo.';
 const recent = new Map();
 const emit = () => window.dispatchEvent(new Event('sound-beans-change'));
-const isPhoto = (value) => typeof value === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value);
+export const isBeanPhoto = (value) => typeof value === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value);
 const validEvent = (e) =>
   e && typeof e.id === 'string' && beanRecipes.some((r) => r.id === e.recipe) && Number.isFinite(e.at);
 export function beanAlbumEnabled() {
@@ -166,7 +166,7 @@ export function enableBeanAlbum(enabled) {
 export function readBeanEvents(syncedOnly = false) {
   const records = new Map(recent);
   try {
-    for (const key of Object.keys(localStorage).filter((k) => k.startsWith(eventPrefix))) {
+    for (const key of Object.keys(localStorage).filter((k) => k.startsWith(beanEventPrefix))) {
       try {
         const e = JSON.parse(localStorage.getItem(key));
         if (validEvent(e) && !recent.has(e.id)) records.set(e.id, e);
@@ -184,7 +184,7 @@ export function readBeanEvents(syncedOnly = false) {
 }
 function writeEvent(event) {
   try {
-    localStorage.setItem(eventPrefix + event.id, JSON.stringify(event));
+    localStorage.setItem(beanEventPrefix + event.id, JSON.stringify(event));
     recent.delete(event.id);
   } catch {
     recent.set(event.id, event);
@@ -203,7 +203,7 @@ export function collectBean(recipe, colors, photos, online) {
     listened: 0,
   };
   writeEvent(event);
-  if (beanAlbumEnabled() && photos.length && photos.every(isPhoto)) {
+  if (beanAlbumEnabled() && photos.length && photos.every(isBeanPhoto)) {
     try {
       localStorage.setItem(photoPrefix + event.id, JSON.stringify(photos));
     } catch {
@@ -219,7 +219,7 @@ export function collectBean(recipe, colors, photos, online) {
 export function beanPhotos(id) {
   try {
     const p = JSON.parse(localStorage.getItem(photoPrefix + id));
-    return Array.isArray(p) ? p.filter(isPhoto) : [];
+    return Array.isArray(p) ? p.filter(isBeanPhoto) : [];
   } catch {
     return [];
   }

@@ -38,6 +38,7 @@
 .island-choices { display: flex; flex-direction: column; width: 83%; gap: 1.7cqw; margin: 1.4cqw 0 0; }
 .island-stage .island-key { display: flex; align-items: center; gap: 2cqw; padding: 2.6cqw 3cqw; min-height: 13cqw; border-radius: 3.6cqw; color: #122a26; background: #bde5bd; text-align: left; font-size: 4.8cqw; font-weight: 650; }
 .island-stage .island-key-b { color: #422e12; background: #f7da99; }
+.island-choices .island-key:first-child { color: #122a26; background: #bde5bd; }
 .island-key b { display: grid; width: 6cqw; height: 6cqw; place-items: center; border: .45cqw solid currentColor; border-radius: 50%; font: 700 3.7cqw/1 ui-monospace, monospace; }
 .island-key i { margin-left: auto; font-size: 6cqw; font-style: normal; line-height: 1; }
 .island-wardrobe { background: radial-gradient(ellipse at 50% 16%, #483857, #211d38 57%, #131727); }

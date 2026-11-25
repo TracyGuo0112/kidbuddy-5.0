@@ -5,20 +5,27 @@ import { guardDate } from '../shared/guard-activity.js';
 import { isCuriosityQuestion } from '../shared/chat-summary.js';
 import { mountUnreadBadge } from './unread-badge.js';
 import { isPreviewEpisode } from '../shared/membership-rules.js';
-import { scheduleClock } from '../shared/listening-schedule.js';
+import { describeSchedule, scheduleClock } from '../shared/listening-schedule.js';
 import { soundCards } from '../device/sound-cards.js';
 import { voiceStories } from '../device/voice-stories.js';
 import { readFamilySetup } from '../shared/demo-reset.js';
+import { readCompanion } from '../shared/growth-ledger.js';
+import { endings } from '../device/play-theatre-story.js';
 
 const $ = selector => document.querySelector(selector);
 const sheet = $('#settings-sheet');
 const body = $('#sheet-body');
-const albums = new Map(playableAlbums.map(album => [album.id, album]));
+const theatreEntry = {
+  id: 'play-theatre', title: '恐龙岛大冒险', cover: './assets/bobo-modes/explore.webp', access: 'free',
+  isTheatre: true, benefit: '双分支有声互动剧场，4 个结局等你解锁，首版免费畅玩。', episodes: [],
+};
+const collections = [...worldCollections, { id: 'theatre', title: '互动剧场', albums: [theatreEntry] }];
+const albums = new Map([...playableAlbums, theatreEntry].map(album => [album.id, album]));
 const targetOrigin = location.origin;
 const post = (type, detail = {}) => window.parent.postMessage({ type, ...detail }, targetOrigin);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
 const cover = album => `<img src="${escape(album.cover)}" alt="${escape(album.title)}专辑封面">`;
-const filters = [{ id: 'all', title: '全部', albums: playableAlbums }, ...worldCollections];
+const filters = [{ id: 'all', title: '全部', albums: [...albums.values()] }, ...collections];
 let session = { bound: false, babyName: '', commands: {}, listeningHistory: [], chatHistory: [] };
 let ready = false;
 let selectedCategory = 'all';
@@ -67,7 +74,10 @@ function avatar() {
 }
 
 function accessText(album, state) {
-  return contentAccess(album, state).allowed ? '投播到啵啵' : '选集试听';
+  if (album.isTheatre) return '互动剧场 · 免费';
+  const access = contentAccess(album, state);
+  if (access.kind === 'limited') return '限免 · 投播到啵啵';
+  return access.allowed ? '投播到啵啵' : '选集试听';
 }
 
 function render(state = commerce.getState()) {
@@ -78,6 +88,8 @@ function render(state = commerce.getState()) {
   const picture = avatar();
   if ($('#child-avatar').getAttribute('src') !== picture) $('#child-avatar').src = picture;
   $('#connect-panel').hidden = !ready || session.bound;
+  $('#stories-bedtime-summary').textContent = !session.bound ? '连接设备后可设置睡前定时故事'
+    : session.schedule?.enabled ? describeSchedule(session.schedule) : '未开启 · 点此安排睡前故事';
   const { album, source, heading, label } = recommendation();
   $('#feature-source').textContent = source;
   $('#feature-heading').textContent = heading;
@@ -91,7 +103,10 @@ function render(state = commerce.getState()) {
   }
   $('#feature-cast').textContent = accessText(album, state);
   const category = filters.find(item => item.id === selectedCategory);
-  const more = category.albums.map(item => `<button class="sb-tile" type="button" data-album="${item.id}" aria-label="${escape(item.title)}，${accessText(item, state)}"><span class="sb-art">${cover(item)}<i class="sb-play"></i></span><strong>${escape(item.title)}</strong></button>`).join('');
+  const more = category.albums.map(item => {
+    const badge = item.isTheatre ? '互动剧场 · 免费' : contentAccess(item, state).kind === 'limited' ? '限免' : '';
+    return `<button class="sb-tile" type="button" data-album="${item.id}" aria-label="${escape(item.title)}，${accessText(item, state)}"><span class="sb-art">${cover(item)}${badge ? `<small class="sb-access">${badge}</small>` : ''}<i class="sb-play"></i></span><strong>${escape(item.title)}</strong></button>`;
+  }).join('');
   if (more !== lastMore) { $('#more-stories').innerHTML = more; lastMore = more; }
   for (const filter of document.querySelectorAll('[data-category]')) {
     filter.setAttribute('aria-pressed', String(filter.dataset.category === selectedCategory));
@@ -117,14 +132,17 @@ function selectAlbum(id, { fromSearch = false } = {}) {
   } else sheetStack = ['episodes'];
   const access = contentAccess(album, commerce.getState());
   const options = album.episodes.map((episode, index) => {
-    const label = access.allowed ? '' : isPreviewEpisode(index) ? ' · 免费试听' : ' · 会员';
+    const label = access.kind === 'limited' ? ' · 限免' : access.allowed ? '' : isPreviewEpisode(index) ? ' · 免费试听' : ' · 会员';
     return `<option value="${escape(episode.id)}">${escape(episode.title + label)}</option>`;
   }).join('');
-  openSheet('选集投播', `<form id="cast-form" data-selected-album="${escape(id)}">
+  const details = album.isTheatre
+    ? `<p>${album.benefit}</p><small id="ending-count"></small>`
+    : `<label class="settings-field">选择分集<select name="episode" required>${options}</select></label>`;
+  openSheet(album.isTheatre ? '互动剧场' : '选集投播', `<form id="cast-form" data-selected-album="${escape(id)}">
     <div class="selected-album">${cover(album)}<strong>${escape(album.title)}</strong></div>
-    <label class="settings-field">选择分集<select name="episode" required>${options}</select></label>
+    ${details}
     <p class="form-error" role="alert" hidden></p><button class="sheet-primary" type="submit">确认投播到啵啵</button></form>`);
-  $('#cast-form').elements.episode.addEventListener('change', updateCastLabel);
+  $('#cast-form').elements.episode?.addEventListener('change', updateCastLabel);
   updateCastLabel();
   if (fromSearch) $('.sheet-back').focus({ preventScroll: true });
 }
@@ -133,6 +151,12 @@ function updateCastLabel() {
   const form = $('#cast-form');
   if (!form) return;
   const album = albums.get(form.dataset.selectedAlbum);
+  if (album.isTheatre) {
+    const count = readCompanion().theatreEndings.length;
+    $('#ending-count').textContent = `已解锁结局 ${count} / ${Object.keys(endings).length}`;
+    form.querySelector('.sheet-primary').textContent = session.bound ? '投播互动剧场到啵啵' : '连接设备后投播';
+    return;
+  }
   const unlocked = contentAccess(album, commerce.getState()).allowed || isPreviewEpisode(form.elements.episode.selectedIndex);
   form.querySelector('.sheet-primary').textContent = session.bound ? (unlocked ? '确认投播到啵啵' : '解锁本集') : '连接设备后投播';
 }
@@ -149,7 +173,7 @@ function openSheet(title, html) {
 function searchResults() {
   const query = $('#album-query').value.trim().toLocaleLowerCase();
   const related = query && relatedAlbum(query);
-  const matches = worldCollections.flatMap(collection => collection.albums.filter(album =>
+  const matches = collections.flatMap(collection => collection.albums.filter(album =>
     album.id === related?.id || (album.title + ' ' + collection.title).toLocaleLowerCase().includes(query)));
   const state = commerce.getState();
   $('#cast-results').innerHTML = matches.length ? matches.map(album =>
@@ -186,6 +210,7 @@ document.addEventListener('click', event => {
     return;
   }
   switch (button.dataset.action) {
+    case 'bedtime': session.bound ? post('open-mine', { panel: 'bedtime' }) : post('open-setup'); break;
     case 'connect': post('open-setup'); break;
     case 'messages': post('open-messages'); break;
     case 'profile': session.bound ? post('open-mine', { panel: 'profile' }) : post('open-setup'); break;
@@ -199,9 +224,9 @@ sheet.addEventListener('submit', event => {
   if (!session.bound) { sheet.close(); post('open-setup'); return; }
   const form = event.target;
   const album = albums.get(form.dataset.selectedAlbum);
-  const episodeId = form.elements.episode.value;
+  const episodeId = form.elements.episode?.value;
   const index = album?.episodes.findIndex(episode => episode.id === episodeId);
-  if (!album || index < 0) return;
+  if (!album || (!album.isTheatre && index < 0)) return;
   if (!contentAccess(album, commerce.getState()).allowed && !isPreviewEpisode(index)) {
     sheet.close();
     return post('open-purchase', { albumId: album.id });
@@ -212,7 +237,7 @@ sheet.addEventListener('submit', event => {
     error.hidden = false;
     return;
   }
-  post('cast-album', { albumId: album.id, episodeId });
+  post('cast-album', album.isTheatre ? { albumId: album.id } : { albumId: album.id, episodeId });
   sheet.close();
   notice('已发起投播');
 });
@@ -236,6 +261,7 @@ window.addEventListener('message', event => {
     if (message.active) { post('parent-device-ready'); render(); }
   } else if (['stories-open', 'content-open'].includes(message?.type)) {
     if (['search', 'cast'].includes(message.panel)) openSearch();
+    if (message.panel === 'album') selectAlbum(message.albumId);
     if (message.panel === 'profile') post('open-mine', { panel: 'profile' });
   } else if (message?.type === 'parent-device-state' && message.state) {
     session = message.state;

@@ -19,6 +19,8 @@ export const DEVICE_COMMANDS = {
   'device-set-schedule': 'schedule',
   'device-set-focus': 'focusPlan',
   'device-set-ai': 'ai',
+  'device-set-proactive': 'proactive',
+  'device-set-whitelist': 'whitelist',
   'device-set-age': 'ageGroup',
 };
 

@@ -1,3 +1,5 @@
+const daysFromNow = days => new Date(Date.now() + days * 86_400_000).toISOString();
+
 // Access and learning descriptions are prototype policy, not claims about the real catalog.
 const album = (id, title, sourceFile, { access = 'vip', freeUntil, benefit = '用生动的故事陪孩子拓展知识，养成每天听一听的习惯。' } = {}) => ({
   id,
@@ -40,7 +42,7 @@ export const worldCollections = [
       album('science-why', '十万个为什么', '十万个为什么.jpeg', { access: 'free', benefit: '从生活里的小问题出发，鼓励孩子主动观察和提问。' }),
       album('science-universe', '宇宙的100个秘密', '宇宙的秘密.jpeg', { benefit: '从星星、月亮到宇宙，陪孩子探索太空，点亮科学好奇心。' }),
       album('science-ocean', '海洋的100个秘密', '海洋的100个秘密.jpeg', { benefit: '认识海洋生物和海底世界，建立探索自然的兴趣。' }),
-      album('science-animals', '动物的100个秘密', '动物的秘密.jpeg', { access: 'limited', freeUntil: '2026-10-31T23:59:59+08:00', benefit: '发现动物的生活习性，学会观察生命、亲近自然。' }),
+      album('science-animals', '动物的100个秘密', '动物的秘密.jpeg', { access: 'limited', freeUntil: daysFromNow(90), benefit: '发现动物的生活习性，学会观察生命、亲近自然。' }),
     ],
   },
   {

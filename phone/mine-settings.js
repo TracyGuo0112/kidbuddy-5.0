@@ -1,9 +1,11 @@
-import { playableAlbums } from './catalog.js';
+import { playableAlbums, worldCollections } from './catalog.js';
 import { voiceStories } from '../device/voice-stories.js';
 import { durationOptions, normalizeSchedule } from '../shared/listening-schedule.js';
 import { defaultFocusPlan, maxFocusSlots, normalizeFocusSlot } from '../shared/focus-plan.js';
 import { familyMemberLimit, familyMembersKey, familyRoster, readFamilyMembers } from '../shared/family-members.js';
 import { devicePreferencesKey, readDevicePreferences } from '../shared/device-preferences.js';
+import { beanAlbumEnabled, enableBeanAlbum } from '../shared/sound-bean.js';
+import { readNotifySettings, writeNotifySettings } from '../shared/notify-settings.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const checked = value => value ? 'checked' : '';
@@ -71,18 +73,41 @@ function preferencesForm() {
     ${errorBox}${submit('保存偏好')}</form>`;
 }
 
+function privacyForm(session) {
+  const camera = session.cameraEnabled !== false;
+  return `<form id="privacy-form">
+    <label class="settings-enabled">允许设备拍照<input type="checkbox" name="camera" ${checked(camera)}></label>
+    <label class="settings-enabled">视角相册留存<input type="checkbox" name="beanAlbum" ${checked(beanAlbumEnabled())} ${camera ? '' : 'disabled'}></label>
+    <p>仅在本机保存开启后拍下的孩子视角缩略图。</p>
+    <small data-camera-hint ${camera ? 'hidden' : ''}>开启拍照权限后生效</small>${errorBox}${submit('保存隐私设置')}</form>`;
+}
+
+function whitelistForm({ whitelist }) {
+  return `<form id="whitelist-form">
+    <label class="settings-enabled">开启内容白名单<input type="checkbox" name="enabled" ${checked(whitelist?.enabled)}></label>
+    <fieldset><legend>允许收听的分类</legend><div class="repeat-days">${worldCollections.map(({ id, title }) =>
+      `<label><input type="checkbox" name="category" value="${id}" ${checked(whitelist?.categories.includes(id))}>${title}</label>`).join('')}</div></fieldset>
+    ${errorBox}${submit('保存内容白名单')}</form>`;
+}
+
 export function createMineSettings({ getSession, openSheet, closeSheet, send, refresh }) {
   const sheet = document.getElementById('mine-sheet');
   const panels = {
     bedtime: ['晚安仪式', bedtimeForm], focus: ['上课禁用', focusForm],
+    privacy: ['隐私与拍照权限', privacyForm],
+    whitelist: ['内容白名单', whitelistForm],
     limit: ['每日使用时长', limitForm], family: ['家庭通讯录', familyForm], preferences: ['设备偏好', preferencesForm],
   };
   function open(panel) {
     const session = getSession();
     if (!session.bound) return;
     if (panel === 'ai') return send('ai', session.aiEnabled === false);
-    if (panel === 'camera') return send('camera', session.cameraEnabled === false);
-    const entry = panels[panel];
+    if (panel === 'proactive') return send('proactive', session.proactiveEnabled === false);
+    if (panel === 'vipReminders') {
+      writeNotifySettings({ remindersEnabled: !readNotifySettings().remindersEnabled });
+      return;
+    }
+    const entry = panels[panel === 'camera' ? 'privacy' : panel];
     if (entry) openSheet(entry[0], entry[1](session));
   }
   function error(form, text) {
@@ -99,6 +124,10 @@ export function createMineSettings({ getSession, openSheet, closeSheet, send, re
   }
   sheet.addEventListener('change', event => {
     if (getSession().bound && event.target.matches('#focus-form [name=immediate]')) send('focus', event.target.checked);
+    if (event.target.matches('#privacy-form [name=camera]')) {
+      event.target.form.elements.beanAlbum.disabled = !event.target.checked;
+      event.target.form.querySelector('[data-camera-hint]').hidden = event.target.checked;
+    }
   });
   sheet.addEventListener('click', event => {
     if (!getSession().bound) return;
@@ -116,12 +145,25 @@ export function createMineSettings({ getSession, openSheet, closeSheet, send, re
   });
   sheet.addEventListener('submit', event => {
     const form = event.target;
-    if (!form.matches('#bedtime-form,#focus-form,#limit-form,#family-members-form,#preferences-form')) return;
+    if (!form.matches('#bedtime-form,#focus-form,#limit-form,#family-members-form,#preferences-form,#privacy-form,#whitelist-form')) return;
     event.preventDefault();
     const session = getSession();
     if (!session.bound) return closeSheet();
     const values = new FormData(form);
     switch (form.id) {
+      case 'whitelist-form': {
+        const enabled = values.has('enabled');
+        const categories = values.getAll('category');
+        if (enabled && !categories.length) return error(form, '开启白名单时，请至少选择一个分类');
+        send('whitelist', { enabled, categories });
+        break;
+      }
+      case 'privacy-form': {
+        const camera = values.has('camera');
+        if (!enableBeanAlbum(camera && values.has('beanAlbum'))) return error(form, '无法保存视角相册设置，请重试');
+        if (camera !== (session.cameraEnabled !== false)) send('camera', camera);
+        break;
+      }
       case 'bedtime-form': {
         const album = recordedAlbums.find(item => item.id === values.get('album'));
         if (!album && values.has('enabled')) return error(form, '请先换选一本有录音的睡前专辑');

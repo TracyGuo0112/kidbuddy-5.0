@@ -93,29 +93,19 @@
   padding: 6px;
 }
 .sb-album {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+  width: 100%;
+  background: none;
+  color: #50634f;
+  text-align: left;
+  font-size: 12px;
   border-top: 1px solid #dde5d7;
   padding: 10px 13px;
 }
-.sb-album span > * {
-  display: block;
-}
-.sb-album strong {
-  font-size: 13px;
-}
-.sb-album small {
-  font-size: 11px;
-  color: #677462;
-  margin-top: 3px;
-}
-.sb-album input {
-  accent-color: #4f865c;
-  width: 21px;
-  height: 21px;
-}
+.sb-tabs {display:flex;gap:4px;padding:0 10px 12px;}
+.sb-tabs button {flex:1;background:#e9eee3;color:#50634f;border-radius:10px;padding:6px 4px;font-size:11px;}
+.sb-tabs button[aria-pressed="true"] {background:#355139;color:#fff;}
+.sb-parent h4 {font-size:12px;margin:8px 12px;}
+.sb-detail-action {background:#e1edd9;color:#355139;border-radius:10px;padding:8px 11px;margin:4px;}
 .sb-detail-dialog {
   width: min(88vw, 390px);
   max-height: 79vh;

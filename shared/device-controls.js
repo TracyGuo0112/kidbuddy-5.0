@@ -9,6 +9,8 @@ export function readControls(key) {
 }
 
 export function saveControl(key, name, value) {
-  try { localStorage.setItem(key, JSON.stringify({ ...readControls(key), [name]: value })); }
-  catch { /* The preview can continue without storage. */ }
+  try {
+    localStorage.setItem(key, JSON.stringify({ ...readControls(key), [name]: value }));
+    return true;
+  } catch { return false; }
 }

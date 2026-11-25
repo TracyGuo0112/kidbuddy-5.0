@@ -1,5 +1,6 @@
-.content-access-vip { display: grid; place-items: center; padding: .4cqw .8cqw; border-radius: 0 2cqw 0 1cqw; color: var(--accent-ink); background: var(--accent-color); font-size: 2.5cqw; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+.content-access { display: grid; place-items: center; padding: .4cqw .8cqw; border-radius: 0 2cqw 0 1cqw; color: var(--accent-ink); background: var(--accent-color); font-size: 2.5cqw; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 .personal-album-art { position: relative; display: block; flex: none; width: 16cqw; height: 16cqw; }
 .personal-album-art .content-access, .voice-result-art .content-access { position: absolute; top: 0; right: 0; }
 .voice-result-art { position: relative; }
 .voice-result-art .content-access { font-size: 2.1cqw; }
+.content-access-limited { background: #d7efd2; color: #244b2a; }

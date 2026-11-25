@@ -1,16 +1,18 @@
 import { isDailyLimit, readPendingDailyLimit, pendingDailyLimitKey } from '../shared/guard-activity.js';
 import { pendingCommandsKey } from '../shared/demo-reset.js';
 import { DEVICE_COMMANDS } from '../shared/protocol.js';
+import { normalizeWhitelist } from '../shared/content-whitelist.js';
 
 export const initialParentState = () => ({
   bound: false, online: null, battery: null, lastSync: null, playback: null, location: null,
   babyName: '朵朵', familyRole: '妈妈',
-  disabled: false, manualDisabled: false, cameraEnabled: true, volume: 70, brightness: 60, commands: {},
+  disabled: false, manualDisabled: false, cameraEnabled: true, proactiveEnabled: true, volume: 70, brightness: 60, commands: {},
   dailyLimit: null, usedTodayMinutes: 0, limitReached: false, listeningHistory: [], chatHistory: [],
   schedule: { time: '', content: '', days: [] },
+  whitelist: normalizeWhitelist(null),
 });
 
-const fields = { focus: 'manualDisabled', focusPlan: 'focusPlan', ai: 'aiEnabled', ageGroup: 'ageGroup', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit' };
+const fields = { focus: 'manualDisabled', focusPlan: 'focusPlan', ai: 'aiEnabled', proactive: 'proactiveEnabled', ageGroup: 'ageGroup', camera: 'cameraEnabled', volume: 'volume', brightness: 'brightness', schedule: 'schedule', dailyLimit: 'dailyLimit', whitelist: 'whitelist' };
 const messageTypes = Object.fromEntries(Object.entries(DEVICE_COMMANDS).map(([type, name]) => [name, type]));
 
 function readPendingCommands() {

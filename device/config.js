@@ -30,6 +30,8 @@ export const deviceConfig = {
     { id: 'story-qa', label: '孙悟空为什么大闹天宫？' },
   ],
   voiceDemos: {
+    'english-start': { query: '跟我练英语' },
+    'english-reply': { query: 'I like blue' },
     talk: {
       outcome: 'talk', query: '1＋1等于几？',
       answers: {
@@ -58,6 +60,8 @@ export const deviceConfig = {
     'play-island': { outcome: 'talk', query: '听恐龙岛大冒险', answer: '出发，去恐龙岛！', command: { kind: 'play', mode: 'play-theatre', action: 'theatre-start' } },
     'play-fire': { outcome: 'talk', query: '我要当消防员', answer: '消防员，请就位！', command: { kind: 'play', mode: 'play-props', action: 'theatre-role', role: 'fire' } },
     'play-doctor': { outcome: 'talk', query: '我要当小医生', answer: '拿起你的听诊器吧！', command: { kind: 'play', mode: 'play-props', action: 'theatre-role', role: 'doctor' } },
+    'play-space': { outcome: 'talk', query: '我要当宇航员', answer: '宇航员，准备发射！', command: { kind: 'play', mode: 'play-props', action: 'theatre-role', role: 'space' } },
+    'play-seed': { outcome: 'talk', query: '吹蒲公英去种子旅行', answer: '让小种子出发吧！', command: { kind: 'play', mode: 'play-blow', scene: 'flower' } },
     'seek-forward': { outcome: 'seek', query: '快进15秒', delta: 15 },
     'seek-backward': { outcome: 'seek', query: '快退15秒', delta: -15 },
     'long-answer': {

@@ -74,8 +74,17 @@ export function renderBind(state) {
 }
 
 export function renderCamera(state) {
-  const phase = state.camera.phase;
-  return `<section class="system-screen camera-screen camera-${phase}" aria-label="拍照取景">${renderScreenHeader('拍照识图')}<div class="camera-focus"><i></i><i></i><i></i><i></i></div><div class="camera-subject">${cameraArt(state.camera.item)}</div><span class="camera-cross" aria-hidden="true">＋</span><div class="camera-instruction" role="status">${phase === 'recognizing' ? '<span class="system-spinner"></span>让我看一看…' : phase === 'shooting' ? '拍好了' : button('camera-shutter', '拍照', 'camera-shutter')}</div>${phase === 'shooting' ? '<span class="camera-flash"></span>' : ''}</section>`;
+  const { phase, item, feed } = state.camera;
+  const subject = cameraItems[item] || cameraItems.unclear;
+  const switcher = phase === 'idle' ? '<button type="button" class="camera-next-subject" data-action="camera-subject" aria-label="切换演示物品">换物</button>' : '';
+  const status = phase === 'recognizing' ? '<span class="system-spinner"></span>让我看一看…'
+    : phase === 'shooting' ? '拍好了' : button('camera-shutter', '拍照', 'camera-shutter');
+  return `<section class="system-screen camera-screen camera-${phase}" aria-label="拍照取景">
+    <div class="camera-live-feed"></div>${feed === 'live' ? '' : `<div class="camera-subject">${cameraArt(item)}</div>`}
+    ${renderScreenHeader('拍照识图', { rightHtml: switcher })}<div class="camera-focus"><i></i><i></i><i></i><i></i></div>
+    <span class="camera-cross" aria-hidden="true">＋</span><div class="camera-instruction" role="status">
+      <small>${feed === 'live' ? '实时取景' : '示例取景'} · 演示识别 ${subject.label}</small>${status}
+    </div>${phase === 'shooting' ? '<span class="camera-flash"></span>' : ''}</section>`;
 }
 
 function renderCall(state) {
@@ -100,7 +109,14 @@ function renderCameraResult(state) {
   const item = state.overlay.payload?.item || state.camera.item;
   const result = cameraItems[item] || cameraItems.unclear;
   const speaking = state.overlay.payload?.speaking;
-  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果"><div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card"><h3>${result.label}</h3>${result.english ? `<span class="camera-english">${result.english}</span>` : ''}<p>${result.answers[normalizeAgeGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${item === 'unclear' ? '未识别' : speaking ? '语音播报中' : '语音播报结束'}">${speaking ? wave() : ''}</div><div class="system-actions">${button('camera-again', '再拍一张')}${button('camera-exit', '返回', 'system-secondary')}</div></div></section>`;
+  const actions = result.cardId ? `<div class="system-actions">${button('camera-ask', '继续追问')}${button('camera-story', '听相关故事')}</div>` : '';
+  return `<section class="system-overlay camera-result-screen" role="dialog" aria-modal="true" aria-label="识别结果">
+    <div class="camera-result-art">${cameraArt(item)}</div><div class="camera-result-card">
+      <h3>${result.label}${state.overlay.payload.newlyUnlocked ? '<small>✨ 点亮知识卡</small>' : ''}</h3>
+      ${result.english ? `<span class="camera-english">${result.english}</span>` : ''}
+      <p>${result.answers[normalizeAgeGroup(state.ageGroup)]}</p><div class="camera-speaking" role="status" aria-label="${speaking ? '语音播报中' : '识别结束'}">${speaking ? wave() : ''}</div>
+      ${actions}<div class="system-actions">${button('camera-again', '再拍一张', 'system-secondary')}${button('camera-exit', '返回', 'system-secondary')}</div>
+    </div></section>`;
 }
 
 function renderOta(state) {

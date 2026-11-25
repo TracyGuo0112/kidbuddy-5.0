@@ -48,3 +48,9 @@
 .episode-access.is-preview { color: #33391f; background: #ffe27b; }
 
 .seek-hud { position: absolute; z-index: 12; left: 50%; top: 18%; transform: translateX(-50%); padding: 1.6cqw 3.4cqw; border-radius: 999px; background: #26251bf5; color: var(--accent-color); font-size: 3.6cqw; white-space: nowrap; }
+
+.quiz-body.queue-scroll { top: 26%; left: 16%; width: 68%; height: 57%; text-align: center; }
+.quiz-body h4 { margin: 1cqw 0 2cqw; font-size: 4.8cqw; line-height: 1.25; }
+.quiz-body button { display: block; width: 100%; margin: 1.6cqw auto; min-height: 9.2cqw; padding: 1cqw 2cqw; border-radius: 4cqw; color: var(--accent-color); background: var(--accent-surface); font-size: 4.2cqw; touch-action: pan-y; }
+.quiz-body .quiz-next { width: auto; color: #d6ddcd; background: transparent; }
+.quiz-body p { margin: 1cqw 0; font-size: 3.8cqw; color: #d6ddcd; }

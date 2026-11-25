@@ -5,13 +5,18 @@ import { createMagicPlay } from './play-magic.js';
 import { createWeatherPlay } from './play-weather.js';
 import { createSoundBeans } from './sound-bean.js';
 import { createTheatrePlay } from './play-theatre.js';
+import { deviceControlsKey, readControls, saveControl } from '../shared/device-controls.js';
+import { guardDate } from '../shared/guard-activity.js';
+
+const MAX_DAILY_IDLE_OFFERS = 4;
+const idleCooldownMs = 180000;
 
 const games = [
   ['play-blow', '吹气魔法', '🫧', '#526ccd'],
   ['play-weather', '天气彩蛋', '🌦️', '#437e96'],
   ['play-habit', '习惯挑战', '🪥', '#38785e'],
   ['play-secret', '声音盲盒', '💌', '#b45d70'],
-  ['play-theatre', '分支剧场', '🦕', '#5a8650'],
+  ['play-theatre', '互动剧场', '🦕', '#5a8650'],
   ['play-props', '职业道具', '🚀', '#8c63aa'],
 ];
 export const playLabels = { ...Object.fromEntries(games.map(([mode, title]) => [mode, title])), 'sound-bean': '彩虹调音瓶子', 'sound-bean-book': '声音豆图鉴' };
@@ -21,7 +26,7 @@ export function renderPlayRoom() {
   return `<section class="play-room" aria-label="陪你玩">${renderScreenHeader('陪你玩')}<div class="play-tiles">${tiles}</div></section>`;
 }
 
-export function createPlayRoom({ state, render, navigate, goBack, toast, companionBusy }) {
+export function createPlayRoom({ state, render, navigate, goBack, toast, companionBusy, openAlbum }) {
   let audio;
   let current;
   const { speak, stopSpeech } = createNarrator(() => state.device.volume);
@@ -44,20 +49,24 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
     source.onended = () => { source.disconnect(); gain.disconnect(); };
   }
   const context = { state, render, navigate, goBack, toast, speak, stopSpeech, tone };
-  const magic = createMagicPlay(context);
+  const magic = createMagicPlay({ ...context, openAlbum });
   const family = createFamilyPlay(context);
   const theatre = createTheatrePlay(context);
   const beans = createSoundBeans(context);
   const weather = createWeatherPlay({ ...context, openCake: () => magic.openScene('cake') });
   const owners = { 'sound-bean': beans, 'sound-bean-book': beans, 'play-blow': magic, 'play-weather': weather, 'play-habit': family, 'play-secret': family, 'play-theatre': theatre, 'play-props': theatre };
   let homeSince = 0;
-  let nextOffer = 0;
-  let flowerNext = false;
+  let unsavedIdleOffer;
   const available = () => state.device.activated && state.device.powered && !state.device.booting && !state.device.shuttingDown
     && !state.device.locked && !state.device.disabled && !state.device.limitReached && !state.overlay && !state.paywall && !document.hidden
     && state.call.state === 'idle' && !state.listeningSession?.introVisible;
 
   function sync() {
+    magic.syncRoute();
+    if (state.device.proactiveEnabled === false) {
+      magic.dismissHint();
+      beans.dismissHint();
+    }
     const next = available() && (owners[state.mode] || state.mode === 'home') ? state.mode : null;
     if (current === next) return;
     const previous = current;
@@ -88,19 +97,24 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
     family.tick();
     beans.tick(false);
     magic.tick();
-    if (current !== 'home' || !available() || companionBusy() || state.voicePlaying) return;
+    if (current !== 'home' || !available() || companionBusy() || state.voicePlaying || state.listeningSession) return;
     if (!magic.homeHint() && !beans.homeHint()) weather.tickHome();
-    if (weather.hasHint() || magic.homeHint() || beans.homeHint()) return;
+    if (state.device.proactiveEnabled === false || family.homeHint() || weather.hasHint() || magic.homeHint() || beans.homeHint()) return;
     const now = Date.now();
-    if (now < nextOffer || now - Math.max(homeSince, state.device.lastActivity) < 15000) return;
-    if (flowerNext) magic.offerIdle();
-    else beans.offerIdle();
-    flowerNext = !flowerNext;
-    nextOffer = now + 90000;
+    if (now - Math.max(homeSince, state.device.lastActivity || 0) < 30000) return;
+    const date = guardDate();
+    const lastIdleOffer = unsavedIdleOffer || readControls(deviceControlsKey).idleOffers;
+    const count = lastIdleOffer?.date === date ? lastIdleOffer.count : 0;
+    if (count >= MAX_DAILY_IDLE_OFFERS || now - (lastIdleOffer?.at || 0) < idleCooldownMs) return;
+    const offered = count % 2 ? magic.offerIdle() : beans.offerIdle() || magic.offerIdle();
+    if (offered) {
+      const offer = { date, count: count + 1, at: now };
+      unsavedIdleOffer = saveControl(deviceControlsKey, 'idleOffers', offer) ? null : offer;
+    }
   }
 
   return {
-    sync, action, tick,
+    sync, action, tick, openBlow: magic.openScene,
     handleBack: () => owners[current]?.handleBack?.() || false,
     holdsA: () => current === 'play-blow' || theatre.holdsA(),
     view(mode) {

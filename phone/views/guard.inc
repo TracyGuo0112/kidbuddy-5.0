@@ -50,7 +50,7 @@
       <header class="guard-day-head"><h2>今天</h2><time id="guard-day-date"></time></header>
       <div class="guard-metrics">
         <div><span>今日共听</span><strong id="guard-listening-time">0 分钟</strong></div>
-        <div><span>与啵啵的关系</span><strong id="guard-stage">新朋友</strong></div>
+        <div><span>与啵啵的关系</span><strong id="guard-stage">新朋友</strong><span id="guard-growth"></span></div>
       </div>
       <ol class="guard-timeline" id="guard-timeline"></ol>
       <p class="guard-timeline-empty" id="guard-timeline-empty">今天还没有设备动态。</p>

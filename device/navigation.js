@@ -1,5 +1,6 @@
 import { boboPageOrder } from './bobo-carousel.js';
 
+export const atlasModes = new Set(['sound-collection', 'sound-bean-book', 'adventure-book']);
 export const childPages = boboPageOrder;
 export const canNavigateWhileRestricted = (mode) => ['home', 'bobo-family', 'family', 'family-contacts'].includes(mode);
 
@@ -11,6 +12,7 @@ const legacyModes = new Map(Object.entries({
   family: 'bobo-family',
   settings: 'bobo-settings',
   'bobo-play': 'games',
+  'play-hub': 'explore-tools',
   mine: 'settings-list',
 }));
 export const resolveDeviceMode = (mode) => legacyModes.get(mode) ?? mode;
@@ -32,11 +34,11 @@ export function backDestination({ mode, queueOpen = false, playerOrigin = 'bobo-
   if (mode === 'settings-list') return 'bobo-settings';
   if (mode === 'family-contacts') return 'bobo-family';
   if (mode === 'sound-bean') return playOrigin || 'explore-tools';
-  if (mode === 'sound-bean-book') return soundOrigin || 'sound-collection';
+  if (mode === 'adventure-card') return 'adventure-book';
   if (mode === 'sound-card') return 'sound-collection';
-  if (mode === 'sound-collection') return soundOrigin || 'explore-tools';
+  if (atlasModes.has(mode)) return soundOrigin || 'explore-tools';
   if (mode === 'explore-tools') return 'bobo-explore';
-  if (mode === 'companion-story') return 'bobo-growth';
+  if (['bobo-guests', 'bobo-wardrobe', 'companion-story'].includes(mode)) return 'bobo-growth';
   if (mode.startsWith('play-')) return playOrigin || 'home';
   return 'home';
 }

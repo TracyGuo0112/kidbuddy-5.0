@@ -97,4 +97,16 @@
 .voice-caption[open] summary { text-align:right; } .voice-caption[open]>div { height:83%; margin-top:1.5cqw; overflow-y:auto; font-size:4.5cqw; }
 .voice-text-form { display:flex; gap:1cqw; width:100%; align-items:center; }
 .voice-text-input { min-width:0; flex:1; border-radius:4cqw; background:#eee; color:#222; padding:1.6cqw 2cqw; font-size:4cqw; }
+.english-practice { position: absolute; z-index: 2; top: 25%; left: 15%; right: 15%; display: flex; justify-content: center; align-items: center; gap: 2cqw; color: #d8ead6; font-size: 3.8cqw; }
+.english-practice button, .story-suggestions button { padding: 1.6cqw 2.5cqw; border-radius: 6cqw; background: var(--accent-surface); color: var(--accent-color); font-size: 3.6cqw; }
+.is-practicing .voice-art { height: 27cqw; }
+.is-practicing .voice-character { height: 27cqw; }
+.is-practicing .voice-scene { padding-top: 35%; }
+.is-practicing .english-phrase { font-size: 5cqw; line-height: 1.15; font-weight: 650; max-width: 64cqw; }
+.story-suggestions { position: absolute; inset: auto 16% 18%; display: grid; gap: 1.2cqw; }
+.story-suggestions button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.has-suggestions .voice-scene { padding-bottom: 33%; }
+.has-suggestions .voice-art,.has-suggestions .voice-character { height: 24cqw; }
+.has-suggestions .voice-idle-content { height: 38%; justify-content: center; }
+.has-suggestions .voice-idle-content .voice-examples { display: none; }
 @media (prefers-reduced-motion:reduce) { .voice-dots i,.voice-scene .voice-wave i { animation:none; } }

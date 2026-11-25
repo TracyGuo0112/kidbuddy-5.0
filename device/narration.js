@@ -1,20 +1,36 @@
 export function createNarrator(getVolume) {
   let utterance;
+  let timer;
   function stopSpeech() {
+    clearTimeout(timer);
     if (!utterance) return;
     utterance.onend = utterance.onerror = null;
-    window.speechSynthesis?.cancel();
     utterance = null;
+    window.speechSynthesis?.cancel();
   }
-  function speak(text, onEnd) {
+  function speak(text, onEnd, { lang = 'zh-CN', rate = 1, pitch = 1 } = {}) {
     stopSpeech();
-    if (!window.speechSynthesis || !getVolume()) return queueMicrotask(() => onEnd?.());
-    utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'zh-CN';
-    utterance.volume = getVolume() / 100;
-    utterance.rate = 1;
-    utterance.onend = utterance.onerror = () => { utterance = null; onEnd?.(); };
-    window.speechSynthesis.speak(utterance);
+    const volume = getVolume() / 100;
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance || !volume) {
+      timer = setTimeout(() => onEnd?.(), 1600);
+      return;
+    }
+    const line = utterance = new SpeechSynthesisUtterance(text);
+    Object.assign(line, { lang, volume, rate, pitch });
+    function finish() {
+      if (utterance !== line) return;
+      clearTimeout(timer);
+      line.onend = line.onerror = null;
+      utterance = null;
+      onEnd?.();
+    }
+    line.onend = line.onerror = finish;
+    // Some browsers accept an utterance without ever reporting completion.
+    timer = setTimeout(() => {
+      stopSpeech();
+      onEnd?.();
+    }, Math.max(3500, text.length * 360));
+    window.speechSynthesis.speak(line);
   }
   return { speak, stopSpeech };
 }

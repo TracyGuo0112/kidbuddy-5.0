@@ -22,7 +22,7 @@ export function createVoiceOutput(volume, onBeat) {
     }
     if (prompt) { prompt.onended = prompt.onerror = prompt.ontimeupdate = prompt.onloadedmetadata = null; prompt.pause(); prompt = null; }
   }
-  function speak(text, done, recording) {
+  function speak(text, done, recording, { lang } = {}) {
     stop();
     const token = generation;
     const level = volume() / 100;
@@ -49,7 +49,7 @@ export function createVoiceOutput(volume, onBeat) {
     if (recording || !window.speechSynthesis || !window.SpeechSynthesisUtterance ||
         (recordedReply && !window.speechSynthesis.getVoices().some(voice => voice.lang.toLowerCase().startsWith('zh')))) return playRecorded();
     utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'zh-CN';
+    utterance.lang = lang || (/[a-z]{2,}/i.test(text) && !/[\u3400-\u9fff]/.test(text) ? 'en-US' : 'zh-CN');
     utterance.volume = level;
     utterance.onboundary = onBeat;
     utterance.onend = finish;

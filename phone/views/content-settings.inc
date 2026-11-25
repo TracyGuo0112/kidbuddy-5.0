@@ -42,6 +42,11 @@
         <div class="story-filters" aria-label="故事分类" role="group"></div>
         <div class="sb-grid" id="more-stories"></div>
       </section>
+      <section aria-label="晚安仪式快捷入口">
+        <button type="button" class="sb-bedtime-btn" data-action="bedtime"><span aria-hidden="true">🌙</span>
+          <span><strong>晚安仪式 · 睡前听单</strong><small id="stories-bedtime-summary"></small></span><i aria-hidden="true">›</i>
+        </button>
+      </section>
     </div>
   </main>
   <dialog id="settings-sheet" aria-labelledby="sheet-title">

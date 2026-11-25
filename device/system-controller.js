@@ -2,7 +2,13 @@ import { createHardwarePress } from './hardware-press.js';
 import { appendVoiceMessage, readVoiceThread } from '../shared/voice-thread.js';
 import { normalizeAgeGroup } from './config.js';
 import { stepQuickLevel, quickLevelLabel } from './quick-levels.js';
-import { guardDate, hasReachedDailyLimit, isDailyLimit, saveGuardUsage } from '../shared/guard-activity.js';
+import { guardDate, hasReachedDailyLimit, isDailyLimit, rememberCameraDiscovery, saveGuardUsage } from '../shared/guard-activity.js';
+import { recordCameraDiscovery } from '../shared/growth-ledger.js';
+import { beanAlbumEnabled } from '../shared/sound-bean.js';
+import { cameraItems } from './camera-art.js';
+import { createLiveCamera } from './live-camera.js';
+import { createNarrator } from './narration.js';
+import { deviceWhitelistKey, normalizeWhitelist, writeWhitelist } from '../shared/content-whitelist.js';
 import { commandNameOf } from '../shared/protocol.js';
 import { deviceScheduleKey, normalizeSchedule, writeSchedule } from '../shared/listening-schedule.js';
 import { currentFocusSlot, deviceFocusKey, writeFocusPlan } from '../shared/focus-plan.js';
@@ -13,8 +19,13 @@ import { readDevicePreferences } from '../shared/device-preferences.js';
 
 export function createSystemController({ state, render, syncModeControls, announce, postReview, pausePlayers,
   voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, onPlayB, loadAudio,
-  startBedtime, endListening, leaveBedtimeIntro, openStories }) {
+  startBedtime, endListening, leaveBedtimeIntro, openStories, onCameraAsk, onCameraStory, onWhitelistChange }) {
   const timers = new Map();
+  const cameraNarrator = createNarrator(() => state.device.volume);
+  const camera = createLiveCamera(() => {
+    state.camera.feed = camera.kind;
+    queueMicrotask(() => { if (state.mode === 'camera' && !document.hidden) render(); });
+  });
   let quickSwipe;
   const quickDirection = { volume: 1, brightness: 1 };
   const pressedKeys = new Map();
@@ -130,6 +141,7 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function shutdown() {
     if (updating()) return;
+    stopCamera();
     if (state.call.state !== 'idle') reportCallEnd();
     stopAll();
     clearHold();
@@ -248,6 +260,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     render();
   }
   function suspend() {
+    stopCamera();
     if (state.device.locked && state.device.lockView !== 'off') {
       stop('display');
       state.device.lockView = 'off';
@@ -289,21 +302,72 @@ export function createSystemController({ state, render, syncModeControls, announ
     voice.reset();
     refresh();
   }
-  function exitCamera(destination = state.camera.origin || 'home') {
-    stop('camera-shoot'); stop('camera-recognize'); stop('camera-result');
+  function stopCamera() {
+    stop('camera-shoot'); stop('camera-recognize');
+    if (camera.kind !== 'off') camera.stop();
+    cameraNarrator.stopSpeech();
+    state.camera.feed = 'off';
+    state.camera.phase = 'idle';
+    if (state.overlay?.type === 'camera-result') state.overlay.payload.speaking = false;
+  }
+  function syncCamera() {
+    const active = state.mode === 'camera' && state.camera.enabled && !document.hidden && !state.paywall &&
+      !state.device.booting && !state.device.shuttingDown && !unavailable();
+    if (!active) {
+      if (state.overlay?.type !== 'camera-result' || document.hidden || !state.device.powered) stopCamera();
+      else if (camera.kind !== 'off') {
+        camera.stop();
+        state.camera.feed = 'off';
+      }
+      return;
+    }
+    if (camera.kind === 'off') camera.start();
+    camera.attach(document.querySelector('#device-screen .camera-live-feed'));
+  }
+  window.addEventListener('pagehide', stopCamera);
+  function exitCamera(destination = state.camera.origin || 'home', redraw = true) {
+    stopCamera();
     if (state.overlay?.type === 'camera-result') state.overlay = null;
     state.camera.phase = 'idle';
     state.camera.origin = null;
     state.mode = destination;
-    if (destination === 'home') { state.chatReturn = null; resetChatSession(); }
-    refresh();
+    if (destination === 'home') state.chatReturn = null;
+    if (redraw) refresh();
   }
   function cameraAgain() {
-    stop('camera-result'); state.overlay = null; state.camera.phase = 'idle'; render();
+    cameraNarrator.stopSpeech(); state.overlay = null; state.camera.phase = 'idle'; render();
+  }
+  function setCameraEnabled(enabled) {
+    state.camera.enabled = enabled;
+    saveControl(deviceControlsKey, 'camera', enabled);
+    if (!enabled) {
+      for (let saved = state.interrupted; saved; saved = saved.previous) {
+        if (saved.overlay?.type === 'camera-result') saved.overlay = null;
+      }
+      if (state.mode === 'camera') exitCamera();
+    }
+    refresh();
+  }
+  function followDiscovery(open) {
+    if (state.overlay?.type !== 'camera-result') return;
+    const result = cameraItems[state.overlay.payload.item];
+    if (!result?.cardId) return;
+    const origin = state.camera.origin || 'explore-tools';
+    exitCamera(origin, false);
+    open(result, origin);
+  }
+  function cycleSubject() {
+    if (state.mode !== 'camera' || state.camera.phase !== 'idle' || state.overlay) return;
+    const items = Object.keys(cameraItems);
+    state.camera.item = items[(items.indexOf(state.camera.item) + 1) % items.length];
+    document.querySelector('#demo-camera-item').value = state.camera.item;
+    render();
   }
   function shoot() {
     if (blocked() || state.camera.phase !== 'idle') return;
     if (!state.device.network) { exitCamera(); return toast('网络不太好，等会儿再试试'); }
+    const item = state.camera.item;
+    const photo = item !== 'unclear' && beanAlbumEnabled() ? camera.photo() : null;
     state.camera.phase = 'shooting'; render();
     later('camera-shoot', 400, () => {
       if (state.mode !== 'camera' || state.overlay) return;
@@ -312,22 +376,32 @@ export function createSystemController({ state, render, syncModeControls, announ
         if (state.mode !== 'camera' || state.overlay) return;
         if (!state.device.network) { exitCamera(); return toast('网络不太好，等会儿再试试'); }
         state.camera.phase = 'idle';
-        const item = state.camera.item;
-        state.overlay = { type: 'camera-result', payload: { item, speaking: item !== 'unclear' } };
-        postReview({ type: 'device-camera-result', label: { dino: '霸王龙', apple: '苹果', dog: '小狗', book: '图画书', unclear: '看不清' }[state.camera.item] });
-        render();
-        if (item !== 'unclear') {
-          later('camera-result', 3000, () => {
-            if (state.overlay?.type !== 'camera-result') return;
-            state.overlay.payload.speaking = false;
-            render();
+        const result = cameraItems[item] || cameraItems.unclear;
+        const answer = result.answers[normalizeAgeGroup(state.ageGroup)];
+        const payload = { item, speaking: Boolean(result.cardId) };
+        state.overlay = { type: 'camera-result', payload };
+        if (result.cardId) {
+          const at = Date.now();
+          payload.newlyUnlocked = recordCameraDiscovery({ item, cardId: result.cardId }).newlyUnlocked;
+          rememberCameraDiscovery({ id: crypto.randomUUID(), at, item, label: result.label, english: result.english,
+            answer, photo: beanAlbumEnabled() ? photo : null, cardId: result.cardId, albumId: result.albumId, albumTitle: result.albumTitle });
+          cameraNarrator.speak(`${result.label}，${result.english}。${answer}`, () => {
+            if (state.overlay?.payload === payload) { payload.speaking = false; render(); }
           });
         }
+        postReview({ type: 'device-camera-result', label: result.label });
+        render();
       });
     });
   }
   const callDuration = () => state.call.startedAt ? Math.floor((Date.now() - state.call.startedAt) / 1000) : 0;
   const primaryContact = () => state.family[0] || '家长';
+  function setProactive(enabled) {
+    state.device.proactiveEnabled = enabled;
+    saveControl(deviceControlsKey, 'proactive', enabled);
+    refresh();
+  }
+
   function setFamily(members) {
     if (!state.device.activated || !state.device.powered || !state.device.network || !Array.isArray(members)) return;
     const next = normalizeFamilyMembers(members).slice(0, familyMemberLimit);
@@ -556,6 +630,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       'demo-schedule': () => startBedtime(),
       'bind-reset': () => { state.bind.step = 'qr'; render(); },
       'camera-shutter': shoot, 'camera-again': cameraAgain, 'camera-exit': () => exitCamera(),
+      'camera-subject': cycleSubject, 'camera-ask': () => followDiscovery(onCameraAsk), 'camera-story': () => followDiscovery(onCameraStory),
       'call-answer': answerCall, 'call-end': () => endCall(), 'sos-cancel': cancelSOS, 'sos-retry': startSOS, 'sos-done': finishSOS,
       'ota-start': otaStart, 'overlay-close': () => state.overlay?.type === 'camera-result' ? cameraAgain() : resume(),
       'voice-message-play': playVoice,
@@ -575,6 +650,11 @@ export function createSystemController({ state, render, syncModeControls, announ
         reason: offline ? '设备离线' : '正在升级，请稍后重试' });
       return true;
     }
+    if (name === 'whitelist' && (typeof message.value?.enabled !== 'boolean' ||
+        (message.value.enabled && !normalizeWhitelist(message.value).enabled))) {
+      if (commandId) postReview({ type: 'device-command-result', commandId, name, status: 'rejected', reason: '开启白名单时至少选择一个分类' });
+      return true;
+    }
     if (name === 'schedule' && !normalizeSchedule(message.value)) {
       if (commandId) postReview({ type: 'device-command-result', commandId, name, status: 'rejected', reason: '定时设置不完整' });
       return true;
@@ -592,6 +672,11 @@ export function createSystemController({ state, render, syncModeControls, announ
       'device-incoming-call': () => startCall(message.caller), 'device-call-end': () => endCall(), 'device-call-answer': answerCall, 'device-family': () => setFamily(message.members),
       'device-set-disabled': () => { setManualDisabled(Boolean(message.value)); saveControl(deviceControlsKey, 'focus', state.device.manualDisabled); }, 'device-voice-message': () => receiveVoice(message), 'device-ota-available': otaPrompt,
       'device-set-focus': () => { state.focusPlan = writeFocusPlan(deviceFocusKey, message.value); syncRestriction(); render(); },
+      'device-set-whitelist': () => {
+        state.whitelist = writeWhitelist(deviceWhitelistKey, message.value);
+        onWhitelistChange();
+      },
+      'device-set-proactive': () => setProactive(Boolean(message.value)),
       'device-set-ai': () => {
         state.device.aiEnabled = Boolean(message.value);
         saveControl(deviceControlsKey, 'ai', state.device.aiEnabled);
@@ -605,7 +690,7 @@ export function createSystemController({ state, render, syncModeControls, announ
         render();
       },
       'device-set-age': () => { state.ageGroup = normalizeAgeGroup(message.value); try { localStorage.setItem(deviceAgeGroupKey, state.ageGroup); } catch { /* The preview can continue without storage. */ } render(); },
-      'device-set-camera-enabled': () => { state.camera.enabled = Boolean(message.value); saveControl(deviceControlsKey, 'camera', state.camera.enabled); if (!state.camera.enabled && state.mode === 'camera') exitCamera(); render(); },
+      'device-set-camera-enabled': () => setCameraEnabled(Boolean(message.value)),
       'device-binding-scan': () => scanBinding(message),
       'device-bind-complete': () => completeBinding(message),
       'device-start-binding': () => restartWithActivation(false),
@@ -614,7 +699,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (!handlers[message?.type]) return false;
     handlers[message.type]();
     if (name && commandId) {
-      const values = { focusPlan: state.focusPlan, focus: state.device.manualDisabled, camera: state.camera.enabled,
+      const values = { whitelist: state.whitelist, proactive: state.device.proactiveEnabled, focusPlan: state.focusPlan, focus: state.device.manualDisabled, camera: state.camera.enabled,
         dailyLimit: state.device.usage.dailyLimit, schedule: state.schedule, ai: state.device.aiEnabled, ageGroup: state.ageGroup };
       const value = Object.hasOwn(values, name) ? values[name] : state.device[name];
       postReview({ type: 'device-command-result', commandId, name, value, status: 'applied', appliedAt: Date.now() });
@@ -635,7 +720,8 @@ export function createSystemController({ state, render, syncModeControls, announ
       'demo-network': () => setNetwork(value === 'true'), 'demo-disabled': () => setManualDisabled(checked),
       'demo-camera-item': () => { state.camera.item = value; }, 'demo-age': () => { state.ageGroup = normalizeAgeGroup(value); },
       'demo-auto-lock': () => { state.device.autoLock = checked; activity(); },
-      'demo-camera-enabled': () => { state.camera.enabled = checked; if (!checked && state.mode === 'camera') exitCamera(); },
+      'demo-proactive': () => setProactive(checked),
+      'demo-camera-enabled': () => setCameraEnabled(checked),
     };
     if (changes[id]) { changes[id](); render(); }
   });
@@ -728,5 +814,5 @@ export function createSystemController({ state, render, syncModeControls, announ
     document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
   }
   return { boot, finishBoot, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
-    openCamera, startCall, setNetwork, sleepDisplay, wakeDisplay, startBedtime, showAiDisabled, toast, tick };
+    openCamera, syncCamera, startCall, setNetwork, sleepDisplay, wakeDisplay, startBedtime, showAiDisabled, toast, tick };
 }

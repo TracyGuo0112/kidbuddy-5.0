@@ -1,3 +1,4 @@
+import { createLiveCamera } from './live-camera.js';
 import { beanColors } from '../shared/sound-bean.js';
 
 export function sampleBeanColor(rgba) {
@@ -28,38 +29,30 @@ export function sampleBeanColor(rgba) {
 }
 
 export function createBeanCamera({ onUpdate, onColor }) {
-  const video = document.createElement('video');
-  video.playsInline = true;
-  video.muted = true;
-  video.autoplay = true;
-  video.setAttribute('aria-label', '实时取景');
   const sample = document.createElement('canvas');
   sample.width = sample.height = 32;
   const ctx = sample.getContext('2d', { willReadFrequently: true });
-  let generation = 0;
-  let stream = null;
-  let interval;
-  let kind = 'off';
   let color = null;
-  function stop() {
-    generation++;
+  let sampleMode = false;
+  let interval;
+  const camera = createLiveCamera(() => {
     clearInterval(interval);
-    interval = null;
-    if (stream)
-      for (const track of stream.getTracks()) {
-        track.onended = null;
-        track.stop();
-      }
-    stream = null;
-    video.pause();
-    video.srcObject = null;
-    video.remove();
-    kind = 'off';
+    if (camera.kind === 'live') {
+      read();
+      interval = setInterval(read, 45);
+    }
+    onUpdate();
+  });
+  function stop() {
+    clearInterval(interval);
     color = null;
+    sampleMode = false;
+    camera.stop();
   }
   function read() {
-    if (kind === 'sample') return color;
-    if (kind !== 'live' || !ctx || video.readyState < 2 || !video.videoWidth) return null;
+    if (sampleMode) return color;
+    const video = camera.video;
+    if (camera.kind !== 'live' || !ctx || video.readyState < 2 || !video.videoWidth) return null;
     const w = video.videoWidth,
       h = video.videoHeight,
       n = Math.min(w, h, 32);
@@ -76,91 +69,19 @@ export function createBeanCamera({ onUpdate, onColor }) {
     }
     return color;
   }
-  async function start() {
-    stop();
-    const run = generation;
-    kind = 'loading';
-    onUpdate();
-    let incoming;
-    try {
-      incoming = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false,
-      });
-      if (run !== generation) {
-        incoming.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      stream = incoming;
-      video.srcObject = stream;
-      await video.play();
-      if (run !== generation) return;
-      kind = 'live';
-      for (const track of stream.getVideoTracks())
-        track.onended = () => {
-          if (generation === run) {
-            stop();
-            kind = 'unavailable';
-            onUpdate();
-          }
-        };
-      read();
-      interval = setInterval(read, 45);
-      onUpdate();
-    } catch {
-      if (run !== generation) return;
-      stop();
-      kind = 'unavailable';
-      onUpdate();
-    }
-  }
   function useSample(value) {
     if (!Object.hasOwn(beanColors, value)) return;
-    if (kind !== 'sample') stop();
-    kind = 'sample';
+    if (!sampleMode) stop();
+    sampleMode = true;
     color = value;
     onUpdate();
     onColor(value);
   }
-  function photo() {
-    if (kind !== 'live' || video.readyState < 2) return null;
-    const edge = Math.min(video.videoWidth, video.videoHeight);
-    if (!edge) return null;
-    const image = document.createElement('canvas');
-    image.width = image.height = 160;
-    const context = image.getContext('2d');
-    if (!context) return null;
-    try {
-      context.drawImage(
-        video,
-        (video.videoWidth - edge) / 2,
-        (video.videoHeight - edge) / 2,
-        edge,
-        edge,
-        0,
-        0,
-        160,
-        160,
-      );
-      return image.toDataURL('image/jpeg', 0.62);
-    } catch {
-      return null;
-    }
-  }
   return {
-    start,
-    stop,
-    read,
-    photo,
-    useSample,
-    get kind() {
-      return kind;
-    },
-    get color() {
-      return color;
-    },
-    attach(node) {
-      if (node && ['loading', 'live'].includes(kind) && video.parentNode !== node) node.prepend(video);
-    },
+    start() { stop(); return camera.start(); },
+    stop, read, photo: camera.photo, useSample,
+    get kind() { return sampleMode ? 'sample' : camera.kind; },
+    get color() { return color; },
+    attach: camera.attach,
   };
 }

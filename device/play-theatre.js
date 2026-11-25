@@ -1,6 +1,7 @@
-import { chapters, endings, propRoles } from './play-theatre-story.js';
+import { chapters, endings, propRoles, remindNarration } from './play-theatre-story.js';
 
-export const theatreEndingsKey = 'kidbuddy.play-theatre-endings.v1';
+import { readCompanion, recordTheatreEnding } from '../shared/growth-ledger.js';
+export { theatreEndingsKey } from '../shared/growth-ledger.js';
 const roleIds = Object.keys(propRoles);
 const effects = { fire: 'siren', doctor: 'pulse', space: 'rocket' };
 const effectFiles = new Set(Object.values(effects));
@@ -9,7 +10,7 @@ const keyedButton = (key, label, action, icon = '') =>
 const exitButton = (label = '返回') => `<button type="button" class="island-exit" data-action="theatre-back">${label}</button>`;
 const badge = (icon, kind) => `<div class="island-picture island-picture-${kind}" aria-hidden="true"><span>${icon}</span></div>`;
 
-export function createTheatrePlay({ state, render, goBack, tone }) {
+export function createTheatrePlay({ state, render, goBack, tone, speak, stopSpeech }) {
   const clips = new Map();
   let mode = '';
   let chapter = 'shore';
@@ -20,7 +21,7 @@ export function createTheatrePlay({ state, render, goBack, tone }) {
   let holdingPulse = false;
   let currentAudio;
   let reminderTimer, advanceTimer, playbackTimer;
-  let collected = new Set();
+  let reward;
 
   function preload(id) {
     if (!clips.has(id)) {
@@ -35,6 +36,7 @@ export function createTheatrePlay({ state, render, goBack, tone }) {
 
   function silence() {
     clearTimeout(playbackTimer);
+    stopSpeech();
     if (!currentAudio) return;
     currentAudio.onended = currentAudio.onerror = null;
     currentAudio.pause();
@@ -74,7 +76,7 @@ export function createTheatrePlay({ state, render, goBack, tone }) {
     silence();
     stage = 'choose';
     render();
-    reminderTimer = setTimeout(() => play('remind'), 6000);
+    reminderTimer = setTimeout(() => speak(remindNarration), 6000);
     advanceTimer = setTimeout(() => choose(0), 11000);
   }
 
@@ -85,13 +87,11 @@ export function createTheatrePlay({ state, render, goBack, tone }) {
     const scene = chapters[id];
     if (scene) {
       stage = 'narrating';
-      scene.choices.forEach(([next]) => preload(next));
-      play(id, { end: showChoices, fallbackMs: 6500 });
+      scene.choices.forEach(([next]) => { if (endings[next]) preload(next); });
+      speak(scene.narration, showChoices);
     } else {
       stage = 'ending';
-      collected.add(id);
-      try { localStorage.setItem(theatreEndingsKey, JSON.stringify([...collected])); }
-      catch { /* The collection stays available for this visit. */ }
+      reward = recordTheatreEnding(id);
       play(id);
     }
     render();
@@ -157,13 +157,6 @@ export function createTheatrePlay({ state, render, goBack, tone }) {
     render();
   }
 
-  function readCollection() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(theatreEndingsKey) || '[]');
-      if (Array.isArray(saved)) collected = new Set(saved.filter(id => Object.hasOwn(endings, id)));
-    } catch { /* The collection stays available for this visit. */ }
-  }
-
   function storyView() {
     const scene = chapters[chapter] || endings[chapter];
     let content;
@@ -173,17 +166,17 @@ export function createTheatrePlay({ state, render, goBack, tone }) {
     } else if (stage === 'choose') {
       content = `<div class="island-steps" aria-hidden="true"><i></i><i class="${chapter === 'shore' ? '' : 'is-on'}"></i></div>
         <h3>${chapter === 'shore' ? '往哪边走？' : '你会怎么做？'}</h3>
-        <div class="island-choices">${scene.choices.map(([, label, icon], index) => keyedButton(index ? '' : 'A', label, index ? 'b' : 'a', icon)).join('')}</div>
+        <div class="island-choices">${scene.choices.map(([, label, icon], index) => keyedButton('', label, index ? 'b' : 'a', icon)).join('')}</div>
         ${exitButton()}`;
     } else if (stage === 'ending') {
       content = `${badge(scene.icon, 'ending')}<h3>${scene.title}</h3>
-        <p>已解锁 ${collected.size} / 4 个结局</p>
+        <p>已解锁 ${readCompanion().theatreEndings.length} / 4 个结局<br>亲密度 +${reward.pointsDelta} · 能量豆 +${reward.energyDelta}</p>
         <button class="island-main" type="button" data-action="theatre-start">A · 再探一次</button>${exitButton()}`;
     } else {
       content = `${badge(scene.icon, chapter)}<h3>${scene.title}</h3><p>${scene.caption}</p>
         <button class="island-main" type="button" data-action="theatre-next">A · 选路线</button>${exitButton()}`;
     }
-    return `<section class="island-stage island-story island-${stage}" aria-label="分支剧场"><div class="island-sky" aria-hidden="true"></div><div class="island-content">${content}</div></section>`;
+    return `<section class="island-stage island-story island-${stage}" aria-label="互动剧场"><div class="island-sky" aria-hidden="true"></div><div class="island-content">${content}</div></section>`;
   }
 
   function propView() {
@@ -249,8 +242,7 @@ export function createTheatrePlay({ state, render, goBack, tone }) {
       chapter = 'shore';
       role = null;
       cursor = 0;
-      readCollection();
-      if (next === 'play-theatre') ['shore', 'remind'].forEach(preload);
+      reward = null;
     },
     leave(previous) {
       if (!mode || previous !== mode) return;

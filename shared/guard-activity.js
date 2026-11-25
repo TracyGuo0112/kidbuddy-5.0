@@ -1,6 +1,8 @@
+import { beanAlbumEnabled, isBeanPhoto } from './sound-bean.js';
 import { summarizeTurn } from './chat-summary.js';
 
 export const guardUsageKey = 'kidbuddy.device-usage.v1';
+export const guardCameraKey = 'kidbuddy.device-camera-history.v1';
 export const guardChatKey = 'kidbuddy.device-chat-history.v1';
 export const pendingDailyLimitKey = 'kidbuddy.parent-daily-limit-pending.v1';
 
@@ -62,4 +64,22 @@ export function rememberChat(entry) {
 export function readPendingDailyLimit() {
   const pending = read(pendingDailyLimitKey);
   return isDailyLimit(pending?.value) ? pending : null;
+}
+
+export function readCameraHistory() {
+  const entries = read(guardCameraKey);
+  return Array.isArray(entries) ? entries.filter(entry => entry && typeof entry.id === 'string' && Number.isFinite(entry.at)).slice(0, 50) : [];
+}
+
+export function rememberCameraDiscovery(entry) {
+  const photo = beanAlbumEnabled() && isBeanPhoto(entry.photo) ? entry.photo : null;
+  const records = [{ ...entry, photo }, ...readCameraHistory().filter(item => item.id !== entry.id)].slice(0, 50);
+  try {
+    localStorage.setItem(guardCameraKey, JSON.stringify(records));
+  } catch {
+    // Keep the learning record when the newest thumbnail exceeds the available space.
+    records[0].photo = null;
+    write(guardCameraKey, records);
+  }
+  window.dispatchEvent(new Event('camera-history-change'));
 }

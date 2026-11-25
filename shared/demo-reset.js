@@ -1,10 +1,10 @@
-import { companionKey } from '../device/companion-progress.js';
+import { clearCompanionSession, companionKey, theatreEndingsKey } from './growth-ledger.js';
 import { callLogKey } from './call-log.js';
 import { commerceKey } from './commerce.js';
 import { aiIntroductionKey, deviceAgeGroupKey, deviceControlsKey, parentControlsKey } from './device-controls.js';
 import { devicePreferencesKey } from './device-preferences.js';
 import { deviceFocusKey, parentFocusKey } from './focus-plan.js';
-import { guardChatKey, guardUsageKey, pendingDailyLimitKey } from './guard-activity.js';
+import { guardCameraKey, guardChatKey, guardUsageKey, pendingDailyLimitKey } from './guard-activity.js';
 import { clearSoundBeans } from './sound-bean.js';
 import { clearFamilyPlay } from './family-play.js';
 import { familyMembersKey } from './family-members.js';
@@ -16,6 +16,7 @@ import { listeningDiaryKey } from './listening-diary.js';
 import { studyListKey } from './study-list.js';
 import { voiceThreadKey } from './voice-thread.js';
 import { firmwareVersionKey } from './demo-version.js';
+import { deviceWhitelistKey, parentWhitelistKey } from './content-whitelist.js';
 
 export const setupKey = 'kidbuddy-parent-setup-v1';
 
@@ -33,12 +34,12 @@ export function readFamilySetup() {
 export const pendingCommandsKey = 'kidbuddy.parent-commands.v1';
 
 const deviceKeys = [
-  aiIntroductionKey, deviceAgeGroupKey, deviceControlsKey, deviceFocusKey, deviceScheduleKey,
-  membershipCacheKey, scheduleRunKey, 'kidbuddy.play-greetings.v1', 'kidbuddy.play-weather.city.v1', 'kidbuddy.play-theatre-endings.v1',
+  aiIntroductionKey, deviceAgeGroupKey, deviceControlsKey, deviceFocusKey, deviceScheduleKey, deviceWhitelistKey,
+  membershipCacheKey, scheduleRunKey, 'kidbuddy.play-greetings.v1', 'kidbuddy.play-weather.city.v1', theatreEndingsKey,
 ];
 const accountKeys = [
-  ...deviceKeys, setupKey, 'kidbuddy.activity-center.v1', callLogKey, commerceKey, familyMembersKey, guardChatKey,
-  guardUsageKey, notifySettingsKey, parentControlsKey, parentFocusKey, parentScheduleKey,
+  ...deviceKeys, setupKey, 'kidbuddy.activity-center.v1', callLogKey, commerceKey, familyMembersKey, guardChatKey, guardCameraKey,
+  guardUsageKey, notifySettingsKey, parentControlsKey, parentFocusKey, parentScheduleKey, parentWhitelistKey,
   pendingCommandsKey, pendingDailyLimitKey, personalLibraryKey, studyListKey, voiceThreadKey,
   devicePreferencesKey, 'kidbuddy.traffic-demo.v1', companionKey, 'kidbuddy.companion.v1', listeningDiaryKey,
 ];
@@ -48,5 +49,5 @@ const clear = (keys) => {
 };
 
 export const clearFactoryData = () => clear(deviceKeys);
-export const clearAccountData = () => { clear(accountKeys); clearFamilyPlay(); clearSoundBeans(); };
+export const clearAccountData = () => { clear(accountKeys); clearCompanionSession(); clearFamilyPlay(); clearSoundBeans(); };
 export const clearDemoData = () => { clearAccountData(); clear([firmwareVersionKey]); };

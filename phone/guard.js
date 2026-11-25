@@ -1,8 +1,10 @@
+import { boboOutfits } from '../shared/ip-friends.js';
 import './family-play.js';
 import { mountUnreadBadge } from './unread-badge.js';
 import { mountSoundBeanParent } from './sound-bean.js';
 import { habitResultKey } from '../shared/family-play.js';
-import { beanPrefix } from '../shared/sound-bean.js';
+import { guardCameraKey, guardDate, readCameraHistory } from '../shared/guard-activity.js';
+import { beanAlbumEnabled, beanPrefix, isBeanPhoto } from '../shared/sound-bean.js';
 import { initialParentState } from './parent-commands.js';
 import { renderChatRecord } from './chat-record.js';
 import { companionKey, readCompanion } from '../device/companion-progress.js';
@@ -83,6 +85,8 @@ function renderDay() {
   dateNode.textContent = day.dateLabel;
   $('#guard-listening-time').textContent = day.listened;
   $('#guard-stage').textContent = day.stage;
+  const outfit = boboOutfits.find(item => item.id === lastCompanion.activeOutfit && item.cost > 0);
+  $('#guard-growth').textContent = `${lastCompanion.points} 分 · ⚡ ${lastCompanion.energyBeans} 豆${outfit ? ' · ' + outfit.name : ''}`;
   if (lastTimeline !== day.list) {
     $('#guard-timeline').innerHTML = day.list;
     lastTimeline = day.list;
@@ -139,6 +143,16 @@ function openBinding() {
   if (dialog.open) dialog.close();
   post('open-setup');
 }
+function openCameraRecord(id) {
+  const entry = readCameraHistory().find(item => item.id === id);
+  if (!session.bound || !entry) return;
+  const photo = beanAlbumEnabled() && isBeanPhoto(entry.photo)
+    ? `<img class="guard-camera-photo" src="${entry.photo}" alt="孩子当时拍下的照片">` : '';
+  openDialog('拍照探索', `${photo}<div class="guard-transcript"><strong>${escapeHTML(entry.label)} · ${escapeHTML(entry.english)}</strong>
+    <p>${escapeHTML(entry.answer)}</p><small>${dateTime(entry.at)}</small></div>
+    <button class="guard-primary" type="button" data-camera-album="${escapeHTML(entry.albumId)}">去投播《${escapeHTML(entry.albumTitle)}》</button>`);
+}
+
 function openRecord(kind, index) {
   const record = (kind === 'listen' ? session.listeningHistory : session.chatHistory)?.[index];
   if (!record || !session.bound) return;
@@ -149,9 +163,25 @@ function openRecord(kind, index) {
 function renderLocationDetail() {
   const status = $('#guard-location-detail-status');
   if (!dialog.open || !status) return;
-  const { bound, online, location } = session;
+  const { bound, online } = session;
+  const location = bound && session.location;
+  const track = $('#guard-dialog-body').dataset.locationTab === 'track';
+  for (const button of all('button[data-location-tab]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.locationTab === (track ? 'track' : 'live')));
+  }
+  const hasTrack = Boolean(location && Number.isFinite(location.updatedAt) && guardDate(location.updatedAt) === guardDate());
   $('#guard-dialog-title').textContent = location?.name || '等待位置同步';
-  $('#guard-location-detail-map').hidden = !location;
+  $('#guard-location-detail-map').hidden = track || !location;
+  $('#guard-track').hidden = !track || !hasTrack;
+  if (track) {
+    $('#guard-dialog-title').textContent = '今日轨迹';
+    status.textContent = !bound ? '绑定设备后可查看今日轨迹。' : hasTrack ? '' : '今天还没有收到设备的位置。';
+    if (hasTrack) {
+      $('#guard-track-time').textContent = clock(location.updatedAt);
+      $('#guard-track-last').textContent = location.name + '（最近位置）';
+    }
+    return;
+  }
   if (location) {
     const connection = online === true ? '设备在线' : online === false ? '设备离线，显示最后上报的位置' : '等待设备连接，显示最后上报的位置';
     status.textContent = `${connection} · ${dateTime(location.updatedAt)} 上报`;
@@ -162,15 +192,34 @@ function renderLocationDetail() {
 
 function openLocation() {
   openDialog('位置详情', `
+    <div class="guard-location-tabs" role="group" aria-label="位置视图"><button type="button" data-location-tab="live">实时位置</button><button type="button" data-location-tab="track">今日轨迹</button></div>
     <img class="guard-dialog-map" id="guard-location-detail-map" src="./assets/guard/neighborhood.png" alt="街区示意地图" hidden>
+    <div id="guard-track" hidden><div class="guard-track-map"><img src="./assets/guard/neighborhood.png" alt="家、上学路、阳光幼儿园到最近位置的演示路线">
+      <svg class="guard-track-svg" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><path d="M44 141 Q72 119 98 121 T136 94 Q147 62 185 68 T258 39"/>
+        <circle cx="44" cy="141" r="5"/><circle cx="98" cy="121" r="5"/><circle cx="185" cy="68" r="5"/><circle cx="258" cy="39" r="6"/></svg><small>演示轨迹</small></div>
+      <ol class="guard-track-list"><li><time>07:50</time> 幸福小区（家附近出发）</li><li><time>08:15</time> 到达阳光幼儿园（停留）</li>
+        <li><time>16:10</time> 离开阳光幼儿园</li><li><time id="guard-track-time"></time> <span id="guard-track-last"></span></li></ol></div>
     <p id="guard-location-detail-status" role="status"></p>
     <p class="guard-detail-note">演示位置 · © OpenStreetMap contributors · © OpenMapTiles</p>
   `);
+  $('#guard-dialog-body').dataset.locationTab = 'live';
   renderLocationDetail();
 }
 
 document.addEventListener('click', (event) => {
+  const locationTab = event.target.closest('button[data-location-tab]');
+  if (locationTab) {
+    $('#guard-dialog-body').dataset.locationTab = locationTab.dataset.locationTab;
+    return renderLocationDetail();
+  }
   if (event.target.closest('[data-dialog-close]')) return dialog.close();
+  const cameraRecord = event.target.closest('[data-camera-record]');
+  if (cameraRecord) return openCameraRecord(cameraRecord.dataset.cameraRecord);
+  const cameraAlbum = event.target.closest('[data-camera-album]');
+  if (cameraAlbum) {
+    dialog.close();
+    return post('open-stories', { panel: 'album', albumId: cameraAlbum.dataset.cameraAlbum });
+  }
   const record = event.target.closest('[data-record-kind]');
   if (record) return openRecord(record.dataset.recordKind, Number(record.dataset.recordIndex));
   const action = event.target.closest('[data-guard-action]')?.dataset.guardAction;
@@ -210,6 +259,9 @@ render();
 post('parent-device-ready');
 
 window.addEventListener('storage', event => {
-  if (event.key === companionKey || event.key === habitResultKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
+  if (event.key === companionKey || event.key === guardCameraKey || event.key === habitResultKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
 });
+window.addEventListener('sound-beans-change', renderDay);
+window.addEventListener('companion-award', renderDay);
+window.addEventListener('camera-history-change', renderDay);
 setInterval(() => { if (!document.hidden) render(); }, 60000);
