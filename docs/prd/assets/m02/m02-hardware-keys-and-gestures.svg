@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 540" width="1380" height="540">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .card { fill: #ffffff; stroke: #e3e2d8; stroke-width: 1.5; }
+      .card-dark { fill: #151719; stroke: #2e3336; stroke-width: 1.5; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .h2 { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .h2-light { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #f5f5ef; }
+      .label { font: 700 12.5px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .body { font: 400 12px -apple-system, "PingFang SC", sans-serif; fill: #4a5046; }
+      .body-light { font: 400 12px -apple-system, "PingFang SC", sans-serif; fill: #c8cdc4; }
+      .tag-a { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #fff; }
+      .tag-b { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #1d1a00; }
+      .tag-sos { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #fff; }
+      .mono { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #2c3329; }
+      .scr-h { font: 700 13px -apple-system, "PingFang SC", sans-serif; fill: #fff; }
+      .scr-p { font: 400 10.5px -apple-system, "PingFang SC", sans-serif; fill: #d0d6df; }
+    </style>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1a1f16" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#ff7b24"/>
+    </marker>
+    <marker id="arr-yellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#c7a000"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7c8276"/>
+    </marker>
+  </defs>
+
+  <rect width="1380" height="540" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M02 · 1.4 寸圆屏物理双键铁律与手势交互矩阵</text>
+  <text x="32" y="64" class="sub">全屏无内嵌返回按钮、取消左侧右滑返回 · 侧边 B 键零例外全局统一 · 右上橙色 A 键限定场景生效 · 双键同按 2 秒触发 L6 级 SOS</text>
+
+  <!-- Left panel: Hardware diagram -->
+  <g transform="translate(32, 90)">
+    <rect width="380" height="418" rx="16" class="card"/>
+    <text x="20" y="30" class="h2">物理按键与触控热区示意（1.4 寸圆屏）</text>
+
+    <!-- Device hardware illustration -->
+    <g transform="translate(190, 210)">
+      <g filter="url(#shadow)">
+        <circle cx="0" cy="0" r="112" fill="#ffdf22" stroke="#e4c000" stroke-width="3.5"/>
+        <!-- A key (1:30 orange) -->
+        <rect x="66" y="-88" width="22" height="38" rx="11" transform="rotate(36 77 -69)" fill="#ff6d1f" stroke="#d9520b" stroke-width="2"/>
+        <!-- B key (3:00 side) -->
+        <rect x="108" y="-22" width="12" height="44" rx="6" fill="#d9b600" stroke="#b89800" stroke-width="1.5"/>
+        <!-- Round screen -->
+        <circle cx="0" cy="0" r="92" fill="#0d0f11"/>
+      </g>
+
+      <!-- Top 22% pull-down zone highlight -->
+      <path d="M -56 -72 A 92 92 0 0 1 56 -72 L 42 -48 L -42 -48 Z" fill="#ffdf22" fill-opacity="0.14"/>
+      <rect x="-14" y="-82" width="28" height="3.5" rx="2" fill="#a5a59d" opacity="0.75"/>
+      <text x="0" y="-62" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10.5" font-weight="600" fill="#ecece6">09:41</text>
+
+      <!-- Center Bobo + horizontal swipe arrows -->
+      <circle cx="0" cy="4" r="34" fill="#ffe14d"/>
+      <circle cx="-11" cy="0" r="4.2" fill="#182032"/>
+      <circle cx="11" cy="0" r="4.2" fill="#182032"/>
+      <path d="M -8 13 Q 0 19 8 13" fill="none" stroke="#182032" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Left/Right swipe indicators -->
+      <path d="M -54 4 L -74 4" stroke="#ffdf22" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-yellow)"/>
+      <path d="M 54 4 L 74 4" stroke="#ffdf22" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-yellow)"/>
+
+      <!-- Bottom pagination bar -->
+      <rect x="-24" y="68" width="14" height="5" rx="2.5" fill="#ffdf22"/>
+      <circle cx="-2" cy="70.5" r="2.6" fill="#52544f"/>
+      <circle cx="7" cy="70.5" r="2.6" fill="#52544f"/>
+      <circle cx="16" cy="70.5" r="2.6" fill="#52544f"/>
+      <circle cx="25" cy="70.5" r="2.6" fill="#52544f"/>
+
+      <!-- Callout for A Key -->
+      <line x1="94" y1="-82" x2="132" y2="-112" stroke="#ff6d1f" stroke-width="1.8" marker-end="url(#arr-orange)"/>
+      <rect x="86" y="-136" width="84" height="22" rx="11" fill="#ff6d1f"/>
+      <text x="128" y="-121" text-anchor="middle" class="tag-a">右上 A 键</text>
+
+      <!-- Callout for B Key -->
+      <line x1="122" y1="0" x2="144" y2="0" stroke="#c7a000" stroke-width="1.8" marker-end="url(#arr-yellow)"/>
+      <rect x="102" y="14" width="76" height="22" rx="11" fill="#ffdf22"/>
+      <text x="140" y="29" text-anchor="middle" class="tag-b">侧边 B 键</text>
+
+      <!-- Callout for Pull-down -->
+      <line x1="-22" y1="-78" x2="-92" y2="-115" stroke="#7c8276" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+      <text x="-170" y="-118" class="body" font-weight="600">顶部 22% 下拉</text>
+      <text x="-170" y="-102" class="body">呼出快捷面板</text>
+
+      <!-- Callout for Swipe -->
+      <text x="-170" y="114" class="body" font-weight="600">主屏左右滑动</text>
+      <text x="-170" y="130" class="body">5 频道首尾循环</text>
+      <text x="18" y="114" class="body" font-weight="600">子页无右滑返回</text>
+      <text x="18" y="130" class="body">统一由 B 键返回</text>
+    </g>
+
+    <!-- Bottom summary note inside left card -->
+    <rect x="20" y="360" width="340" height="42" rx="10" fill="#f3f4ee"/>
+    <text x="34" y="378" class="label">手势防冲突阈值</text>
+    <text x="34" y="395" class="body">水平切页 ≥35px (dx&gt;1.5dy) · 下拉 &gt;30px · 位移 &gt;8px 抑点击</text>
+  </g>
+
+  <!-- Right Top: B Key + A Key Cards -->
+  <g transform="translate(432, 90)">
+    <!-- B Key Matrix -->
+    <rect width="450" height="260" rx="16" class="card"/>
+    <rect x="20" y="18" width="96" height="24" rx="12" fill="#ffdf22"/>
+    <text x="68" y="34" text-anchor="middle" class="tag-b">侧边 B 键 · 零例外</text>
+    <text x="128" y="35" class="h2">返回 / 锁屏 / 开关机</text>
+
+    <!-- 3 rows -->
+    <g transform="translate(20, 56)">
+      <rect width="410" height="58" rx="10" fill="#f8f8f4"/>
+      <text x="14" y="23" class="label">单按（260ms 防抖区分双击）</text>
+      <text x="14" y="42" class="body">• 锁屏/息屏态：立即亮屏解锁并回到「波波主屏」</text>
+      <text x="268" y="23" class="mono">回上一页 / 解锁</text>
+    </g>
+    <g transform="translate(20, 122)">
+      <rect width="410" height="58" rx="10" fill="#f8f8f4"/>
+      <text x="14" y="23" class="label">260ms 内连续双击</text>
+      <text x="14" y="42" class="body">• 进入锁屏壁纸态（展示 5 秒后自动转全黑息屏）</text>
+      <text x="320" y="23" class="mono">快速锁屏</text>
+    </g>
+    <g transform="translate(20, 188)">
+      <rect width="410" height="58" rx="10" fill="#f8f8f4"/>
+      <text x="14" y="23" class="label">持续长按 3 秒（3000ms）</text>
+      <text x="14" y="42" class="body">• 关机态→开机动画；开机态→安全关机（OTA/SOS 屏蔽）</text>
+      <text x="320" y="23" class="mono">开 / 关机</text>
+    </g>
+  </g>
+
+  <!-- A Key Matrix -->
+  <g transform="translate(900, 90)">
+    <rect width="448" height="260" rx="16" class="card"/>
+    <rect x="20" y="18" width="108" height="24" rx="12" fill="#ff6d1f"/>
+    <text x="74" y="34" text-anchor="middle" class="tag-a">右上 A 键 · 限定场景</text>
+    <text x="138" y="35" class="h2">AI 对话 / 专属动作</text>
+
+    <g transform="translate(20, 56)">
+      <rect width="408" height="62" rx="10" fill="#fff6ef" stroke="#ffd8bc" stroke-width="1"/>
+      <text x="14" y="22" class="label" fill="#b84200">AI 对话快捷键（仅 4 处页面生效）</text>
+      <text x="14" y="40" class="body">主屏波波 (home/first-meet) · 专辑/故事播放 (album/story) · 对话页 (chat)</text>
+      <text x="14" y="55" class="body">按住 ≥350ms 录音松手发（主屏弹大字）；短按 &lt;350ms 倾听/打断</text>
+    </g>
+    <g transform="translate(20, 126)">
+      <rect width="408" height="58" rx="10" fill="#f8f8f4"/>
+      <text x="14" y="22" class="label">页面专属动作（非 AI 触发）</text>
+      <text x="14" y="41" class="body">来电接听 · 通话挂断 · 拍照快门 · 玩法确认 · 未绑定播报/重连</text>
+    </g>
+    <g transform="translate(20, 192)">
+      <rect width="408" height="54" rx="10" fill="#f5f5f2"/>
+      <text x="14" y="22" class="label" fill="#6b7067">静默不响应区域（严禁误触 AI）</text>
+      <text x="14" y="41" class="body">锁屏/息屏 · 书房/花园/朋友们/工具箱频道与列表 · 图鉴 · 关系页</text>
+    </g>
+  </g>
+
+  <!-- Bottom Right: SOS Chord + 6-Layer Overlay Priority -->
+  <g transform="translate(432, 368)">
+    <rect width="916" height="140" rx="16" class="card-dark"/>
+    <rect x="20" y="18" width="128" height="24" rx="12" fill="#e5484d"/>
+    <text x="84" y="34" text-anchor="middle" class="tag-sos">A + B 同按 2 秒 · SOS</text>
+    <text x="162" y="35" class="h2-light">6 级系统浮层中断优先级与现场保存 / 恢复（suspend / resume）</text>
+
+    <!-- 6 priority pills -->
+    <g transform="translate(20, 56)">
+      <rect x="0" y="0" width="136" height="66" rx="10" fill="#471d20" stroke="#e5484d" stroke-width="1.5"/>
+      <text x="12" y="21" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#ff8f92">L6 · 最高优先级</text>
+      <text x="12" y="40" class="body-light">SOS 紧急呼叫</text>
+      <text x="12" y="56" font-size="10.5" fill="#d9a1a3">5s 倒计时+发定位</text>
+
+      <rect x="148" y="0" width="136" height="66" rx="10" fill="#233728" stroke="#3db86a" stroke-width="1.2"/>
+      <text x="160" y="21" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#7be09f">L5 · 通信抢占</text>
+      <text x="160" y="40" class="body-light">家庭来电 / 通话</text>
+      <text x="160" y="56" font-size="10.5" fill="#9bc9ab">挂起播放与锁屏</text>
+
+      <rect x="296" y="0" width="136" height="66" rx="10" fill="#252c42" stroke="#6b8cff" stroke-width="1.2"/>
+      <text x="308" y="21" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#9bb4ff">L4 · 强保护态</text>
+      <text x="308" y="40" class="body-light">OTA 下载与重启</text>
+      <text x="308" y="56" font-size="10.5" fill="#a8b5d9">升级中屏蔽全按键</text>
+
+      <rect x="444" y="0" width="142" height="66" rx="10" fill="#2a2d28" stroke="#ffdf22" stroke-width="1.2"/>
+      <text x="456" y="21" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#ffdf22">L3 · 系统面板</text>
+      <text x="456" y="40" class="body-light">快捷设置 / 工具子页</text>
+      <text x="456" y="56" font-size="10.5" fill="#b8bca8">家长乘法锁 / 语音箱</text>
+
+      <rect x="598" y="0" width="138" height="66" rx="10" fill="#2b2622" stroke="#d99a4e" stroke-width="1.2"/>
+      <text x="610" y="21" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#f5c07a">L2 · 权益与管控</text>
+      <text x="610" y="40" class="body-light">VIP 锁 / 禁聊 / 晚安</text>
+      <text x="610" y="56" font-size="10.5" fill="#c7b299">按 B 键退出回下层</text>
+
+      <rect x="748" y="0" width="128" height="66" rx="10" fill="#1e2226" stroke="#535a61" stroke-width="1.2"/>
+      <text x="760" y="21" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#d0d6dc">L1 · 基础业务</text>
+      <text x="760" y="40" class="body-light">5 频道主屏 / 子页</text>
+      <text x="760" y="56" font-size="10.5" fill="#959da6">含上课轻拦截 Toast</text>
+    </g>
+  </g>
+</svg>

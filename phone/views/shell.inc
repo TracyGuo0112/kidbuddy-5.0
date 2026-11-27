@@ -411,6 +411,15 @@
         switchScreen(screen);
       };
       const calls = mountGlobalCall(callDialog, { getState: getParentDeviceState, send: sendDemo, onChange: syncNavigation, openSetup: openOnboarding });
+      let hostToastTimer;
+      const showShellToast = (text) => {
+        const el = document.querySelector("#call-toast");
+        if (!el) return;
+        el.textContent = text;
+        el.classList.add("is-visible");
+        clearTimeout(hostToastTimer);
+        hostToastTimer = setTimeout(() => el.classList.remove("is-visible"), 2200);
+      };
 
       navigationItems.forEach((button) => {
         button.addEventListener("click", () => switchScreen(button.dataset.nav));
@@ -445,6 +454,7 @@
           syncNavigation();
         }
         if (!device.hidden && sender === active) {
+          if (message?.type === "return-host-app") showShellToast("已返回「喜马拉雅儿童」App 首页（原型演示）");
           if (["open-stories", "open-resources"].includes(message?.type)) openDetail("stories", { type: "stories-open", panel: message.panel || "search", albumId: message.albumId });
           if (["open-mine", "open-manage"].includes(message?.type)) openDetail("mine", { type: "mine-open", panel: message.panel || "profile" });
           if (message?.type === "open-setup") openOnboarding();

@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 560" width="1380" height="560">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .card { fill: #ffffff; stroke: #e3e2d8; stroke-width: 1.5; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .step-name { font: 700 14px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .note { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #555b50; }
+      .scr-clock { font: 600 10px -apple-system, "PingFang SC", sans-serif; fill: #ecece6; }
+      .scr-title { font: 700 12.5px -apple-system, "PingFang SC", sans-serif; fill: #f5f5ef; }
+      .badge { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #1d1a00; }
+      .badge-green { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #14532d; }
+      .badge-warn { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #9c4200; }
+    </style>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#1a1f16" flood-opacity="0.11"/>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#8f9488"/>
+    </marker>
+    <marker id="arr-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#d4aa00"/>
+    </marker>
+  </defs>
+
+  <rect width="1380" height="560" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M02 · 5 频道波波世界主屏（首尾循环）与锁屏 / 息屏两阶段状态机</text>
+  <text x="32" y="64" class="sub">顶部时间（6.8cqw）+ 浅灰下拉条 + 底部波波黄分页条（88.5%）全 5 屏零跳动统一 · 上课禁用/时长用完仅放行「波波的朋友们」</text>
+
+  <!-- Top Row: 5 Channel Screens -->
+  <g transform="translate(32, 88)">
+    <!-- Loop indicator arc across top -->
+    <path d="M 110 8 C 110 -12, 1206 -12, 1206 8" fill="none" stroke="#c8a800" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="572" y="-12" width="172" height="20" rx="10" fill="#fff6cc" stroke="#e4c000"/>
+    <text x="658" y="2" text-anchor="middle" class="badge">↔ 左右滑动 · 5 频道首尾循环</text>
+
+    <!-- 1. Home: Bobo -->
+    <g transform="translate(18, 22)">
+      <g filter="url(#shadow)">
+        <circle cx="92" cy="96" r="82" fill="#ffdf22" stroke="#e4c000" stroke-width="2.5"/>
+        <circle cx="92" cy="96" r="68" fill="#000"/>
+      </g>
+      <rect x="81" y="34" width="22" height="2.4" rx="1.2" fill="#a5a59d" opacity="0.55"/>
+      <text x="92" y="48" text-anchor="middle" class="scr-clock">09:41</text>
+      <circle cx="92" cy="92" r="28" fill="#ffe14d"/>
+      <circle cx="82" cy="89" r="3.6" fill="#182032"/>
+      <circle cx="102" cy="89" r="3.6" fill="#182032"/>
+      <path d="M 85 100 Q 92 106 99 100" fill="none" stroke="#182032" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Heart pill -->
+      <rect x="67" y="128" width="50" height="16" rx="8" fill="#211b20" stroke="#45353d"/>
+      <text x="92" y="140" text-anchor="middle" font-size="9" fill="#fa99ad">♥ ♥ ♡ ›</text>
+      <!-- Pagination -->
+      <rect x="72" y="151" width="11" height="4" rx="2" fill="#ffdf22"/>
+      <circle cx="89" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="96" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="103" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="110" cy="153" r="2" fill="#4a4a46"/>
+
+      <text x="92" y="198" text-anchor="middle" class="step-name">1. 波波 (home)</text>
+      <text x="92" y="216" text-anchor="middle" class="note">点形象/按A键→AI对话</text>
+      <text x="92" y="232" text-anchor="middle" class="note">爱心条→和波波的关系</text>
+      <rect x="44" y="241" width="96" height="19" rx="9.5" fill="#dcfce7"/>
+      <text x="92" y="254" text-anchor="middle" class="badge-green">管控期保留停留</text>
+    </g>
+
+    <line x1="202" y1="118" x2="254" y2="118" stroke="#8f9488" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- 2. Stories -->
+    <g transform="translate(274, 22)">
+      <g filter="url(#shadow)">
+        <circle cx="92" cy="96" r="82" fill="#ffdf22" stroke="#e4c000" stroke-width="2.5"/>
+        <circle cx="92" cy="96" r="68" fill="#000"/>
+      </g>
+      <rect x="81" y="34" width="22" height="2.4" rx="1.2" fill="#a5a59d" opacity="0.55"/>
+      <text x="92" y="48" text-anchor="middle" class="scr-clock">09:41</text>
+      <circle cx="92" cy="90" r="26" fill="#2c3548"/>
+      <text x="92" y="99" text-anchor="middle" font-size="26">📚</text>
+      <text x="92" y="138" text-anchor="middle" class="scr-title">波波的书房</text>
+      <circle cx="74" cy="153" r="2" fill="#4a4a46"/>
+      <rect x="80" y="151" width="11" height="4" rx="2" fill="#ffdf22"/>
+      <circle cx="97" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="104" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="111" cy="153" r="2" fill="#4a4a46"/>
+
+      <text x="92" y="198" text-anchor="middle" class="step-name">2. 波波的书房</text>
+      <text x="92" y="216" text-anchor="middle" class="note">入口：bobo-stories</text>
+      <text x="92" y="232" text-anchor="middle" class="note">二级：最近听/收藏/分类</text>
+      <rect x="44" y="241" width="96" height="19" rx="9.5" fill="#ffebd6"/>
+      <text x="92" y="254" text-anchor="middle" class="badge-warn">管控期轻拦截</text>
+    </g>
+
+    <line x1="458" y1="118" x2="510" y2="118" stroke="#8f9488" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- 3. Explore -->
+    <g transform="translate(530, 22)">
+      <g filter="url(#shadow)">
+        <circle cx="92" cy="96" r="82" fill="#ffdf22" stroke="#e4c000" stroke-width="2.5"/>
+        <circle cx="92" cy="96" r="68" fill="#000"/>
+      </g>
+      <rect x="81" y="34" width="22" height="2.4" rx="1.2" fill="#a5a59d" opacity="0.55"/>
+      <text x="92" y="48" text-anchor="middle" class="scr-clock">09:41</text>
+      <circle cx="92" cy="90" r="26" fill="#233a2c"/>
+      <text x="92" y="99" text-anchor="middle" font-size="26">🌱</text>
+      <text x="92" y="138" text-anchor="middle" class="scr-title">波波的花园</text>
+      <circle cx="74" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="81" cy="153" r="2" fill="#4a4a46"/>
+      <rect x="87" y="151" width="11" height="4" rx="2" fill="#ffdf22"/>
+      <circle cx="104" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="111" cy="153" r="2" fill="#4a4a46"/>
+
+      <text x="92" y="198" text-anchor="middle" class="step-name">3. 波波的花园</text>
+      <text x="92" y="216" text-anchor="middle" class="note">入口：bobo-explore</text>
+      <text x="92" y="232" text-anchor="middle" class="note">2×2：识物/识词/调音/种子</text>
+      <rect x="44" y="241" width="96" height="19" rx="9.5" fill="#ffebd6"/>
+      <text x="92" y="254" text-anchor="middle" class="badge-warn">管控期轻拦截</text>
+    </g>
+
+    <line x1="714" y1="118" x2="766" y2="118" stroke="#8f9488" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- 4. Family -->
+    <g transform="translate(786, 22)">
+      <g filter="url(#shadow)">
+        <circle cx="92" cy="96" r="82" fill="#ffdf22" stroke="#3db86a" stroke-width="3"/>
+        <circle cx="92" cy="96" r="68" fill="#000"/>
+      </g>
+      <rect x="81" y="34" width="22" height="2.4" rx="1.2" fill="#a5a59d" opacity="0.55"/>
+      <text x="92" y="48" text-anchor="middle" class="scr-clock">09:41</text>
+      <circle cx="92" cy="90" r="26" fill="#3a2835"/>
+      <text x="92" y="99" text-anchor="middle" font-size="26">👨‍👩‍👧</text>
+      <text x="92" y="138" text-anchor="middle" class="scr-title">波波的朋友们</text>
+      <circle cx="74" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="81" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="88" cy="153" r="2" fill="#4a4a46"/>
+      <rect x="94" y="151" width="11" height="4" rx="2" fill="#ffdf22"/>
+      <circle cx="111" cy="153" r="2" fill="#4a4a46"/>
+
+      <text x="92" y="198" text-anchor="middle" class="step-name">4. 波波的朋友们</text>
+      <text x="92" y="216" text-anchor="middle" class="note">入口：bobo-family</text>
+      <text x="92" y="232" text-anchor="middle" class="note">二级：家庭通话 + 家长语音</text>
+      <rect x="38" y="241" width="108" height="19" rx="9.5" fill="#dcfce7"/>
+      <text x="92" y="254" text-anchor="middle" class="badge-green">管控期唯一放行 ✓</text>
+    </g>
+
+    <line x1="970" y1="118" x2="1022" y2="118" stroke="#8f9488" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- 5. Settings -->
+    <g transform="translate(1042, 22)">
+      <g filter="url(#shadow)">
+        <circle cx="92" cy="96" r="82" fill="#ffdf22" stroke="#e4c000" stroke-width="2.5"/>
+        <circle cx="92" cy="96" r="68" fill="#000"/>
+      </g>
+      <rect x="81" y="34" width="22" height="2.4" rx="1.2" fill="#a5a59d" opacity="0.55"/>
+      <text x="92" y="48" text-anchor="middle" class="scr-clock">09:41</text>
+      <circle cx="92" cy="90" r="26" fill="#2c312e"/>
+      <text x="92" y="99" text-anchor="middle" font-size="26">🧰</text>
+      <text x="92" y="138" text-anchor="middle" class="scr-title">波波的工具箱</text>
+      <circle cx="74" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="81" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="88" cy="153" r="2" fill="#4a4a46"/>
+      <circle cx="95" cy="153" r="2" fill="#4a4a46"/>
+      <rect x="101" y="151" width="11" height="4" rx="2" fill="#ffdf22"/>
+
+      <text x="92" y="198" text-anchor="middle" class="step-name">5. 波波的工具箱</text>
+      <text x="92" y="216" text-anchor="middle" class="note">入口：bobo-settings</text>
+      <text x="92" y="232" text-anchor="middle" class="note">二级：6 项纯设备管理</text>
+      <rect x="44" y="241" width="96" height="19" rx="9.5" fill="#ffebd6"/>
+      <text x="92" y="254" text-anchor="middle" class="badge-warn">管控期轻拦截</text>
+    </g>
+  </g>
+
+  <!-- Bottom Row: Lock / Sleep / Power State Machine -->
+  <g transform="translate(32, 386)">
+    <rect width="1316" height="150" rx="16" class="card"/>
+    <text x="20" y="28" class="step-name">锁屏 / 息屏 / 电量保护状态流转（无底部「按右侧键解锁」胶囊，完整展示波波锁屏壁纸）</text>
+
+    <!-- State 1: Active -->
+    <g transform="translate(20, 44)">
+      <rect width="210" height="86" rx="12" fill="#181b1e"/>
+      <text x="14" y="24" font-size="13" font-weight="700" fill="#ffdf22">活跃亮屏（5 频道 / 子页）</text>
+      <text x="14" y="45" font-size="11.5" fill="#d4d8d0">息屏计时器按用户设置倒计时</text>
+      <text x="14" y="63" font-size="11.5" fill="#a8b0a4">（15s / 30s默认 / 1m / 3m）</text>
+      <text x="14" y="78" font-size="10.5" fill="#8b9288">对话/晚安/浮层期间暂停计时</text>
+    </g>
+
+    <line x1="234" y1="87" x2="318" y2="87" stroke="#c8a800" stroke-width="2" marker-end="url(#arr-y)"/>
+    <text x="276" y="76" text-anchor="middle" class="note" font-weight="600">双击 B 键</text>
+    <text x="276" y="102" text-anchor="middle" class="note">或息屏超时</text>
+
+    <!-- State 2: Lock Wallpaper -->
+    <g transform="translate(326, 44)">
+      <rect width="262" height="86" rx="12" fill="#fbf0df" stroke="#e4c79c" stroke-width="1.5"/>
+      <circle cx="42" cy="43" r="30" fill="#ffe14d" stroke="#d9b600" stroke-width="1.5"/>
+      <text x="42" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#56382b">09:41</text>
+      <text x="42" y="55" text-anchor="middle" font-size="8.5" fill="#71513a">11/27 🔋68%</text>
+      <text x="84" y="26" font-size="13" font-weight="700" fill="#56382b">锁屏壁纸态 (wallpaper)</text>
+      <text x="84" y="46" font-size="11.5" fill="#6d4c3b">展示大时间 + 日期 + 电量图标</text>
+      <text x="84" y="64" font-size="11.5" fill="#6d4c3b">已去掉解锁胶囊，保留完整波波</text>
+      <text x="84" y="79" font-size="10.5" fill="#8a6550">单按 B 键 → 立即回波波主屏</text>
+    </g>
+
+    <line x1="592" y1="87" x2="670" y2="87" stroke="#8f9488" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="631" y="76" text-anchor="middle" class="note" font-weight="600">5 秒无操作</text>
+    <text x="631" y="102" text-anchor="middle" class="note">自动省电</text>
+
+    <!-- State 3: Sleep Off -->
+    <g transform="translate(678, 44)">
+      <rect width="218" height="86" rx="12" fill="#0b0c0d"/>
+      <text x="14" y="25" font-size="13" font-weight="700" fill="#ffffff">全黑息屏态 (sleep)</text>
+      <text x="14" y="46" font-size="11.5" fill="#aeb5be">屏幕关闭（极低功耗待机）</text>
+      <text x="14" y="64" font-size="11.5" fill="#aeb5be">单按 B 键 → 直接唤醒回主屏</text>
+      <text x="14" y="79" font-size="10.5" fill="#7c848e">来电 / 定时晚安可自动点亮</text>
+    </g>
+
+    <!-- State 4: Battery Protection -->
+    <g transform="translate(920, 44)">
+      <rect width="376" height="86" rx="12" fill="#fff8eb" stroke="#f0d29c" stroke-width="1.5"/>
+      <text x="14" y="23" font-size="13" font-weight="700" fill="#8c4f00">电量阶梯保护与充电反馈</text>
+      <text x="14" y="42" class="body">• ≤20%：黄色 Toast 提醒「电量不多了」+ 拦截 OTA 升级</text>
+      <text x="14" y="59" class="body">• ≤10%：红色 Toast 提醒「电量很低啦」+ 拦截打开拍照</text>
+      <text x="14" y="76" class="body">• ≤3% 未充电：1.5s 后自动安全关机 ｜ 插入充电：弹「⚡ 正在充电 xx%」</text>
+    </g>
+  </g>
+</svg>

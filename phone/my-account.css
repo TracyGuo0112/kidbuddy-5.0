@@ -2,7 +2,7 @@ html,
 body.my-account-body {
   height: 100%;
   margin: 0;
-  background: #f2f2f2;
+  background: #f6f6ef;
 }
 
 .onboard.my-account {
@@ -13,7 +13,7 @@ body.my-account-body {
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #f2f2f2;
+  background: #f6f6ef;
 }
 
 .my-account-root {
@@ -29,11 +29,12 @@ body.my-account-body {
   .my-account * { transition: none !important; animation: none !important; }
 }
 
-.mine-main { padding: 12cqw 0 4cqw; }
-.mine-main > h1 { padding: 12px 5%; margin: 0; font-size: 23px; }
+.mine-main { padding: 11.5cqw 0 4cqw; }
+.mine-main .host-back-row { padding: 2px 5% 0; }
+.mine-main > h1 { padding: 8px 5% 6px; margin: 0; font-size: 23px; }
 .mine-main h2 { margin: 0; font-size: 16px; line-height: 1.45; }
 .mine-main p { margin: 4px 0 0; color: #565b5c; font-size: 13px; }
-.mine-card, .mine-group { padding: 14px 16px; }
+.mine-card, .mine-group { padding: 14px 16px; border: 1px solid #e7e7dc; }
 .mine-profile, .mine-vip { display: flex; align-items: center; gap: 12px; }
 .mine-profile > div, .mine-vip > div { flex: 1; min-width: 0; }
 .mine-profile h2 { overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-.set-b{display:grid;gap:12px;padding:15px 15px 20px;background:#f8f8f2;color:#2d332b;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.set-b{display:grid;gap:12px;padding:15px 15px 20px;background:#f6f6ef;color:#2d332b;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
 .set-b *{box-sizing:border-box}.set-b h2,.set-b h3,.set-b p{margin:0}.set-b button{font:inherit;cursor:pointer;color:inherit;padding:0;text-align:left;border:0;background:transparent}
 .set-b .sb-title h1{font-size:23px;font-weight:735;line-height:1.28;letter-spacing:-.6px}
 .set-b .sb-search{height:39px;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #e5e6d9;border-radius:12px;background:white;font-size:13px;color:#74776b}
@@ -18,7 +18,7 @@
 .set-b .sb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.set-b .sb-tile{display:grid;gap:6px;width:100%;min-width:0}.set-b .sb-art{width:100%;aspect-ratio:1;display:block;position:relative}.set-b .sb-art img{border-radius:10px}.set-b .sb-art .sb-play{position:absolute;bottom:7px;right:11px;color:white;z-index:1;filter:drop-shadow(0 1px 1px #42424288)}
 .set-b .sb-art::after{content:"";width:21px;height:21px;position:absolute;bottom:1px;right:3px;border-radius:50%;background:#18241b9c}.set-b .sb-tile strong{font-size:13px;line-height:1.45;font-weight:640;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.settings-page{height:100%;overflow-y:auto;scrollbar-width:none;background:#f8f8f2;padding-bottom:18px}
+.settings-page{height:100%;overflow-y:auto;scrollbar-width:none;background:#f6f6ef;padding-bottom:18px}
 .settings-head{background:#ffe14d;color:#292e27}
 .settings-head svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .settings-status{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 25px;font-size:12px;font-weight:650}

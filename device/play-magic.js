@@ -1,5 +1,5 @@
 import { readCompanion, recordBlowCompletion, recordSeedTravel, setActiveGuest } from '../shared/growth-ledger.js';
-import { ipFriends } from '../shared/ip-friends.js';
+import { ipFriends, renderIpAvatar } from '../shared/ip-friends.js';
 import { renderScreenHeader } from './utility-view.js';
 const scenes = {
   cloud: { title: '吹走小乌云', prompt: ['guide', '深吸一口气，对着我的小嘴巴吹，把乌云吹跑吧！'], win: ['sun', '哇，太阳出来啦！'], effect: 'chime' },
@@ -330,11 +330,11 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
       return `<section class="pm-panel pm-flower pm-arrival">
         ${renderScreenHeader(friend.homeland, { rightHtml: againBtn })}
         <button type="button" class="pm-friend-hero" data-action="magic-replay-letter" aria-label="重听${friend.name}的来信">
-          <span class="pm-friend-icon" aria-hidden="true">${friend.icon}</span>
-          ${reward.newlyUnlocked ? '<span class="pm-new-tag">✨ 新家园</span>' : ''}
+          ${renderIpAvatar(friend, 'pm-friend-avatar')}
+          ${reward.newlyUnlocked ? '<span class="pm-new-tag">✨ 新朋友</span>' : ''}
           <i class="pm-friend-audio" aria-hidden="true">🔊</i>
         </button>
-        <div class="pm-trip-badges"><span>${friend.name}</span><span>❤️ +${reward.pointsDelta}</span><span>⚡ +${reward.energyDelta}</span></div>
+        <div class="pm-trip-badges"><span>${friend.name}</span>${reward.energyDelta > 0 ? `<span>⚡ +${reward.energyDelta}</span>` : ''}</div>
         <div class="pm-arrival-actions">
           ${btn('open-album', '▶ 听故事', 'pm-primary')}
           ${btn('invite-guest', '请它做客')}
@@ -348,7 +348,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     const swapBtn = '<button type="button" class="utility-action-right" data-action="magic-object" aria-label="换个魔法" title="换个魔法">✨</button>';
     return `<section class="pm-panel pm-blow pm-${scene}${done ? ' pm-won' : ''}" style="--progress:${progress / goal};--tilt:${flow * 25}deg;--wind:${flow}">
       ${renderScreenHeader(text.title, { rightHtml: swapBtn })}<div class="pm-art" aria-hidden="true">${art(scene, done)}</div>
-      <p class="pm-tip" role="status">${tip}${reward ? `<small>❤️ +${reward.pointsDelta} · ⚡ +${reward.energyDelta}</small>` : ''}</p>
+      <p class="pm-tip" role="status">${tip}${reward?.energyDelta > 0 ? `<small>⚡ +${reward.energyDelta} 能量</small>` : ''}</p>
       <progress value="${progress}" max="${goal}" aria-label="吹气进度"></progress>
       <div class="pm-actions">${done ? btn('again','再玩一次','pm-primary') : `${btn('mic',micStatus === 'pending' ? '准备中…' : micStatus === 'ready' ? '🎤 吹吧' : '🎤 吹口气','pm-primary')}${btn('demo','💨 帮我吹')}`}</div>
     </section>`;

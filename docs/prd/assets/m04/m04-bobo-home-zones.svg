@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 540" width="1380" height="540">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .card { fill: #ffffff; stroke: #e3e2d8; stroke-width: 1.5; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .h2 { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .lbl { font: 700 12.5px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .body { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #4f554b; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5e6559; }
+    </style>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1a1f16" flood-opacity="0.11"/>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7c8276"/>
+    </marker>
+  </defs>
+
+  <rect width="1380" height="540" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M04 · 波波主屏（home）安全区解剖与「生日 / 天气」纯视觉换装态</text>
+  <text x="32" y="64" class="sub">仅保留「个人生日」与「当天天气（晴/阴/雨/雪）」主屏换装（去掉早中晚与多余故事联动）· 主屏按 A 键永远优先 AI 对话</text>
+
+  <!-- Left: Anatomy of Home Screen -->
+  <g transform="translate(32, 92)">
+    <rect width="580" height="416" rx="16" class="card"/>
+    <text x="20" y="30" class="h2">波波主屏 6 大空间安全区解剖（绝不遮挡波波眼睛）</text>
+
+    <g transform="translate(290, 224)">
+      <g filter="url(#shadow)">
+        <circle cx="0" cy="0" r="126" fill="#ffdf22" stroke="#e4c000" stroke-width="3.5"/>
+        <rect x="74" y="-98" width="22" height="40" rx="11" transform="rotate(36 85 -78)" fill="#ff6d1f"/>
+        <rect x="122" y="-22" width="12" height="44" rx="6" fill="#d9b600"/>
+        <circle cx="0" cy="0" r="106" fill="#000"/>
+      </g>
+
+      <rect x="-18" y="-96" width="36" height="3.5" rx="2" fill="#a5a59d" opacity="0.6"/>
+      <text x="0" y="-74" text-anchor="middle" font-size="12" font-weight="600" fill="#ecece6">09:41</text>
+
+      <!-- Top-Left Parent Voice Notice -->
+      <circle cx="-62" cy="-54" r="16" fill="#262417" stroke="#ffdf22" stroke-width="2"/>
+      <text x="-62" y="-49" text-anchor="middle" font-size="13">👩</text>
+      <circle cx="-49" cy="-42" r="6.5" fill="#ffdf22"/>
+      <text x="-49" y="-39" text-anchor="middle" font-size="7" font-weight="800" fill="#28220a">▶</text>
+
+      <!-- Top-Right Guest / Secret Mail -->
+      <circle cx="62" cy="-54" r="16" fill="#232830" stroke="#7bd4ff" stroke-width="1.6"/>
+      <text x="62" y="-49" text-anchor="middle" font-size="13">✉️</text>
+
+      <!-- Center Bobo + birthday hat accent -->
+      <circle cx="0" cy="-6" r="42" fill="#ffe14d"/>
+      <polygon points="0,-64 -16,-38 16,-38" fill="#ff7aa8" stroke="#fff3c4" stroke-width="2"/>
+      <circle cx="-14" cy="-11" r="5" fill="#182032"/>
+      <circle cx="14" cy="-11" r="5" fill="#182032"/>
+      <path d="M -10 5 Q 0 13 10 5" fill="none" stroke="#182032" stroke-width="3.2" stroke-linecap="round"/>
+
+      <!-- Mid-Lower Single Dynamic Bubble Slot (Idle offer only) -->
+      <rect x="-66" y="24" width="132" height="24" rx="12" fill="#322e19" stroke="#ffdf22" stroke-width="1.4"/>
+      <text x="0" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffdf22">🌱 吹种子去旅行</text>
+
+      <!-- Bottom Intimacy Pill + Pagination -->
+      <rect x="-38" y="56" width="76" height="20" rx="10" fill="#211b20" stroke="#45353d" stroke-width="1.2"/>
+      <text x="0" y="70" text-anchor="middle" font-size="10.5" fill="#fa99ad">♥ ♥ ♡ ›</text>
+
+      <rect x="-26" y="84" width="15" height="5" rx="2.5" fill="#ffdf22"/>
+      <circle cx="-3" cy="86.5" r="2.6" fill="#4a4a46"/>
+      <circle cx="6" cy="86.5" r="2.6" fill="#4a4a46"/>
+      <circle cx="15" cy="86.5" r="2.6" fill="#4a4a46"/>
+      <circle cx="24" cy="86.5" r="2.6" fill="#4a4a46"/>
+
+      <!-- Callouts -->
+      <line x1="-80" y1="-54" x2="-154" y2="-80" stroke="#7c8276" stroke-width="1.4" marker-end="url(#arr)"/>
+      <text x="-270" y="-86" class="lbl">① 左上：家长语音气泡</text>
+      <text x="-270" y="-70" class="body">仅在一级主频道显示，不遮脸</text>
+
+      <line x1="-70" y1="36" x2="-154" y2="36" stroke="#c7a000" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="-270" y="30" class="lbl">④ 中下：唯一动态气泡槽</text>
+      <text x="-270" y="46" class="body">仅承载久别问候 / 15s 闲置邀约</text>
+
+      <line x1="-42" y1="66" x2="-154" y2="112" stroke="#7c8276" stroke-width="1.4" marker-end="url(#arr)"/>
+      <text x="-270" y="108" class="lbl">⑤ 底部：亲密度三爱心条</text>
+      <text x="-270" y="124" class="body">top: 76.2% · 点进和波波的关系</text>
+
+      <line x1="80" y1="-54" x2="148" y2="-80" stroke="#7c8276" stroke-width="1.4" marker-end="url(#arr)"/>
+      <text x="154" y="-86" class="lbl">② 右上：做客/秘密信封</text>
+      <text x="154" y="-70" class="body">显示做客 IP 或未拆信号</text>
+
+      <line x1="94" y1="-82" x2="148" y2="-130" stroke="#ff6d1f" stroke-width="1.6" marker-end="url(#arr)"/>
+      <text x="154" y="-134" class="lbl" fill="#b84200">③ A 键：永远优先对话</text>
+      <text x="154" y="-118" class="body">按下立刻消气泡进大字叠层</text>
+
+      <line x1="34" y1="86" x2="148" y2="112" stroke="#7c8276" stroke-width="1.4" marker-end="url(#arr)"/>
+      <text x="154" y="108" class="lbl">⑥ 分页条：top 88.5%</text>
+      <text x="154" y="124" class="body">5 频道循环，零跳动统一</text>
+    </g>
+  </g>
+
+  <!-- Right: 4 Pure Dress-Up Scene Cards (Birthday + Sunny/Rain/Snow) -->
+  <g transform="translate(632, 92)">
+    <rect width="716" height="416" rx="16" class="card"/>
+    <text x="20" y="30" class="h2">仅保留 2 大场景换装：个人生日 &amp; 当天天气（纯换装常驻，零多余联动）</text>
+
+    <!-- 1. Birthday -->
+    <g transform="translate(20, 48)">
+      <rect width="330" height="168" rx="14" fill="#f9f8f3" stroke="#e5e4db"/>
+      <circle cx="76" cy="84" r="60" fill="#4f293b" stroke="#ffdf22" stroke-width="2.5"/>
+      <text x="76" y="42" text-anchor="middle" font-size="9" fill="#ffe4ef">09:41</text>
+      <text x="76" y="92" text-anchor="middle" font-size="36">🎂</text>
+      <text x="150" y="38" class="lbl">① 个人生日（birthday · 最高优）</text>
+      <text x="150" y="60" class="body">• 自动匹配建档生日月日 (MM-DD)</text>
+      <text x="150" y="78" class="body">• 波波戴上彩色波点小寿星帽</text>
+      <text x="150" y="96" class="body">• 搭配暖粉紫柔光氛围底 + 🎂角标</text>
+      <text x="150" y="114" class="body">• 纯主屏常驻换装，不跳额外页面</text>
+      <text x="150" y="138" class="mono">优先级：生日 &gt; 天气 &gt; 日常装扮</text>
+    </g>
+
+    <!-- 2. Rain -->
+    <g transform="translate(366, 48)">
+      <rect width="330" height="168" rx="14" fill="#f9f8f3" stroke="#e5e4db"/>
+      <circle cx="76" cy="84" r="60" fill="#1b3444" stroke="#ffdf22" stroke-width="2.5"/>
+      <text x="76" y="42" text-anchor="middle" font-size="9" fill="#d9e6f0">09:41</text>
+      <text x="76" y="92" text-anchor="middle" font-size="36">☔</text>
+      <text x="150" y="38" class="lbl">② 当天天气 · 雨天（rain）</text>
+      <text x="150" y="60" class="body">• 波波自动换穿专属小雨衣形象</text>
+      <text x="150" y="78" class="body">• 深青雨夜渐变底 + 轻量雨滴动画</text>
+      <text x="150" y="96" class="body">• 不弹天气故事气泡、不自动播报</text>
+      <text x="150" y="114" class="body">• 点击波波仍正常进入 AI 对话</text>
+      <text x="150" y="138" class="mono">asset: raincoat.webp</text>
+    </g>
+
+    <!-- 3. Snow -->
+    <g transform="translate(20, 232)">
+      <rect width="330" height="168" rx="14" fill="#f9f8f3" stroke="#e5e4db"/>
+      <circle cx="76" cy="84" r="60" fill="#253b4d" stroke="#ffdf22" stroke-width="2.5"/>
+      <text x="76" y="42" text-anchor="middle" font-size="9" fill="#e2f0fa">09:41</text>
+      <text x="76" y="92" text-anchor="middle" font-size="36">❄️</text>
+      <text x="150" y="38" class="lbl">③ 当天天气 · 雪天（snow）</text>
+      <text x="150" y="60" class="body">• 波波戴上冬日蓝白毛线帽 + 红围巾</text>
+      <text x="150" y="78" class="body">• 冰蓝雪夜渐变底 + 缓落小雪花</text>
+      <text x="150" y="96" class="body">• 纯视觉装扮陪伴，零打扰零跳转</text>
+      <text x="150" y="114" class="body">• 减少动态效果时自动静止粒子</text>
+      <text x="150" y="138" class="mono">class: weather-snow</text>
+    </g>
+
+    <!-- 4. Sunny & Normal -->
+    <g transform="translate(366, 232)">
+      <rect width="330" height="168" rx="14" fill="#f9f8f3" stroke="#e5e4db"/>
+      <circle cx="76" cy="84" r="60" fill="#4b3a14" stroke="#ffdf22" stroke-width="2.5"/>
+      <text x="76" y="42" text-anchor="middle" font-size="9" fill="#fff1c2">09:41</text>
+      <text x="76" y="92" text-anchor="middle" font-size="36">🕶️</text>
+      <text x="150" y="38" class="lbl">④ 晴天（sunny）/ 阴天（cloudy）</text>
+      <text x="150" y="60" class="body">• 晴天：戴遮阳墨镜 + 暖阳底 ☀️</text>
+      <text x="150" y="78" class="body">• 阴天：云朵贝雷帽+蓝灰领巾 ☁️</text>
+      <text x="150" y="96" class="body">• 离线/常态：纯黑底 + 日常装扮</text>
+      <text x="150" y="114" class="body">• 已彻底移除早/午/午后/晚霞/晚安</text>
+      <text x="150" y="138" class="mono">weather-sunny / cloudy / normal</text>
+    </g>
+  </g>
+</svg>

@@ -80,6 +80,16 @@
   height: 25px;
   object-fit: contain;
 }
+.sb-ip-avatar {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+.sb-ip-avatar.is-detail {
+  width: 56px;
+  height: 56px;
+}
 .sb-secret {
   display: flex;
   gap: 12px;

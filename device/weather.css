@@ -1,8 +1,11 @@
 .weather-home-art { position: absolute; inset: 0; pointer-events: none; }
-.weather-home-art > span { position: absolute; top: 20%; right: 18%; font-size: 10cqw; }
-.home-ip.weather-evening { background: radial-gradient(ellipse at 50% 74%, #824c46, #3b283b 52%, #171825 86%); }
+.weather-home-art > span { position: absolute; top: 20%; right: 18%; font-size: 9.5cqw; opacity: .9; }
+.home-ip.weather-birthday { background: radial-gradient(ellipse at 50% 62%, #592e46, #281628 56%, #0c0912 86%); }
+.home-ip.weather-sunny { background: radial-gradient(ellipse at 50% 56%, #59461a, #211a0c 58%, #0a0906 86%); }
+.home-ip.weather-cloudy { background: radial-gradient(ellipse at 50% 54%, #3c4654, #1b2129 58%, #090b0f 86%); }
 .home-ip.weather-snow { background: radial-gradient(ellipse at 50% 60%, #2b4152, #0a131b 72%); }
 .home-ip.weather-rain { background: radial-gradient(ellipse at 50% 55%, #233f51, #080e13 75%); }
 .home-ip.weather-rain .home-ip-art > img { width: 100%; height: 100%; object-fit: contain; }
+.weather-costume { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .home-ip > .pm-home-hint { top: 65%; max-width: 79%; }
 @media (prefers-reduced-motion: reduce) { .weather-home-art .pm-fall i { animation: none; } }

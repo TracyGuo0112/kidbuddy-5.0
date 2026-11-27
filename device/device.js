@@ -17,7 +17,7 @@ import { formatHomeClock, formatHomeDate, renderHomeInfo } from './home-clock.js
 import { boboOutfits, ipFriends } from '../shared/ip-friends.js';
 import { adventureCard, renderGuestBadge, renderGuests, renderWardrobe, renderAdventureBook, renderAdventureCard, companionFace, companionHearts, companionStages, renderCompanionStory, renderChannelEntry, renderExploreHub, renderGrowth, renderSoundCollection, renderSoundCard } from './companion-view.js';
 import { createCompanionMoments } from './companion-moments.js';
-import { companionKey, setActiveGuest, feedCompanion, unlockOutfit, recordQuizCompletion, intimacyStage, readCompanion, recordListeningTick, recordConversationPair, recordBedtimeCompletion } from './companion-progress.js';
+import { companionKey, setActiveGuest, feedCompanion, equipOutfit, unlockOutfit, setWishOutfit, isWishAffordable, stageProgress, recordQuizCompletion, intimacyStage, readCompanion, recordListeningTick, recordConversationPair, recordBedtimeCompletion, demoGrantEnergy, demoSimulateIdleDays } from './companion-progress.js';
 import { soundCards } from './sound-cards.js';
 import { createNarrator } from './narration.js';
 import { categoryArtwork } from './catalog-art.js';
@@ -94,6 +94,7 @@ const state = {
   whitelist: readWhitelist(deviceWhitelistKey),
   activeSoundCard: null,
   storyQuiz: null,
+  wardrobe: { index: 0, confirmId: null, earnId: null, boughtId: null, boughtPoints: 0 },
   soundOrigin: 'explore-tools',
   playOrigin: 'home',
   aiIntroSeen: hasSeenAIIntroduction(),
@@ -621,6 +622,11 @@ function goBack(mode = state.mode) {
   if (companion.dismiss() || system.back() || play.handleBack()) return;
   cancelStoryReturn();
   if (mode === 'chat' && state.chat === 'announcing') return voice.cancelSelection();
+  if (mode === 'bobo-wardrobe' && (state.wardrobe.confirmId || state.wardrobe.earnId || state.wardrobe.boughtId)) {
+    state.wardrobe.confirmId = state.wardrobe.earnId = state.wardrobe.boughtId = null;
+    state.wardrobe.boughtPoints = 0;
+    return renderScreens();
+  }
   const destination = backDestination({ mode, queueOpen: state.players[mode]?.queueOpen, playerOrigin: state.playerOrigin, collectionOrigin: state.collectionOrigin, playOrigin: state.playOrigin, chatOrigin: state.chatOrigin, soundOrigin: state.soundOrigin });
   if (destination === 'close-queue') {
     state.players[mode].queueOpen = false;
@@ -707,7 +713,8 @@ const voice = createVoiceSession({
     if (status === 'answered') {
       if (state.device.activated && !payload.stopped && payload.query && payload.answer && !payload.command) {
         if (state.chatSession.pendingQuestion) {
-          recordConversationPair(state.chatSession.pendingQuestion);
+          const chatAward = recordConversationPair(state.chatSession.pendingQuestion);
+          if (chatAward?.energyDelta > 0) notifyEnergyGain(chatAward);
           state.chatSession.pendingQuestion = null;
         } else state.chatSession.pendingQuestion = payload.query;
       }
@@ -783,20 +790,44 @@ function renderHomeKeyHold() {
   </section>`;
 }
 
+function notifyEnergyGain(award) {
+  if (!award?.energyDelta || award.energyDelta <= 0) return;
+  const progress = readCompanion();
+  const wish = award.wishReady && progress.wishOutfitId
+    ? boboOutfits.find(item => item.id === progress.wishOutfitId)
+    : null;
+  if (wish) {
+    system?.toast(`⚡ +${award.energyDelta} · 够换${wish.name}啦！`, '', 2400);
+  } else {
+    system?.toast(`⚡ 能量 +${award.energyDelta}`, '', 1600);
+  }
+}
+
 function renderHome(locked = false) {
   if (!locked && state.homeKeyHolding) return renderHomeKeyHold();
   const progress = readCompanion();
-  const stage = intimacyStage(progress.points);
+  const sp = stageProgress(progress);
+  const stage = sp.stage;
   const greeting = companion.welcome ? '<span class="bond-welcome" role="status">♫ 好想你呀</span>' : '';
   if (locked) return `<section class="home-carousel-page home-lock" aria-label="锁屏">
     <img class="home-wallpaper" src="./assets/bobo-home-wallpaper.png" alt="" draggable="false" aria-hidden="true">
     ${renderHomeInfo(state.device)}${greeting}
-    <p class="home-unlock-hint${state.device.lockView === 'wake-hint' ? ' wake-hint' : ''}">${state.device.lockView === 'wake-hint' ? '再按一下跟我聊' : '按右侧键解锁 →'}</p>
+    ${state.device.lockView === 'wake-hint' ? '<p class="home-unlock-hint wake-hint">再按一下跟我聊</p>' : ''}
   </section>`;
-  const freshCard = progress.moments.some(moment => moment.card);
-  return `<section class="home-carousel-page home-ip weather-${play.homeTag()}" aria-label="波波主页">
-    <button class="home-ip-art" type="button" data-mode="chat" aria-label="和波波聊聊">${companionFace(stage, progress.activeOutfit, play.homeFace())}</button>
-    <button class="bond-entry${freshCard ? ' has-new' : ''}" data-mode="bobo-growth" aria-label="查看亲密度，${companionStages[stage - 1]}">${companionHearts(progress.points)}<span aria-hidden="true">›</span></button>
+  const freshCard = progress.moments.some(moment => moment.card) || isWishAffordable(progress);
+  const sceneTag = play.homeTag();
+  const hasDailyOutfit = progress.activeOutfit && progress.activeOutfit !== 'default';
+  const equippedToday = progress.outfitEquippedDate === guardDate();
+  const softWeather = ['sunny', 'cloudy'].includes(sceneTag);
+  // M04/M05 装扮优先级：晴/阴不盖孩子日常装扮；生日/雨/雪默认展示场景装扮，但当天主动穿戴装扮立即生效
+  const showDailyOutfit = hasDailyOutfit && (!sceneTag || softWeather || equippedToday);
+  const homeOutfit = showDailyOutfit ? progress.activeOutfit : 'default';
+  const sceneCostume = showDailyOutfit ? '' : play.homeCostume();
+  const homeFace = showDailyOutfit ? '' : play.homeFace();
+  return `<section class="home-carousel-page home-ip${sceneTag ? ` weather-${sceneTag}` : ''}" aria-label="波波主页">
+    <time class="bobo-mode-clock">${formatClock()}</time>
+    <button class="home-ip-art" type="button" data-mode="chat" aria-label="和波波聊聊">${companionFace(stage, homeOutfit, homeFace)}${sceneCostume}</button>
+    <button class="bond-entry${freshCard ? ' has-new' : ''}" data-mode="bobo-growth" aria-label="查看亲密度，${companionStages[stage - 1]}">${companionHearts(progress.points, progress.bestFriendLocked)}<span aria-hidden="true">›</span></button>
     ${renderGuestBadge(progress)}${greeting}${play.homeHint()}
   </section>`;
 }
@@ -974,13 +1005,13 @@ function renderDisplay(restartBoot) {
     : mode === 'bind' ? renderBind(state) : mode === 'lock' ? renderHome(true)
     : mode === 'camera' ? renderCamera(state) : queueOpen ? renderQueue(mode) : ['albums', 'recent', 'subscriptions'].includes(mode) ? renderChildrenLibrary(mode)
     : mode === 'catalog' ? renderCatalog()
-    : mode === 'bobo-stories' ? renderChannelEntry('波波的书房', 'stories', 'catalog')
-    : mode === 'bobo-explore' ? renderChannelEntry('波波的花园', 'explore', 'explore-tools')
+    : mode === 'bobo-stories' ? renderChannelEntry('波波的书房', 'stories', 'catalog', formatClock())
+    : mode === 'bobo-explore' ? renderChannelEntry('波波的花园', 'explore', 'explore-tools', formatClock())
     : mode === 'explore-tools' ? renderExploreHub()
-    : mode === 'bobo-wardrobe' ? renderWardrobe(readCompanion())
+    : mode === 'bobo-wardrobe' ? renderWardrobe(readCompanion(), state.wardrobe)
     : mode === 'bobo-guests' ? renderGuests(readCompanion())
     : mode === 'bobo-growth' ? renderGrowth(readCompanion())
-    : mode === 'companion-story' ? renderCompanionStory(companion.listening, readCompanion().activeOutfit)
+    : mode === 'companion-story' ? renderCompanionStory(companion.playingStoryId, readCompanion())
     : mode === 'sound-collection' ? renderSoundCollection(readCompanion())
     : mode === 'adventure-book' ? renderAdventureBook(readCompanion())
     : mode === 'adventure-card' && state.activeAdventureCard ? renderAdventureCard(state.activeAdventureCard, readCompanion())
@@ -988,8 +1019,8 @@ function renderDisplay(restartBoot) {
     : mode === 'games' ? renderPlayRoom()
     : Object.hasOwn(playLabels, mode) ? play.view(mode)
     : mode === 'home' ? renderHome()
-    : mode === 'bobo-settings' ? renderChannelEntry('波波的工具箱', 'settings', 'settings-list')
-    : mode === 'bobo-family' ? renderChannelEntry('波波的朋友们', 'family', 'family-contacts')
+    : mode === 'bobo-settings' ? renderChannelEntry('波波的工具箱', 'settings', 'settings-list', formatClock())
+    : mode === 'bobo-family' ? renderChannelEntry('波波的朋友们', 'family', 'family-contacts', formatClock())
     : mode === 'settings-list' ? renderDeviceSettings({ ota: state.ota, screenTimeoutSec: state.device.screenTimeoutSec })
     : mode === 'family-contacts' ? renderFamilyContacts(state.family, { messages: state.voiceThread, clock: latestParentVoiceClock() })
     : mode === 'chat' ? (state.homeKeyHolding && state.chat === 'recording' ? renderHomeKeyHold() : renderChat()) : renderPlayerSurface(mode);
@@ -1051,7 +1082,7 @@ function renderScreens({ restartBoot = false } = {}) {
   });
   const inGame = Object.hasOwn(playLabels, state.mode) && !state.overlay && !state.device.locked && state.device.powered;
   $('#play-key-hint').hidden = !inGame;
-  for (const [selector, title] of [['.hardware-key:not(.power-key)', 'A 键 · 当前玩法'], ['.power-key', state.mode === 'play-habit' ? 'B 键 · 倒计时中暂停或继续，其他时候返回，长按三秒开关机' : 'B 键 · 短按返回，长按三秒开关机']]) {
+  for (const [selector, title] of [['.hardware-key:not(.power-key)', 'A 键 · 当前玩法'], ['.power-key', 'B 键 · 短按返回，长按三秒开关机']]) {
     const key = $(selector);
     key.dataset.defaultTitle ||= key.title;
     key.dataset.defaultLabel ||= key.getAttribute('aria-label');
@@ -1059,6 +1090,8 @@ function renderScreens({ restartBoot = false } = {}) {
     key.setAttribute('aria-label', inGame ? title : key.dataset.defaultLabel);
   }
   $('#demo-age').value = state.ageGroup;
+  const sceneSelect = $('#demo-scene');
+  if (sceneSelect) sceneSelect.value = play.scenePreviewValue();
   $('#voice-demo').disabled = ['recording', 'thinking', 'announcing'].includes(state.chat);
   const membership = membershipStatus(commerceState);
   $('#membership-demo-status').textContent = membership.expiresAt
@@ -1174,7 +1207,13 @@ function returnFromChat() {
 function selectMode(requestedMode, { origin = state.mode, originScreen, autoplay = true, returning = false } = {}) {
   const mode = resolveDeviceMode(requestedMode);
   if (companion.active) return companion.dismiss();
-  if (mode === 'companion-story' && intimacyStage(readCompanion().points) < 3) return;
+  if (mode === 'companion-story' && readCompanion().highestStage < 3) return;
+  if (mode === 'bobo-wardrobe' && !returning) {
+    const progress = readCompanion();
+    const targetId = isWishAffordable(progress) ? progress.wishOutfitId : progress.activeOutfit;
+    const found = boboOutfits.findIndex(item => item.id === targetId);
+    state.wardrobe = { index: found >= 0 ? found : 0, confirmId: null, earnId: null, boughtId: null, boughtPoints: 0 };
+  }
   if (system?.blocked({ allowRestricted: canNavigateWhileRestricted(mode) })) return;
   if (mode === 'camera') return system.openCamera();
   if (mode === 'chat' && !state.device.aiEnabled) return system.showAiDisabled();
@@ -1271,10 +1310,10 @@ function submitVoiceWords(query) {
   if (result.outcome !== 'no-speech') state.chatSession.recommendation = null;
   if (result.answer && !result.command && !result.englishPhrase) {
     const progress = readCompanion();
-    const stage = intimacyStage(progress.points);
+    const stage = intimacyStage(progress.points, progress.bestFriendLocked);
     const guest = ipFriends.find(friend => friend.id === progress.activeGuest);
     const greeting = guest && !state.chatSession.turns.length ? guest.name + '陪着波波说，' : '';
-    const familiar = stage === 3 ? '铁哥们，' : stage === 2 ? '好搭档，' : '';
+    const familiar = stage >= 5 ? '铁哥们，' : stage === 4 ? '知心好友，' : stage === 3 ? '好搭档，' : stage === 2 ? '小伙伴，' : '';
     result.answer = addressChild(greeting + familiar + result.answer);
   }
   releaseVoice(result);
@@ -1404,7 +1443,8 @@ function beginAIPress(hold) {
   if (!allowAKeyHere) return;
   if (system.beforeAI({ allowPlay: Object.hasOwn(playLabels, state.mode) })) return;
   activeHold = hold;
-  if (state.mode === 'home' && !state.overlay && !state.paywall && state.device.aiEnabled && !play.homeGreetingPending()) {
+  if (state.mode === 'home' && !state.overlay && !state.paywall && state.device.aiEnabled) {
+    play.dismissHomeHints();
     state.homeKeyHolding = true;
     renderScreens();
   }
@@ -1417,6 +1457,9 @@ function beginAIPress(hold) {
 
 window.addEventListener('storage', (event) => {
   if (event.key === null || event.key === companionKey || (event.key === setupKey && state.mode === 'chat')) renderScreens();
+});
+document.addEventListener('change', (event) => {
+  if (event.target?.id === 'demo-scene') play.setScenePreview(event.target.value);
 });
 
 const scheduleGracePeriod = 10 * 60000;
@@ -1750,7 +1793,19 @@ document.addEventListener('click', (event) => {
   }
   if (!actionButton || system.blocked()) return;
   const action = actionButton.dataset.action;
-  if (action === 'companion-story-play') return companion.toggleStory();
+  if (action === 'companion-story-play') return companion.toggleStory(actionButton.dataset.storyId || 'star-letter');
+  if (action === 'demo-grant-energy') {
+    demoGrantEnergy(30);
+    return system.toast('演示：获得 ⚡ +30 能量');
+  }
+  if (action === 'demo-idle-3' || action === 'demo-idle-6') {
+    const days = action === 'demo-idle-3' ? 3 : 6;
+    const res = demoSimulateIdleDays(days);
+    if (res.locked) return system.toast(`闲置 ${days} 天：铁哥们永久保级，零衰减！`, '', 2600);
+    if (!res.pointsLost) return system.toast(`闲置 ${days} 天：在 3 天宽限期内，未衰减`, '', 2400);
+    const stageLabel = companionStages[res.afterStage - 1];
+    return system.toast(`闲置 ${days} 天：亲密 -${res.pointsLost}（${stageLabel} · 互动×2找回）`, '', 2800);
+  }
   if (play.action(action, actionButton.dataset)) return;
   if (action === 'explore-seed') return play.openBlow('flower');
   if (action === 'demo-games') return selectMode('games');
@@ -1761,7 +1816,7 @@ document.addEventListener('click', (event) => {
     if (challenge.selected === challenge.quiz.answerIndex) {
       challenge.status = 'correct';
       const award = recordQuizCompletion(challenge.episodeId);
-      challenge.feedback = award.energyDelta ? `亲密度 +${award.pointsDelta} · 能量豆 +${award.energyDelta}` : '这集的奖励已经领过啦';
+      challenge.feedback = award.energyDelta ? `⚡ 能量 +${award.energyDelta}` : '今天答题能量已领过啦';
       narrateOnScreen(award.energyDelta ? challenge.quiz.praise : '答对啦，你还记得！');
     } else narrateOnScreen(challenge.quiz.hint);
     return renderScreens();
@@ -1774,18 +1829,91 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'companion-feed') {
     const result = feedCompanion();
-    if (!result.ok) return system.toast(result.reason === 'daily-limit' ? '波波今天吃饱啦，明天再喂吧' : '喂养需要 2 颗能量豆，去爱探索玩一玩吧！');
+    if (!result.ok) return system.toast(result.reason === 'daily-limit' ? '波波今天吃饱啦，明天再喂吧' : '喂波波需要 5 点能量，去听故事或花园玩吧！');
     voiceOutput.unlockCue();
     voiceOutput.cue();
-    if (!result.promoted) narrateOnScreen('啊呜！能量豆真甜，我们更亲密啦！');
-    return system.toast('亲密度 +5 · 能量豆 −2');
+    if (result.reunited) {
+      narrateOnScreen(`欢迎回来，我们又变回${companionStages[result.stage - 1]}啦！`);
+    } else if (!result.promoted) {
+      narrateOnScreen(result.wasRecovering ? '啊呜！能量真甜，我们一下子又变熟啦！' : '啊呜！能量真甜，我更喜欢你啦！');
+    }
+    return system.toast(result.wasRecovering ? `⚡ -5 · 进度 +${result.pointsDelta}（×2找回！）` : `⚡ -5 · 关系进度 +${result.pointsDelta}`);
+  }
+  if (action === 'wardrobe-open-wish') {
+    const idx = boboOutfits.findIndex(item => item.id === actionButton.dataset.outfit);
+    state.wardrobe = { index: idx >= 0 ? idx : 0, confirmId: null, earnId: null, boughtId: null, boughtPoints: 0 };
+    return selectMode('bobo-wardrobe', { returning: true });
+  }
+  if (action === 'wardrobe-prev' || action === 'wardrobe-next') {
+    const step = action === 'wardrobe-next' ? 1 : -1;
+    state.wardrobe.index = (state.wardrobe.index + step + boboOutfits.length) % boboOutfits.length;
+    return renderScreens();
+  }
+  if (action === 'wardrobe-equip') {
+    const outfit = boboOutfits.find(item => item.id === actionButton.dataset.outfit);
+    if (!outfit) return;
+    if (!equipOutfit(outfit.id).ok) return;
+    narrateOnScreen(outfit.quip || `穿上${outfit.name}啦！`);
+    return system.toast(`已穿戴 · ${outfit.name}`);
+  }
+  if (action === 'wardrobe-buy-open') {
+    state.wardrobe.confirmId = actionButton.dataset.outfit;
+    return renderScreens();
+  }
+  if (action === 'wardrobe-buy-confirm') {
+    const outfit = boboOutfits.find(item => item.id === actionButton.dataset.outfit);
+    if (!outfit) return;
+    const res = unlockOutfit(outfit.id);
+    if (!res.ok) {
+      state.wardrobe.confirmId = null;
+      state.wardrobe.earnId = outfit.id;
+      setWishOutfit(outfit.id);
+      renderScreens();
+      return system.toast(`还差 ${outfit.cost - readCompanion().energy} 点能量`);
+    }
+    voiceOutput.unlockCue();
+    voiceOutput.cue();
+    state.wardrobe.confirmId = null;
+    state.wardrobe.boughtId = outfit.id;
+    state.wardrobe.boughtPoints = res.pointsDelta || 0;
+    if (!res.promoted) narrateOnScreen(outfit.quip || `换到${outfit.name}啦！`);
+    return renderScreens();
+  }
+  if (action === 'wardrobe-go-home') {
+    state.wardrobe.confirmId = state.wardrobe.earnId = state.wardrobe.boughtId = null;
+    return selectMode('home');
+  }
+  if (action === 'wardrobe-earn-open') {
+    const id = actionButton.dataset.outfit;
+    setWishOutfit(id);
+    state.wardrobe.earnId = id;
+    return renderScreens();
+  }
+  if (action === 'earn-listen') {
+    state.wardrobe.earnId = null;
+    const recentPlayable = personalLibrary.recent.find(entry => {
+      const alb = findAlbum(entry.albumId);
+      return alb && canPlay(alb);
+    });
+    const fallbackAlbum = findAlbum('science-why') || settings.worldCollections.flatMap(c => c.albums).find(alb => canPlay(alb));
+    const targetId = recentPlayable?.albumId || fallbackAlbum?.id;
+    if (targetId) return startAlbum({ albumId: targetId, resume: Boolean(recentPlayable), origin: 'bobo-wardrobe', source: '去赚能量' });
+    return selectMode('catalog');
+  }
+  if (action === 'earn-explore') {
+    state.wardrobe.earnId = null;
+    return selectMode('explore-tools', { origin: 'bobo-wardrobe' });
+  }
+  if (action === 'earn-chat') {
+    state.wardrobe.earnId = null;
+    return selectMode('chat', { origin: 'bobo-wardrobe' });
   }
   if (action === 'companion-outfit') {
     const outfit = boboOutfits.find(item => item.id === actionButton.dataset.outfit);
     if (!outfit) return;
     const result = unlockOutfit(outfit.id);
-    if (!result.ok) return system.toast(`还差 ${outfit.cost - readCompanion().energyBeans} 颗能量豆，去爱探索玩一玩吧！`);
-    if (result.newlyUnlocked) narrateOnScreen(`穿上${outfit.name}啦！`);
+    if (!result.ok) return system.toast(`还差 ${outfit.cost - readCompanion().energy} 点能量，去听故事或花园玩吧！`);
+    if (result.newlyUnlocked) narrateOnScreen(outfit.quip || `穿上${outfit.name}啦！`);
     return system.toast(`已穿戴 · ${outfit.name}`);
   }
   if (action === 'companion-guest') {
@@ -1794,10 +1922,13 @@ document.addEventListener('click', (event) => {
     const guest = ipFriends.find(friend => friend.id === id);
     return system.toast(guest ? `已请${guest.name}来主屏做客！` : '波波陪着你');
   }
+  if (action === 'guest-album') {
+    return openTravelAlbum(actionButton.dataset.albumId);
+  }
   if (action === 'adventure-open') {
     const progress = readCompanion();
     const id = actionButton.dataset.card;
-    if (![...progress.theatreEndings, ...progress.seedTravels].includes(id)) return;
+    if (!progress.seedTravels.includes(id)) return;
     state.activeAdventureCard = adventureCard(id);
     if (state.activeAdventureCard) selectMode('adventure-card');
     return;
@@ -2099,7 +2230,8 @@ setInterval(() => {
     if (localTrack && !Number.isFinite(position)) return;
     if (localTrack) player.elapsed = Math.floor(position);
     if (state.device.volume > 0 && album) {
-      recordListeningTick(track, player.elapsed);
+      const listenAward = recordListeningTick(track, player.elapsed);
+      if (listenAward?.energyDelta > 0) notifyEnergyGain(listenAward);
       if (!localTrack) noteHeardSecond(album.id, track, player.elapsed);
     }
     if (bedtimeTrack || (localTrack && !storyAudio.hasEnded(track.id))) {

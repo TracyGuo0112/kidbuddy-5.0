@@ -1,7 +1,6 @@
-import { readHabitResults, habitReceipt } from '../shared/family-play.js';
 import { guardDate, readCameraHistory } from '../shared/guard-activity.js';
 import { isCuriosityQuestion } from '../shared/chat-summary.js';
-import { intimacyStage } from '../device/companion-progress.js';
+import { companionStageNames, intimacyStage } from '../device/companion-progress.js';
 import { soundCards } from '../device/sound-cards.js';
 import { ipFriends } from '../shared/ip-friends.js';
 import { beanRecipes, readBeanEvents } from '../shared/sound-bean.js';
@@ -9,7 +8,7 @@ import { beanRecipes, readBeanEvents } from '../shared/sound-bean.js';
 const dateLabel = new Intl.DateTimeFormat('zh-CN', {
   month: 'long', day: 'numeric', weekday: 'short', timeZone: 'Asia/Shanghai',
 });
-const stageLabels = ['新朋友', '好搭档', '超级铁哥们'];
+const stageLabels = companionStageNames;
 const todayEntries = (records, field, date) => records.flatMap((record, index) =>
   Number.isFinite(record[field]) && guardDate(record[field]) === date ? [{ record, index }] : []);
 
@@ -32,9 +31,6 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
   for (const { record, index } of questions) {
     add(record.askedAt, `<h3>和波波聊了聊</h3>${recordButton('chat', index, `<span class="timeline-question">${escapeHTML(record.question || record.summary)}</span>`)}`);
   }
-  for (const { record } of todayEntries(readHabitResults(), 'at', date)) {
-    add(record.at, `<h3>完成习惯挑战</h3><p>${escapeHTML(habitReceipt(record))}</p>`);
-  }
   for (const { record } of todayEntries(readBeanEvents(true), 'at', date)) {
     const recipe = beanRecipes.find(r => r.id === record.recipe);
     if (recipe) add(record.at, `<h3>调出声音豆</h3><p>${recipe.icon} ${recipe.name}</p>`);
@@ -42,7 +38,7 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
   for (const friend of ipFriends) {
     const at = progress.seedTravelLastAt[friend.id] ?? progress.seedTravelUnlockedAt[friend.id];
     if (Number.isFinite(at) && guardDate(at) === date) {
-      add(at, `<h3>种子旅行到达了 ${friend.homeland}</h3><p>${friend.icon} 收到了${friend.name}的回信</p>`);
+      add(at, `<h3>种子旅行到达了 ${friend.homeland}</h3><p>🌱 收到了${friend.name}的回信</p>`);
     }
   }
   const { location } = session;
@@ -80,7 +76,7 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
     `<li class="${kind}"><time datetime="${new Date(at).toISOString()}">${clock(at)}</time><div class="timeline-body">${body}</div></li>`).join('');
   const seconds = progress.daily.date === date ? progress.daily.listenSeconds : 0;
   return {
-    date, dateLabel: dateLabel.format(now), stage: stageLabels[intimacyStage(progress.points) - 1],
+    date, dateLabel: dateLabel.format(now), stage: stageLabels[intimacyStage(progress.points, progress.bestFriendLocked) - 1],
     listened: seconds > 0 && seconds < 60 ? '不足 1 分钟' : Number.isFinite(seconds) ? Math.floor(seconds / 60) + ' 分钟' : listening.length ? '暂无统计' : '0 分钟',
     list,
   };

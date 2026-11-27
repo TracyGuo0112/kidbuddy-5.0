@@ -1,13 +1,11 @@
 import { boboOutfits } from '../shared/ip-friends.js';
-import './family-play.js';
 import { mountUnreadBadge } from './unread-badge.js';
 import { mountSoundBeanParent } from './sound-bean.js';
-import { habitResultKey } from '../shared/family-play.js';
 import { guardCameraKey, guardDate, readCameraHistory } from '../shared/guard-activity.js';
 import { beanAlbumEnabled, beanPrefix, isBeanPhoto } from '../shared/sound-bean.js';
 import { initialParentState } from './parent-commands.js';
 import { renderChatRecord } from './chat-record.js';
-import { companionKey, readCompanion } from '../device/companion-progress.js';
+import { companionKey, readCompanion, stageProgress } from '../device/companion-progress.js';
 import { renderGuardTimeline } from './guard-timeline.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -84,9 +82,13 @@ function renderDay() {
   dateNode.dateTime = day.date;
   dateNode.textContent = day.dateLabel;
   $('#guard-listening-time').textContent = day.listened;
-  $('#guard-stage').textContent = day.stage;
+  const sp = stageProgress(lastCompanion);
+  $('#guard-stage').textContent = `Lv.${sp.stage} ${day.stage}`;
   const outfit = boboOutfits.find(item => item.id === lastCompanion.activeOutfit && item.cost > 0);
-  $('#guard-growth').textContent = `${lastCompanion.points} 分 · ⚡ ${lastCompanion.energyBeans} 豆${outfit ? ' · ' + outfit.name : ''}`;
+  const statusTag = sp.isMax ? '永久保级' : sp.recovering ? '×2找回中' : `${sp.current}/${sp.span}`;
+  $('#guard-growth').textContent = `${statusTag} · ⚡ ${lastCompanion.energy} 能量${outfit ? ' · ' + outfit.name : ''}`;
+  const barFill = $('#guard-bond-fill');
+  if (barFill) barFill.style.width = `${Math.round(sp.ratio * 100)}%`;
   if (lastTimeline !== day.list) {
     $('#guard-timeline').innerHTML = day.list;
     lastTimeline = day.list;
@@ -190,6 +192,41 @@ function renderLocationDetail() {
   }
 }
 
+function openGrowthLedger() {
+  if (!session.bound) return;
+  const progress = readCompanion();
+  const sp = stageProgress(progress);
+  const owned = boboOutfits.filter(item => item.cost > 0 && progress.unlockedOutfits.includes(item.id));
+  const active = boboOutfits.find(item => item.id === progress.activeOutfit);
+  const statusDesc = sp.isMax
+    ? `已达满阶「超级铁哥们」，永久保级永不生疏${sp.starRank ? `（星光纪念 ★${sp.starRank}）` : ''}`
+    : sp.recovering
+      ? `久别重逢 · 互动与喂能量双倍找回中（${sp.current}/${sp.span}，历史最高 ${sp.peakPoints}）`
+      : `当前进度 ${sp.current}/${sp.span}，再攒 ${sp.remaining} 升至「${sp.nextInfo.name}」（连续 3 天未用后开始缓慢生疏）`;
+  const redeemRows = progress.redemptions.length
+    ? progress.redemptions.slice(0, 10).map(item =>
+        `<li><span>${escapeHTML(item.outfitName)}</span><b>-⚡${item.cost}</b><time>${dateTime(item.at)}</time></li>`
+      ).join('')
+    : '<li class="is-empty">还没有兑换过装扮</li>';
+  const logRows = progress.energyLog.length
+    ? progress.energyLog.slice(0, 15).map(item =>
+        `<li><span>${escapeHTML(item.label)}</span><b class="${item.delta > 0 ? 'is-plus' : 'is-minus'}">${item.delta > 0 ? '+' : ''}${item.delta}⚡</b><time>${dateTime(item.at)}</time></li>`
+      ).join('')
+    : '<li class="is-empty">暂无能量变动记录</li>';
+  openDialog('成长与能量记录', `
+    <div class="guard-transcript">
+      <strong>Lv.${sp.stage} ${sp.info.name} · ⚡ ${progress.energy} 能量</strong>
+      <div class="guard-bond-bar is-dialog"><i style="width:${Math.round(sp.ratio * 100)}%"></i></div>
+      <p>${statusDesc}</p>
+      <p>当前穿戴：${escapeHTML(active?.name || '经典波波')}（已拥有 ${owned.length}/${boboOutfits.length - 1} 款装扮）</p>
+    </div>
+    <h3>装扮兑换记录</h3>
+    <ul class="guard-ledger-list">${redeemRows}</ul>
+    <h3>最近能量明细</h3>
+    <ul class="guard-ledger-list">${logRows}</ul>
+  `);
+}
+
 function openLocation() {
   openDialog('位置详情', `
     <div class="guard-location-tabs" role="group" aria-label="位置视图"><button type="button" data-location-tab="live">实时位置</button><button type="button" data-location-tab="track">今日轨迹</button></div>
@@ -223,12 +260,14 @@ document.addEventListener('click', (event) => {
   const record = event.target.closest('[data-record-kind]');
   if (record) return openRecord(record.dataset.recordKind, Number(record.dataset.recordIndex));
   const action = event.target.closest('[data-guard-action]')?.dataset.guardAction;
+  if (action === 'host-back') post('return-host-app');
   if (action === 'bind') openBinding();
   if (action === 'profile') session.bound ? post('open-mine', { panel: 'profile' }) : openBinding();
   if (action === 'messages') post('open-messages');
   if (event.target.closest('[data-parent-action="call"]')) post('phone-start-call');
   if (action === 'refresh-location') requestLocation();
   if (action === 'location') openLocation();
+  if (action === 'growth-ledger') openGrowthLedger();
   if (action === 'voice' && session.bound) post('open-messages', { action: 'voice' });
   if (action === 'resources') {
     if (dialog.open) dialog.close();
@@ -259,7 +298,7 @@ render();
 post('parent-device-ready');
 
 window.addEventListener('storage', event => {
-  if (event.key === companionKey || event.key === guardCameraKey || event.key === habitResultKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
+  if (event.key === companionKey || event.key === guardCameraKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
 });
 window.addEventListener('sound-beans-change', renderDay);
 window.addEventListener('companion-award', renderDay);

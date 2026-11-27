@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 540" width="1380" height="540">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .card { fill: #ffffff; stroke: #e3e2d8; stroke-width: 1.5; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .h2 { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .lbl { font: 700 12.5px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .body { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #4f554b; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5e6559; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7c8276"/>
+    </marker>
+  </defs>
+
+  <rect width="1380" height="540" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M03 · 家长端（喜马拉雅儿童硬件专区）壳层架构与全局浮层调度</text>
+  <text x="32" y="64" class="sub">统一壳层（shell.inc）承载 3 个一级 Tab + 2 个全屏 L2 沉浸页 + 1 个全局通话接管遮罩 + 顶部「‹ 喜马拉雅儿童」宿主返回入口</text>
+
+  <!-- Top Host Bar -->
+  <g transform="translate(32, 88)">
+    <rect width="1316" height="58" rx="14" fill="#fff6cc" stroke="#e4c53a" stroke-width="1.5"/>
+    <rect x="20" y="16" width="122" height="26" rx="13" fill="#292e27" fill-opacity="0.1"/>
+    <text x="81" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#292e27">‹ 喜马拉雅儿童</text>
+    <text x="160" y="34" class="h2">宿主 App 硬件专区容器（390px 基准 · 顶部左上角统一显式返回入口）</text>
+    <text x="720" y="34" class="body">三 Tab 坐标绝对一致，切换零跳动；正式环境直连喜马拉雅儿童主 App 退出路由</text>
+  </g>
+
+  <!-- Middle Layer: L1 3 Tabs vs L2 2 Immersive Screens -->
+  <!-- L1 Block -->
+  <g transform="translate(32, 166)">
+    <rect width="680" height="236" rx="16" class="card"/>
+    <text x="20" y="30" class="h2">L1 · 一级主导航视图（常驻面板 · 底栏 88px 动态 3-Tab / 2-Tab）</text>
+
+    <!-- 3 Tab Cards -->
+    <g transform="translate(20, 48)">
+      <rect width="204" height="122" rx="12" fill="#f6f6ef" stroke="#dcdcc9"/>
+      <rect x="12" y="12" width="46" height="20" rx="10" fill="#ffe14d"/>
+      <text x="35" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#292e27">守护</text>
+      <text x="66" y="26" class="mono">#home</text>
+      <text x="12" y="48" class="body">• 顶部 ‹ 喜马拉雅儿童 + 宝贝 + 消息</text>
+      <text x="12" y="66" class="body">• 设备在线/地图/直呼卡片</text>
+      <text x="12" y="84" class="body">• 「今天」动态 + 探索图鉴</text>
+      <text x="12" y="102" class="body">• 已移除底部「陪伴时刻」</text>
+
+      <rect x="218" y="0" width="204" height="122" rx="12" fill="#f6f6ef" stroke="#dcdcc9"/>
+      <rect x="230" y="12" width="46" height="20" rx="10" fill="#ffe14d"/>
+      <text x="253" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#292e27">故事</text>
+      <text x="284" y="26" class="mono">#stories</text>
+      <text x="230" y="48" class="body">• 未绑定态隐藏并重定向至守护</text>
+      <text x="230" y="66" class="body">• 顶部 ‹ 喜马拉雅儿童 + 宝贝 + 消息</text>
+      <text x="230" y="84" class="body">• 搜索 / 精选投播 / 分类故事库</text>
+      <text x="230" y="102" class="body">• 底部晚安仪式快捷入口</text>
+
+      <rect x="436" y="0" width="204" height="122" rx="12" fill="#f6f6ef" stroke="#dcdcc9"/>
+      <rect x="448" y="12" width="46" height="20" rx="10" fill="#ffe14d"/>
+      <text x="471" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#292e27">我的</text>
+      <text x="502" y="26" class="mono">#mine</text>
+      <text x="448" y="48" class="body">• 暖米白底 #F6F6EF 三屏彻底统一</text>
+      <text x="448" y="66" class="body">• 顶部 ‹ 喜马拉雅儿童返回入口</text>
+      <text x="448" y="84" class="body">• 儿童档案 + VIP + 10项管控设置</text>
+      <text x="448" y="102" class="body">• 帮助指南子页（发 immersive 隐底栏）</text>
+    </g>
+
+    <!-- Bottom Nav spec bar -->
+    <g transform="translate(20, 182)">
+      <rect width="640" height="38" rx="10" fill="#fffefa" stroke="#efefe8"/>
+      <text x="14" y="23" class="lbl">底栏规范 (88px)</text>
+      <text x="130" y="23" class="body">选中态 40×28px 圆角 10px #FFE14D 图标 #32382B · 未绑定自动切 repeat(2, 1fr) 隐藏「故事」Tab</text>
+    </g>
+  </g>
+
+  <!-- Arrow L1 <-> L2 -->
+  <line x1="718" y1="284" x2="754" y2="284" stroke="#7c8276" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- L2 Block -->
+  <g transform="translate(760, 166)">
+    <rect width="588" height="236" rx="16" class="card"/>
+    <text x="20" y="30" class="h2">L2 · 二级沉浸全屏视图（自动隐藏底栏 · 原路返回 history.state）</text>
+
+    <g transform="translate(20, 48)">
+      <!-- Messages -->
+      <rect width="268" height="168" rx="12" fill="#f3f8ff" stroke="#d9e4f2"/>
+      <text x="14" y="24" class="lbl">消息会话页 (#messages)</text>
+      <text x="14" y="45" class="body">• 顶部 SOS 紧急通知 + VIP 提醒卡</text>
+      <text x="14" y="64" class="body">• 双向语音消息 + 通话记录时间流</text>
+      <rect x="14" y="76" width="240" height="28" rx="8" fill="#f5edf2" stroke="#e4cedc"/>
+      <text x="24" y="94" font-size="11" font-weight="700" fill="#4d3143">✉ 埋一个秘密信号 ›（置顶于按住说话上方）</text>
+      <text x="14" y="124" class="body">• 底部操作栏：【按住说话】+【通话】</text>
+      <text x="14" y="143" class="body">• 打开自动清除 VIP 未读与角标红点</text>
+
+      <!-- Membership -->
+      <rect x="280" y="0" width="268" height="168" rx="12" fill="#fffaf0" stroke="#ede2c4"/>
+      <text x="294" y="24" class="lbl">会员中心 (#membership)</text>
+      <text x="294" y="45" class="body">• 支持从「我的」/ 故事锁 / 消息提醒进入</text>
+      <text x="294" y="64" class="body">• 携带 ?purchase=albumId 参数定位场景</text>
+      <text x="294" y="83" class="body">• 记忆 membershipReturn 原路返回来源 Tab</text>
+      <text x="294" y="102" class="body">• 购买完成自动广播 purchase-completed</text>
+      <text x="294" y="121" class="body">• 双端实时解锁 VIP 专辑与试听权限</text>
+    </g>
+  </g>
+
+  <!-- Bottom Row: 3 Global Shell Cross-Cutting Systems -->
+  <g transform="translate(32, 420)">
+    <!-- Global Call -->
+    <rect x="0" y="0" width="424" height="96" rx="14" fill="#182721" stroke="#2d7a5a" stroke-width="1.5"/>
+    <text x="18" y="26" font-size="13.5" font-weight="700" fill="#ffe14d">全局通话接管遮罩（#global-call-dialog · z-index 40）</text>
+    <text x="18" y="48" font-size="11.5" fill="#d9e3dd">• 覆盖 L1/L2 全页面，唤起自动隐藏底栏，按 Esc 转为挂断</text>
+    <text x="18" y="67" font-size="11.5" fill="#d9e3dd">• 双向来电/去电、31s 未接超时、实时通话计时与状态回传</text>
+    <text x="18" y="84" font-size="10.5" fill="#8fb39e">• 离线/未绑定拦截走统一 Toast 或跳转扫码绑定</text>
+
+    <!-- Unread Badge -->
+    <rect x="446" y="0" width="424" height="96" rx="14" class="card"/>
+    <text x="464" y="26" class="lbl">全局消息红点聚合（unread-badge.js）</text>
+    <text x="464" y="48" class="body">• 红点数 = VIP 提醒未读 + 孩子未听语音条数 + 活跃 SOS (0/1)</text>
+    <text x="464" y="67" class="body">• 「守护」「故事」右上角实时同步，未绑定态自动归零隐藏</text>
+    <text x="464" y="84" class="mono">badge: min-width 15px · #C64E44 · 10px Bold</text>
+
+    <!-- Bottom Sheet & Toast -->
+    <rect x="892" y="0" width="424" height="96" rx="14" class="card"/>
+    <text x="910" y="26" class="lbl">沉浸态协议、底部抽屉与全局 Toast</text>
+    <text x="910" y="48" class="body">• 子页进入二级/抽屉发 kidbuddy-immersive: true 自动藏底栏</text>
+    <text x="910" y="67" class="body">• 抽屉统一 &lt;dialog&gt; 上圆角 22–27px、#FFFEFA、遮罩 44% 灰绿</text>
+    <text x="910" y="84" class="body">• 全局 Toast 居中浮于底栏上方 8cqw，2.2s 自动渐隐</text>
+  </g>
+</svg>

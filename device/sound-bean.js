@@ -134,12 +134,15 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
         : r.id === 'red-blue'
           ? './assets/sound-beans/fire-bobo.webp'
           : './assets/bobo-front-idle.webp';
-    const caption = first ? (hidden ? '✨ 隐藏彩蛋' : `新收集 ${m.award.count}/15`) : `⚡ +${m.award.energyDelta}`;
+    const badgeText = [
+      first ? (hidden ? '✨ 隐藏彩蛋' : `新收集 ${m.award.count}/15`) : '声音豆图鉴',
+      m.award.energyDelta > 0 ? `⚡ +${m.award.energyDelta}` : '',
+    ].filter(Boolean).join(' · ');
     const againBtn = show ? '<button type="button" class="utility-action-right" data-action="bean-again" aria-label="再调一瓶" title="再调一瓶">↻</button>' : '';
     return `<section class="bean-scene bean-result ${show ? 'settled' : 'revealing'}" aria-label="${r.name}">${bottleHeader(againBtn)}
       <div class="bean-reward-badge" role="img" aria-label="${r.name}">${art(r)}</div>
       <img class="bean-fed" src="${character}" alt="波波吸收了声音能量">
-      <h3>${r.name}</h3><span class="bean-reward-count">${caption} · ❤️ +${m.award.pointsDelta}</span>
+      <h3>${r.name}</h3><span class="bean-reward-count">${badgeText}</span>
       ${show ? button('story', '▶ 听故事', '听《' + r.story + '》', 'class="bean-cta"') : ''}</section>`;
   }
   function player(r) {
@@ -162,7 +165,7 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
     }
     const tile = (r) =>
       `<button type="button" data-action="bean-card" data-id="${r.id}" ${unlocked.has(r.id) ? '' : 'disabled'} aria-label="${unlocked.has(r.id) ? r.name : '未收集'}"><span>${unlocked.has(r.id) ? art(r) : '?'}</span></button>`;
-    return `<section class="bean-scene bean-book">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('beans')}<p>${count}/15 · ⚡ ${readCompanion().energyBeans}</p><div class="bean-book-scroll queue-scroll"><div class="bean-tiles">${beanRecipes.slice(0, 15).map(tile).join('')}</div><div class="bean-night-slot"><small>✨ 隐藏彩蛋</small>${tile(beanRecipes.at(-1))}</div></div></section>`;
+    return `<section class="bean-scene bean-book">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('beans')}<p>${count}/15 · ⚡ ${readCompanion().energy}</p><div class="bean-book-scroll queue-scroll"><div class="bean-tiles">${beanRecipes.slice(0, 15).map(tile).join('')}</div><div class="bean-night-slot"><small>✨ 隐藏彩蛋</small>${tile(beanRecipes.at(-1))}</div></div></section>`;
   }
   function view(requested) {
     if (!mode) return '';

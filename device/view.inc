@@ -69,6 +69,9 @@
             <button type="button" data-action="demo-end-listening" aria-label="演示：结束当前熏听">结束熏听</button>
             <button type="button" data-action="bind-complete">完成绑定（演示）</button>
             <button type="button" data-action="demo-sos">模拟紧急呼叫</button>
+            <button type="button" data-action="demo-grant-energy">⚡ +30 能量</button>
+            <button type="button" data-action="demo-idle-3">⏳ 模拟闲置 3 天</button>
+            <button type="button" data-action="demo-idle-6">⏳ 模拟闲置 6 天</button>
           </div>
           <div class="demo-grid">
             <label>信号<select id="demo-signal"><option value="4">4 格</option><option value="3">3 格</option><option value="2">2 格</option><option value="1">1 格</option></select></label>
@@ -78,6 +81,7 @@
             <label>SOS 演示结果<select id="demo-sos-result"><option value="connected">接听，位置发送成功</option><option value="unanswered">未接听，位置发送成功</option><option value="location-failed">未接听，位置发送失败</option></select></label>
             <label>拍照对象<select id="demo-camera-item"><option value="dino">恐龙</option><option value="apple">苹果</option><option value="dog">小狗</option><option value="book">绘本</option><option value="unclear">看不清</option></select></label>
             <label>分龄<select id="demo-age"><option value="0-3">0–3 岁</option><option value="3-6">3–6 岁</option><option value="6-9">6–9 岁</option><option value="9-12">9–12 岁</option></select></label>
+            <label>主屏换装场景<select id="demo-scene"><option value="auto">自动（生日/天气）</option><option value="normal">常态</option><option value="birthday">🎂 个人生日</option><option value="sunny">☀️ 晴天</option><option value="cloudy">☁️ 阴天</option><option value="rain">☔ 雨天</option><option value="snow">❄️ 雪天</option></select></label>
           </div>
           <div class="demo-toggles">
             <label><input type="checkbox" id="demo-disabled">上课禁用</label>
@@ -85,7 +89,6 @@
             <label><input type="checkbox" id="demo-camera-enabled" checked>允许拍照</label>
             <label><input type="checkbox" id="demo-auto-lock">30 秒自动锁屏</label>
             <label><input type="checkbox" id="demo-charging">正在充电</label>
-            <label><input type="checkbox" id="demo-habit-fast">习惯挑战 ×10 加速</label>
           </div>
         <div class="library-demo-controls">
           <label for="media-scenario">模拟音频加载状态（仅演示）</label>
@@ -113,7 +116,6 @@
               <option value="seek-forward">控制播放 · 快进15秒</option>
               <option value="seek-backward">控制播放 · 快退15秒</option>
               <option value="play-cloud">陪你玩 · 我不开心</option>
-              <option value="play-brush">陪你玩 · 我要刷牙</option>
               <option value="play-seed">陪你玩 · 吹蒲公英去种子旅行</option>
               <option value="long-answer">长回答 · 白天的月亮</option>
               <option value="story-qa">故事内问答 · 孙悟空</option>

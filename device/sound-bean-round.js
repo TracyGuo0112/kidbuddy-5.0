@@ -153,12 +153,13 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
       model.phase = 'reward';
       update();
       const r = model.recipe;
+      const energySay = model.award.energyDelta > 0 ? `还获得 ${model.award.energyDelta} 点能量！` : '';
       const praise =
         r.id === 'dark'
-          ? '哇，黑漆漆的原来是夜晚的声音，去亮一点的地方还能抓到彩虹色哦！'
+          ? '哇，黑漆漆的原来是夜晚的声音，去亮一点的地方还能抓到彩虹色哦！' + energySay
           : model.award.fresh
-            ? '哇，调出了' + r.name + '！我把这个声音收进图鉴啦。'
-            : '又调出了一颗' + r.name + '！送你一颗能量豆。';
+            ? '哇，调出了' + r.name + '！我把这个声音收进图鉴啦。' + energySay
+            : '又调出了一颗' + r.name + '！' + energySay;
       speak(praise + '点下面听《' + r.story + '》吧！');
     });
   }

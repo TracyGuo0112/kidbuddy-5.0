@@ -204,6 +204,7 @@ document.addEventListener('click', event => {
     return;
   }
   switch (button.dataset.action) {
+    case 'host-back': post('return-host-app'); break;
     case 'bedtime': session.bound ? post('open-mine', { panel: 'bedtime' }) : post('open-setup'); break;
     case 'connect': post('open-setup'); break;
     case 'messages': post('open-messages'); break;

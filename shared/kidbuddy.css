@@ -70,3 +70,22 @@ button:focus-visible { outline: 3px solid rgba(45, 122, 90, .55); outline-offset
 .messages-entry { position: relative; display: grid; place-items: center; width: 40px; height: 40px; background: transparent; }
 .messages-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .messages-entry .badge { position: absolute; top: 0; right: 0; padding: 0 4px; min-width: 15px; border-radius: 10px; background: #c64e44; color: white; font-size: 10px; line-height: 15px; }
+
+.host-back-row { display: flex; align-items: center; padding: 2px 18px 2px; }
+.host-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 26px;
+  padding: 3px 10px 3px 7px;
+  border-radius: 999px;
+  background: rgba(41, 46, 39, 0.08);
+  color: #363c32;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 140ms ease;
+}
+.host-back-btn:hover { background: rgba(41, 46, 39, 0.14); }
+.host-back-btn:active { background: rgba(41, 46, 39, 0.2); }
+.host-back-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }

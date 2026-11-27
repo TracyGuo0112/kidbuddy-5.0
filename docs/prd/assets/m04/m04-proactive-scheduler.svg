@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 500" width="1380" height="500">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .card { fill: #ffffff; stroke: #e3e2d8; stroke-width: 1.5; }
+      .card-dark { fill: #151719; stroke: #2e3336; stroke-width: 1.5; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .h2 { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .h2-l { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #f5f5ef; }
+      .lbl { font: 700 12.5px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .body { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #4f554b; }
+      .body-l { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #c6ccc4; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7c8276"/>
+    </marker>
+  </defs>
+
+  <rect width="1380" height="500" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M04 · 主动触达调度仲裁引擎（优先级 × 防打扰门控 × 息屏错峰）</text>
+  <text x="32" y="64" class="sub">生日/天气仅做主屏纯换装常驻，不占用气泡槽；气泡槽按 P1–P4 严格互斥仲裁，兼顾 15s 息屏错峰与夜间静默</text>
+
+  <!-- Step 1: Global Gatekeeper -->
+  <g transform="translate(32, 92)">
+    <rect width="320" height="376" rx="16" class="card-dark"/>
+    <rect x="20" y="20" width="118" height="24" rx="12" fill="#ffdf22"/>
+    <text x="79" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1a00">前置门控（全拦截）</text>
+    <text x="20" y="68" class="h2-l">满足任一条件即静默暂停触达</text>
+
+    <g transform="translate(20, 86)">
+      <rect width="280" height="44" rx="10" fill="#212529"/>
+      <text x="12" y="19" font-size="12" font-weight="700" fill="#ff9f9b">1. 系统高优浮层 / 管控期</text>
+      <text x="12" y="36" class="body-l">通话 / SOS / OTA / 付费墙 / 上课 / 限时</text>
+
+      <rect y="54" width="280" height="44" rx="10" fill="#212529"/>
+      <text x="12" y="73" font-size="12" font-weight="700" fill="#ffd97d">2. 音频或对话活跃中</text>
+      <text x="12" y="90" class="body-l">听故事 / AI 聊 / 晚安播放 / 播家长语音</text>
+
+      <rect y="108" width="280" height="44" rx="10" fill="#212529"/>
+      <text x="12" y="127" font-size="12" font-weight="700" fill="#9bc2ff">3. 夜间静默期 (21:00–07:00)</text>
+      <text x="12" y="144" class="body-l">禁止闲置邀约；久别问候仅显字不出声</text>
+
+      <rect y="162" width="280" height="44" rx="10" fill="#212529"/>
+      <text x="12" y="181" font-size="12" font-weight="700" fill="#8ce0a8">4. 家长关「主动陪伴」开关</text>
+      <text x="12" y="198" class="body-l">关闭 15s 闲置邀约（换装照常生效）</text>
+
+      <rect y="216" width="280" height="54" rx="10" fill="#2f2718" stroke="#ffdf22"/>
+      <text x="12" y="236" font-size="12" font-weight="700" fill="#ffdf22">5. 物理 A 键最高人机打断权</text>
+      <text x="12" y="254" class="body-l">主屏按 A 键立刻 dismiss 全部触达气泡</text>
+    </g>
+  </g>
+
+  <line x1="358" y1="280" x2="394" y2="280" stroke="#7c8276" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2: P1 - P4 Priority Stack + Costume Layer -->
+  <g transform="translate(402, 92)">
+    <rect width="540" height="376" rx="16" class="card"/>
+    <text x="20" y="30" class="h2">主屏常驻换装层 + P1–P4 主动触达互斥队列</text>
+
+    <g transform="translate(20, 48)">
+      <!-- Background Costume Layer -->
+      <rect width="500" height="54" rx="10" fill="#fff9db" stroke="#e5c847"/>
+      <rect x="12" y="15" width="56" height="22" rx="11" fill="#292e27"/>
+      <text x="40" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffdf22">换装层</text>
+      <text x="78" y="23" class="lbl">场景视觉换装（个人生日 &gt; 当天天气 晴/阴/雨/雪 &gt; 日常装扮）</text>
+      <text x="78" y="42" class="body">静默常驻波波主屏，不弹额外气泡、不播报故事、不抢占气泡槽</text>
+
+      <!-- P1 -->
+      <rect y="64" width="500" height="54" rx="10" fill="#fff2f2" stroke="#f0b6b6"/>
+      <rect x="12" y="79" width="38" height="22" rx="11" fill="#c64e44"/>
+      <text x="31" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">P1</text>
+      <text x="62" y="87" class="lbl">家长通信到达（左上未读语音头像 + 右上秘密信号 ✉️）</text>
+      <text x="62" y="106" class="body">不受「主动陪伴」与夜间限制；秘密信号到点可自动拆封或角落常驻</text>
+
+      <!-- P2 -->
+      <rect y="128" width="500" height="54" rx="10" fill="#fdf5ff" stroke="#dfbee8"/>
+      <rect x="12" y="143" width="38" height="22" rx="11" fill="#7e4a96"/>
+      <text x="31" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">P2</text>
+      <text x="62" y="151" class="lbl">成长里程碑仪式（关系升级 / 新声音卡点亮）</text>
+      <text x="62" y="170" class="body">全屏庆贺图展示 3 秒（轻点或按 A 键跳过），自动清除待发欢迎语</text>
+
+      <!-- P3 -->
+      <rect y="192" width="500" height="54" rx="10" fill="#fff8eb" stroke="#f0d29c"/>
+      <rect x="12" y="207" width="38" height="22" rx="11" fill="#c97a00"/>
+      <text x="31" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">P3</text>
+      <text x="62" y="215" class="lbl">久别重逢问候（♫ 好想你呀）与亮屏关系问候</text>
+      <text x="62" y="234" class="body">久未互动唤醒展示 10 秒，夜间 21:00–07:00 仅静默显示文字不开口</text>
+
+      <!-- P4 -->
+      <rect y="256" width="500" height="54" rx="10" fill="#f3f8ee" stroke="#c3dbb1"/>
+      <rect x="12" y="271" width="38" height="22" rx="11" fill="#2d7a5a"/>
+      <text x="31" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">P4</text>
+      <text x="62" y="279" class="lbl">15 秒错峰闲置玩法邀约（调音瓶 ↔ 种子旅行交替）</text>
+      <text x="62" y="298" class="body">停主屏 15s 触发并顺延息屏 · 日限 3 次 · 关主动陪伴或夜间自动禁用</text>
+    </g>
+  </g>
+
+  <line x1="948" y1="280" x2="984" y2="280" stroke="#7c8276" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3: Stagger Timeline vs 30s Auto-Sleep -->
+  <g transform="translate(992, 92)">
+    <rect width="356" height="376" rx="16" class="card"/>
+    <text x="20" y="30" class="h2">15s 闲置邀约与 30s 息屏错峰时序</text>
+
+    <g transform="translate(20, 56)">
+      <line x1="22" y1="16" x2="22" y2="286" stroke="#d5d8cd" stroke-width="2.5"/>
+
+      <circle cx="22" cy="16" r="8" fill="#292e27"/>
+      <text x="42" y="20" class="lbl">T = 0s · 回到波波主屏</text>
+      <text x="42" y="38" class="body">记录 homeSince 与 lastActivity，渲染生日/天气装扮</text>
+
+      <circle cx="22" cy="86" r="8" fill="#2d7a5a"/>
+      <text x="42" y="90" class="lbl">T = 15s · 触发闲置邀约（早于 30s 息屏）</text>
+      <text x="42" y="108" class="body">• 弹出「调音瓶 / 吹种子」气泡并语音邀约</text>
+      <text x="42" y="124" class="body">• 立即刷新 lastActivity = now（顺延息屏！）</text>
+      <text x="42" y="140" class="body">• 今日次数 +1（上限 3 次，Demo 冷却 3m）</text>
+
+      <circle cx="22" cy="186" r="8" fill="#ffdf22" stroke="#c8a800" stroke-width="1.5"/>
+      <text x="42" y="190" class="lbl">T = 15–25s · 10 秒黄金响应窗</text>
+      <text x="42" y="208" class="body">• 点气泡 → 进入对应玩法</text>
+      <text x="42" y="224" class="body">• 按 A 键 → 立刻消气泡进 AI 对话</text>
+      <text x="42" y="240" class="body">• 无操作满 10s → 气泡柔和收起</text>
+
+      <circle cx="22" cy="286" r="8" fill="#7c8276"/>
+      <text x="42" y="290" class="lbl">T = 45s · 若全程无互动 → 锁屏息屏</text>
+      <text x="42" y="308" class="body">15s 刷新后再满 30s 无操作才进锁屏壁纸(5s)→黑屏</text>
+    </g>
+  </g>
+</svg>

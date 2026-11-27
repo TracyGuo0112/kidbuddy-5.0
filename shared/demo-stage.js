@@ -8,7 +8,6 @@ import { personalLibraryKey } from './personal-library-store.js';
 import { companionKey, readCompanion } from './growth-ledger.js';
 import { guardCameraKey, guardChatKey, guardUsageKey, guardDate } from './guard-activity.js';
 import { beanEventPrefix } from './sound-bean.js';
-import { habitResultKey, habits } from './family-play.js';
 import { cameraItems } from '../device/camera-art.js';
 import { listeningDiaryKey } from './listening-diary.js';
 import { familyMembersKey } from './family-members.js';
@@ -72,17 +71,25 @@ export function stageDemo(now = Date.now()) {
       completedAt: now - 3 * 3600000, ranges: [[0, 600]],
     }]),
     write(guardUsageKey, { date, dailyLimit: 60, usedSeconds: 23 * 60 }),
-    write(companionKey, { ...progress, points: 56, energyBeans: 6, energyEarnedTotal: 6,
+    write(companionKey, { ...progress, points: 115, peakPoints: 115, highestStage: 3, bestFriendLocked: false,
+      energy: 45, energyBeans: 45, energyEarnedTotal: 45, energySpentTotal: 0,
+      lastActiveDate: date, decayAppliedDate: '', lastDecayNotice: null,
       cards: ['frog', 'thunder', 'dinosaur'], cardUnlockedAt: { frog: todayAt(90), thunder: todayAt(60), dinosaur: todayAt(20) },
-      cardSource: { frog: 'listen', thunder: 'chat', dinosaur: 'camera' }, cameraDailyItems: ['dino'],
-      seedTravels: ['qiqi'], seedTravelCount: { qiqi: 1 }, seedTravelUnlockedAt: { qiqi: todayAt(35) }, seedTravelLastAt: { qiqi: todayAt(35) },
-      unlockedGuests: ['bobo', 'qiqi'], lastInteractionAt: todayAt(10),
-      daily: { ...progress.daily, date, cards: 3, bean: 8, habit: 8, camera: 5, blow: 8 },
+      cardSource: { frog: 'listen', thunder: 'chat', dinosaur: 'camera' },
+      seedTravels: ['nezha', 'haxiaolang'], seedTravelCount: { nezha: 1, haxiaolang: 1 }, seedTravelUnlockedAt: { nezha: todayAt(35), haxiaolang: todayAt(25) }, seedTravelLastAt: { nezha: todayAt(35), haxiaolang: todayAt(25) },
+      unlockedGuests: ['bobo', 'nezha', 'haxiaolang'], activeGuest: 'nezha', lastInteractionAt: todayAt(10),
+      energyLog: [
+        { id: 'demo-log-1', at: todayAt(20), delta: 10, kind: 'explore', label: '拍照识物', balance: 45 },
+        { id: 'demo-log-2', at: todayAt(35), delta: 10, kind: 'explore', label: '种子旅行探索', balance: 35 },
+        { id: 'demo-log-3', at: todayAt(60), delta: 5, kind: 'chat', label: '和波波聊天', balance: 25 },
+        { id: 'demo-log-4', at: todayAt(90), delta: 10, kind: 'listen', label: '听完故事', balance: 20 },
+      ],
+      redemptions: [],
+      daily: { ...progress.daily, date, listenSeconds: 23 * 60, listenCount: 1, chatCount: 1, exploreCount: 2, quizCount: 0, feedCount: 0, passiveBond: 6, energyEarned: 35, cards: 3, cameraItems: ['dino'] },
     }),
     write(beanEventPrefix + beanEvent.id, beanEvent),
     write(guardCameraKey, [{ id: 'demo-camera-dino', item: 'dino', at: todayAt(20), label: dino.label, english: dino.english,
       answer: dino.answers['6-9'], cardId: dino.cardId, albumId: dino.albumId, albumTitle: dino.albumTitle, photo: null }]),
-    write(habitResultKey, { kind: 'brush', elapsed: habits.brush.seconds, at: todayAt(10), early: false, history: [] }),
     write(guardChatKey, [
       { id: 'demo-chat-1', question: '孙悟空为什么能大闹天宫？', answer: '孙悟空学会了七十二变和筋斗云，本领很大，又觉得天庭没有尊重自己，于是大闹天宫。', askedAt: now - 60 * 60 * 1000 },
       { id: 'demo-chat-elephant', question: '大象用鼻子也能打招呼吗？', answer: '可以呀，两头熟悉的大象会轻轻碰一碰鼻子。', askedAt: now - 3 * 60 * 60 * 1000 },

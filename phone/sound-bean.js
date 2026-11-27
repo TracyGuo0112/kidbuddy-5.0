@@ -9,7 +9,7 @@ import {
 } from '../shared/sound-bean.js';
 import { guardDate } from '../shared/guard-activity.js';
 import { companionKey, readCompanion } from '../shared/growth-ledger.js';
-import { ipFriends } from '../shared/ip-friends.js';
+import { ipFriends, renderIpAvatar } from '../shared/ip-friends.js';
 import { soundCards } from '../device/sound-cards.js';
 import { createNarrator } from '../device/narration.js';
 
@@ -86,7 +86,7 @@ export function mountSoundBeanParent(host, { isBound }) {
     const title = card?.title || friend.name;
     const audioText = card ? `${card.narration} ${card.english}` : friend.greeting;
     const albumId = card?.albumId || friend.albumId;
-    showDetail(id, title, `<div class="sb-featured"><span>${card?.symbol || friend.icon}</span>
+    showDetail(id, title, `<div class="sb-featured"><span>${card ? card.symbol : renderIpAvatar(friend, 'sb-ip-avatar is-detail')}</span>
       <div><strong>${card?.english || friend.homeland}</strong><p>${card?.narration || friend.greeting}</p></div></div>
       <button type="button" class="sb-detail-action" data-atlas-speak>${card ? '🔊 试听讲解' : '♫ 重听回信'}</button>
       <button type="button" class="sb-detail-action" data-atlas-album="${albumId}">${friend ? '听关联故事 · ' + friend.albumTitle : '去选集投播'}</button>`);
@@ -107,8 +107,8 @@ export function mountSoundBeanParent(host, { isBound }) {
       enabled = beanAlbumEnabled(),
       today = guardDate();
     const progress = readCompanion();
-    const { cards, seedTravels, energyBeans } = progress;
-    const key = JSON.stringify([tab, enabled, today, cards, seedTravels, energyBeans, records.map((e) => [e.id, e.listened])]);
+    const { cards, seedTravels, energy } = progress;
+    const key = JSON.stringify([tab, enabled, today, cards, seedTravels, energy, records.map((e) => [e.id, e.listened])]);
     if (fingerprint === key) return;
     fingerprint = key;
     const known = new Set(records.map((e) => e.recipe)),
@@ -126,7 +126,7 @@ export function mountSoundBeanParent(host, { isBound }) {
       : todayUnlocks ? `今天新点亮了 ${todayUnlocks} 张卡。` : '今天还没有新收集。';
     const item = r => tile(r.id, r.name, badge(r), known.has(r.id));
     const allKnown = new Set([...cards, ...known, ...seedTravels]);
-    const tabs = [['cards', `卡片 (${cards.length}/${soundCards.length})`], ['adventures', `收集 (${seedTravels.length}/6)`], ['beans', `声音豆 (${amount}/15)`]];
+    const tabs = [['cards', `卡片 (${cards.length}/${soundCards.length})`], ['adventures', `收集 (${seedTravels.length}/${ipFriends.length})`], ['beans', `声音豆 (${amount}/15)`]];
     let grid;
     if (tab === 'cards') {
       grid = `<div class="sb-tiles">${soundCards.map(c => tile(c.id, c.title, c.symbol, cards.includes(c.id))).join('')}</div>`;
@@ -134,14 +134,14 @@ export function mountSoundBeanParent(host, { isBound }) {
       grid = `<div class="sb-tiles">${beanRecipes.slice(0, 15).map(item).join('')}</div>
         ${known.has('dark') ? `<div class="sb-secret">隐藏彩蛋 ${item(beanRecipes.at(-1))}</div>` : ''}`;
     } else {
-      grid = `<h4>种子旅行 · 朋友家园</h4><div class="sb-tiles">${ipFriends.map(f => tile(f.id, f.name, f.icon, seedTravels.includes(f.id))).join('')}</div>`;
+      grid = `<h4>种子旅行 · IP 朋友家园</h4><div class="sb-tiles">${ipFriends.map(f => tile(f.id, f.name, renderIpAvatar(f, 'sb-ip-avatar'), seedTravels.includes(f.id))).join('')}</div>`;
     }
     const oldPanel = host.querySelector('.sb-parent');
     const expanded = oldPanel?.open ?? false;
     const panel = document.createElement('details');
     panel.className = 'sb-parent';
     panel.open = expanded;
-    panel.innerHTML = `<summary><span>🗺️ 探索图鉴</span><b>已收集 ${allKnown.size} 项</b><small class="sb-summary">⚡ 能量豆 ${energyBeans} 颗 · ${summary}</small></summary>
+    panel.innerHTML = `<summary><span>🗺️ 探索图鉴</span><b>已收集 ${allKnown.size} 项</b><small class="sb-summary">⚡ 能量值 ${energy} · ${summary}</small></summary>
       <div class="sb-tabs" role="group" aria-label="探索图鉴分类">${tabs.map(([id, label]) => `<button type="button" data-atlas-tab="${id}" aria-pressed="${tab === id}">${label}</button>`).join('')}</div>${grid}
       <button type="button" class="sb-album" data-atlas-privacy>孩子的视角照片：${enabled ? '已开启留存' : '已关闭'} · 前往隐私设置 ›</button>`;
     if (oldPanel) oldPanel.replaceWith(panel);

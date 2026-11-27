@@ -62,11 +62,6 @@ export function resolveVoiceWords(query, { albums, demos, age, pending, context,
   if (/^(?:波波)?我(?:有点|有一点|真的|很|好)?(?:生气|不开心)(?:了|啦|呢)?$/.test(words)) {
     return answerTurn(query, '我们一起把小乌云吹跑吧。', { command: { kind: 'play', mode: 'play-blow' } });
   }
-  const habitWords = words.match(/^(?:波波)?我(?:现在)?(?:要|想|准备|该)(?:开始)?(刷牙|收拾玩具|收玩具)(?:了|啦|咯)?$/);
-  if (habitWords) {
-    const brush = habitWords[1] === '刷牙';
-    return answerTurn(query, brush ? '一起打败牙齿怪兽！' : '一起送玩具回家吧！', { command: { kind: 'play', mode: 'play-habit', action: brush ? 'familyplay-brush' : 'familyplay-tidy' } });
-  }
   if (/晚安|要睡觉|该睡了/.test(words)) return answerTurn(query, '好，我们一起听睡前故事。', { command: { kind: 'bedtime' } });
   if (englishMode || /练英语|学英语|说英语|教我读单词|英语陪练|[a-z]{2,}/i.test(query)) {
     return englishTurn(query, englishMode, englishTopicIndex);

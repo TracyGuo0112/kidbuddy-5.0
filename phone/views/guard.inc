@@ -7,13 +7,13 @@
   <link rel="stylesheet" href="./shared/kidbuddy.css">
   <link rel="stylesheet" href="./phone/guard.css">
   <link rel="stylesheet" href="./phone/chat-record.css">
-  <link rel="stylesheet" href="./phone/family-play.css">
   <link rel="stylesheet" href="./phone/sound-bean.css">
 </head>
 <body>
 <main class="guard-page" data-state="unbound" aria-label="宝贝守护">
   <section class="guard-sun">
     <div class="guard-status" aria-hidden="true"><time id="guard-clock"></time><span><i data-icon="signal"></i><i data-icon="wifi"></i><i data-icon="battery"></i></span></div>
+    <div class="host-back-row"><button class="host-back-btn" type="button" data-guard-action="host-back" aria-label="返回喜马拉雅儿童 App"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>喜马拉雅儿童</span></button></div>
     <header class="guard-head">
       <button class="guard-child" type="button" data-guard-action="profile" aria-label="查看宝贝信息"><span class="guard-avatar" id="child-initial" hidden><img src="./assets/onboarding/child.webp" alt=""></span><span><strong data-baby-name>宝贝</strong></span></button>
       <button class="messages-entry" type="button" data-guard-action="messages" aria-label="消息"><i data-icon="message-circle"></i><span class="badge" hidden></span></button>
@@ -50,34 +50,14 @@
       <header class="guard-day-head"><h2>今天</h2><time id="guard-day-date"></time></header>
       <div class="guard-metrics">
         <div><span>今日共听</span><strong id="guard-listening-time">0 分钟</strong></div>
-        <div><span>与波波的关系</span><strong id="guard-stage">新朋友</strong><span id="guard-growth"></span></div>
+        <button type="button" class="guard-growth-btn" data-guard-action="growth-ledger" aria-label="查看与波波的关系进度和能量明细"><span>与波波的关系 ›</span><strong id="guard-stage">Lv.1 新朋友</strong><i class="guard-bond-bar" aria-hidden="true"><b id="guard-bond-fill"></b></i><span id="guard-growth"></span></button>
       </div>
       <ol class="guard-timeline" id="guard-timeline"></ol>
       <p class="guard-timeline-empty" id="guard-timeline-empty">今天还没有设备动态。</p>
     </section>
     <div id="guard-sound-beans" hidden></div>
-    <section class="family-card" id="family-card" aria-labelledby="family-title" hidden>
-      <h2 id="family-title">陪伴时刻</h2>
-      <div class="family-habits"><button type="button" data-send-habit="brush"><b>🪥 刷牙</b><small>2 分钟</small></button><button type="button" data-send-habit="tidy"><b>🧸 收玩具</b><small>3 分钟</small></button></div>
-      <label class="family-speed"><input type="checkbox" id="family-fast">快速演示 ×10</label>
-      <button type="button" class="family-signal-entry" id="family-open"><span aria-hidden="true">✉</span><b>埋一个秘密信号</b><i aria-hidden="true">›</i></button>
-      <p class="family-update" id="family-update" role="status"></p>
-    </section>
   </div>
 </main>
-<dialog class="family-dialog" id="family-dialog" aria-labelledby="family-compose-title">
-  <form id="family-form">
-    <header><h2 id="family-compose-title">秘密信号</h2><button type="button" id="family-close" aria-label="关闭">×</button></header>
-    <p>录一段你的声音，让孩子在圆屏上拆开听。</p>
-    <button type="button" class="family-record" id="family-record">录一段话 · 5–60 秒</button>
-    <audio controls id="family-preview" aria-label="试听录音" hidden></audio>
-    <button type="button" id="family-sample">使用示例语音</button>
-    <label class="family-trigger">送达时机<select id="family-trigger"><option value="soon">5 秒后 · 演示</option><option value="time">指定时间</option><option value="boot">下次开机</option></select></label>
-    <label class="family-trigger" id="family-time-field" hidden>送达时间<input type="datetime-local" id="family-time"></label>
-    <p class="family-status" id="family-status" role="status">请录音或选择示例。</p>
-    <button class="family-submit" id="family-submit" type="submit" disabled>埋好信号</button>
-  </form>
-</dialog>
 <dialog class="guard-dialog" id="guard-dialog" aria-labelledby="guard-dialog-title"><div id="guard-dialog-body"></div></dialog>
 
 <div class="kb-toast" id="toast" role="status" aria-live="polite"></div>

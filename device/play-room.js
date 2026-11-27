@@ -6,14 +6,14 @@ import { createWeatherPlay } from './play-weather.js';
 import { createSoundBeans } from './sound-bean.js';
 import { deviceControlsKey, readControls, saveControl } from '../shared/device-controls.js';
 import { guardDate } from '../shared/guard-activity.js';
+import { isQuietHours } from './weather-environment.js';
 
-const MAX_DAILY_IDLE_OFFERS = 4;
+const MAX_DAILY_IDLE_OFFERS = 3;
+const idleDelayMs = 15000;
 const idleCooldownMs = 180000;
 
 const games = [
   ['play-blow', '种子旅行', '🌱', '#526ccd'],
-  ['play-weather', '天气彩蛋', '🌦️', '#437e96'],
-  ['play-habit', '习惯挑战', '🪥', '#38785e'],
   ['play-secret', '声音盲盒', '💌', '#b45d70'],
 ];
 export const playLabels = { ...Object.fromEntries(games.map(([mode, title]) => [mode, title])), 'sound-bean': '调音瓶', 'sound-bean-book': '声音豆图鉴' };
@@ -49,8 +49,8 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
   const magic = createMagicPlay({ ...context, openAlbum });
   const family = createFamilyPlay(context);
   const beans = createSoundBeans(context);
-  const weather = createWeatherPlay({ ...context, openCake: () => magic.openScene('cake') });
-  const owners = { 'sound-bean': beans, 'sound-bean-book': beans, 'play-blow': magic, 'play-weather': weather, 'play-habit': family, 'play-secret': family };
+  const weather = createWeatherPlay({ state, render });
+  const owners = { 'sound-bean': beans, 'sound-bean-book': beans, 'play-blow': magic, 'play-secret': family };
   let homeSince = 0;
   let unsavedIdleOffer;
   const available = () => state.device.activated && state.device.powered && !state.device.booting && !state.device.shuttingDown
@@ -68,7 +68,6 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
     const previous = current;
     current = next;
     if (previous === 'home') {
-      weather.dismissHint();
       magic.dismissHint();
       beans.dismissHint();
     } else if (previous) {
@@ -82,7 +81,6 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
   function action(name, data) {
     if (!available()) return false;
     if (name.startsWith('bean-')) return beans.action(name, data);
-    if (name.startsWith('weather-')) return weather.action(name, data);
     if (name.startsWith('magic-')) return magic.action(name, data);
     if (name.startsWith('familyplay-')) return family.action(name, data);
     return false;
@@ -93,16 +91,17 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
     beans.tick(false);
     magic.tick();
     if (current !== 'home' || !available() || companionBusy() || state.voicePlaying || state.listeningSession) return;
-    if (!magic.homeHint() && !beans.homeHint()) weather.tickHome();
-    if (state.device.proactiveEnabled === false || family.homeHint() || weather.hasHint() || magic.homeHint() || beans.homeHint()) return;
+    if (state.device.proactiveEnabled === false || isQuietHours() || family.homeHint() || magic.homeHint() || beans.homeHint()) return;
     const now = Date.now();
-    if (now - Math.max(homeSince, state.device.lastActivity || 0) < 30000) return;
+    if (now - Math.max(homeSince, state.device.lastActivity || 0) < idleDelayMs) return;
     const date = guardDate();
     const lastIdleOffer = unsavedIdleOffer || readControls(deviceControlsKey).idleOffers;
     const count = lastIdleOffer?.date === date ? lastIdleOffer.count : 0;
     if (count >= MAX_DAILY_IDLE_OFFERS || now - (lastIdleOffer?.at || 0) < idleCooldownMs) return;
     const offered = count % 2 ? magic.offerIdle() : beans.offerIdle() || magic.offerIdle();
     if (offered) {
+      // 触发闲置邀约后顺延息屏计时，避免 15s 刚开口很快撞上 30s 自动息屏。
+      state.device.lastActivity = now;
       const offer = { date, count: count + 1, at: now };
       unsavedIdleOffer = saveControl(deviceControlsKey, 'idleOffers', offer) ? null : offer;
     }
@@ -115,14 +114,22 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
     view(mode) {
       return owners[mode]?.view(mode) || '';
     },
+    dismissHomeHints() {
+      beans.dismissHint();
+      magic.dismissHint();
+    },
+    setScenePreview: weather.setPreview,
+    scenePreviewValue: weather.previewValue,
     key(key, phase) {
-      if (key === 'B') return current === 'play-habit' && family.key(key, phase);
-      if (current === 'home' && key === 'A' && phase === 'press') return weather.key(key, phase) || beans.homeKey(key, phase) || magic.key(key, phase);
+      if (key === 'B') return false;
+      // 主屏按右上橙色 A 键永远优先进入 AI 对话，不再被主动触达气泡劫持；触达气泡仅点屏进入。
+      if (current === 'home') return false;
       return owners[current]?.key(key, phase) || false;
     },
-    homeGreetingPending: () => current === 'home' && (weather.hasHint() || weather.needsGreeting()),
+    homeGreetingPending: () => false,
     homeFace: weather.homeFace,
+    homeCostume: weather.homeCostume,
     homeTag: weather.homeTag,
-    homeHint: () => current === 'home' ? family.homeHint() + (weather.homeHint() || beans.homeHint() || magic.homeHint()) : '',
+    homeHint: () => current === 'home' ? weather.homeAtmosphere() + family.homeHint() + (beans.homeHint() || magic.homeHint()) : '',
   };
 }

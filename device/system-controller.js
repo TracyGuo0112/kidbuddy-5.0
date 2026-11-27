@@ -445,7 +445,10 @@ export function createSystemController({ state, render, syncModeControls, announ
         state.overlay = { type: 'camera-result', payload };
         if (result.cardId) {
           const at = Date.now();
-          payload.newlyUnlocked = recordCameraDiscovery({ item, cardId: result.cardId }).newlyUnlocked;
+          const discovery = recordCameraDiscovery({ item, cardId: result.cardId, mode: state.camera.mode });
+          payload.newlyUnlocked = discovery.newlyUnlocked;
+          payload.energyDelta = discovery.energyDelta;
+          if (discovery.energyDelta > 0) toast(`⚡ 能量 +${discovery.energyDelta}`, '', 1800);
           rememberCameraDiscovery({ id: crypto.randomUUID(), at, item, label: result.label, english: result.english,
             answer, photo: beanAlbumEnabled() ? photo : null, cardId: result.cardId, albumId: result.albumId, albumTitle: result.albumTitle });
           const spoken = ['6-9', '9-12'].includes(age) && (result.shortEnglish || result.english)

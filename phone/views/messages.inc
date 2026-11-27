@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>消息 · Kid Buddy</title>
+  <link rel="stylesheet" href="./phone/family-play.css">
   <style>
     :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: #292d29; --nav-height: 0px; --yellow: #ffe128; }
     * { box-sizing: border-box; }
@@ -81,10 +82,27 @@
       <div id="conversation-stream"></div>
       <p class="message-empty" id="messages-empty">还没有消息，按住下方按钮给孩子发第一条语音</p>
     </section>
+    <div class="family-signal-bar" id="family-card" hidden>
+      <button type="button" class="family-signal-entry" id="family-open"><span aria-hidden="true">✉</span><b>埋一个秘密信号</b><i aria-hidden="true">›</i></button>
+      <p class="family-update" id="family-update" role="status"></p>
+    </div>
     <div class="composer" aria-label="发送语音或发起通话">
       <button class="hold-button" id="hold-to-talk" type="button" aria-pressed="false">按住说话</button>
       <button class="call-button" id="start-call" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.5 3 4.1C1 5 3 11.4 7.1 15.7s10.2 6.6 11.3 4.8l2-3.5c.4-.8.2-1.7-.6-2.1l-3.4-1.8c-.7-.4-1.5-.2-1.9.4l-1.2 1.6a16.3 16.3 0 0 1-5.2-5.5l1.7-1.1c.6-.4.9-1.2.5-1.9L8.6 3.4c-.4-.9-1.2-1.2-2-.9Z"/></svg>通话</button>
     </div>
+    <dialog class="family-dialog" id="family-dialog" aria-labelledby="family-compose-title">
+      <form id="family-form">
+        <header><h2 id="family-compose-title">秘密信号</h2><button type="button" id="family-close" aria-label="关闭">×</button></header>
+        <p>录一段你的声音，让孩子在圆屏上拆开听。</p>
+        <button type="button" class="family-record" id="family-record">录一段话 · 5–60 秒</button>
+        <audio controls id="family-preview" aria-label="试听录音" hidden></audio>
+        <button type="button" id="family-sample">使用示例语音</button>
+        <label class="family-trigger">送达时机<select id="family-trigger"><option value="soon">5 秒后 · 演示</option><option value="time">指定时间</option><option value="boot">下次开机</option></select></label>
+        <label class="family-trigger" id="family-time-field" hidden>送达时间<input type="datetime-local" id="family-time"></label>
+        <p class="family-status" id="family-status" role="status">请录音或选择示例。</p>
+        <button class="family-submit" id="family-submit" type="submit" disabled>埋好信号</button>
+      </form>
+    </dialog>
     <div class="recording-card" id="recording-card" role="status" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
       <strong id="recording-label">正在说话…</strong><span>松开发送，上滑取消</span>
@@ -92,5 +110,6 @@
     <p class="toast" id="message-toast" role="status" hidden></p>
   </main>
   <script type="module" src="./phone/messages.js"></script>
+  <script type="module" src="./phone/family-play.js"></script>
 </body>
 </html>

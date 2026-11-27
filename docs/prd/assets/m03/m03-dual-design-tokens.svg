@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 560" width="1380" height="560">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .card { fill: #ffffff; stroke: #e3e2d8; stroke-width: 1.5; }
+      .card-dark { fill: #121415; stroke: #2e3336; stroke-width: 1.5; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .h2 { font: 700 16px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .h2-l { font: 700 16px -apple-system, "PingFang SC", sans-serif; fill: #f5f5ef; }
+      .lbl { font: 700 12px -apple-system, "PingFang SC", sans-serif; fill: #292e27; }
+      .lbl-l { font: 700 12px -apple-system, "PingFang SC", sans-serif; fill: #f5f5ef; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5e6559; }
+      .mono-l { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9ea59d; }
+      .note { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #555b50; }
+      .note-l { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #c4cac2; }
+    </style>
+  </defs>
+
+  <rect width="1380" height="560" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M03 · 双端视觉设计语言与核心 Design Tokens 体系</text>
+  <text x="32" y="64" class="sub">共享「波波黄」品牌基因，按硬件使用场景自然分叉：设备端采用 1.4 寸纯黑高对比护眼夜视体系，家长端统一为暖米白晨光体系（#F6F6EF）</text>
+
+  <!-- Left Half: Device End (Dark High-Contrast) -->
+  <g transform="translate(32, 92)">
+    <rect width="648" height="436" rx="18" class="card-dark"/>
+    <rect x="24" y="22" width="112" height="24" rx="12" fill="#ffdf22"/>
+    <text x="80" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1a00">设备端 · 1.4 寸圆屏</text>
+    <text x="148" y="39" class="h2-l">纯黑夜视高对比体系（相对单位 cqw）</text>
+
+    <!-- Color swatches row 1 -->
+    <g transform="translate(24, 66)">
+      <rect x="0" y="0" width="92" height="62" rx="10" fill="#000000" stroke="#3a3f42"/>
+      <text x="0" y="79" class="lbl-l">主屏纯黑</text><text x="0" y="95" class="mono-l">#000000</text>
+
+      <rect x="102" y="0" width="92" height="62" rx="10" fill="#0e0f0e" stroke="#3a3f42"/>
+      <text x="102" y="79" class="lbl-l">子页深炭</text><text x="102" y="95" class="mono-l">#0E0F0E</text>
+
+      <rect x="204" y="0" width="92" height="62" rx="10" fill="#1d2022" stroke="#2e3336"/>
+      <text x="204" y="79" class="lbl-l">网格卡片底</text><text x="204" y="95" class="mono-l">#1D2022</text>
+
+      <rect x="306" y="0" width="92" height="62" rx="10" fill="#ffdf22"/>
+      <text x="306" y="79" class="lbl-l">波波高亮黄</text><text x="306" y="95" class="mono-l">#FFDF22</text>
+
+      <rect x="408" y="0" width="92" height="62" rx="10" fill="#ff7b1a"/>
+      <text x="408" y="79" class="lbl-l">物理 A 键橙</text><text x="408" y="95" class="mono-l">#FF7B1A</text>
+
+      <rect x="510" y="0" width="90" height="62" rx="10" fill="#d7ff00"/>
+      <text x="510" y="79" class="lbl-l">光环荧光绿</text><text x="510" y="95" class="mono-l">#D7FF00</text>
+    </g>
+
+    <!-- Device Type & Component specs -->
+    <g transform="translate(24, 184)">
+      <rect width="292" height="226" rx="12" fill="#1b1e20" stroke="#2e3336"/>
+      <text x="16" y="26" class="lbl-l">圆屏字号尺度（1cqw ≈ 2.16px@216px）</text>
+      <text x="16" y="54" font-size="18" font-weight="700" fill="#ffffff">按住按键 · 10.5cqw</text>
+      <text x="16" y="74" class="mono-l">大字引导（最多2短行，Bold）</text>
+      <text x="16" y="102" font-size="14" font-weight="600" fill="#f3f3ee">波波的书房 · 6.0cqw</text>
+      <text x="16" y="120" class="mono-l">页面居中标题（无 &lt; 返回按钮）</text>
+      <text x="16" y="146" font-size="12.5" font-weight="600" fill="#ecece6">09:41 顶部时钟 · 5.2cqw</text>
+      <text x="16" y="164" class="mono-l">等宽数字 tabular-nums</text>
+      <text x="16" y="188" font-size="11.5" fill="#d0d4cc">卡片标签 4.3cqw · 辅助说明 3.8cqw</text>
+      <text x="16" y="208" class="mono-l">严禁 &lt;3.3cqw 极小字堆砌</text>
+    </g>
+
+    <g transform="translate(332, 184)">
+      <rect width="292" height="226" rx="12" fill="#1b1e20" stroke="#2e3336"/>
+      <text x="16" y="26" class="lbl-l">统一深色网格卡片（.catalog-tile）</text>
+      <!-- Mini 2x2 tile preview -->
+      <rect x="16" y="42" width="124" height="58" rx="10" fill="#1d2022" stroke="#2e3336" stroke-width="1.2"/>
+      <text x="78" y="69" text-anchor="middle" font-size="16">📷</text>
+      <text x="78" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="#f5f5ef">拍照识物</text>
+      <rect x="150" y="42" width="126" height="58" rx="10" fill="#322e19" stroke="#ffdf22" stroke-width="1.4"/>
+      <text x="213" y="69" text-anchor="middle" font-size="16">🌱</text>
+      <text x="213" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#ffdf22">种子旅行（选中）</text>
+
+      <text x="16" y="124" class="note-l">• 复用于：书房、花园(2×2)、关系、装扮</text>
+      <text x="16" y="144" class="note-l">• 圆角 4.5cqw · 描边 0.35cqw #2E3336</text>
+      <text x="16" y="164" class="note-l">• 强制 height: 100% 保证同行绝对等高</text>
+      <text x="16" y="184" class="note-l">• 列表底部自带 84%→100% 渐隐遮罩</text>
+      <text x="16" y="204" class="note-l">• 形象体量统一：主屏 68% / 其余页 70%</text>
+    </g>
+  </g>
+
+  <!-- Right Half: Parent End (Warm Cream Daylight) -->
+  <g transform="translate(700, 92)">
+    <rect width="648" height="436" rx="18" class="card"/>
+    <rect x="24" y="22" width="160" height="24" rx="12" fill="#ffe14d"/>
+    <text x="104" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#292e27">家长端 · 喜马拉雅儿童专区</text>
+    <text x="196" y="39" class="h2">暖米白晨光护眼体系（390px 基准）</text>
+
+    <!-- Color swatches row -->
+    <g transform="translate(24, 66)">
+      <rect x="0" y="0" width="92" height="62" rx="10" fill="#f6f6ef" stroke="#dcdcc9"/>
+      <text x="0" y="79" class="lbl">统一画布底</text><text x="0" y="95" class="mono">#F6F6EF</text>
+
+      <rect x="102" y="0" width="92" height="62" rx="10" fill="#fffefa" stroke="#e5e3d6"/>
+      <text x="102" y="79" class="lbl">纯白/暖白卡</text><text x="102" y="95" class="mono">#FFFEFA</text>
+
+      <rect x="204" y="0" width="92" height="62" rx="10" fill="#ffe14d" stroke="#e5c635"/>
+      <text x="204" y="79" class="lbl">波波暖黄</text><text x="204" y="95" class="mono">#FFE14D</text>
+
+      <rect x="306" y="0" width="92" height="62" rx="10" fill="#292e27"/>
+      <text x="306" y="79" class="lbl">深森墨主色</text><text x="306" y="95" class="mono">#292E27</text>
+
+      <rect x="408" y="0" width="92" height="62" rx="10" fill="#2d7a5a"/>
+      <text x="408" y="79" class="lbl">安心在线绿</text><text x="408" y="95" class="mono">#2D7A5A</text>
+
+      <rect x="510" y="0" width="90" height="62" rx="10" fill="#c64e44"/>
+      <text x="510" y="79" class="lbl">警示/角标红</text><text x="510" y="95" class="mono">#C64E44</text>
+    </g>
+
+    <!-- Parent Typography & Card Tokens -->
+    <g transform="translate(24, 184)">
+      <rect width="292" height="226" rx="12" fill="#f9f8f3" stroke="#e6e5dc"/>
+      <text x="16" y="26" class="lbl">家长端字号与层级（PingFang / Noto）</text>
+      <text x="16" y="56" font-size="20" font-weight="700" fill="#292e27">今天 · 22–23px Bold</text>
+      <text x="16" y="75" class="mono">一级页面标题 / 区块大标题</text>
+      <text x="16" y="102" font-size="15" font-weight="700" fill="#292e27">设备与陪伴设置 · 16–18px</text>
+      <text x="16" y="120" class="mono">卡片标题 / 宝贝昵称切换</text>
+      <text x="16" y="146" font-size="13.5" fill="#292e27">正文与设置项 · 14px Regular</text>
+      <text x="16" y="164" class="mono">按钮最小点击高度 ≥ 44px</text>
+      <text x="16" y="188" font-size="12" fill="#677364">次级说明 12–13px · 胶囊/时间 10–11px</text>
+      <text x="16" y="208" class="mono">所有数字均启用 tabular-nums</text>
+    </g>
+
+    <g transform="translate(332, 184)">
+      <rect width="292" height="226" rx="12" fill="#f9f8f3" stroke="#e6e5dc"/>
+      <text x="16" y="26" class="lbl">统一卡片、圆角与弹窗规范</text>
+      <rect x="16" y="42" width="260" height="44" rx="12" fill="#ffffff" stroke="#e4e7dc" stroke-width="1.2"/>
+      <text x="28" y="61" font-size="12" font-weight="700" fill="#292e27">标准信息卡片</text>
+      <text x="28" y="77" font-size="10.5" fill="#677364">bg: #FFF · border: 1px #E4E7DC · r: 16–18px</text>
+
+      <rect x="16" y="96" width="124" height="34" rx="10" fill="#2b3129"/>
+      <text x="78" y="117" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">深炭主按钮 CTA</text>
+      <rect x="150" y="96" width="126" height="34" rx="10" fill="#ffe14d"/>
+      <text x="213" y="117" text-anchor="middle" font-size="11.5" font-weight="700" fill="#292e27">暖黄确认 CTA</text>
+
+      <text x="16" y="154" class="note">• 三 Tab 画布彻底统一为 #F6F6EF（已消冷灰）</text>
+      <text x="16" y="174" class="note">• 底部抽屉弹窗：上圆角 22–27px + 柔焦遮罩</text>
+      <text x="16" y="194" class="note">• 全局 Toast：胶囊深炭 #1E251F 92% 底栏上方</text>
+      <text x="16" y="214" class="note">• 三 Tab 顶部统一 ‹ 喜马拉雅儿童 返回胶囊</text>
+    </g>
+  </g>
+</svg>

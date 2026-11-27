@@ -1,131 +1,84 @@
-import { renderScreenHeader } from './utility-view.js';
-import { readControls } from '../shared/device-controls.js';
-import { createWeatherEnvironment, greetingKey, skies } from './weather-environment.js';
+import { createWeatherEnvironment } from './weather-environment.js';
 
-const previews = ['rain', 'snow', 'evening', 'birthday', 'auto'];
-const flakes = Array.from({ length: 10 }, (_, i) => '<i style="--i:' + i + '"></i>').join('');
-const raincoat = '<img src="./assets/weather/raincoat.webp" alt="">';
-const portrait = sky => sky === 'rain' ? raincoat : '<img src="./assets/bobo-front-still.webp" alt=""><span>' + skies[sky].icon + '</span>';
+const flakes = Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+const raincoat = '<img src="./assets/weather/raincoat.webp" alt="穿雨衣的波波">';
 
-export function createWeatherPlay({ state, render, navigate, speak, stopSpeech, openCake }) {
+const sceneCostumeOverlay = {
+  birthday: `<svg class="weather-costume weather-costume-birthday" viewBox="0 0 240 240" aria-hidden="true">
+    <g transform="rotate(-8 120 56)">
+      <polygon points="120,16 86,74 154,74" fill="#ff7aa8" stroke="#fff3c4" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M97 56 L143 56 M106 39 L134 39" stroke="#ffe14d" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="120" cy="14" r="9" fill="#ffe14d" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="104" cy="64" r="4" fill="#8ce8ff"/><circle cx="132" cy="64" r="4" fill="#a8f58c"/>
+    </g>
+  </svg>`,
+  sunny: `<svg class="weather-costume weather-costume-sunny" viewBox="0 0 240 240" aria-hidden="true">
+    <g stroke="#2a2214" stroke-width="4" stroke-linejoin="round">
+      <rect x="66" y="102" width="46" height="28" rx="12" fill="#232933" fill-opacity=".86"/>
+      <rect x="128" y="102" width="46" height="28" rx="12" fill="#232933" fill-opacity=".86"/>
+      <path d="M112 114 Q120 109 128 114" fill="none" stroke="#ffdf22" stroke-width="4.5"/>
+      <path d="M74 110 L86 110 M136 110 L148 110" stroke="#ffffff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </svg>`,
+  cloudy: `<svg class="weather-costume weather-costume-cloudy" viewBox="0 0 240 240" aria-hidden="true">
+    <g transform="rotate(-6 120 56)">
+      <path d="M74 68 Q68 50 86 44 Q94 26 118 28 Q138 24 148 42 Q168 46 164 68 Z" fill="#cfdbe6" stroke="#6c7d91" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M76 66 Q120 74 162 66" fill="none" stroke="#8ea1b5" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="M84 180 Q120 194 156 180 L142 204 Q120 212 98 204 Z" fill="#8fa7bf" stroke="#dce6f0" stroke-width="3" stroke-linejoin="round"/>
+  </svg>`,
+  snow: `<svg class="weather-costume weather-costume-snow" viewBox="0 0 240 240" aria-hidden="true">
+    <path d="M72 68 Q120 20 168 68 Z" fill="#4f95d9" stroke="#e9f5ff" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="66" y="62" width="108" height="18" rx="9" fill="#eef7ff" stroke="#7cb6eb" stroke-width="3"/>
+    <circle cx="120" cy="26" r="10" fill="#ffffff" stroke="#7cb6eb" stroke-width="3"/>
+    <path d="M74 176 Q120 194 166 176 Q168 192 156 196 Q120 208 84 196 Q72 192 74 176 Z" fill="#e85858" stroke="#fff0f0" stroke-width="3"/>
+    <rect x="136" y="184" width="18" height="32" rx="7" fill="#d94444" stroke="#fff0f0" stroke-width="2.5"/>
+  </svg>`,
+};
+
+// 仅负责主屏「个人生日 / 当天天气」视觉换装与轻量氛围，不弹额外联动气泡、不跳转二级故事页。
+export function createWeatherPlay({ state, render }) {
   const environment = createWeatherEnvironment(state.device);
-  let greetings = readControls(greetingKey);
-  let current;
-  let hint;
-  let pendingStory;
-  let timeout;
-  let audio;
-  let inStory = false;
-  let ended = false;
-  let preview = 'rain';
 
-  function stopStory() {
-    if (audio) {
-      audio.onended = audio.onerror = null;
-      audio.pause();
-      audio = null;
-    }
-    stopSpeech();
+  function currentScene() {
+    if (!state.device.powered || !state.device.activated || state.mode !== 'home') return 'normal';
+    return environment.current().scene;
   }
-  function dismissHint() {
-    clearTimeout(timeout);
-    if (hint) stopSpeech();
-    hint = null;
-  }
-  function startStory() {
-    const sky = current.sky;
-    if (sky === 'birthday') { openCake(); return; }
-    stopStory();
-    inStory = true;
-    ended = false;
-    const item = skies[sky];
-    const player = new Audio('./assets/weather/' + sky + '.m4a');
-    audio = player;
-    const complete = () => { if (audio === player) { ended = true; render(); } };
-    const fallback = () => {
-      if (audio !== player || state.mode !== 'play-weather') return;
-      player.onerror = null;
-      speak(item.title + '。' + item.story, complete);
-    };
-    player.volume = state.device.volume / 100;
-    player.onended = complete;
-    player.play().catch(fallback);
-    render();
-  }
-  function acceptHint() {
-    if (!hint || state.mode !== 'home') return false;
-    const selected = hint;
-    dismissHint();
-    if (selected.sky === 'birthday') openCake();
-    else { pendingStory = selected; navigate('play-weather'); }
-    return true;
-  }
-  function seen(moment) {
-    return greetings.date === moment.date && Array.isArray(greetings.tags) && greetings.tags.includes(moment.sky);
-  }
-  function tickHome() {
-    const moment = environment.current();
-    if (hint && (hint.sky !== moment.sky || hint.source !== moment.source)) { dismissHint(); render(); }
-    if (hint || seen(moment)) return;
-    greetings = { date: moment.date, tags: [...(greetings.date === moment.date && Array.isArray(greetings.tags) ? greetings.tags : []), moment.sky] };
-    try { localStorage.setItem(greetingKey, JSON.stringify(greetings)); } catch { /* Keep the frequency limit for this visit. */ }
-    hint = moment;
-    timeout = setTimeout(() => { if (hint === moment) { dismissHint(); render(); } }, 5000);
-    speak(skies[moment.sky].greeting);
-    render();
-  }
-  function choosePreview() {
-    stopStory(); inStory = ended = false;
-    const next = previews[(previews.indexOf(preview) + 1) % previews.length];
-    preview = next;
-    environment.setPreview(next);
-    current = environment.current();
-    if (state.device.network && next !== 'auto' && current.source !== '本地时间') current = { ...current, sky: next };
-    speak(skies[current.sky].greeting);
-    render();
-  }
+
   return {
-    enter() {
-      if (pendingStory) { current = pendingStory; pendingStory = null; startStory(); return; }
-      inStory = ended = false;
-      current = environment.current();
-      preview = previews.includes(current.sky) ? current.sky : 'auto';
-      speak(skies[current.sky].greeting);
+    setPreview(scene) {
+      environment.setPreview(scene);
+      render();
     },
-    leave() { stopStory(); inStory = ended = false; },
-    view() {
-      const moment = current || environment.current(), { sky } = moment, item = skies[sky];
-      const skySwap = '<button type="button" class="utility-action-right" data-action="weather-sky" aria-label="换个天气" title="换个天气">☁️</button>';
-      const storyWave = ended ? '' : '<div class="pm-story-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
-      return `<section class="pm-panel pm-weather pm-${sky}${inStory ? ' pm-story' : ''}"><div class="pm-fall" aria-hidden="true">${flakes}</div>
-        ${renderScreenHeader(inStory ? item.title : '天气彩蛋', { rightHtml: skySwap })}<div class="pm-portrait" aria-hidden="true">${portrait(sky)}</div>
-        ${inStory ? `${storyWave}<button type="button" data-action="weather-open" class="pm-primary">${ended ? '再听一遍' : '从头听'}</button>` :
-          `<p class="pm-weather-title"><small>${moment.source ? `${moment.source} · ` : ''}${item.label}</small><b>${item.title}</b></p><button type="button" data-action="weather-open" class="pm-primary">${sky === 'birthday' ? '🎂 吹蜡烛' : '▶ 听故事'}</button>`}</section>`;
+    previewValue: environment.previewValue,
+    homeTag() {
+      const scene = currentScene();
+      return scene === 'normal' ? '' : scene;
     },
-    action(name) {
-      if (name === 'weather-hint') return acceptHint();
-      if (state.mode !== 'play-weather') return false;
-      if (name === 'weather-open') startStory();
-      else if (name === 'weather-sky') choosePreview();
-      else return false;
-      return true;
+    homeFace() {
+      const scene = currentScene();
+      if (scene === 'rain') return raincoat;
+      return '';
     },
-    key(key, phase) {
-      if (key !== 'A') return false;
-      if (state.mode === 'home') return phase === 'press' && acceptHint();
-      if (state.mode !== 'play-weather') return false;
-      if (phase === 'press') startStory();
-      return true;
+    homeCostume() {
+      const scene = currentScene();
+      return sceneCostumeOverlay[scene] || '';
     },
-    tickHome, dismissHint,
-    needsGreeting: () => !seen(environment.current()),
-    hasHint: () => Boolean(hint),
-    homeTag: () => hint?.sky || '',
-    homeFace: () => hint?.sky === 'rain' ? raincoat : '',
-    homeHint() {
-      if (!hint) return '';
-      const item = skies[hint.sky];
-      return `<div class="weather-home-art pm-${hint.sky}" aria-hidden="true"><div class="pm-fall">${flakes}</div>${hint.sky !== 'rain' ? '<span>' + item.icon + '</span>' : ''}</div><button type="button" data-action="weather-hint" class="pm-home-hint">${item.icon} ${item.title}</button>`;
+    homeAtmosphere() {
+      const scene = currentScene();
+      if (scene === 'rain' || scene === 'snow') {
+        return `<div class="weather-home-art pm-${scene}" aria-hidden="true"><div class="pm-fall">${flakes}</div></div>`;
+      }
+      if (scene === 'birthday') {
+        return '<div class="weather-home-art pm-birthday" aria-hidden="true"><span>🎂</span></div>';
+      }
+      if (scene === 'sunny') {
+        return '<div class="weather-home-art pm-sunny" aria-hidden="true"><span>☀️</span></div>';
+      }
+      if (scene === 'cloudy') {
+        return '<div class="weather-home-art pm-cloudy" aria-hidden="true"><span>☁️</span></div>';
+      }
+      return '';
     },
   };
 }

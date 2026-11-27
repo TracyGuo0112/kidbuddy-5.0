@@ -187,7 +187,8 @@ function render(state = commerce.getState()) {
 main.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  if (button.hasAttribute('data-mine-connect')) post('open-setup');
+  if (button.hasAttribute('data-mine-host-back')) post('return-host-app');
+  else if (button.hasAttribute('data-mine-connect')) post('open-setup');
   else if (button.hasAttribute('data-mine-purchase')) post('open-purchase', { albumId: 'membership' });
   else if (button.dataset.minePanel) openPanel(button.dataset.minePanel);
   else if (button.dataset.accountRoute) { helpOpener = button; help.open(button.dataset.accountRoute); }

@@ -112,7 +112,7 @@ export const voiceStories = {
         "声音忘记出发了"
       ],
       "answerIndex": 0,
-      "praise": "答对啦！光比声音跑得快，奖励你一颗能量豆！",
+      "praise": "答对啦！光比声音跑得快，奖励你 5 点能量！",
       "hint": "再想想，光和声音谁跑得更快呀？"
     },
     "src": "./assets/voice-stories/science-why.m4a",

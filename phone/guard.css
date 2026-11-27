@@ -75,10 +75,20 @@
 .guard-day-head h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.04em; }
 .guard-day-head time { color: #677364; font-size: 12px; }
 .guard-metrics { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 17px; padding: 9px 0; border-radius: 11px; background: #f5f7ee; }
-.guard-metrics>div { display: grid; gap: 4px; padding: 0 12px; }
-.guard-metrics>div+div { border-left: 1px solid #dce2d4; }
+.guard-metrics>div,.guard-growth-btn { display: grid; gap: 4px; padding: 0 12px; text-align: left; }
+.guard-metrics>div+div,.guard-metrics>div+.guard-growth-btn { border-left: 1px solid #dce2d4; }
 .guard-metrics span { color: #64715f; font-size: 11px; }
 .guard-metrics strong { font-size: 18px; line-height: 22px; font-weight: 670; color: #354936; font-variant-numeric: tabular-nums; }
+.guard-bond-bar { display: block; height: 6px; border-radius: 99px; background: #e1e6d9; overflow: hidden; margin-top: 2px; }
+.guard-bond-bar b,.guard-bond-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f3799f, #f5b935); transition: width .3s ease; }
+.guard-bond-bar.is-dialog { height: 8px; margin: 8px 0; }
+.guard-ledger-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.guard-ledger-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; padding: 8px 11px; border-radius: 12px; background: #f5f6ee; font-size: 13px; }
+.guard-ledger-list li.is-empty { grid-template-columns: 1fr; color: #8c9283; text-align: center; }
+.guard-ledger-list b { font-size: 13px; font-variant-numeric: tabular-nums; color: #334733; }
+.guard-ledger-list b.is-plus { color: #2f7d44; }
+.guard-ledger-list b.is-minus { color: #b5542c; }
+.guard-ledger-list time { grid-column: 1 / -1; font-size: 11px; color: #7f8678; }
 .guard-timeline { list-style: none; margin: 0; padding: 0; }
 .guard-timeline li { display: grid; grid-template-columns: 39px 1fr; column-gap: 10px; }
 .guard-timeline li>time { font-size: 11px; font-variant-numeric: tabular-nums; line-height: 22px; color: #626e60; }

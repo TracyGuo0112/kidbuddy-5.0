@@ -20,6 +20,7 @@
     </span>
   </div>
   <section class="onboard-screen mine-main" id="mine-main" aria-label="我的主页">
+    <div class="host-back-row"><button class="host-back-btn" type="button" data-mine-host-back aria-label="返回喜马拉雅儿童 App"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>喜马拉雅儿童</span></button></div>
     <h1>我的</h1>
     <section class="setup-account-list mine-card" aria-label="儿童档案">
       <div class="mine-profile">

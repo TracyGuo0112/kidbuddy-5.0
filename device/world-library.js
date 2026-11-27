@@ -1,11 +1,13 @@
+import { ipFriends } from '../shared/ip-friends.js';
+
 const daysFromNow = days => new Date(Date.now() + days * 86_400_000).toISOString();
 
 // Access and learning descriptions are prototype policy, not claims about the real catalog.
-const album = (id, title, sourceFile, { access = 'vip', freeUntil, benefit = '用生动的故事陪孩子拓展知识，养成每天听一听的习惯。' } = {}) => ({
+const album = (id, title, sourceFile, { access = 'vip', freeUntil, cover, benefit = '用生动的故事陪孩子拓展知识，养成每天听一听的习惯。' } = {}) => ({
   id,
   title,
   sourceFile,
-  cover: `./assets/world-albums/${encodeURIComponent(sourceFile)}`,
+  cover: cover || `./assets/world-albums/${encodeURIComponent(sourceFile)}`,
   access,
   ...(freeUntil ? { freeUntil } : {}),
   benefit,
@@ -16,6 +18,14 @@ const album = (id, title, sourceFile, { access = 'vip', freeUntil, benefit = '�
     title: `${title} ${String(index + 1).padStart(2, '0')}集`,
   })),
 });
+
+const ipFriendAlbumsFor = (categoryId) => ipFriends
+  .filter((friend) => friend.albumId.startsWith('ip-') && friend.categoryId === categoryId)
+  .map((friend) => album(friend.albumId, friend.albumTitle, `${friend.id}.png`, {
+    access: 'free',
+    cover: friend.avatar,
+    benefit: `跟着${friend.name}在${friend.homeland}展开有趣冒险，边听故事边交朋友。`,
+  }));
 
 export const worldCollections = [
   {
@@ -33,6 +43,7 @@ export const worldCollections = [
       album('stories-sleeping-beauty', '睡美人', '睡美人.jpeg', { access: 'free', benefit: '在经典童话中展开想象，享受亲子共听时光。' }),
       album('stories-super-tank', '口袋里的超级坦克', '坦克.jpeg', { benefit: '在奇妙冒险中练习想象，感受友谊与合作。' }),
       album('stories-mike-fox', '神探迈克狐·国际学院篇', '迈克狐.jpeg', { benefit: '跟着线索观察和思考，体验推理故事的乐趣。' }),
+      ...ipFriendAlbumsFor('stories'),
     ],
   },
   {
@@ -43,6 +54,7 @@ export const worldCollections = [
       album('science-universe', '宇宙的100个秘密', '宇宙的秘密.jpeg', { benefit: '从星星、月亮到宇宙，陪孩子探索太空，点亮科学好奇心。' }),
       album('science-ocean', '海洋的100个秘密', '海洋的100个秘密.jpeg', { benefit: '认识海洋生物和海底世界，建立探索自然的兴趣。' }),
       album('science-animals', '动物的100个秘密', '动物的秘密.jpeg', { access: 'limited', freeUntil: daysFromNow(90), benefit: '发现动物的生活习性，学会观察生命、亲近自然。' }),
+      ...ipFriendAlbumsFor('science'),
     ],
   },
   {
@@ -52,6 +64,7 @@ export const worldCollections = [
       album('growth-ha-school', '哈小浪上学记', '哈小浪上学记.jpeg', { benefit: '用轻松的校园故事陪伴孩子适应学习生活。' }),
       album('growth-li-school', '李哪吒上学记·一年级', '李哪吒.jpeg', { access: 'free', benefit: '听听一年级的成长故事，感受上学与交朋友的快乐。' }),
       album('growth-finance', '写给孩子的金融财商课', '金融.jpeg', { benefit: '通过生活中的例子认识金钱、选择与合理规划。' }),
+      ...ipFriendAlbumsFor('growth'),
     ],
   },
   {
@@ -80,6 +93,7 @@ export const worldCollections = [
       album('language-writing', '米小圈写作小秘笈', '米小圈写作.jpeg', { benefit: '从有趣的故事中寻找表达灵感，积累写作素材。' }),
       album('language-naonao', '闹闹爆笑大语文', '闹闹语文.jpeg', { benefit: '让孩子在轻松的语言故事中感受语文的趣味。' }),
       album('language-riddles', '脑筋急转弯', '脑筋急转弯.jpeg', { access: 'free', benefit: '和孩子一起猜一猜，换个角度思考问题。' }),
+      ...ipFriendAlbumsFor('language'),
     ],
   },
   {

@@ -17,6 +17,7 @@
         <svg viewBox="0 0 24 24"><path d="M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-8 4a3 3 0 0 1 4 0"/><circle cx="12" cy="20" r=".7" fill="currentColor"/></svg>
         <svg viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="3"/><path d="M23 10v4M6 10v4m4-4v4m4-4v4"/></svg>
       </span></div>
+      <div class="host-back-row"><button class="host-back-btn" type="button" data-action="host-back" aria-label="返回喜马拉雅儿童 App"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>喜马拉雅儿童</span></button></div>
       <div class="stories-head-actions">
         <button type="button" class="child-switch" data-action="profile" aria-label="查看宝贝信息"><img id="child-avatar" alt=""><strong id="household-name">我的家庭</strong></button>
         <button type="button" class="messages-entry" data-action="messages" aria-label="消息"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 9c-1.4 0-2.7-.3-3.9-.9L3 21l1.4-5.1A9 9 0 1 1 21 11.5Z"/></svg><span class="badge" hidden></span></button>

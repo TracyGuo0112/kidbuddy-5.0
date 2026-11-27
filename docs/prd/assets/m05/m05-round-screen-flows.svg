@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 500" width="1380" height="500">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .h3 { font: 700 13.5px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .body { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #555c51; }
+      .ring { fill: #0e0f0e; stroke: #2c3135; stroke-width: 6; }
+      .scr-t { font: 700 12px -apple-system, "PingFang SC", sans-serif; fill: #f5f5ef; }
+      .scr-s { font: 500 10px -apple-system, "PingFang SC", sans-serif; fill: #b8bab2; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7c8276"/>
+    </marker>
+  </defs>
+
+  <rect width="1380" height="500" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M05 · 1.4 寸圆屏核心界面与「心愿装扮」极短闭环（+ 家长端账本承接）</text>
+  <text x="32" y="64" class="sub">合并装扮柜与能量商城为单屏试穿轮播，压缩 7 层跳转为 3 步闭环；能量明细与兑换记录沉降至家长端「守护」页</text>
+
+  <!-- Screen 1: Home (5 hearts + outfit) -->
+  <g transform="translate(46, 98)">
+    <circle cx="115" cy="115" r="112" class="ring"/>
+    <text x="115" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="#ecece6">16:30</text>
+    <!-- Bobo + Hat -->
+    <circle cx="115" cy="112" r="46" fill="#ffdf22"/>
+    <circle cx="99" cy="108" r="5" fill="#1b1c1a"/><circle cx="131" cy="108" r="5" fill="#1b1c1a"/>
+    <path d="M107 122 Q115 128 123 122" fill="none" stroke="#1b1c1a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M76 76 Q115 62 154 76 L146 60 Q115 50 84 60 Z" fill="#d7b77c" stroke="#604a31" stroke-width="2"/>
+    <!-- 5 Hearts Pill -->
+    <rect x="52" y="168" width="126" height="24" rx="12" fill="#211b20" stroke="#45353d"/>
+    <text x="115" y="184" text-anchor="middle" font-size="11" fill="#fa99ad">♥ ♥ ♥ ♡ ♡ ›</text>
+    <circle cx="173" cy="171" r="4" fill="#ffdf22"/>
+    <!-- 5 dots -->
+    <rect x="92" y="204" width="12" height="4" rx="2" fill="#ffdf22"/>
+    <circle cx="111" cy="206" r="2" fill="#4a4a46"/><circle cx="119" cy="206" r="2" fill="#4a4a46"/><circle cx="127" cy="206" r="2" fill="#4a4a46"/><circle cx="135" cy="206" r="2" fill="#4a4a46"/>
+    <text x="115" y="254" text-anchor="middle" class="h3">① 波波主屏（5 爱心入口）</text>
+    <text x="115" y="274" text-anchor="middle" class="body">晴/阴天保留自选装扮</text>
+    <text x="115" y="291" text-anchor="middle" class="body">心愿装扮够换时亮黄点</text>
+  </g>
+
+  <line x1="278" y1="213" x2="310" y2="213" stroke="#7c8276" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Screen 2: Relationship & Progress Bar -->
+  <g transform="translate(318, 98)">
+    <circle cx="115" cy="115" r="112" class="ring"/>
+    <text x="115" y="34" text-anchor="middle" class="scr-t">和波波的关系</text>
+    <!-- Summary with progress bar -->
+    <circle cx="62" cy="76" r="21" fill="#ffdf22"/>
+    <text x="90" y="68" font-size="11.5" font-weight="700" fill="#f5f5ef">好搭档</text>
+    <rect x="142" y="55" width="44" height="17" rx="8.5" fill="#2c2818" stroke="#6b5b22"/>
+    <text x="164" y="67" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffdf22">⚡ 45</text>
+    <rect x="90" y="76" width="96" height="8" rx="4" fill="#2c2529"/>
+    <rect x="90" y="76" width="52" height="8" rx="4" fill="#ff96b5"/>
+    <text x="90" y="96" font-size="8.5" fill="#d8c2ca">65/120 → 知心好友</text>
+    <!-- 2x2 Dark Grid -->
+    <rect x="38" y="108" width="73" height="44" rx="10" fill="#1d2022" stroke="#2e3336"/>
+    <text x="74" y="128" text-anchor="middle" font-size="11" fill="#f5f5ef">🍬 喂能量</text>
+    <text x="74" y="143" text-anchor="middle" font-size="8.5" fill="#b8bab2">-5⚡ +10</text>
+    <rect x="119" y="108" width="73" height="44" rx="10" fill="#1d2022" stroke="#ffdf22"/>
+    <text x="155" y="128" text-anchor="middle" font-size="11" fill="#ffdf22">🎩 波波装扮</text>
+    <text x="155" y="143" text-anchor="middle" font-size="8.5" fill="#ffdf22">可换新装扮</text>
+    <rect x="38" y="158" width="73" height="38" rx="10" fill="#1d2022" stroke="#2e3336"/>
+    <text x="74" y="180" text-anchor="middle" font-size="10.5" fill="#f5f5ef">🐾 做客朋友</text>
+    <rect x="119" y="158" width="73" height="38" rx="10" fill="#1d2022" stroke="#2e3336"/>
+    <text x="155" y="180" text-anchor="middle" font-size="10.5" fill="#f5f5ef">📖 探索图鉴</text>
+    <text x="115" y="254" text-anchor="middle" class="h3">② 和波波的关系（进度条）</text>
+    <text x="115" y="274" text-anchor="middle" class="body">顶部直出阶段进度条 + 能量</text>
+    <text x="115" y="291" text-anchor="middle" class="body">Lv.3+ 底部解锁彩蛋故事</text>
+  </g>
+
+  <line x1="550" y1="213" x2="582" y2="213" stroke="#7c8276" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Screen 3: Wardrobe Carousel -->
+  <g transform="translate(590, 98)">
+    <circle cx="115" cy="115" r="112" class="ring"/>
+    <text x="115" y="34" text-anchor="middle" class="scr-t">波波装扮</text>
+    <text x="115" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="#ffdf22">⚡ 45 能量</text>
+    <rect x="18" y="88" width="24" height="42" rx="12" fill="#1c1f22" stroke="#31373c"/>
+    <text x="30" y="114" text-anchor="middle" font-size="16" fill="#f5f5ef">‹</text>
+    <rect x="188" y="88" width="24" height="42" rx="12" fill="#1c1f22" stroke="#31373c"/>
+    <text x="200" y="114" text-anchor="middle" font-size="16" fill="#f5f5ef">›</text>
+    <!-- Live try-on Bobo with Ribbon Bow -->
+    <circle cx="115" cy="108" r="36" fill="#ffdf22"/>
+    <circle cx="102" cy="105" r="4" fill="#1b1c1a"/><circle cx="128" cy="105" r="4" fill="#1b1c1a"/>
+    <circle cx="136" cy="78" r="9" fill="#ff84b7"/><circle cx="147" cy="84" r="8" fill="#80d8ff"/><circle cx="141" cy="81" r="4" fill="#ffe14d"/>
+    <text x="115" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#f5f5ef">🎀 彩虹蝴蝶结</text>
+    <text x="115" y="174" text-anchor="middle" font-size="9" fill="#b8bab2">可爱风 · 关系+15</text>
+    <rect x="50" y="184" width="130" height="24" rx="12" fill="#ffdf22"/>
+    <text x="115" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1c1a00">⚡ 30 立即兑换</text>
+    <text x="115" y="254" text-anchor="middle" class="h3">③ 单屏试穿轮播小店</text>
+    <text x="115" y="274" text-anchor="middle" class="body">6 款双风格（探险/可爱）</text>
+    <text x="115" y="291" text-anchor="middle" class="body">实时穿在波波头上选款</text>
+  </g>
+
+  <line x1="822" y1="213" x2="854" y2="213" stroke="#7c8276" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Screen 4: Earn Energy / Confirm -->
+  <g transform="translate(862, 98)">
+    <circle cx="115" cy="115" r="112" class="ring"/>
+    <text x="115" y="34" text-anchor="middle" class="scr-t">去赚能量</text>
+    <text x="115" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="#f5f5ef">还差 ⚡45 换「星星眼镜」</text>
+    <text x="115" y="68" text-anchor="middle" font-size="8.5" fill="#b8bab2">已设为心愿装扮 · 今日 ⚡35/55</text>
+    <rect x="36" y="82" width="158" height="36" rx="10" fill="#1d2022" stroke="#2e3336"/>
+    <text x="48" y="98" font-size="10.5" font-weight="700" fill="#f5f5ef">🎧 听一集故事</text>
+    <text x="48" y="111" font-size="8.5" fill="#ffdf22">+10⚡ · 一键续播免费故事</text>
+    <rect x="36" y="124" width="158" height="36" rx="10" fill="#1d2022" stroke="#2e3336"/>
+    <text x="48" y="140" font-size="10.5" font-weight="700" fill="#f5f5ef">🌱 去花园探索</text>
+    <text x="48" y="153" font-size="8.5" fill="#ffdf22">+10⚡ · 拍照/调音瓶/种子</text>
+    <rect x="36" y="166" width="158" height="32" rx="10" fill="#1d2022" stroke="#2e3336"/>
+    <text x="48" y="186" font-size="10" font-weight="700" fill="#f5f5ef">💬 和波波聊聊天 (+5⚡)</text>
+    <text x="115" y="254" text-anchor="middle" class="h3">④ 余额不足一键赚能量</text>
+    <text x="115" y="274" text-anchor="middle" class="body">直达可玩任务，不丢目标</text>
+    <text x="115" y="291" text-anchor="middle" class="body">攒够后自动提示一键回穿</text>
+  </g>
+
+  <!-- Right Panel: Parent App Ledger -->
+  <g transform="translate(1118, 98)">
+    <rect width="230" height="304" rx="18" fill="#ffffff" stroke="#d9ddd0" stroke-width="1.5"/>
+    <rect x="16" y="16" width="198" height="26" rx="13" fill="#ffe14d"/>
+    <text x="115" y="33" text-anchor="middle" font-size="11.5" font-weight="700" fill="#292e27">家长端「守护」承接账本</text>
+    <text x="18" y="64" font-size="12" font-weight="700" fill="#292e27">Lv.3 好搭档 · ⚡ 45 能量</text>
+    <rect x="18" y="72" width="194" height="7" rx="3.5" fill="#e5eadf"/>
+    <rect x="18" y="72" width="104" height="7" rx="3.5" fill="#f3799f"/>
+    <text x="18" y="94" class="body">当前穿戴：探险小帽（1/6 款）</text>
+
+    <text x="18" y="122" font-size="11.5" font-weight="700" fill="#292e27">装扮兑换记录</text>
+    <rect x="18" y="130" width="194" height="30" rx="8" fill="#f5f6ee"/>
+    <text x="26" y="149" font-size="10.5" fill="#292e27">探险小帽</text>
+    <text x="204" y="149" text-anchor="end" font-size="10.5" font-weight="700" fill="#b5542c">-30⚡</text>
+
+    <text x="18" y="182" font-size="11.5" font-weight="700" fill="#292e27">最近能量明细</text>
+    <rect x="18" y="190" width="194" height="28" rx="8" fill="#f5f6ee"/>
+    <text x="26" y="208" font-size="10.5" fill="#292e27">听完故事</text>
+    <text x="204" y="208" text-anchor="end" font-size="10.5" font-weight="700" fill="#2f7d44">+10⚡</text>
+
+    <rect x="18" y="224" width="194" height="28" rx="8" fill="#f5f6ee"/>
+    <text x="26" y="242" font-size="10.5" fill="#292e27">喂波波吃能量</text>
+    <text x="204" y="242" text-anchor="end" font-size="10.5" font-weight="700" fill="#b5542c">-5⚡</text>
+
+    <rect x="18" y="258" width="194" height="28" rx="8" fill="#f5f6ee"/>
+    <text x="26" y="276" font-size="10.5" fill="#292e27">种子旅行探索</text>
+    <text x="204" y="276" text-anchor="end" font-size="10.5" font-weight="700" fill="#2f7d44">+10⚡</text>
+  </g>
+
+  <!-- Footer Note -->
+  <rect x="32" y="424" width="1316" height="52" rx="12" fill="#eceee4"/>
+  <text x="52" y="446" font-size="12" font-weight="700" fill="#292e27">B 键返回铁律 &amp; 31 位官方 IP 做客：</text>
+  <text x="275" y="446" class="body">确认层 / 赚能量层 / 成功层按侧边 B 键逐级关闭回试穿轮播，再按 B 回「和波波的关系」；种子旅行首次到达新 IP 家园同时解锁做客朋友与关联专辑。</text>
+  <text x="52" y="465" class="body">数据一致性：任务按 (档案, 任务, Asia/Shanghai 自然日) 去重，离线补报先于衰减结算；装扮兑换以操作凭证幂等 + 单事务条件扣款，确保一档一件永不双扣。</text>
+</svg>

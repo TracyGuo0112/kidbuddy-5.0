@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 560" width="1380" height="560">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .card { fill: #ffffff; stroke: #e3e2d8; stroke-width: 1.5; }
+      .card-dark { fill: #151719; stroke: #2e3336; stroke-width: 1.5; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .h2 { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .h2-l { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #f5f5ef; }
+      .lbl { font: 700 12.5px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .body { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #4f554b; }
+      .body-l { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #c6ccc4; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7c8276"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#c99700"/>
+    </marker>
+  </defs>
+
+  <rect width="1380" height="560" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M05 · 统一能量值经济 × 5 档关系进度条 × 温柔衰减与保级闭环</text>
+  <text x="32" y="64" class="sub">全互动单币产出「⚡ 能量值」，喂能量与换装扮双向推进关系进度条（零内耗），达 Lv.5 超级铁哥们永久保级</text>
+
+  <!-- Column 1: Unified Energy Earning -->
+  <g transform="translate(32, 92)">
+    <rect width="330" height="436" rx="16" class="card-dark"/>
+    <rect x="20" y="20" width="136" height="24" rx="12" fill="#ffdf22"/>
+    <text x="88" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1a00">1. 全互动产出能量</text>
+    <text x="20" y="68" class="h2-l">每次有效互动统一只弹「⚡ +X」</text>
+
+    <g transform="translate(20, 86)">
+      <rect width="290" height="62" rx="10" fill="#212529"/>
+      <text x="14" y="23" font-size="12.5" font-weight="700" fill="#ffdf22">🎧 听故事（波波的书房 / 晚安）</text>
+      <text x="14" y="42" class="body-l">完播 ≥80% 或满 5 分钟（静音不计）</text>
+      <text x="14" y="56" font-size="11" font-weight="700" fill="#9ee8a6">+10⚡ / 次 · 日限 2 次（最高 20⚡）</text>
+
+      <rect y="74" width="290" height="62" rx="10" fill="#212529"/>
+      <text x="14" y="97" font-size="12.5" font-weight="700" fill="#9bc2ff">💬 和波波聊天（AI 问问）</text>
+      <text x="14" y="116" class="body-l">完成 1 轮有效有问有答</text>
+      <text x="14" y="130" font-size="11" font-weight="700" fill="#9ee8a6">+5⚡ / 次 · 日限 2 次（最高 10⚡）</text>
+
+      <rect y="148" width="290" height="68" rx="10" fill="#212529"/>
+      <text x="14" y="171" font-size="12.5" font-weight="700" fill="#ffd485">🌱 花园 4 项探索全覆盖</text>
+      <text x="14" y="190" class="body-l">拍照识物 / 识单词 / 调音瓶 / 种子旅行</text>
+      <text x="14" y="206" font-size="11" font-weight="700" fill="#9ee8a6">+10⚡ / 次 · 合并日限 2 次（最高 20⚡）</text>
+
+      <rect y="228" width="290" height="54" rx="10" fill="#212529"/>
+      <text x="14" y="250" font-size="12.5" font-weight="700" fill="#f7a8c4">💡 听后轻闯关（彩蛋加分）</text>
+      <text x="14" y="269" font-size="11" font-weight="700" fill="#9ee8a6">+5⚡ / 次 · 日限 1 次（不卡主路径）</text>
+
+      <rect y="294" width="290" height="36" rx="10" fill="#2d2717" stroke="#6c5a1e"/>
+      <text x="145" y="317" text-anchor="middle" font-size="12" font-weight="700" fill="#ffdf22">每日能量上限 55⚡ · 静默基础好感 +2（限 +6）</text>
+    </g>
+  </g>
+
+  <line x1="368" y1="310" x2="404" y2="310" stroke="#c99700" stroke-width="2.5" marker-end="url(#arr-gold)"/>
+
+  <!-- Column 2: Dual Zero-Conflict Spending -->
+  <g transform="translate(412, 92)">
+    <rect width="386" height="436" rx="16" class="card"/>
+    <rect x="20" y="20" width="160" height="24" rx="12" fill="#292e27"/>
+    <text x="100" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffdf22">2. 双出口消费（零内耗）</text>
+    <text x="20" y="68" class="h2">花在波波身上的能量都让关系升温</text>
+
+    <!-- Energy Wallet Pill -->
+    <rect x="20" y="84" width="346" height="42" rx="12" fill="#fff9db" stroke="#e5c847"/>
+    <text x="193" y="110" text-anchor="middle" font-size="14" font-weight="700" fill="#544200">⚡ 孩子档案统一能量钱包（长期有效）</text>
+
+    <!-- Path A: Feed -->
+    <g transform="translate(20, 144)">
+      <rect width="346" height="106" rx="12" fill="#fff4f7" stroke="#f0b8c9"/>
+      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#8c2d4c">出口 A · 🍬 给波波喂能量（高频养成）</text>
+      <text x="16" y="48" class="body">• 每次消耗 -5⚡，每日上限 2 次（不掏空买装扮余额）</text>
+      <text x="16" y="68" class="body">• 波波播放「啊呜吃能量」反馈，进度条直接 +10</text>
+      <text x="16" y="88" font-size="11.5" font-weight="700" fill="#c94b2e">• 处于久别找回期时触发 ×2 加速（每次进度 +20！）</text>
+    </g>
+
+    <!-- Path B: Wardrobe -->
+    <g transform="translate(20, 266)">
+      <rect width="346" height="150" rx="12" fill="#f3f8f1" stroke="#b9d6b3"/>
+      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#2c5827">出口 B · 🎩 兑换 6 款装扮（纯能量商城）</text>
+      <text x="16" y="48" class="body">• 低档 30⚡（探险小帽 / 彩虹蝴蝶结）→ 关系 +15</text>
+      <text x="16" y="68" class="body">• 中档 90⚡（星星眼镜 / 魔法小皇冠）→ 关系 +30</text>
+      <text x="16" y="88" class="body">• 高档 180⚡（宇航头盔 / 软萌兔耳帽）→ 关系 +50</text>
+      <text x="16" y="110" class="body">• 单屏实时试穿轮播 → 确认兑换 → 原子扣减自动穿戴</text>
+      <text x="16" y="132" font-size="11.5" font-weight="700" fill="#2c5827">• 余额不足自动设为「心愿装扮」，攒够主屏红点一键直达</text>
+    </g>
+  </g>
+
+  <line x1="804" y1="310" x2="840" y2="310" stroke="#7c8276" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Column 3: 5-Stage Progress Bar & Gentle Decay -->
+  <g transform="translate(848, 92)">
+    <rect width="500" height="436" rx="16" class="card"/>
+    <rect x="20" y="20" width="184" height="24" rx="12" fill="#f3d6e0"/>
+    <text x="112" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7d2947">3. 5 档关系进度条 × 衰减保级</text>
+    <text x="20" y="68" class="h2">主屏 5 颗爱心 · 关系页按当前阶段分段进度条</text>
+
+    <g transform="translate(20, 84)">
+      <rect width="460" height="40" rx="9" fill="#f8f8f5" stroke="#e4e4dc"/>
+      <text x="14" y="25" class="lbl">Lv.1 新朋友（0→30）</text>
+      <text x="180" y="25" class="body">♥♡♡♡♡　初次见面问候 · 喂 2 次或换帽即冲满</text>
+
+      <rect y="48" width="460" height="40" rx="9" fill="#fff6f8" stroke="#f0c8d5"/>
+      <text x="14" y="73" class="lbl">Lv.2 小伙伴（30→100）</text>
+      <text x="180" y="73" class="body">♥♥♡♡♡　亮起耳边星星发卡 ★ + 俏皮喂养语音</text>
+
+      <rect y="96" width="460" height="40" rx="9" fill="#fff0f4" stroke="#ebb2c5"/>
+      <text x="14" y="121" class="lbl">Lv.3 好搭档（100→220）</text>
+      <text x="180" y="121" class="body">♥♥♥♡♡　俏皮呼吸动效 + 永久解锁《波波的秘密基地》</text>
+
+      <rect y="144" width="460" height="40" rx="9" fill="#fceaf0" stroke="#e69bb4"/>
+      <text x="14" y="169" class="lbl">Lv.4 知心好友（220→420）</text>
+      <text x="180" y="169" class="body">♥♥♥♥♡　闪光红心徽章 ♥ + 熟人记忆问候</text>
+
+      <rect y="192" width="460" height="48" rx="9" fill="#fff9db" stroke="#e0bc33" stroke-width="1.8"/>
+      <text x="14" y="213" font-size="12.5" font-weight="700" fill="#6b4e00">Lv.5 超级铁哥们（≥420）</text>
+      <text x="180" y="213" font-size="12" font-weight="700" fill="#a16c00">★★★★★ 永久保级金身 · 永不衰减！</text>
+      <text x="14" y="231" class="body">解锁星光披风 + 《小星星的回信》+ 满阶星光纪念（每 +200 亮 ★+1）</text>
+    </g>
+
+    <!-- Gentle Decay Guardrail Box -->
+    <g transform="translate(20, 336)">
+      <rect width="460" height="82" rx="12" fill="#231f22"/>
+      <text x="14" y="22" font-size="12" font-weight="700" fill="#ffb899">⏳ 温柔衰减与快速找回护栏（仅 Lv.1–Lv.4 生效）</text>
+      <text x="14" y="42" class="body-l">• 连续 3 天未用（宽限期）不掉；第 4 天起每天 -5，最低掉回 Lv.1 新朋友</text>
+      <text x="14" y="59" class="body-l">• 已购装扮、图鉴、已解锁彩蛋故事永不没收；先同步离线记录再结算</text>
+      <text x="14" y="75" font-size="11.5" font-weight="700" fill="#ffdf22">• 重逢回归：恢复到历史最高值（peakPoints）前，喂养与互动 ×2 速找回！</text>
+    </g>
+  </g>
+</svg>

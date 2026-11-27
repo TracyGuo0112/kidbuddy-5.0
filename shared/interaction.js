@@ -46,7 +46,7 @@ if (openPlayRoom) {
   document.documentElement.classList.add('play-preview');
   document.title = '陪你玩 · Kid Buddy 联动演示';
   document.querySelector('.review-header h1').textContent = '陪你玩';
-  document.querySelector('.review-description').textContent = '点圆屏选玩法，或在家长端「陪伴时刻」发起挑战、寄出声音盲盒。';
+  document.querySelector('.review-description').textContent = '点圆屏选玩法，或在家长端「消息」对话框内寄出秘密信号。';
 }
 
 // 演示布景：写本地状态后整页刷新，让两端按正常启动流程读出来。
