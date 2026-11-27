@@ -11,7 +11,7 @@ const linkedScanner = `<section class="onboard-screen onboard-linked-scan" aria-
   <button type="button" class="onboard-icon-button linked-scan-back" data-scan="back" aria-label="返回守护">${icon('back')}</button>
   <header>
     <h1 id="linked-scan-title" tabindex="-1">扫码绑定</h1>
-    <p>扫描设备屏幕上的二维码。</p>
+    <p>扫描波波屏幕上的二维码。</p>
   </header>
   <div class="linked-scan-stage" aria-hidden="true">
     <div class="onboard-scan-case">${flowerShell()}<i></i><span>${qrMarkup}</span></div>

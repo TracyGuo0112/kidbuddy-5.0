@@ -1,5 +1,4 @@
 import { boboOutfits, ipFriends } from '../shared/ip-friends.js';
-import { endings } from './play-theatre-story.js';
 import { soundCards } from './sound-cards.js';
 import { intimacyStage } from './companion-progress.js';
 import { icon } from './illustrations.js';
@@ -16,15 +15,15 @@ export function renderChannelEntry(label, artwork, destination) {
 }
 
 export function renderExploreHub() {
-  return `<section class="explore-hub" aria-label="爱探索">
-    ${renderScreenHeader('爱探索')}
-    <div class="explore-tools"><button type="button" data-action="explore-camera"><span aria-hidden="true">${icon('camera')}</span>拍照识图</button>
-    <button class="explore-bean" type="button" data-mode="sound-bean"><span aria-hidden="true">🫙</span>彩虹调音瓶子</button>
-    <button type="button" data-mode="sound-collection"><span aria-hidden="true">${icon('music')}</span>探索图鉴</button>
-    <button type="button" data-mode="play-theatre"><span aria-hidden="true">🦕</span>互动剧场</button>
-    <button type="button" data-action="explore-seed"><span aria-hidden="true">🌱</span>种子旅行</button>
-    <button type="button" data-mode="play-props"><span aria-hidden="true">🚀</span>职业道具</button></div>
-    <p class="explore-preview">体感钓鱼 · 运动挑战 敬请期待</p></section>`;
+  return `<section class="explore-hub" aria-label="波波的花园">
+    ${renderScreenHeader('波波的花园')}
+    <div class="explore-tools is-garden">
+      <button type="button" data-action="explore-camera-object"><span aria-hidden="true">${icon('camera')}</span>拍照识物</button>
+      <button type="button" data-action="explore-camera-word"><span aria-hidden="true">🔤</span>拍照识单词</button>
+      <button class="explore-bean" type="button" data-mode="sound-bean"><span aria-hidden="true">🫙</span>调音瓶</button>
+      <button type="button" data-action="explore-seed"><span aria-hidden="true">🌱</span>种子旅行</button>
+      <button class="explore-wide" type="button" data-mode="sound-collection"><span aria-hidden="true">${icon('music')}</span>探索图鉴</button>
+    </div></section>`;
 }
 
 export const companionStages = ['新朋友', '好搭档', '超级铁哥们'];
@@ -64,7 +63,7 @@ export function renderGuestBadge(progress) {
 }
 
 export function renderGuests(progress) {
-  const bobo = { id: 'bobo', name: '啵啵', icon: '🐾' };
+  const bobo = { id: 'bobo', name: '波波', icon: '🐾' };
   const rows = [bobo, ...ipFriends].map(friend => {
     const unlocked = progress.unlockedGuests.includes(friend.id);
     const active = progress.activeGuest === friend.id;
@@ -80,17 +79,17 @@ export function renderGrowth(progress) {
   const stage = intimacyStage(progress.points);
   const label = companionStages[stage - 1];
   const fresh = progress.moments.some(moment => moment.card);
-  return `<section class="companion-growth bond-detail" aria-label="和啵啵的关系">
-    ${renderScreenHeader('和啵啵的关系')}
-    <div class="growth-summary"><div class="bond-portrait">${companionFace(stage, progress.activeOutfit)}</div>
-      <div><h2>${label}</h2><span class="growth-points">${progress.points} 分</span>
-      <small class="growth-balance">⚡ ${progress.energyBeans} 能量豆</small></div></div>
+  return `<section class="companion-growth bond-detail" aria-label="和波波的关系">
+    ${renderScreenHeader('和波波的关系')}
+    <div class="growth-summary"><button type="button" class="bond-portrait" data-action="companion-feed" aria-label="点波波喂能量豆">${companionFace(stage, progress.activeOutfit)}</button>
+      <div><h2>${label}</h2><span class="growth-points">❤️ ${progress.points}</span>
+      <small class="growth-balance">⚡ ${progress.energyBeans} 豆</small></div></div>
     <div class="growth-actions queue-scroll" role="region" aria-label="陪伴与成长">
-      <button type="button" data-action="companion-feed">🍬 喂能量豆<small>2 豆 → +5 分</small></button>
+      <button type="button" data-action="companion-feed">🍬 喂豆豆<small>-2⚡ +5❤️</small></button>
       <button type="button" data-mode="bobo-wardrobe">🎩 波波装扮</button>
-      <button type="button" data-mode="bobo-guests">做客朋友</button>
-      <button type="button" data-mode="sound-collection" class="${fresh ? 'has-new' : ''}">探索图鉴</button>
-      ${stage === 3 ? '<button type="button" data-mode="companion-story">✨ 听彩蛋故事</button>' : ''}</div></section>`;
+      <button type="button" data-mode="bobo-guests">🐾 做客朋友</button>
+      <button type="button" data-mode="sound-collection" class="${fresh ? 'has-new' : ''}">📖 探索图鉴</button>
+      ${stage === 3 ? '<button type="button" class="growth-story-btn" data-mode="companion-story">✨ 听彩蛋故事</button>' : ''}</div></section>`;
 }
 
 export function renderWardrobe(progress) {
@@ -98,21 +97,21 @@ export function renderWardrobe(progress) {
     const active = outfit.id === progress.activeOutfit;
     const owned = progress.unlockedOutfits.includes(outfit.id);
     return `<button type="button" data-action="companion-outfit" data-outfit="${outfit.id}" aria-pressed="${active}">
-      <span aria-hidden="true">${outfit.icon}</span><strong>${outfit.name}</strong><small>${active ? '穿戴中' : owned ? '点击穿戴' : '⚡ ' + outfit.cost + ' 豆解锁'}</small></button>`;
+      <span aria-hidden="true">${outfit.icon}</span><strong>${outfit.name}</strong><small>${active ? '穿戴中' : owned ? '点击穿戴' : '⚡ ' + outfit.cost + ' 豆'}</small></button>`;
   }).join('');
   return `<section class="companion-growth wardrobe" aria-label="波波装扮">${renderScreenHeader('波波装扮')}
     <div class="wardrobe-balance">⚡ ${progress.energyBeans} 能量豆</div><div class="wardrobe-grid">${outfits}</div></section>`;
 }
 
 export function renderCompanionStory(playing, outfit = 'default') {
-  return `<section class="bond-story" aria-label="啵啵的彩蛋故事">
+  return `<section class="bond-story" aria-label="波波的彩蛋故事">
     ${renderScreenHeader('彩蛋故事')}
     <div class="bond-portrait">${companionFace(3, outfit)}</div><h2>小星星的回信</h2>
     <button class="companion-pill" data-action="companion-story-play">${icon(playing ? 'pause' : 'play')}${playing ? '暂停故事' : '听彩蛋故事'}</button></section>`;
 }
 
 export function renderCollectionTabs(tab) {
-  const tabs = [['cards', '知识卡', 'sound-collection'], ['beans', '声音豆', 'sound-bean-book'], ['adventures', '冒险', 'adventure-book']];
+  const tabs = [['cards', '🎵 卡片', 'sound-collection'], ['adventures', '🌱 收集', 'adventure-book'], ['beans', '🫙 声音豆', 'sound-bean-book']];
   return `<nav class="sound-tabs" aria-label="图鉴分类">${tabs.map(([id, label, mode]) =>
     `<button type="button" data-mode="${mode}" aria-current="${id === tab ? 'page' : 'false'}">${label}</button>`).join('')}</nav>`;
 }
@@ -135,23 +134,21 @@ export function renderSoundCard(card) {
 }
 
 export function adventureCard(id) {
-  if (Object.hasOwn(endings, id)) return { id, ...endings[id], albumId: 'play-theatre' };
   return ipFriends.find(friend => friend.id === id);
 }
 
 export function renderAdventureBook(progress) {
-  const group = (name, cards, unlocked) => `<h4>${name} · ${unlocked.length}/${cards.length}</h4>
+  const group = (name, cards, unlocked) => `<h4>${name} ${unlocked.length}/${cards.length}</h4>
     <div class="adventure-tiles">${cards.map(card => `<button type="button" data-action="adventure-open" data-card="${card.id}" ${unlocked.includes(card.id) ? '' : 'disabled'}><span>${card.icon}</span>${card.name || card.title}</button>`).join('')}</div>`;
   return `<section class="sound-collection">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('adventures')}
-    <div class="adventure-grid queue-scroll">${group('互动剧场结局', Object.keys(endings).map(adventureCard), progress.theatreEndings)}
-    ${group('种子旅行 · IP 家园', ipFriends, progress.seedTravels)}<small>更多冒险敬请期待</small></div></section>`;
+    <div class="adventure-grid queue-scroll">${group('🌱 朋友家园', ipFriends, progress.seedTravels)}</div></section>`;
 }
 
 export function renderAdventureCard(card, progress) {
   const visiting = progress.activeGuest === card.id;
   return `<section class="sound-detail">${renderScreenHeader(card.homeland || card.title)}
-    <div class="adventure-detail queue-scroll"><span>${card.icon}</span><p>${card.caption || card.greeting}</p>
-    <button data-action="adventure-replay">${card.homeland ? '重听回信' : '重听结局'}</button>
-    <button data-action="adventure-album">${card.homeland ? '听关联故事' : '再探恐龙岛'}</button>
-    ${card.homeland ? `<button type="button" data-action="companion-guest" data-guest="${visiting ? 'bobo' : card.id}">${visiting ? '送' + card.name + '回家' : '请' + card.name + '来做客'}</button>` : ''}</div></section>`;
+    <div class="adventure-detail queue-scroll"><span>${card.icon}</span><p>${card.greeting}</p>
+    <button data-action="adventure-replay">重听回信</button>
+    <button data-action="adventure-album">听关联故事</button>
+    <button type="button" data-action="companion-guest" data-guest="${visiting ? 'bobo' : card.id}">${visiting ? '送' + card.name + '回家' : '请' + card.name + '来做客'}</button></div></section>`;
 }

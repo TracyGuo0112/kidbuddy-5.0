@@ -9,9 +9,7 @@ const button = (action, body, label, extra = '') =>
 const paint = (c) => beanColors[c]?.[1] || '#bec9b7';
 const ball = (c) => `<i class="bean-ball" style="--bead:${paint(c)}" aria-hidden="true"></i>`;
 const art = (r) => (r.id === 'red-blue' ? '<img src="./assets/sound-beans/fire-engine.webp" alt="">' : r.icon);
-const bottleHeader = (showBook = true) => renderScreenHeader('彩虹调音瓶子', {
-  rightHtml: showBook ? '<button type="button" class="utility-back bean-open-book" data-mode="sound-bean-book" aria-label="声音豆图鉴">📖</button>' : '',
-});
+const bottleHeader = (rightHtml = '') => renderScreenHeader('调音瓶', { rightHtml });
 const time = (n) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
 
 export function beanBottle(colors = ['red', 'blue'], mixing = false) {
@@ -91,14 +89,15 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
   }
   function fallbackView() {
     if (!state.camera.enabled)
-      return `<section class="bean-scene bean-center" aria-label="相机已关闭">${bottleHeader()}<span class="bean-symbol">📷</span><h3>相机休息啦</h3><p>请家长打开拍照权限</p></section>`;
+      return `<section class="bean-scene bean-center" aria-label="相机已关闭">${bottleHeader()}<span class="bean-symbol">📷</span><h3>相机休息啦</h3><p>请爸妈打开拍照权限</p></section>`;
     const waiting = round.camera.kind === 'loading';
-    return `<section class="bean-scene bean-center" aria-label="选择取色方式">${bottleHeader()}${beanBottle([])}<h3>${waiting ? '等待摄像头' : '摄像头未开启'}</h3>${button('demo', '体验演示色卡', '体验演示色卡', 'class="bean-cta"')}${waiting ? '' : button('retry', '重试摄像头', '重试摄像头', 'class="bean-link"')}</section>`;
+    return `<section class="bean-scene bean-center" aria-label="选择取色方式">${bottleHeader()}${beanBottle([])}<h3>${waiting ? '打开相机中…' : '用颜色球来调音'}</h3>${button('demo', '🎨 选颜色调音', '用颜色球调音', 'class="bean-cta"')}${waiting ? '' : button('retry', '打开相机', '重试摄像头', 'class="bean-link"')}</section>`;
   }
   function captureView(m) {
     if (!state.camera.enabled || !['sample', 'live'].includes(round.camera.kind)) return fallbackView();
     const demo = round.camera.kind === 'sample',
       c = round.camera.color,
+      colorName = beanColors[c]?.[0] || '',
       slots = [0, 1].map((i) => (m.colors[i] ? ball(m.colors[i]) : '<i class="bean-slot"></i>')).join('');
     const swatches = Object.entries(beanColors)
       .map(([id, [name, hex]]) =>
@@ -110,10 +109,16 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
         ),
       )
       .join('');
-    return `<section class="bean-camera ${demo ? 'bean-demo' : ''}" style="--ring:${paint(c)}" aria-label="${demo ? '演示取色' : '真实取景'}">
-      <div class="bean-preview"></div><div class="bean-halo"></div>${bottleHeader(!m.drop)}
-      <small class="bean-stage-label">${demo ? '演示色卡 · ' : ''}${m.colors.length && !m.drop ? '第二拍' : m.colors.length === 2 ? '第二拍' : '第一拍'}</small>
-      ${button('capture', '<span></span>', '拍下中心颜色', 'class="bean-reticle"')}
+    const stepText = m.colors.length && !m.drop ? '抓第 2 个颜色' : m.colors.length === 2 ? '抓第 2 个颜色' : '抓第 1 个颜色';
+    const modeSwitch = !m.drop
+      ? (demo
+          ? '<button type="button" class="utility-action-right" data-action="bean-retry" aria-label="切到真实相机" title="切换实景相机">📷</button>'
+          : '<button type="button" class="utility-action-right" data-action="bean-demo" aria-label="切回颜色球" title="切换颜色球">🎨</button>')
+      : '';
+    return `<section class="bean-camera ${demo ? 'bean-demo' : ''}" style="--ring:${paint(c)}" aria-label="${demo ? '颜色球取色' : '真实取景'}">
+      <div class="bean-preview"></div><div class="bean-halo"></div>${bottleHeader(modeSwitch)}
+      <small class="bean-stage-label">${stepText}</small>
+      ${button('capture', `<b>${c === 'dark' ? '抓夜空' : colorName ? `抓${colorName}光` : '抓颜色'}</b>`, '拍下中心颜色', 'class="bean-reticle"')}
       ${m.drop ? `<span class="bean-falling" style="--offset:${m.colors.length === 1 ? '-8cqw' : '8cqw'}">${ball(m.colors.at(-1))}</span>` : ''}
       ${demo ? `<div class="bean-palette">${swatches}</div>` : ''}
       <div class="bean-tray" aria-label="已收集${m.colors.length}种颜色">${slots}</div></section>`;
@@ -129,11 +134,12 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
         : r.id === 'red-blue'
           ? './assets/sound-beans/fire-bobo.webp'
           : './assets/bobo-front-idle.webp';
-    const caption = first ? (hidden ? '隐藏收藏' : '新收集 ' + m.award.count + ' / 15') : '能量豆 +' + m.award.energyDelta;
-    return `<section class="bean-scene bean-result ${show ? 'settled' : 'revealing'}" aria-label="${r.name}">${bottleHeader(show)}
+    const caption = first ? (hidden ? '✨ 隐藏彩蛋' : `新收集 ${m.award.count}/15`) : `⚡ +${m.award.energyDelta}`;
+    const againBtn = show ? '<button type="button" class="utility-action-right" data-action="bean-again" aria-label="再调一瓶" title="再调一瓶">↻</button>' : '';
+    return `<section class="bean-scene bean-result ${show ? 'settled' : 'revealing'}" aria-label="${r.name}">${bottleHeader(againBtn)}
       <div class="bean-reward-badge" role="img" aria-label="${r.name}">${art(r)}</div>
-      <img class="bean-fed" src="${character}" alt="啵啵吸收了声音能量">
-      <h3>${r.name}</h3><span class="bean-reward-count">${caption} · 亲密度 +${m.award.pointsDelta}</span>
+      <img class="bean-fed" src="${character}" alt="波波吸收了声音能量">
+      <h3>${r.name}</h3><span class="bean-reward-count">${caption} · ❤️ +${m.award.pointsDelta}</span>
       ${show ? button('story', '▶ 听故事', '听《' + r.story + '》', 'class="bean-cta"') : ''}</section>`;
   }
   function player(r) {
@@ -155,8 +161,8 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
         <div class="bean-detail-actions">${button('foley', '♫', '重听拟音')}${button('story', '▶', '听《' + card.story + '》')}</div></section>`;
     }
     const tile = (r) =>
-      `<button type="button" data-action="bean-card" data-id="${r.id}" ${unlocked.has(r.id) ? '' : 'disabled'} aria-label="${unlocked.has(r.id) ? r.name : '未收集'}"><span>${unlocked.has(r.id) ? art(r) : '·'}</span></button>`;
-    return `<section class="bean-scene bean-book">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('beans')}<p>${count} / 15 · 能量豆 ${readCompanion().energyBeans}</p><div class="bean-book-scroll queue-scroll"><div class="bean-tiles">${beanRecipes.slice(0, 15).map(tile).join('')}</div><div class="bean-night-slot"><small>隐藏彩蛋</small>${tile(beanRecipes.at(-1))}</div></div></section>`;
+      `<button type="button" data-action="bean-card" data-id="${r.id}" ${unlocked.has(r.id) ? '' : 'disabled'} aria-label="${unlocked.has(r.id) ? r.name : '未收集'}"><span>${unlocked.has(r.id) ? art(r) : '?'}</span></button>`;
+    return `<section class="bean-scene bean-book">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('beans')}<p>${count}/15 · ⚡ ${readCompanion().energyBeans}</p><div class="bean-book-scroll queue-scroll"><div class="bean-tiles">${beanRecipes.slice(0, 15).map(tile).join('')}</div><div class="bean-night-slot"><small>✨ 隐藏彩蛋</small>${tile(beanRecipes.at(-1))}</div></div></section>`;
   }
   function view(requested) {
     if (!mode) return '';
@@ -171,7 +177,7 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
       return captureView(model);
     }
     if (model.phase === 'mix') {
-      return `<section class="bean-scene bean-mix" style="--turn:${model.shakes}" aria-label="合成声音豆">${renderScreenHeader('彩虹调音瓶子')}<div class="bean-orbit"></div>${button('mix', beanBottle(model.colors, true), '晃动调音瓶', 'class="bean-mix-target"')}<h3>摇一摇 · 按三下</h3><div class="bean-beats">${[1, 2, 3].map((n) => `<i class="${n <= model.shakes ? 'lit' : ''}"></i>`).join('')}</div></section>`;
+      return `<section class="bean-scene bean-mix" style="--turn:${model.shakes}" aria-label="合成声音豆">${bottleHeader()}<div class="bean-orbit"></div>${button('mix', beanBottle(model.colors, true), '晃动调音瓶', 'class="bean-mix-target"')}<h3>摇一摇瓶子！</h3><div class="bean-beats">${[1, 2, 3].map((n) => `<i class="${n <= model.shakes ? 'lit' : ''}"></i>`).join('')}</div></section>`;
     }
     return reward(model);
   }
@@ -218,13 +224,17 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
       bookFx.volume = state.device.volume / 100;
       bookFx.play().catch(() => {});
     } else if (name === 'bean-story' && (card || m?.phase === 'reward')) openStory();
+    else if (name === 'bean-again') { round.start(); render(); }
     else if (name === 'bean-toggle' && m?.phase === 'story') round.replay();
     else if (name === 'bean-mix') round.mix();
     else if (name === 'bean-capture') round.capture();
     else if (m?.phase === 'capture' && state.camera.enabled && !m.drop) {
       if (name === 'bean-demo') round.camera.useSample('red');
       if (name === 'bean-retry') round.camera.start();
-      if (name === 'bean-color' && round.camera.kind === 'sample') round.camera.useSample(data.color);
+      if (name === 'bean-color' && round.camera.kind === 'sample') {
+        if (data.color === round.camera.color) round.capture();
+        else round.camera.useSample(data.color);
+      }
     }
     return true;
   }

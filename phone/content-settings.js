@@ -9,18 +9,12 @@ import { describeSchedule, scheduleClock } from '../shared/listening-schedule.js
 import { soundCards } from '../device/sound-cards.js';
 import { voiceStories } from '../device/voice-stories.js';
 import { readFamilySetup } from '../shared/demo-reset.js';
-import { readCompanion } from '../shared/growth-ledger.js';
-import { endings } from '../device/play-theatre-story.js';
 
 const $ = selector => document.querySelector(selector);
 const sheet = $('#settings-sheet');
 const body = $('#sheet-body');
-const theatreEntry = {
-  id: 'play-theatre', title: '恐龙岛大冒险', cover: './assets/bobo-modes/explore.webp', access: 'free',
-  isTheatre: true, benefit: '双分支有声互动剧场，4 个结局等你解锁，首版免费畅玩。', episodes: [],
-};
-const collections = [...worldCollections, { id: 'theatre', title: '互动剧场', albums: [theatreEntry] }];
-const albums = new Map([...playableAlbums, theatreEntry].map(album => [album.id, album]));
+const collections = [...worldCollections];
+const albums = new Map(playableAlbums.map(album => [album.id, album]));
 const targetOrigin = location.origin;
 const post = (type, detail = {}) => window.parent.postMessage({ type, ...detail }, targetOrigin);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
@@ -76,8 +70,8 @@ function avatar() {
 function accessText(album, state) {
   if (album.isTheatre) return '互动剧场 · 免费';
   const access = contentAccess(album, state);
-  if (access.kind === 'limited') return '限免 · 投播到啵啵';
-  return access.allowed ? '投播到啵啵' : '选集试听';
+  if (access.kind === 'limited') return '限免 · 投播到波波';
+  return access.allowed ? '投播到波波' : '选集试听';
 }
 
 function render(state = commerce.getState()) {
@@ -141,7 +135,7 @@ function selectAlbum(id, { fromSearch = false } = {}) {
   openSheet(album.isTheatre ? '互动剧场' : '选集投播', `<form id="cast-form" data-selected-album="${escape(id)}">
     <div class="selected-album">${cover(album)}<strong>${escape(album.title)}</strong></div>
     ${details}
-    <p class="form-error" role="alert" hidden></p><button class="sheet-primary" type="submit">确认投播到啵啵</button></form>`);
+    <p class="form-error" role="alert" hidden></p><button class="sheet-primary" type="submit">确认投播到波波</button></form>`);
   $('#cast-form').elements.episode?.addEventListener('change', updateCastLabel);
   updateCastLabel();
   if (fromSearch) $('.sheet-back').focus({ preventScroll: true });
@@ -154,11 +148,11 @@ function updateCastLabel() {
   if (album.isTheatre) {
     const count = readCompanion().theatreEndings.length;
     $('#ending-count').textContent = `已解锁结局 ${count} / ${Object.keys(endings).length}`;
-    form.querySelector('.sheet-primary').textContent = session.bound ? '投播互动剧场到啵啵' : '连接设备后投播';
+    form.querySelector('.sheet-primary').textContent = session.bound ? '投播互动剧场到波波' : '连接设备后投播';
     return;
   }
   const unlocked = contentAccess(album, commerce.getState()).allowed || isPreviewEpisode(form.elements.episode.selectedIndex);
-  form.querySelector('.sheet-primary').textContent = session.bound ? (unlocked ? '确认投播到啵啵' : '解锁本集') : '连接设备后投播';
+  form.querySelector('.sheet-primary').textContent = session.bound ? (unlocked ? '确认投播到波波' : '解锁本集') : '连接设备后投播';
 }
 
 function openSheet(title, html) {
@@ -233,7 +227,7 @@ sheet.addEventListener('submit', event => {
   }
   if (session.online !== true || session.powered === false) {
     const error = form.querySelector('.form-error');
-    error.textContent = '啵啵当前离线，开机联网后可重新确认投播。';
+    error.textContent = '波波当前离线，开机联网后可重新确认投播。';
     error.hidden = false;
     return;
   }

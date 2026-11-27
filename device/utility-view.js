@@ -1,7 +1,7 @@
 import { describeSchedule } from '../shared/listening-schedule.js';
 import { icon } from './illustrations.js';
 
-const contactAvatars = new Map([
+export const contactAvatars = new Map([
   ['妈妈', 'mother'],
   ['爸爸', 'father'],
   ['奶奶', 'paternal-grandmother'],
@@ -9,37 +9,49 @@ const contactAvatars = new Map([
   ['外婆', 'maternal-grandmother'],
   ['外公', 'maternal-grandfather'],
 ]);
+export const avatarSrcFor = (name, from = 'parent') => {
+  if (from === 'child') return './assets/onboarding/child.webp';
+  const key = contactAvatars.get(name);
+  return key ? `./assets/onboarding/${key}.webp` : '';
+};
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 
-const volumeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/></svg>';
+const screenIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8M12 18v3"/></svg>';
+const infoIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>';
+const updateIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
+const powerIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>';
 const callIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2z"/></svg>';
 
-export function renderScreenHeader(title, { backAction = 'device-back', backLabel = '返回', rightHtml = '' } = {}) {
+export function screenTimeoutLabel(seconds) {
+  const s = Number(seconds) || 30;
+  return s < 60 ? `${s} 秒` : `${Math.round(s / 60)} 分钟`;
+}
+
+export function renderScreenHeader(title, { rightHtml = '' } = {}) {
   const label = escapeHTML(title);
   return `<header class="utility-header">
-    <button class="utility-back" type="button" data-action="${escapeHTML(backAction)}" aria-label="${escapeHTML(backLabel)}">${icon('back')}</button>
     <h3 class="device-title" title="${label}">${label}</h3>${rightHtml}
   </header>`;
 }
 
-export function renderDeviceSettings({ membership, schedule }) {
-  const expiry = membership.active && new Date(membership.expiresAt).toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
-  const status = expiry ? `有效期至 ${expiry}` : membership.status === 'expired' ? 'VIP 已到期' : '未开通';
+export function renderDeviceSettings({ ota = {}, screenTimeoutSec = 30 }) {
   const rows = [
-    ['quick-settings-open', '声音与亮度', volumeIcon],
-    ['world-membership', '会员权益', icon('star'), status],
-    ['settings-bedtime-info', '晚安计划', icon('history'), schedule?.enabled ? describeSchedule(schedule) : '未开启'],
+    ['settings-screen-timeout', '息屏设置', screenIcon, screenTimeoutLabel(screenTimeoutSec)],
+    ['settings-device-info', '设备信息', infoIcon, ota.version || 'v4.0.0'],
+    ['settings-software-update', '软件升级', updateIcon, ota.available ? '有新版本' : '检查更新'],
+    ['settings-reboot', '重启设备', icon('return')],
+    ['settings-shutdown', '关闭设备', powerIcon],
     ['factory-reset', '恢复出厂设置', icon('return')],
   ].map(([action, label, symbol, detail]) => `<li><button class="utility-row" type="button" data-action="${action}">
     <span class="utility-symbol">${symbol}</span>
     <span class="utility-label">${label}${detail ? `<small>${escapeHTML(detail)}</small>` : ''}</span>
     <span class="utility-chevron">${icon('back')}</span>
   </button></li>`).join('');
-  return `<section class="utility-screen" aria-label="设置">
-    ${renderScreenHeader('设置')}
-    <div class="utility-scroll queue-scroll" role="region" aria-label="设置列表"><ul class="utility-items">${rows}</ul></div>
+  return `<section class="utility-screen" aria-label="波波的工具箱">
+    ${renderScreenHeader('波波的工具箱')}
+    <div class="utility-scroll queue-scroll" role="region" aria-label="波波的工具箱列表"><ul class="utility-items">${rows}</ul></div>
   </section>`;
 }
 
@@ -64,8 +76,8 @@ export function renderFamilyContacts(contacts = [], { messages = [], clock = '' 
       <span class="utility-voice-copy"><strong>${latest ? `${escapeHTML(latest.sender || '家长')}的语音` : '家长的语音'}</strong><small>${latest ? `${fromParents.length} 条${clock ? ` · 最近 ${clock}` : ''}` : '还没有语音'}</small></span>
       ${unread ? `<i class="utility-voice-dot">${unread}</i>` : ''}
     </button>`;
-  return `<section class="utility-screen" aria-label="家庭与好友">
-    ${renderScreenHeader('家庭与好友')}
+  return `<section class="utility-screen" aria-label="波波的朋友们">
+    ${renderScreenHeader('波波的朋友们')}
     <div class="utility-scroll queue-scroll" role="region" aria-label="联系人列表">
       ${rows ? `<ul class="utility-items">${rows}</ul>` : `<p class="utility-empty">请家长添加联系人</p>`}
       ${bubble}

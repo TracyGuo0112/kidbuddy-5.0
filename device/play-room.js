@@ -4,7 +4,6 @@ import { createFamilyPlay } from './play-family.js';
 import { createMagicPlay } from './play-magic.js';
 import { createWeatherPlay } from './play-weather.js';
 import { createSoundBeans } from './sound-bean.js';
-import { createTheatrePlay } from './play-theatre.js';
 import { deviceControlsKey, readControls, saveControl } from '../shared/device-controls.js';
 import { guardDate } from '../shared/guard-activity.js';
 
@@ -12,14 +11,12 @@ const MAX_DAILY_IDLE_OFFERS = 4;
 const idleCooldownMs = 180000;
 
 const games = [
-  ['play-blow', '吹气魔法', '🫧', '#526ccd'],
+  ['play-blow', '种子旅行', '🌱', '#526ccd'],
   ['play-weather', '天气彩蛋', '🌦️', '#437e96'],
   ['play-habit', '习惯挑战', '🪥', '#38785e'],
   ['play-secret', '声音盲盒', '💌', '#b45d70'],
-  ['play-theatre', '互动剧场', '🦕', '#5a8650'],
-  ['play-props', '职业道具', '🚀', '#8c63aa'],
 ];
-export const playLabels = { ...Object.fromEntries(games.map(([mode, title]) => [mode, title])), 'sound-bean': '彩虹调音瓶子', 'sound-bean-book': '声音豆图鉴' };
+export const playLabels = { ...Object.fromEntries(games.map(([mode, title]) => [mode, title])), 'sound-bean': '调音瓶', 'sound-bean-book': '声音豆图鉴' };
 
 export function renderPlayRoom() {
   const tiles = games.map(([mode, title, symbol, color]) => `<button type="button" data-mode="${mode}" style="--tile:${color}"><span aria-hidden="true">${symbol}</span>${title}</button>`).join('');
@@ -51,10 +48,9 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
   const context = { state, render, navigate, goBack, toast, speak, stopSpeech, tone };
   const magic = createMagicPlay({ ...context, openAlbum });
   const family = createFamilyPlay(context);
-  const theatre = createTheatrePlay(context);
   const beans = createSoundBeans(context);
   const weather = createWeatherPlay({ ...context, openCake: () => magic.openScene('cake') });
-  const owners = { 'sound-bean': beans, 'sound-bean-book': beans, 'play-blow': magic, 'play-weather': weather, 'play-habit': family, 'play-secret': family, 'play-theatre': theatre, 'play-props': theatre };
+  const owners = { 'sound-bean': beans, 'sound-bean-book': beans, 'play-blow': magic, 'play-weather': weather, 'play-habit': family, 'play-secret': family };
   let homeSince = 0;
   let unsavedIdleOffer;
   const available = () => state.device.activated && state.device.powered && !state.device.booting && !state.device.shuttingDown
@@ -89,7 +85,6 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
     if (name.startsWith('weather-')) return weather.action(name, data);
     if (name.startsWith('magic-')) return magic.action(name, data);
     if (name.startsWith('familyplay-')) return family.action(name, data);
-    if (name.startsWith('theatre-')) return theatre.action(name, data);
     return false;
   }
 
@@ -116,13 +111,9 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
   return {
     sync, action, tick, openBlow: magic.openScene,
     handleBack: () => owners[current]?.handleBack?.() || false,
-    holdsA: () => current === 'play-blow' || theatre.holdsA(),
+    holdsA: () => current === 'play-blow',
     view(mode) {
-      const content = owners[mode]?.view(mode) || '';
-      if (['play-habit', 'play-secret', 'play-props', 'play-theatre'].includes(mode)) {
-        return content + renderScreenHeader(playLabels[mode]);
-      }
-      return content;
+      return owners[mode]?.view(mode) || '';
     },
     key(key, phase) {
       if (key === 'B') return current === 'play-habit' && family.key(key, phase);

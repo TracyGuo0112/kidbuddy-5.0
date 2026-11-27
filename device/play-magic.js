@@ -326,25 +326,31 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     if (mode !== 'play-blow') return '';
     if (arrival) {
       const { friend, reward } = arrival;
-      return `<section class="pm-panel pm-flower pm-arrival">${renderScreenHeader('种子旅行')}
-        <span class="pm-friend-icon" aria-hidden="true">${friend.icon}</span><h3>落到了 · ${friend.homeland}</h3>
-        <small class="pm-trip-award">${reward.newlyUnlocked ? '新家园 · ' : ''}亲密度 +${reward.pointsDelta} · 能量豆 +${reward.energyDelta}</small>
-        <p class="pm-letter">${friend.greeting}</p>
-        ${btn('open-album', '▶ 听《' + friend.albumTitle + '》', 'pm-primary')}
-        ${btn('invite-guest', '请' + friend.name + '来做客')}
-        ${btn('again', '再吹一颗种子', 'pm-link')}
+      const againBtn = '<button type="button" class="utility-action-right" data-action="magic-again" aria-label="再吹一颗种子" title="再吹一颗种子">↻</button>';
+      return `<section class="pm-panel pm-flower pm-arrival">
+        ${renderScreenHeader(friend.homeland, { rightHtml: againBtn })}
+        <button type="button" class="pm-friend-hero" data-action="magic-replay-letter" aria-label="重听${friend.name}的来信">
+          <span class="pm-friend-icon" aria-hidden="true">${friend.icon}</span>
+          ${reward.newlyUnlocked ? '<span class="pm-new-tag">✨ 新家园</span>' : ''}
+          <i class="pm-friend-audio" aria-hidden="true">🔊</i>
+        </button>
+        <div class="pm-trip-badges"><span>${friend.name}</span><span>❤️ +${reward.pointsDelta}</span><span>⚡ +${reward.energyDelta}</span></div>
+        <div class="pm-arrival-actions">
+          ${btn('open-album', '▶ 听故事', 'pm-primary')}
+          ${btn('invite-guest', '请它做客')}
+        </div>
       </section>`;
     }
     const text = scenes[scene];
     const { progress, wind: flow, assisted } = meter.result;
     const done = won();
-    const tip = done ? text.win[1] : assisted ? '再吹一小口，就快好啦！' : micStatus === 'ready' ? '先静一静，再朝麦克风吹气' : micStatus === 'unavailable' ? '麦克风未开启，可模拟吹气' : '开麦轻吹，或按住 A 模拟';
+    const tip = done ? text.win[1] : assisted ? '再吹一小口！' : micStatus === 'ready' ? '轻轻吹口气吧' : '吹口气，变魔法！';
+    const swapBtn = '<button type="button" class="utility-action-right" data-action="magic-object" aria-label="换个魔法" title="换个魔法">✨</button>';
     return `<section class="pm-panel pm-blow pm-${scene}${done ? ' pm-won' : ''}" style="--progress:${progress / goal};--tilt:${flow * 25}deg;--wind:${flow}">
-      ${renderScreenHeader(text.title)}<div class="pm-art" aria-hidden="true">${art(scene, done)}</div>
-      <p class="pm-tip" role="status">${tip}${reward ? `<small>亲密度 +${reward.pointsDelta} · 能量豆 +${reward.energyDelta}</small>` : ''}</p>
+      ${renderScreenHeader(text.title, { rightHtml: swapBtn })}<div class="pm-art" aria-hidden="true">${art(scene, done)}</div>
+      <p class="pm-tip" role="status">${tip}${reward ? `<small>❤️ +${reward.pointsDelta} · ⚡ +${reward.energyDelta}</small>` : ''}</p>
       <progress value="${progress}" max="${goal}" aria-label="吹气进度"></progress>
-      <div class="pm-actions">${done ? btn('again','再玩一次','pm-primary') : `${btn('mic',micStatus === 'pending' ? '等待授权' : micStatus === 'ready' ? '已收音' : '开麦吹气','pm-primary')}${btn('demo','模拟吹气')}`}</div>
-      ${btn('object','换个魔法 ›','pm-link')}
+      <div class="pm-actions">${done ? btn('again','再玩一次','pm-primary') : `${btn('mic',micStatus === 'pending' ? '准备中…' : micStatus === 'ready' ? '🎤 吹吧' : '🎤 吹口气','pm-primary')}${btn('demo','💨 帮我吹')}`}</div>
     </section>`;
   }
   function action(name) {
@@ -354,11 +360,14 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     if (name === 'magic-open-album' && arrival) {
       returningArrival = arrival;
       openAlbum(arrival.friend.albumId);
+    } else if (name === 'magic-replay-letter' && arrival) {
+      const { friend } = arrival;
+      speak(friend.greeting, undefined, { pitch: friend.pitch, rate: friend.rate });
     } else if (name === 'magic-invite-guest' && arrival) {
       const { friend } = arrival;
       setActiveGuest(friend.id);
       navigate('home');
-      toast(`已请${friend.name}来主屏做客！`);
+      toast(`已请${friend.name}来做客！`);
     } else if (name === 'magic-mic') mic();
     else if (name === 'magic-demo') simulate(true);
     else if (name === 'magic-again') openScene(scene);
@@ -414,7 +423,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
       if (idleUntil && (Date.now() >= idleUntil || !available() || state.mode !== 'home')) { dismissHint(); render(); }
     },
     homeHint() {
-      return idleUntil > Date.now() && state.mode === 'home' && available() ? '<button type="button" data-action="magic-hint" class="pm-home-hint">A · 吹种子去旅行</button>' : '';
+      return idleUntil > Date.now() && state.mode === 'home' && available() ? '<button type="button" data-action="magic-hint" class="pm-home-hint">🌱 吹种子去旅行</button>' : '';
     },
   };
 }

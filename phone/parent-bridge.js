@@ -150,8 +150,8 @@ function sendPairingRequest(type, resultType, timeoutMessage, payload = {}) {
 export const scanParentDevice = (code) => sendPairingRequest(
   'device-binding-scan', 'device-binding-scan-result', '未能读取设备码，请检查右侧设备再重试。', { code },
 );
-export const bindParentDevice = () => sendPairingRequest(
-  'device-bind-complete', 'device-bind-result', '未收到设备确认，请检查设备是否开机联网。',
+export const bindParentDevice = (payload = {}) => sendPairingRequest(
+  'device-bind-complete', 'device-bind-result', '未收到设备确认，请检查设备是否开机联网。', payload,
 );
 const commands = createParentCommands({
   getState: () => session, update, persist: true,

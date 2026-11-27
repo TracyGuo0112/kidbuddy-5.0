@@ -7,25 +7,26 @@
   background: #000;
   text-align: center;
 }
-.paywall-primary { position: absolute; top: 82%; left: 32%; width: 36%; min-height: 8.8cqw; border-radius: 999px; color: #282d23; background: var(--accent-color); font-size: 3.4cqw; font-weight: 650; }
+.paywall-primary { position: absolute; top: 76%; left: 22%; width: 56%; min-height: 11.5cqw; border-radius: 999px; color: #282d23; background: var(--accent-color); font-size: 4.1cqw; font-weight: 650; }
+.paywall-free-btn { position: absolute; top: 79%; left: 24%; width: 52%; min-height: 11cqw; border-radius: 999px; border: .4cqw solid var(--accent-border); background: var(--accent-surface); color: var(--accent-color); font-size: 4cqw; font-weight: 650; }
 .paywall-check { position: absolute; top: 34%; left: 36%; display: grid; width: 28cqw; height: 28cqw; place-items: center; border-radius: 50%; color: var(--accent-ink); background: var(--accent-color); font-size: 16cqw; line-height: 1; }
 /* A single large action stays clear of the curved bottom edge. */
-.is-unlocked .paywall-primary { top: 69%; left: 27%; width: 46%; min-height: 18cqw; font-size: 5.2cqw; }
-.paywall-qr { position: absolute; top: 29%; left: 28%; width: 44%; height: 44%; overflow: hidden; border-radius: 2cqw; background: #fff; }
+.is-unlocked .paywall-primary { top: 69%; left: 24%; width: 52%; min-height: 15cqw; font-size: 4.8cqw; }
+.paywall-qr { position: absolute; top: 26%; left: 32%; width: 36%; height: 36%; overflow: hidden; border-radius: 3.5cqw; background: #fff; }
 .paywall-qr svg { display: block; width: 100%; height: 100%; }
-.device-member-card { position: absolute; top: 32%; left: 16%; display: flex; width: 68%; height: 34%; flex-direction: column; justify-content: center; gap: 2.5cqw; padding: 4cqw 2cqw; border-radius: 5cqw; color: #76531e; background: linear-gradient(125deg, #fff1c5, #f6d67e); }
+.device-member-card { position: absolute; top: 30%; left: 16%; display: flex; width: 68%; height: 36%; flex-direction: column; justify-content: center; gap: 2.2cqw; padding: 4cqw 2cqw; border-radius: 5cqw; color: #76531e; background: linear-gradient(125deg, #fff1c5, #f6d67e); }
 .device-member-card > span { font-size: 4.2cqw; line-height: 1.4; }
 .device-member-card time { font-size: 7.2cqw; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.device-member-card small { font-size: 3.6cqw; line-height: 1.4; }
-.member-benefits .paywall-primary { top: 77%; left: 28%; width: 44%; min-height: 11cqw; font-size: 4.6cqw; }
-.is-renewing .paywall-qr { top: 33%; height: 42%; }
+.device-member-card small { font-size: 3.8cqw; line-height: 1.4; }
+.member-benefits .paywall-primary { top: 74%; left: 28%; width: 44%; min-height: 12cqw; font-size: 4.5cqw; }
+.is-renewing .paywall-qr { top: 26%; height: 36%; }
 .parent-purchase-preview { display: block; width: max-content; max-width: 100%; margin: 12px auto 0; padding: 12px 20px; border-radius: 999px; color: #33391f; background: #ffe27b; font-size: 13px; font-weight: 650; text-decoration: none; }
 .parent-purchase-preview[hidden] { display: none; }
 .membership-tts { max-width: 520px; margin: 10px auto 0; color: #72796f; font-size: 12px; line-height: 1.7; }
 .membership-demo-reset { border: 1px solid #dce0d4; border-radius: 999px; padding: 8px 14px; color: #57604c; background: #fff; font: inherit; font-size: 12px; }
 
-/* 付费墙补充说明：试听结束或已通知家长 */
+/* 付费墙补充说明：简洁清晰，位于二维码与底部免费故事按钮之间 */
 .paywall-note {
-  position: absolute; top: 75%; left: 12%; width: 76%; margin: 0;
-  color: #ffe27b; font-size: 3.3cqw; line-height: 1.5;
+  position: absolute; top: 65.5%; left: 16%; width: 68%; margin: 0;
+  color: #ffe27b; font-size: 3.9cqw; line-height: 1.4; font-weight: 550;
 }

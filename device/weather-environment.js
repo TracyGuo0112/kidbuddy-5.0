@@ -38,7 +38,7 @@ export function createWeatherEnvironment(device) {
     const birthday = readFamilySetup().profile?.birthday;
     if (birthday?.slice(-5) === date.slice(-5)) return { date, sky: 'birthday', source: '宝贝生日' };
     const sky = city && cached.date === date && Object.hasOwn(skies, cached.sky) ? cached.sky : period;
-    return { date, sky, source: city ? (located ? '演示城市' : '缓存城市') + ' · ' + city : '本地时间' };
+    return { date, sky, source: city || '' };
   }
   function setPreview(sky) {
     if (!device.network || !Object.hasOwn(skies, sky) && sky !== 'auto') return;

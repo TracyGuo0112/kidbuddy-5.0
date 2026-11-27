@@ -156,7 +156,7 @@ function openCameraRecord(id) {
 function openRecord(kind, index) {
   const record = (kind === 'listen' ? session.listeningHistory : session.chatHistory)?.[index];
   if (!record || !session.bound) return;
-  if (kind === 'chat') openDialog('和啵啵聊了什么', renderChatRecord(record, session.babyName));
+  if (kind === 'chat') openDialog('和波波聊了什么', renderChatRecord(record, session.babyName));
   else openDialog(escapeHTML(record.title), `<p>${escapeHTML(record.episodeTitle || '最近收听')}</p><div class="guard-transcript"><strong>收听足迹</strong><p>${dateTime(record.playedAt)}<br>上次听到 ${Math.floor((record.progressSeconds || 0) / 60)} 分 ${(record.progressSeconds || 0) % 60} 秒</p></div><button class="guard-primary" type="button" data-guard-action="resources">去找故事${icon('arrow-right')}</button>`);
 }
 

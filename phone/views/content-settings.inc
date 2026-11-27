@@ -23,7 +23,7 @@
       </div>
     </header>
     <section class="connect-panel" id="connect-panel" hidden>
-      <strong>连接孩子的啵啵</strong><p>绑定后可以把选好的故事投播到设备。</p>
+      <strong>连接孩子的波波</strong><p>绑定后可以把选好的故事投播到设备。</p>
       <button type="button" data-action="connect">连接设备</button>
     </section>
     <div class="set-b">

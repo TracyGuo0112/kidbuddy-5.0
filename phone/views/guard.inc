@@ -20,13 +20,13 @@
     </header>
     <div class="guard-story"><div class="guard-story-inner">
       <div class="guard-intro"><h1>每一个发现，<br>都有你陪伴。</h1></div>
-      <img class="guard-bobo" src="./assets/bobo-modes/stories.webp" alt="啵啵戴着耳机读故事">
+      <img class="guard-bobo" src="./assets/bobo-modes/stories.webp" alt="波波戴着耳机读故事">
     </div></div>
     <p class="guard-unbound-label">尚未绑定设备</p>
   </section>
   <div class="guard-sheet">
     <section class="guard-bind" id="guard-bind" aria-label="绑定设备">
-      <button class="guard-primary" type="button" data-guard-action="bind">连接我的啵啵<i data-icon="arrow-right"></i></button>
+      <button class="guard-primary" type="button" data-guard-action="bind">连接我的波波<i data-icon="arrow-right"></i></button>
       <p class="guard-bind-hint">扫描设备屏幕上的二维码完成绑定</p>
     </section>
     <section class="guard-device-card" id="guard-device-card" aria-label="设备守护" hidden>
@@ -50,7 +50,7 @@
       <header class="guard-day-head"><h2>今天</h2><time id="guard-day-date"></time></header>
       <div class="guard-metrics">
         <div><span>今日共听</span><strong id="guard-listening-time">0 分钟</strong></div>
-        <div><span>与啵啵的关系</span><strong id="guard-stage">新朋友</strong><span id="guard-growth"></span></div>
+        <div><span>与波波的关系</span><strong id="guard-stage">新朋友</strong><span id="guard-growth"></span></div>
       </div>
       <ol class="guard-timeline" id="guard-timeline"></ol>
       <p class="guard-timeline-empty" id="guard-timeline-empty">今天还没有设备动态。</p>

@@ -5,7 +5,6 @@ import { intimacyStage } from '../device/companion-progress.js';
 import { soundCards } from '../device/sound-cards.js';
 import { ipFriends } from '../shared/ip-friends.js';
 import { beanRecipes, readBeanEvents } from '../shared/sound-bean.js';
-import { endings } from '../device/play-theatre-story.js';
 
 const dateLabel = new Intl.DateTimeFormat('zh-CN', {
   month: 'long', day: 'numeric', weekday: 'short', timeZone: 'Asia/Shanghai',
@@ -31,7 +30,7 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
     add(record.at, `<h3>拍照探索</h3><button type="button" class="timeline-record" data-camera-record="${escapeHTML(record.id)}">认出了 ${escapeHTML(record.label)} · ${escapeHTML(record.english)}</button>`);
   }
   for (const { record, index } of questions) {
-    add(record.askedAt, `<h3>和啵啵聊了聊</h3>${recordButton('chat', index, `<span class="timeline-question">${escapeHTML(record.question || record.summary)}</span>`)}`);
+    add(record.askedAt, `<h3>和波波聊了聊</h3>${recordButton('chat', index, `<span class="timeline-question">${escapeHTML(record.question || record.summary)}</span>`)}`);
   }
   for (const { record } of todayEntries(readHabitResults(), 'at', date)) {
     add(record.at, `<h3>完成习惯挑战</h3><p>${escapeHTML(habitReceipt(record))}</p>`);
@@ -39,14 +38,6 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
   for (const { record } of todayEntries(readBeanEvents(true), 'at', date)) {
     const recipe = beanRecipes.find(r => r.id === record.recipe);
     if (recipe) add(record.at, `<h3>调出声音豆</h3><p>${recipe.icon} ${recipe.name}</p>`);
-  }
-  for (const id of progress.theatreEndings) {
-    const first = progress.theatreUnlockedAt[id];
-    const at = progress.theatreLastAt[id] ?? first;
-    if (endings[id] && Number.isFinite(at) && guardDate(at) === date) {
-      const unlockedToday = Number.isFinite(first) && guardDate(first) === date;
-      add(at, `<h3>${unlockedToday ? '解锁' : '抵达'}互动剧场结局</h3><p>《${endings[id].title}》</p>`);
-    }
   }
   for (const friend of ipFriends) {
     const at = progress.seedTravelLastAt[friend.id] ?? progress.seedTravelUnlockedAt[friend.id];
@@ -80,10 +71,10 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
     const question = escapeHTML(asked[0] || '');
     const digest = [heard, completed && `完整听完 ${completed} 集`, asked.length && '问过' + asked.map(q => '“' + escapeHTML(q) + '”').join('、')].filter(Boolean).join('，');
     const dinner = question ? `今天你问起“${question}”，是什么让你想到这个问题的？`
-      : album ? `《${album}》里，你最想讲给我听的是哪一段？` : '你今天和啵啵聊到的哪件事最有意思？';
+      : album ? `《${album}》里，你最想讲给我听的是哪一段？` : '你今天和波波聊到的哪件事最有意思？';
     const lastInteraction = Math.max(...albums.map(({ record }) => Math.min(cutoff, record.playedAt)), ...byThen.map(({ record }) => record.askedAt));
     const title = now < cutoff ? '今日话题 · 更新中' : '每日话题摘要';
-    add(now < cutoff ? lastInteraction : cutoff, `<h3>${title}</h3><p>${digest ? name + '今天' + digest + '。' : name + '今天和啵啵聊了聊。'}</p><div class="timeline-dinner"><h4>晚餐一起聊</h4><p>${dinner}</p></div>`, 'summary');
+    add(now < cutoff ? lastInteraction : cutoff, `<h3>${title}</h3><p>${digest ? name + '今天' + digest + '。' : name + '今天和波波聊了聊。'}</p><div class="timeline-dinner"><h4>晚餐一起聊</h4><p>${dinner}</p></div>`, 'summary');
   }
   const list = timeline.sort((a, b) => b.at - a.at || Number(b.kind === 'summary') - Number(a.kind === 'summary')).map(({ at, body, kind }) =>
     `<li class="${kind}"><time datetime="${new Date(at).toISOString()}">${clock(at)}</time><div class="timeline-body">${body}</div></li>`).join('');

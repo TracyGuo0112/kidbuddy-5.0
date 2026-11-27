@@ -1,8 +1,9 @@
-.quick-settings-open { position: absolute; z-index: 12; top: 3cqw; left: 36cqw; width: 28cqw; height: 10cqw; border-radius: 6cqw; touch-action: none; }
-.quick-settings-open::before { position: absolute; top: 3cqw; left: 7.5cqw; width: 13cqw; height: .9cqw; border-radius: 2cqw; background: #85867a; opacity: .62; content: ''; }
+.quick-settings-open { position: absolute; z-index: 12; top: 1.5cqw; left: 37cqw; width: 26cqw; height: 8.5cqw; border-radius: 6cqw; touch-action: none; }
+.quick-settings-open::before { position: absolute; top: 2.5cqw; left: 6.5cqw; width: 13cqw; height: .9cqw; border-radius: 2cqw; background: #85867a; opacity: .55; content: ''; }
 .quick-settings-open:hover::before, .quick-settings-open:focus-visible::before { opacity: 1; background: var(--accent-color); }
 .quick-settings { background: #000; color: #e1eeff; animation: quick-settings-in .18s ease-out; touch-action: none; }
-.quick-controls { position: absolute; top: 36cqw; left: 50%; display: flex; gap: 9cqw; transform: translateX(-50%); }
+.quick-clock { position: absolute; top: 15cqw; left: 50%; transform: translateX(-50%); color: #eef3fb; font-size: 6.5cqw; font-weight: 650; font-variant-numeric: tabular-nums; }
+.quick-controls { position: absolute; top: 38cqw; left: 50%; display: flex; gap: 9cqw; transform: translateX(-50%); }
 .quick-control { position: relative; display: grid; place-items: center; width: 26cqw; height: 26cqw; border-radius: 50%; background: #2d3649; touch-action: none; }
 .quick-control:active { transform: scale(.97); }
 .quick-control:focus-visible, .quick-settings-close:focus-visible { outline-color: #e1eeff; outline-offset: 1cqw; }

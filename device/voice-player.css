@@ -6,7 +6,7 @@
 .player-controls { position: absolute; top: 47%; left: 14%; width: 72%; height: 24%; display: flex; align-items: center; justify-content: space-between; }
 .player-controls .transport { flex: none; width: 22cqw; height: 22cqw; background: #1b1b1b; box-shadow: none; color: #f3f2e8; }
 .player-controls .playlist-button { position: static; }
-.player-controls .playlist-button svg, .player-controls .next-track svg { width: 8.5cqw; height: 8.5cqw; }
+.player-controls .prev-track svg, .player-controls .next-track svg { width: 8.5cqw; height: 8.5cqw; }
 /* The ring makes the primary action easy to find without reducing its touch area. */
 .player-controls .primary { position: relative; isolation: isolate; width: 24cqw; height: 24cqw; color: var(--accent-ink); background: transparent; }
 .player-controls .primary::before { content: ''; position: absolute; inset: 1.5cqw; border-radius: 50%; background: var(--accent-color); box-shadow: 0 0 0 1.5cqw var(--accent-surface); z-index: -1; }
@@ -34,10 +34,13 @@
 .voice-rules summary { cursor: pointer; text-align: center; }
 .voice-rules p { margin: 10px 0; }
 
-/* 免费试听提示：贴在进度条上方，不挤动播放器布局 */
+/* 集数/免费试听提示：贴在进度条上方，不挤动播放器布局 */
 .round-screen:is([data-mode='album'], [data-mode='story']) .preview-note {
-  position: absolute; top: 25%; left: 16%; width: 68%; margin: 0;
-  color: #ffd84d; font-size: 3.6cqw; line-height: 1.4; text-align: center;
+  position: absolute; top: 25.5%; left: 18%; width: 64%; margin: 0;
+  color: #c8cbbd; font-size: 3.8cqw; font-weight: 550; line-height: 1.35; text-align: center;
+}
+.round-screen:is([data-mode='album'], [data-mode='story']) .preview-note.is-preview {
+  color: #ffd84d;
 }
 
 /* 选集列表：标出哪几集免费试听、哪几集需要会员 */

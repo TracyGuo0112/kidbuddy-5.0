@@ -87,8 +87,9 @@ const state = {
   device: { powered: false, booting: true, shuttingDown: false, locked: false, activated: initialBinding === 'bound',
     signal: 4, battery: 68, charging: false, volume: 70, brightness: 100, disabled: false, disabledUntil: null,
     aiEnabled: savedControls.ai !== false, proactiveEnabled: savedControls.proactive !== false, manualDisabled: savedControls.focus === true, network: true,
-    autoLock: false, lastActivity: Date.now(), fading: false, usage: guardUsage, limitReached: hasReachedDailyLimit(guardUsage) },
-  bind: { step: initialBinding === 'scanned' ? 'scanned' : 'qr', code: demoBindingCode },
+    autoLock: false, screenTimeoutSec: 30, lastActivity: Date.now(), fading: false, usage: guardUsage, limitReached: hasReachedDailyLimit(guardUsage) },
+  bind: { step: initialBinding === 'scanned' ? 'scanned' : 'qr', code: demoBindingCode, babyName: '' },
+  homeKeyHolding: false,
   ageGroup: normalizeAgeGroup(initialAgeGroup),
   whitelist: readWhitelist(deviceWhitelistKey),
   activeSoundCard: null,
@@ -156,7 +157,7 @@ const companion = createCompanionMoments({ state, render: renderScreens,
 window.addEventListener('companion-award', () => {
   queueMicrotask(renderScreens);
 });
-const modeLabels = { ...playLabels, 'family-contacts': '家庭与好友', 'settings-list': '设置', 'explore-tools': '爱探索', 'bobo-growth': '和啵啵的关系', 'bobo-guests': '做客朋友', 'bobo-wardrobe': '波波装扮', 'companion-story': '小星星的回信', 'adventure-book': '探索图鉴', 'adventure-card': '冒险纪念卡', 'sound-collection': '探索图鉴', 'sound-card': '声音卡', games: '陪你玩', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '拍照识图', home: '首页', albums: '分类听单', catalog: '找故事', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
+const modeLabels = { ...playLabels, 'family-contacts': '波波的朋友们', 'settings-list': '波波的工具箱', 'explore-tools': '波波的花园', 'play-hub': '波波的游乐场', 'bobo-growth': '和波波的关系', 'bobo-guests': '做客朋友', 'bobo-wardrobe': '波波装扮', 'companion-story': '小星星的回信', 'adventure-book': '探索图鉴', 'adventure-card': '冒险纪念卡', 'sound-collection': '探索图鉴', 'sound-card': '声音卡', games: '波波的游乐场', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '拍一拍', home: '波波', albums: '分类听单', catalog: '波波的书房', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
 const play = createPlayRoom({ state, render: renderScreens, navigate: selectMode, goBack, openAlbum: openTravelAlbum, toast: text => system.toast(text), companionBusy: () => companion.active || companion.welcome });
 const screenPositions = new Map();
 const routeOrigins = new Map();
@@ -512,21 +513,21 @@ function renderPaywall() {
   const membership = membershipStatus(commerceState);
   const expiry = formatMembershipDate(membership.expiresAt);
   if (wall.phase === 'benefits') return `<section class="device-paywall member-benefits" role="dialog" aria-modal="true" aria-label="会员权益">
-    <h3 class="device-title page-title">会员权益</h3>
+    ${renderScreenHeader('会员权益')}
     <div class="device-member-card"><span>${membership.active ? '会员有效期至' : '会员已于以下日期到期'}</span><time datetime="${expiry}">${expiry}</time><small>喜马拉雅儿童 VIP</small></div>
-    <button class="paywall-primary" data-action="renew-membership" type="button">续费VIP</button>
+    <button class="paywall-primary" data-action="renew-membership" type="button">续费 VIP</button>
   </section>`;
   const unlocked = wall.phase === 'unlocked';
   const renewing = isPaywallRenewal(wall, membership);
-  const title = unlocked ? '这个故事可以听' : wall.episodeLimited ? '免费试听结束' : '请爸爸妈妈来扫码';
+  const title = unlocked ? '可以听啦！' : wall.episodeLimited ? '免费听完啦' : '喊爸妈扫一扫';
   const note = unlocked ? '' : wall.episodeLimited
-    ? '<p class="paywall-note">前 2 集可以免费听，后面需要会员</p>'
-    : reminderCopy[wall.reminderStatus] ? `<p class="paywall-note">${reminderCopy[wall.reminderStatus]}</p>` : renewing ? '<p class="paywall-note">扫码续费 VIP</p>' : '';
+    ? '<p class="paywall-note">喊爸妈扫码就能继续听</p>'
+    : reminderCopy[wall.reminderStatus] ? `<p class="paywall-note">${reminderCopy[wall.reminderStatus]}</p>` : renewing ? '<p class="paywall-note">请爸妈扫码续费</p>' : '<p class="paywall-note">请爸妈扫码开通</p>';
   return `<section class="device-paywall${unlocked ? ' is-unlocked' : renewing ? ' is-renewing' : ' is-asking'}" role="dialog" aria-modal="true" aria-label="${unlocked ? '内容已解锁' : renewing ? '请家长扫码续费会员' : '请家长扫码开通会员'}">
-    <h3 class="device-title page-title">${title}</h3>
+    ${renderScreenHeader(title)}
     ${unlocked ? '<span class="paywall-check" aria-hidden="true">✓</span>' : `<div class="paywall-qr">${wall.qr}</div>`}
     ${note}
-    ${unlocked ? `<button class="paywall-primary" data-action="continue-unlocked" type="button">${startsPaused(wall.intent) ? '打开播放器' : '若未自动播放，点这里继续'}</button>` : ''}
+    ${unlocked ? `<button class="paywall-primary" data-action="continue-unlocked" type="button">${startsPaused(wall.intent) ? '打开播放器' : '▶ 开始听'}</button>` : wall.albumId ? '<button class="paywall-free-btn" data-action="paywall-free-stories" type="button">听其他免费故事</button>' : ''}
   </section>`;
 }
 
@@ -690,7 +691,7 @@ const voice = createVoiceSession({
       const twice = state.chatSession.misses >= 2;
       payload.retryStory = !weak && twice;
       payload.cached = cachedStory();
-      const words = weak ? '信号有点弱，啵啵还在这里。我们可以先听下载好的故事。' : twice ? '还是有点听不清，咱们先听故事好吗？' : '我没听清楚，可以再说一遍吗？';
+      const words = weak ? '信号有点弱，波波还在这里。我们可以先听下载好的故事。' : twice ? '还是有点听不清，咱们先听故事好吗？' : '我没听清楚，可以再说一遍吗？';
       voiceOutput.speak(words, undefined, weak ? 'offline' : twice ? 'miss-again' : 'miss');
     }
     if (status === 'speaking') {
@@ -773,18 +774,28 @@ const voice = createVoiceSession({
   },
 });
 
+function renderHomeKeyHold() {
+  return `<section class="bobo-big-stage" role="status" aria-label="按住按键，和波波对话">
+    <img class="bobo-big-bg" src="./assets/bobo-front-still.webp" alt="波波">
+    <span class="bobo-big-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="bobo-big-rim-key" aria-hidden="true"></span>
+    <strong class="bobo-big-text">按住按键<br>和波波对话</strong>
+  </section>`;
+}
+
 function renderHome(locked = false) {
+  if (!locked && state.homeKeyHolding) return renderHomeKeyHold();
   const progress = readCompanion();
   const stage = intimacyStage(progress.points);
   const greeting = companion.welcome ? '<span class="bond-welcome" role="status">♫ 好想你呀</span>' : '';
   if (locked) return `<section class="home-carousel-page home-lock" aria-label="锁屏">
     <img class="home-wallpaper" src="./assets/bobo-home-wallpaper.png" alt="" draggable="false" aria-hidden="true">
     ${renderHomeInfo(state.device)}${greeting}
-    <p class="home-unlock-hint${state.device.lockView === 'wake-hint' ? ' wake-hint' : ''}">${state.device.lockView === 'wake-hint' ? '再按一下跟我聊' : '短按侧面电源键解锁'}</p>
+    <p class="home-unlock-hint${state.device.lockView === 'wake-hint' ? ' wake-hint' : ''}">${state.device.lockView === 'wake-hint' ? '再按一下跟我聊' : '按右侧键解锁 →'}</p>
   </section>`;
   const freshCard = progress.moments.some(moment => moment.card);
-  return `<section class="home-carousel-page home-ip weather-${play.homeTag()}" aria-label="啵啵主页">
-    <button class="home-ip-art" type="button" data-mode="chat" aria-label="和啵啵聊聊">${companionFace(stage, progress.activeOutfit, play.homeFace())}</button>
+  return `<section class="home-carousel-page home-ip weather-${play.homeTag()}" aria-label="波波主页">
+    <button class="home-ip-art" type="button" data-mode="chat" aria-label="和波波聊聊">${companionFace(stage, progress.activeOutfit, play.homeFace())}</button>
     <button class="bond-entry${freshCard ? ' has-new' : ''}" data-mode="bobo-growth" aria-label="查看亲密度，${companionStages[stage - 1]}">${companionHearts(progress.points)}<span aria-hidden="true">›</span></button>
     ${renderGuestBadge(progress)}${greeting}${play.homeHint()}
   </section>`;
@@ -796,12 +807,12 @@ function renderChildPagination(mode) {
 
 function renderCatalog() {
   const collections = settings.worldCollections.filter(group => !state.whitelist.enabled || state.whitelist.categories.includes(group.id));
-  return `<section class="mine-view catalog-view" aria-label="找故事">
-    ${renderScreenHeader('找故事', { backLabel: '返回找故事' })}
-    <div class="catalog-shortcuts"><button type="button" data-mode="recent">最近收听</button><button type="button" data-mode="subscriptions">我的收藏</button></div>
+  return `<section class="mine-view catalog-view" aria-label="波波的书房">
+    ${renderScreenHeader('波波的书房')}
+    <div class="catalog-shortcuts"><button type="button" data-mode="recent">${icon('history')}<span>最近听</span></button><button type="button" data-mode="subscriptions">${icon('star')}<span>收藏</span></button></div>
     <div class="catalog-list mine-scroll queue-scroll" role="region" aria-label="故事分类列表">
-    ${state.whitelist.enabled ? '<span class="catalog-whitelist">家长白名单模式</span>' : ''}
-    <ul class="mine-items">${collections.map((collection) => `<li><button class="mine-row catalog-row" type="button" data-collection-id="${collection.id}" data-collection-origin="catalog" aria-label="${escapeHTML(collection.title)}"><span class="catalog-row-art" aria-hidden="true">${renderCategoryIcon(collection, 'catalog', categoryArtwork)}</span><span class="catalog-row-label">${escapeHTML(collection.title)}</span></button></li>`).join('')}</ul></div>
+    ${state.whitelist.enabled ? '<span class="catalog-whitelist">家长白名单</span>' : ''}
+    <ul class="catalog-grid">${collections.map((collection) => `<li><button class="catalog-tile" type="button" data-collection-id="${collection.id}" data-collection-origin="catalog" aria-label="${escapeHTML(collection.title)}"><span class="catalog-row-art" aria-hidden="true">${renderCategoryIcon(collection, 'catalog', categoryArtwork)}</span><span class="catalog-row-label">${escapeHTML(collection.title)}</span></button></li>`).join('')}</ul></div>
   </section>`;
 }
 
@@ -869,10 +880,12 @@ function renderPlayer(mode) {
   const track = currentTrack(mode);
   const album = mode === 'album' ? state.playingAlbum : state.voiceAlbum;
   const subscribed = album && personalLibrary.subscriptions.includes(album.id);
-  const aiEntry = `<button class="player-ai-entry" type="button" data-mode="chat" aria-label="AI问问，打断播放并提问">${icon('mic')}<span>AI问问</span></button>`;
+  const aiEntry = `<button class="player-ai-entry" type="button" data-mode="chat" aria-label="AI问问，打断播放并提问">${icon('mic')}<span>问波波</span></button>`;
   const favoriteEntry = album ? `<button class="favorite-button" data-action="toggle-subscription" data-album-id="${album.id}" type="button" aria-pressed="${subscribed}" aria-label="${subscribed ? '取消收藏专辑' : '收藏专辑'}${escapeHTML(album.title)}" title="${subscribed ? '已收藏，点击取消收藏' : '收藏当前专辑'}">${icon('star')}<span>${subscribed ? '已收藏' : '收藏'}</span></button>` : '';
   const secondaryActions = `<div class="player-secondary-actions${album ? '' : ' is-solo'}">${favoriteEntry}${aiEntry}</div>`;
-  const header = renderScreenHeader(track.title);
+  const queueTrigger = `<button class="utility-action-right" data-action="open-queue" type="button" aria-label="打开播放列表" aria-expanded="false">${icon('playlist')}</button>`;
+  const headerTitle = album?.title || track.title;
+  const header = renderScreenHeader(headerTitle, { rightHtml: queueTrigger });
   if (player.mediaStatus && player.mediaStatus !== 'ready') {
     const loading = player.mediaStatus === 'loading';
     const interrupted = player.mediaStatus === 'interrupted';
@@ -882,17 +895,20 @@ function renderPlayer(mode) {
       ${loading ? '' : `<button data-action="retry-audio" type="button">${interrupted ? '继续加载' : '重试'}</button>`}</div>`;
   }
   const previewing = album && previewLabel(album, player.index);
+  const episodeTag = album
+    ? `第 ${String(track.number).padStart(2, '0')} 集${previewing ? ` · 试听 ${player.index + 1}/${FREE_EPISODE_COUNT}` : ''}`
+    : '';
   return `${header}
-    ${previewing ? `<p class="preview-note" role="status">免费试听第 ${player.index + 1}/${FREE_EPISODE_COUNT} 集</p>` : ''}
+    ${episodeTag ? `<p class="preview-note${previewing ? ' is-preview' : ''}" role="status">${escapeHTML(episodeTag)}</p>` : ''}
     <div class="progress-control">
       <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path class="progress-track" d="M 5 12 H 295"/><path class="progress-track progress-current" d="M 5 12 H 295" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - player.elapsed / track.duration * 100}"/></svg>
       <input class="progress-input" type="range" min="0" max="${track.duration}" value="${player.elapsed}" step="1" aria-label="${escapeHTML(track.title)}播放进度" aria-valuetext="${formatTime(player.elapsed)} / ${formatTime(track.duration)}">
     </div>
     <div class="player-time"><span class="elapsed">${formatTime(player.elapsed)}</span> / <span class="duration">${formatTime(track.duration)}</span></div>
     <div class="player-controls">
-      <button class="transport playlist-button" data-action="open-queue" type="button" aria-label="打开播放列表" aria-expanded="false">${icon('playlist')}</button>
+      <button class="transport prev-track" data-action="previous" type="button" aria-label="上一集">${icon('previous')}</button>
       <button class="transport primary" data-action="toggle-play" type="button" aria-label="${player.playing ? '暂停' : '播放'}" aria-pressed="${player.playing}">${icon(player.playing ? 'pause' : 'play')}</button>
-      <button class="transport next-track" data-action="next" type="button" aria-label="下一曲">${icon('next')}</button>
+      <button class="transport next-track" data-action="next" type="button" aria-label="下一集">${icon('next')}</button>
     </div>
     ${secondaryActions}`;
 }
@@ -919,7 +935,7 @@ function renderChat() {
     activeStory: storyContext(state.chatReturn),
     labels: settings.chatLabels, examples: settings.voiceExamples, icon, escapeHTML, accessBadge, chatReturn: state.chatReturn, session: state.chatSession, aiEnabled: state.device.aiEnabled,
     ageGroup: normalizeAgeGroup(state.ageGroup), cameraEnabled: state.camera.enabled,
-    examplesTitle: addressChild('按一下 A 键说话'),
+    examplesTitle: addressChild('点我聊一聊'),
     introduction: state.aiIntroSeen ? '' : addressChild(settings.aiIntroduction[normalizeAgeGroup(state.ageGroup)]) });
 }
 
@@ -958,8 +974,8 @@ function renderDisplay(restartBoot) {
     : mode === 'bind' ? renderBind(state) : mode === 'lock' ? renderHome(true)
     : mode === 'camera' ? renderCamera(state) : queueOpen ? renderQueue(mode) : ['albums', 'recent', 'subscriptions'].includes(mode) ? renderChildrenLibrary(mode)
     : mode === 'catalog' ? renderCatalog()
-    : mode === 'bobo-stories' ? renderChannelEntry('找故事', 'stories', 'catalog')
-    : mode === 'bobo-explore' ? renderChannelEntry('爱探索', 'explore', 'explore-tools')
+    : mode === 'bobo-stories' ? renderChannelEntry('波波的书房', 'stories', 'catalog')
+    : mode === 'bobo-explore' ? renderChannelEntry('波波的花园', 'explore', 'explore-tools')
     : mode === 'explore-tools' ? renderExploreHub()
     : mode === 'bobo-wardrobe' ? renderWardrobe(readCompanion())
     : mode === 'bobo-guests' ? renderGuests(readCompanion())
@@ -972,11 +988,11 @@ function renderDisplay(restartBoot) {
     : mode === 'games' ? renderPlayRoom()
     : Object.hasOwn(playLabels, mode) ? play.view(mode)
     : mode === 'home' ? renderHome()
-    : mode === 'bobo-settings' ? renderChannelEntry('设置', 'settings', 'settings-list')
-    : mode === 'bobo-family' ? renderChannelEntry('家庭与好友', 'family', 'family-contacts')
-    : mode === 'settings-list' ? renderDeviceSettings({ membership: membershipStatus(commerceState), schedule: state.schedule })
+    : mode === 'bobo-settings' ? renderChannelEntry('波波的工具箱', 'settings', 'settings-list')
+    : mode === 'bobo-family' ? renderChannelEntry('波波的朋友们', 'family', 'family-contacts')
+    : mode === 'settings-list' ? renderDeviceSettings({ ota: state.ota, screenTimeoutSec: state.device.screenTimeoutSec })
     : mode === 'family-contacts' ? renderFamilyContacts(state.family, { messages: state.voiceThread, clock: latestParentVoiceClock() })
-    : mode === 'chat' ? renderChat() : renderPlayerSurface(mode);
+    : mode === 'chat' ? (state.homeKeyHolding && state.chat === 'recording' ? renderHomeKeyHold() : renderChat()) : renderPlayerSurface(mode);
   if (isChildPage(screen)) screen.insertAdjacentHTML('beforeend', renderChildPagination(mode));
   const interactive = state.device.powered && !state.device.locked && !['boot', 'bind', 'sleep', 'bedtime'].includes(mode);
   if (interactive && !state.overlay && !state.paywall) {
@@ -1064,10 +1080,10 @@ function updateDeviceShortcuts() {
   const status = device.booting ? '正在开机…'
     : !device.powered ? '长按侧键开机后可切换'
     : device.locked ? '短按侧键解锁后可切换'
-    : mode === 'bind' ? '完成设备绑定后可切换'
+    : mode === 'bind' ? (state.bind.step === 'first-meet' ? '波波初次见面' : '完成设备绑定后可切换')
     : overlay ? '请先处理圆屏上的提示'
-    : device.disabled ? '上课时间，仅可打开首页和通讯录'
-    : device.limitReached ? '时长已用完，仅可打开首页和通讯录'
+    : device.disabled ? '上课时间，仅可打开波波主页和朋友们'
+    : device.limitReached ? '时长已用完，仅可打开波波主页和朋友们'
     : `当前 · ${paywall ? '会员提示' : modeLabels[mode]}`;
   const statusLabel = $('#device-state-label');
   if (statusLabel.textContent !== status) statusLabel.textContent = status;
@@ -1076,8 +1092,7 @@ function updateDeviceShortcuts() {
     : mode === 'settings-list' ? 'bobo-settings'
     : mode === 'family-contacts' ? 'bobo-family'
     : ['bobo-growth', 'bobo-guests', 'bobo-wardrobe', 'companion-story'].includes(mode) ? 'home'
-    : ['play-blow', 'play-props', 'play-theatre'].includes(mode) && state.playOrigin !== 'games' ? 'bobo-explore'
-    : ['explore-tools', 'camera', 'adventure-card', 'adventure-book', 'sound-collection', 'sound-card', 'sound-bean', 'sound-bean-book'].includes(mode) ? 'bobo-explore' : mode;
+    : ['explore-tools', 'camera', 'play-blow', 'adventure-card', 'adventure-book', 'sound-collection', 'sound-card', 'sound-bean', 'sound-bean-book'].includes(mode) && state.playOrigin !== 'games' ? 'bobo-explore' : mode;
   $$('.mode-switcher-grid button').forEach((button) => {
     button.disabled = unavailable || (restricted && !canNavigateWhileRestricted(button.dataset.mode));
     const current = !unavailable && !paywall && button.dataset.mode === activeMode;
@@ -1101,6 +1116,10 @@ function releaseHold() {
   const hold = activeHold;
   activeHold = undefined;
   if (hold?.type === 'pointer' && hold.button.hasPointerCapture(hold.id)) hold.button.releasePointerCapture(hold.id);
+  if (state.homeKeyHolding) {
+    state.homeKeyHolding = false;
+    renderScreens();
+  }
 }
 
 function clearHold() {
@@ -1231,8 +1250,15 @@ function releaseVoice(result) {
 function submitVoiceWords(query) {
   if (state.chat !== 'recording') return;
   const pending = state.chatSession.recommendation;
-  const result = resolveVoiceWords(query, { albums: settings.worldCollections.flatMap(item => item.albums), allowedAlbum,
-    demos: settings.voiceDemos, age: normalizeAgeGroup(state.ageGroup), context: storyContext(state.chatReturn), pending,
+  const activeContext = storyContext(state.chatReturn);
+  const trimmed = String(query ?? '').trim();
+  const normalizedQuery = /^(说|选)?(1|一|第一个)$/.test(trimmed)
+    ? (activeContext?.heard?.length ? '刚才讲了什么' : '为什么会打雷')
+    : /^(说|选)?(2|二|第二个)$/.test(trimmed)
+      ? (activeContext?.heard?.length ? '再听一遍刚才那段' : '我想听科普故事')
+      : query;
+  const result = resolveVoiceWords(normalizedQuery, { albums: settings.worldCollections.flatMap(item => item.albums), allowedAlbum,
+    demos: settings.voiceDemos, age: normalizeAgeGroup(state.ageGroup), context: activeContext, pending,
     turns: state.chatSession.turns, englishMode: state.chatSession.englishMode, englishTopicIndex: state.chatSession.englishTopicIndex });
   if (result.outcome === 'audio' && result.results?.length) {
     result.results = result.results.filter(album => allowedAlbum(album.id));
@@ -1247,7 +1273,7 @@ function submitVoiceWords(query) {
     const progress = readCompanion();
     const stage = intimacyStage(progress.points);
     const guest = ipFriends.find(friend => friend.id === progress.activeGuest);
-    const greeting = guest && !state.chatSession.turns.length ? guest.name + '陪着啵啵说，' : '';
+    const greeting = guest && !state.chatSession.turns.length ? guest.name + '陪着波波说，' : '';
     const familiar = stage === 3 ? '铁哥们，' : stage === 2 ? '好搭档，' : '';
     result.answer = addressChild(greeting + familiar + result.answer);
   }
@@ -1289,19 +1315,35 @@ function cancelRecording() {
   announce('已取消发送');
 }
 
+const aiShortcutModes = new Set(['home', 'album', 'story', 'chat']);
+const canInvokeAIDialogue = () => aiShortcutModes.has(state.mode) && state.call.state === 'idle' && !state.overlay && !state.paywall;
+
 const hardwarePress = createHardwarePress({
   onShortPress: () => {
-    if (activeHold?.immediate) return;
+    const wasHomeHold = state.homeKeyHolding;
+    state.homeKeyHolding = false;
+    if (activeHold?.immediate) {
+      if (wasHomeHold) renderScreens();
+      return;
+    }
     if (!system.unavailable() && !state.paywall && play.key('A', 'press')) {
       play.key('A', 'release');
       return;
     }
     if (system.aiShort()) return;
+    if (!canInvokeAIDialogue()) return;
     if (state.chat === 'recording') return submitVoiceDemo();
     startTalking(activeHold?.button.closest('.round-screen'));
   },
-  onLongPressStart: () => startTalking(activeHold?.button.closest('.round-screen'), { manual: true }),
-  onLongPressEnd: () => { if (!state.paywall && state.chat === 'recording') submitVoiceDemo(); },
+  onLongPressStart: () => {
+    if (!canInvokeAIDialogue()) return;
+    startTalking(activeHold?.button.closest('.round-screen'), { manual: true });
+  },
+  onLongPressEnd: () => {
+    state.homeKeyHolding = false;
+    if (!state.paywall && state.chat === 'recording') submitVoiceDemo();
+    else renderScreens();
+  },
 });
 
 function finishPress() {
@@ -1337,13 +1379,35 @@ function restoreStory() {
 }
 
 function beginAIPress(hold) {
+  if (state.mode === 'bind' && state.bind.step === 'qr') {
+    if (!state.device.network) system.handleAction('bind-reconnect');
+    else system.promptBindQr();
+    return;
+  }
+  if (state.mode === 'bind' && state.bind.step === 'first-meet') {
+    acknowledgeVoiceIntroduction();
+    system.finishFirstMeet({ silent: true });
+    if (system.beforeAI()) { renderScreens(); return; }
+    state.homeKeyHolding = true;
+    activeHold = hold;
+    renderScreens();
+    hardwarePress.start();
+    return;
+  }
   if (!state.overlay && !state.paywall && companion.dismiss()) return;
   if (!system.unavailable() && !state.paywall && play.holdsA() && play.key('A', 'press')) {
     activeHold = { ...hold, play: true };
     return;
   }
+  const allowAKeyHere = state.call.state !== 'idle' || state.mode === 'camera' || Object.hasOwn(playLabels, state.mode)
+    || aiShortcutModes.has(state.mode);
+  if (!allowAKeyHere) return;
   if (system.beforeAI({ allowPlay: Object.hasOwn(playLabels, state.mode) })) return;
   activeHold = hold;
+  if (state.mode === 'home' && !state.overlay && !state.paywall && state.device.aiEnabled && !play.homeGreetingPending()) {
+    state.homeKeyHolding = true;
+    renderScreens();
+  }
   if (!state.overlay && ['speaking', 'announcing'].includes(state.chat)) {
     activeHold.immediate = true;
     startTalking(hold.button.closest('.round-screen'));
@@ -1442,6 +1506,12 @@ system = createSystemController({ state, render: renderScreens, syncModeControls
   onCameraStory: (result, origin) => startAlbum({ albumId: result.albumId, origin, source: '拍照识图推荐' }),
   onPlayB: () => !state.paywall && !companion.active && !system.unavailable() && play.key('B', 'press'),
   onSettingsClose: () => { if (state.storyReturnPending === state.chatReturn && state.chatReturn?.player && state.mode === 'chat' && state.chat === 'answered') restoreStory(); },
+  onFirstMeetDone: () => acknowledgeVoiceIntroduction(),
+  onFirstMeetTalk: () => {
+    if (!state.device.aiEnabled) return system.showAiDisabled();
+    acknowledgeVoiceIntroduction();
+    startTalking();
+  },
   loadAudio, startBedtime, endListening: () => bedtime.end(), leaveBedtimeIntro: bedtime.leaveIntro, openStories: () => selectMode('catalog') });
 
 // Pointer capture preserves release outside the key without starting capture on a short press.
@@ -1568,18 +1638,16 @@ document.addEventListener('pointerup', (event) => {
   setTimeout(() => { suppressCatalogClick = false; }, 0);
 }));
 
-// On list buttons the first deliberate movement decides between Back and scrolling.
+// Mouse drag scrolling on subpage lists (back navigation is unified on physical side key B).
 document.addEventListener('pointerdown', (event) => {
   const screen = event.target.closest?.('.round-screen');
   if (!screen || isChildPage(screen) || !event.isPrimary || event.button !== 0 || event.target.closest('input')
     || state.paywall || system.unavailable({ allowRestricted: canNavigateWhileRestricted(screen.dataset.mode) })) return;
-  const rect = screen.getBoundingClientRect();
-  const edge = event.clientX <= rect.left + rect.width * .22;
   const scroller = event.pointerType === 'mouse' && event.target.closest('.queue-scroll');
-  if (!edge && !scroller) return;
+  if (!scroller) return;
   const target = event.target.closest('button') || scroller || screen;
   pageDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, mode: screen.dataset.mode,
-    edge, scroller, top: scroller?.scrollTop || 0, axis: null };
+    scroller, top: scroller.scrollTop || 0, axis: null };
   target.setPointerCapture(event.pointerId);
 });
 document.addEventListener('pointermove', (event) => {
@@ -1601,7 +1669,6 @@ document.addEventListener('pointerup', (event) => {
   if (!drag.axis && Math.hypot(dx, dy) <= 8) return;
   suppressCatalogClick = true;
   setTimeout(() => { suppressCatalogClick = false; }, 0);
-  if (drag.edge && drag.axis !== 'vertical' && dx >= 35 && dx > Math.abs(dy) * 1.5 && state.mode === drag.mode) goBack(drag.mode);
 });
 ['pointercancel', 'lostpointercapture'].forEach((name) => document.addEventListener(name, (event) => {
   if (pageDrag?.id === event.pointerId) pageDrag = undefined;
@@ -1656,6 +1723,16 @@ document.addEventListener('click', (event) => {
     announce('已经发给家长');
     return;
   }
+  if (voiceAction === 'factory-reset-answer' && state.overlay?.type === 'factory-reset-confirm') {
+    const payload = state.overlay.payload;
+    if (Number(actionButton.dataset.value) === payload.a * payload.b) {
+      state.overlay = null;
+      return factoryReset();
+    }
+    payload.wrong = true;
+    announce('答案不对，请重试');
+    return renderScreens();
+  }
   const pageButton = event.target.closest?.('button[data-child-page]');
   if (pageButton) return selectChildPage(pageButton.closest('.round-screen'), pageButton.dataset.childPage);
   const collectionButton = event.target.closest?.('button[data-collection-id]');
@@ -1697,7 +1774,7 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'companion-feed') {
     const result = feedCompanion();
-    if (!result.ok) return system.toast(result.reason === 'daily-limit' ? '啵啵今天吃饱啦，明天再喂吧' : '喂养需要 2 颗能量豆，去爱探索玩一玩吧！');
+    if (!result.ok) return system.toast(result.reason === 'daily-limit' ? '波波今天吃饱啦，明天再喂吧' : '喂养需要 2 颗能量豆，去爱探索玩一玩吧！');
     voiceOutput.unlockCue();
     voiceOutput.cue();
     if (!result.promoted) narrateOnScreen('啊呜！能量豆真甜，我们更亲密啦！');
@@ -1715,7 +1792,7 @@ document.addEventListener('click', (event) => {
     const id = actionButton.dataset.guest;
     if (!setActiveGuest(id).ok) return system.toast('吹种子去旅行，就能邀请这位朋友');
     const guest = ipFriends.find(friend => friend.id === id);
-    return system.toast(guest ? `已请${guest.name}来主屏做客！` : '啵啵陪着你');
+    return system.toast(guest ? `已请${guest.name}来主屏做客！` : '波波陪着你');
   }
   if (action === 'adventure-open') {
     const progress = readCompanion();
@@ -1752,20 +1829,18 @@ document.addEventListener('click', (event) => {
   if (action === 'world-membership') return openPaywall();
   if (action === 'renew-membership') return renewMembership();
   if (action === 'continue-unlocked') return continueUnlocked();
+  if (action === 'paywall-free-stories') {
+    dismissPaywall({ render: false });
+    return selectMode('catalog');
+  }
   if (action === 'factory-reset') {
-    if (actionButton.dataset.confirm !== 'true') {
-      actionButton.dataset.confirm = 'true';
-      const label = actionButton.querySelector('.utility-label');
-      if (label) label.textContent = '清本机设置，保留 App 记录。再点一次确认';
-      announce('恢复出厂后需重新绑定，家长 App 中的记录、会员和设置会保留');
-      setTimeout(() => {
-        if (!actionButton.isConnected) return;
-        actionButton.dataset.confirm = 'false';
-        if (label) label.textContent = '恢复出厂设置';
-      }, 4000);
-      return;
-    }
-    return factoryReset();
+    const pairs = [[3, 4], [4, 6], [3, 7], [6, 5]];
+    const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+    const answer = a * b;
+    const choices = [answer - 2, answer, answer + 3].sort((x, y) => x - y);
+    state.overlay = { type: 'factory-reset-confirm', payload: { a, b, choices, wrong: false } };
+    announce('恢复出厂需家长确认，请回答屏幕上算式');
+    return renderScreens();
   }
   if (action === 'reset-membership-demo') {
     dismissPaywall({ render: false });
@@ -1793,7 +1868,8 @@ document.addEventListener('click', (event) => {
     if (state.mode !== 'chat') selectMode('chat', { origin: state.mode });
     return system.openCamera();
   }
-  if (action === 'explore-camera') return system.openCamera();
+  if (action === 'explore-camera' || action === 'explore-camera-object') return system.openCamera('object');
+  if (action === 'explore-camera-word') return system.openCamera('word');
   if (action === 'voice-stop') {
     cancelStoryReturn();
     return voice.stopSpeaking();

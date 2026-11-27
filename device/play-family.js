@@ -1,4 +1,5 @@
 import { recordHabitCompletion } from '../shared/growth-ledger.js';
+import { renderScreenHeader } from './utility-view.js';
 import { childPages } from './navigation.js';
 import { appendVoiceMessage, markVoicePlayed, readVoiceThread } from '../shared/voice-thread.js';
 import { discardClip, familySignalPrefix, habitRequestKey, habits, listSignals, makePlayId, readFamilyItem, recordHabitResult, recordPlayClip, saveClip, saveSignal, signalSource } from '../shared/family-play.js';
@@ -82,9 +83,11 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     radio.onended = announce;
     radio.play().catch(announce);
   };
+  const isFastMode = () => fast || Boolean(document.querySelector('#demo-habit-fast')?.checked);
   const startHabit = kind => {
     const total = habits[kind].seconds;
-    habit = { kind, left: total, end: Date.now() + total * 1000 / (fast ? 10 : 1), scale: fast ? 10 : 1, cue: 0, paused: false, done: false };
+    const speed = isFastMode() ? 10 : 1;
+    habit = { kind, left: total, end: Date.now() + total * 1000 / speed, scale: speed, cue: 0, paused: false, done: false };
     playCue(kind, 0);
     render();
   };
@@ -209,30 +212,34 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
   }
 
   const habitView = () => {
-    if (!habit) return `<section class="fp-screen fp-habit"><span class="fp-art">🪥</span><h2>习惯小挑战</h2><div class="fp-options">${button('brush','刷牙 · 2 分钟')}${button('tidy','收玩具 · 3 分钟')}</div>${button('speed',fast ? '✓ 快速演示 ×10' : '快速演示 ×10',true)}</section>`;
+    if (!habit) return `<section class="fp-screen fp-habit">${renderScreenHeader('习惯挑战')}
+      <div class="fp-habit-cards">
+        <button type="button" class="fp-habit-card" data-action="familyplay-brush"><img src="./assets/family-play/brush.webp" alt=""><strong>刷牙</strong><small>2 分钟</small></button>
+        <button type="button" class="fp-habit-card" data-action="familyplay-tidy"><img src="./assets/family-play/tidy.webp" alt=""><strong>收玩具</strong><small>3 分钟</small></button>
+      </div></section>`;
     const config = habits[habit.kind];
-    if (habit.done) return `<section class="fp-screen fp-win"><span class="fp-art">🌟</span><h2>${config.done}！</h2><p>亲密度 +${habit.reward.pointsDelta} · 能量豆 +${habit.reward.energyDelta}</p>${button('back','完成返回')}</section>`;
-    if (habit.confirmExit) return `<section class="fp-screen fp-habit"><h2>退出挑战？</h2>
-      <div class="fp-options">${button('continue', '继续挑战')}${button('confirm-exit', '确认退出', true)}</div></section>`;
-    return `<section class="fp-screen fp-habit"><div class="fp-ring" style="--arc:${habit.left / config.seconds * 360}deg"></div><span class="fp-tool"><img src="./assets/family-play/${habit.kind}.webp" alt=""></span><strong class="fp-clock">${stamp(habit.left)}</strong><h2>${habit.paused ? '休息一下' : config.title + '时间'}</h2><p>${habit.paused ? '准备好了就继续吧' : config.cues[habit.cue][1]}</p><div class="fp-options">${button('pause',habit.paused ? 'B 继续' : 'B 暂停')}${habit.kind === 'tidy' ? button('finish','收好啦') : ''}${button('exit','退出挑战',true)}</div></section>`;
+    if (habit.done) return `<section class="fp-screen fp-win">${renderScreenHeader('挑战完成')}<span class="fp-art">🌟</span><h2>${config.done}！</h2><div class="fp-reward-pills"><span>❤️ +${habit.reward.pointsDelta}</span><span>⚡ +${habit.reward.energyDelta}</span></div>${button('back','太棒啦')}</section>`;
+    if (habit.confirmExit) return `<section class="fp-screen fp-habit">${renderScreenHeader('歇会儿吗？', { backAction: 'familyplay-continue' })}<span class="fp-art">🫧</span>
+      <div class="fp-options">${button('continue', '继续加油')}${button('confirm-exit', '先退出', true)}</div></section>`;
+    return `<section class="fp-screen fp-habit"><div class="fp-ring" style="--arc:${habit.left / config.seconds * 360}deg"></div>${renderScreenHeader(habit.paused ? '休息一下' : config.title + '时间')}<span class="fp-tool"><img src="./assets/family-play/${habit.kind}.webp" alt=""></span><strong class="fp-clock">${stamp(habit.left)}</strong><p>${habit.paused ? '准备好了就继续吧' : config.cues[habit.cue][1]}</p><div class="fp-options">${button('pause',habit.paused ? '▶ 继续' : '⏸ 歇一歇')}${habit.paused ? button('exit','退出') : habit.kind === 'tidy' ? button('finish','✨ 收好啦') : ''}</div></section>`;
   };
   const secretView = () => {
     const sender = signal?.sample ? '示例' : who(signal?.sender);
     let icon = '✉️', title = '秘密信号', copy = '', controls = '';
     switch (phase) {
-      case 'empty': copy = '等家人寄来一个小秘密'; controls = button('sample','试听示例信号'); break;
-      case 'envelope': title = '有你的秘密信号'; copy = detail || `来自${sender}的声音盲盒`; controls = button('open','A 拆信听听'); break;
-      case 'playing': icon = '🎙️'; title = `${sender}的声音`; copy = '正在播放'; controls = button('back','稍后再听',true); break;
-      case 'heard': icon = '💌'; title = '要回一封信吗？'; copy = detail || '给家人留一段你的声音'; controls = button('reply','A 录一条回信') + (replyUnavailable ? button('sample-reply','寄示例回信',true) : button('back','下次再说',true)); break;
-      case 'request': icon = '🎙️'; title = '打开麦克风'; copy = '请允许浏览器使用麦克风'; break;
-      case 'record': icon = '🎙️'; title = '听你说呢'; copy = '说完停一停，或按 A 寄出'; controls = button('reply','A 说好了'); break;
-      case 'sent': icon = '💌'; title = '回信寄出啦'; copy = '家长端「消息」里可以收听'; controls = button('back','返回'); break;
+      case 'empty': copy = '等家人寄来一个小秘密'; controls = button('sample','听示例信号'); break;
+      case 'envelope': title = '有新信号！'; copy = detail || `来自${sender}`; controls = button('open','拆开听听'); break;
+      case 'playing': icon = '🎙️'; title = `${sender}的声音`; copy = '正在播放…'; controls = button('back','稍后再听',true); break;
+      case 'heard': icon = '💌'; title = '要回一封信吗？'; copy = detail || '说一句送给家人'; controls = button('reply','🎤 录回信') + (replyUnavailable ? button('sample-reply','寄示例',true) : button('back','下次吧',true)); break;
+      case 'request': icon = '🎙️'; title = '准备录音'; copy = '请允许使用麦克风'; break;
+      case 'record': icon = '🎙️'; title = '听你说呢'; copy = '说完点寄出'; controls = button('reply','寄出'); break;
+      case 'sent': icon = '💌'; title = '寄出啦！'; copy = '家人很快就能听到'; controls = button('back','好耶'); break;
     }
     const art = phase === 'envelope'
       ? '<span class="fp-art fp-envelope"><img src="./assets/children-mascot-transparent.png" alt=""><i aria-hidden="true">✉️</i></span>'
       : `<span class="fp-art">${icon}</span>`;
     const meter = phase === 'record' ? `<div class="fp-record-meter" style="--level:${microphoneLevel}"><i aria-hidden="true"></i><time>${stamp(Math.floor(recordedSeconds))}</time></div>` : '';
-    return `<section class="fp-screen fp-secret" data-phase="${phase}">${art}<h2>${title}</h2>${meter}<p>${copy}</p><div class="fp-options">${controls}</div></section>`;
+    return `<section class="fp-screen fp-secret" data-phase="${phase}">${renderScreenHeader(title)}${art}${meter}<p>${copy}</p><div class="fp-options">${controls}</div></section>`;
   };
   return {
     view: mode => mode === 'play-habit' ? habitView() : secretView(),
@@ -308,8 +315,8 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
       if (phaseName !== 'press' || !allowed()) return false;
       if (key === 'B') {
         if (state.mode !== 'play-habit' || !habit || habit.done) return false;
-        if (habit.confirmExit) this.action('familyplay-continue');
-        else togglePause();
+        if (habit.confirmExit) this.action('familyplay-confirm-exit');
+        else this.action('familyplay-exit');
         return true;
       }
       if (key !== 'A') return false;

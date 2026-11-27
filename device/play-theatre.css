@@ -10,9 +10,11 @@
   color: #f8f5df;
   text-align: center;
 }
-.island-content { position: absolute; top: 26%; display: flex; width: 76%; height: 60%; align-items: center; justify-content: center; flex-direction: column; gap: 2.1cqw; }
-.island-stage h3 { margin: 0; font-size: 7.6cqw; font-weight: 750; line-height: 1.15; letter-spacing: -.22cqw; }
-.island-stage p { margin: 0; color: #d5e2d5; font-size: 3.55cqw; line-height: 1.4; }
+.island-content { position: absolute; top: 25%; display: flex; width: 76%; height: 64%; align-items: center; justify-content: center; flex-direction: column; gap: 3cqw; }
+.island-stage h3:not(.device-title) { margin: 0; font-size: 7cqw; font-weight: 750; line-height: 1.15; letter-spacing: -.2cqw; }
+.island-stage p { margin: 0; color: #e2ede2; font-size: 4.1cqw; line-height: 1.4; }
+.island-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8cqw; font-size: 4cqw; font-weight: 650; }
+.island-badges span { padding: .9cqw 2.4cqw; border-radius: 99px; background: #ffffff1f; }
 .island-sky {
   position: absolute;
   inset: 0;
@@ -29,32 +31,33 @@
 .island-picture { display: grid; place-items: center; height: 22cqw; width: 40cqw; font-size: 19cqw; line-height: 1; filter: drop-shadow(0 1.7cqw 1.4cqw #0d2d3573); }
 .island-picture > span { animation: island-bob 3s ease-in-out infinite; }
 @keyframes island-bob { 50% { transform: translateY(-1cqw) rotate(3deg); } }
-.island-stage .island-main { background: #f8dd87; color: #323326; border-radius: 99cqw; padding: 2.4cqw 6.5cqw; font-size: 4.6cqw; font-weight: 700; }
-.island-stage .island-exit { min-height: 5.3cqw; padding: .4cqw 3cqw; color: #d4ddd7; text-decoration: underline; text-underline-offset: .7cqw; font-size: 3.2cqw; }
+.island-stage .island-main { background: #f8dd87; color: #323326; border-radius: 99cqw; min-height: 12.5cqw; padding: 2.4cqw 8cqw; font-size: 4.9cqw; font-weight: 700; }
 .island-choose .island-sky { filter: brightness(.56); }
-.island-steps { display: flex; gap: 1.2cqw; }
-.island-steps i { width: 5cqw; height: 1cqw; background: #fbda85; border-radius: 1cqw; }
+.island-steps { display: flex; gap: 1.4cqw; }
+.island-steps i { width: 6cqw; height: 1.3cqw; background: #fbda85; border-radius: 1cqw; }
 .island-steps i:nth-child(2):not(.is-on) { background: #ffffff35; }
-.island-choices { display: flex; flex-direction: column; width: 83%; gap: 1.7cqw; margin: 1.4cqw 0 0; }
-.island-stage .island-key { display: flex; align-items: center; gap: 2cqw; padding: 2.6cqw 3cqw; min-height: 13cqw; border-radius: 3.6cqw; color: #122a26; background: #bde5bd; text-align: left; font-size: 4.8cqw; font-weight: 650; }
+.island-choices { display: flex; flex-direction: column; width: 88%; gap: 2.4cqw; margin: 1cqw 0 0; }
+.island-stage .island-key { display: flex; align-items: center; gap: 2cqw; padding: 2.8cqw 4cqw; min-height: 15.5cqw; border-radius: 4.6cqw; color: #122a26; background: #bde5bd; text-align: left; font-size: 5cqw; font-weight: 700; }
 .island-stage .island-key-b { color: #422e12; background: #f7da99; }
 .island-choices .island-key:first-child { color: #122a26; background: #bde5bd; }
-.island-key b { display: grid; width: 6cqw; height: 6cqw; place-items: center; border: .45cqw solid currentColor; border-radius: 50%; font: 700 3.7cqw/1 ui-monospace, monospace; }
-.island-key i { margin-left: auto; font-size: 6cqw; font-style: normal; line-height: 1; }
+.island-key i { margin-left: auto; font-size: 7cqw; font-style: normal; line-height: 1; }
 .island-wardrobe { background: radial-gradient(ellipse at 50% 16%, #483857, #211d38 57%, #131727); }
-.island-wardrobe .island-content { gap: 4cqw; }
-.island-role-list { display: flex; flex-direction: row; gap: 2.2cqw; margin-top: 1cqw; }
-.island-role-list button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; width: 23.5cqw; height: 31cqw; border: .5cqw solid #b1a3b333; border-radius: 5cqw; color: #f7eddc; background: #443c51; }
-.island-role-list button.is-current { border-color: #ffe08e; background: #574754; }
-.island-role-list i { font-size: 12cqw; line-height: 1; font-style: normal; }
-.island-role-list strong { font-size: 4.4cqw; font-weight: 620; }
+.island-wardrobe .island-content { gap: 3cqw; }
+.island-role-list { display: flex; flex-direction: row; gap: 2.4cqw; }
+.island-role-list button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqw; width: 24.5cqw; height: 35cqw; border: .55cqw solid #ffffff26; border-radius: 5.5cqw; color: #fff6e5; background: #3c3450; transition: transform .12s; }
+.island-role-list button:active { transform: scale(.95); }
+.island-role-list button.is-current { border-color: #ffe08e; background: #524565; box-shadow: 0 0 0 .5cqw #ffe08e33; }
+.island-role-list i { display: grid; place-items: center; width: 15.5cqw; height: 15.5cqw; border-radius: 50%; background: #ffffff1c; padding: 2cqw; }
+.island-role-list i svg { width: 100%; height: 100%; }
+.island-role-list strong { font-size: 4.5cqw; font-weight: 680; }
 .island-instrument { --signal: #f6ab70; background: radial-gradient(ellipse at 50% 34%, #522f32, #281c25 63%, #181720); }
 .island-doctor { --signal: #9aefcc; background: radial-gradient(ellipse at 50% 34%, #28554d, #142c2b 67%, #112422); }
 .island-space { --signal: #b3c6fa; background: radial-gradient(ellipse at 50% 34%, #32446b, #1b223c 68%, #171b30); }
-.island-instrument h3 { font-size: 6.8cqw; }
-.instrument-face { overflow: hidden; isolation: isolate; position: relative; display: grid; place-items: center; width: 51cqw; height: 18cqw; margin-top: 1cqw; border: .5cqw solid #ffffff26; border-radius: 4cqw; background: #14212c; }
-.instrument-face > span { position: relative; font-size: 12cqw; line-height: 1; }
-.instrument-face > i { position: absolute; inset: 0; }
+.instrument-face { overflow: hidden; isolation: isolate; position: relative; display: grid; place-items: center; width: 58cqw; height: 23cqw; border: .55cqw solid #ffffff30; border-radius: 5cqw; background: #14212c; transition: transform .12s; }
+.instrument-face:active { transform: scale(.96); }
+.instrument-face > span { position: relative; width: 15cqw; height: 15cqw; display: block; }
+.instrument-face > span svg { width: 100%; height: 100%; }
+.instrument-face > i { position: absolute; inset: 0; pointer-events: none; }
 .island-fire .instrument-face { background: #342e3b; }
 .island-fire .instrument-face i { background: linear-gradient(90deg, #f45e55, #572d35 37%, #313543 53%, #5f89ef); }
 .island-fire.instrument-active .instrument-face i { animation: island-beacon 1.2s infinite alternate ease-in-out; }
@@ -65,12 +68,12 @@
 .island-doctor.instrument-active .instrument-face i { animation: island-pulse .87s infinite; }
 @keyframes island-pulse { 0%, 79% { opacity: .45; } 16%, 32% { opacity: 1; } }
 .island-space .instrument-face { background: repeating-radial-gradient(circle at 50% 55%, #577e9740 0 .4cqw, transparent .45cqw 4cqw), #172b3d; }
-.island-space .instrument-face i { inset: auto; width: 50cqw; height: 50cqw; background: conic-gradient(transparent 75%, #90eac72e 95%, #b6ffe1b8 99.5%, transparent); animation: island-scan 4s linear infinite; }
+.island-space .instrument-face i { inset: auto; width: 52cqw; height: 52cqw; background: conic-gradient(transparent 75%, #90eac72e 95%, #b6ffe1b8 99.5%, transparent); animation: island-scan 4s linear infinite; }
 @keyframes island-scan { to { transform: rotate(360deg); } }
-.island-instrument .instrument-caption { min-height: 11cqw; width: 90%; display: grid; align-items: center; color: #eef1df; font-size: 3.6cqw; line-height: 1.25; }
-.island-prop-keys { width: 92%; display: flex; gap: 2cqw; }
-.island-prop-keys .island-key { flex: 1; justify-content: center; min-height: 11cqw; border-radius: 3.5cqw; padding: 2cqw 1cqw; font-size: 4cqw; color: #1a2429; background: var(--signal); }
-.island-prop-keys .island-key-b { color: #f4e9dc; background: #ffffff19; }
+.island-instrument .instrument-caption { min-height: 9cqw; width: 92%; display: grid; align-items: center; color: #f4f6e8; font-size: 4cqw; line-height: 1.3; }
+.island-prop-keys { width: 92%; display: flex; gap: 2.6cqw; }
+.island-prop-keys .island-key { flex: 1; justify-content: center; min-height: 13cqw; border-radius: 99px; padding: 2cqw 1.6cqw; font-size: 4.5cqw; color: #1a2429; background: var(--signal); }
+.island-prop-keys .island-key-b { color: #f4e9dc; background: #ffffff22; }
 .island-prop-keys .island-key i { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .island-stage *, .island-stage *::before, .island-stage *::after { animation: none !important; }

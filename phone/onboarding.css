@@ -145,9 +145,18 @@
   font-size: 4.35cqw;
   font-weight: 650;
 }
-.onboard-child-option[data-choice="existing"] { border-color: #ead99b; }
+.onboard-child-option[data-choice="existing"],
+.onboard-child-option[data-choice="import"] { border-color: #ead99b; }
 .onboard-child-option:hover { border-color: #c2a548; }
 .onboard-child-option [data-child-name] { overflow-wrap: anywhere; }
+.onboard-child-group { margin: 4.5cqw 0 2.4cqw; color: var(--onboard-muted); font-size: 3.4cqw; font-weight: 600; }
+.onboard-child-copy { display: grid; gap: .9cqw; min-width: 0; }
+.onboard-child-copy strong { font-size: 4.35cqw; font-weight: 650; }
+.onboard-child-copy small { color: var(--onboard-muted); font-size: 3.2cqw; font-weight: 500; }
+.onboard-child-tag { padding: 1.1cqw 2.8cqw; border-radius: 999px; background: var(--onboard-accent-soft); color: #7a5c00; font-size: 3.1cqw; font-weight: 650; white-space: nowrap; }
+.onboard-import-note { margin: 2cqw 0 0; color: var(--onboard-muted); font-size: 3.5cqw; }
+.onboard-ages span { gap: 1.2cqw; font-size: 3.6cqw; }
+.onboard-ages em { font-style: normal; padding: .4cqw 1.6cqw; border-radius: 999px; background: var(--onboard-accent); color: var(--onboard-ink); font-size: 2.6cqw; font-weight: 700; }
 .onboard-child-option i {
   width: 1.9cqw;
   height: 1.9cqw;

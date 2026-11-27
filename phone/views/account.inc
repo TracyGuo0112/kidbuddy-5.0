@@ -24,10 +24,10 @@
     <section class="setup-account-list mine-card" aria-label="儿童档案">
       <div class="mine-profile">
         <img id="mine-avatar" src="./assets/onboarding/child.webp" alt="">
-        <div><h2 id="mine-name">尚未绑定啵啵</h2><p id="mine-profile-meta" hidden><span id="mine-gender"></span> <span id="mine-age"></span></p></div>
+        <div><h2 id="mine-name">尚未绑定波波</h2><p id="mine-profile-meta" hidden><span id="mine-gender"></span> <span id="mine-age"></span></p></div>
         <button type="button" class="mine-link" data-mine-panel="profile" hidden>编辑 ›</button>
       </div>
-      <button type="button" class="onboard-primary" data-mine-connect>连接我的啵啵</button>
+      <button type="button" class="onboard-primary" data-mine-connect>连接我的波波</button>
       <div class="mine-receipt" id="ageGroup-receipt" role="status" hidden></div>
     </section>
     <section class="setup-account-list mine-card mine-vip" aria-label="VIP 会员权益">

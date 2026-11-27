@@ -1,10 +1,16 @@
 import { clearAccountData, emptyFamilySetup, readFamilySetup, setupKey as storageKey } from '../shared/demo-reset.js';
-import { ageGroupFromBirthday, ageGroups } from '../shared/age-groups.js';
+import { ageGroupFromBirthday, ageGroupLabels, ageGroups } from '../shared/age-groups.js';
 import { mountScan } from './onboarding-scan.js';
 
 const reloadApp = () => {
   window.parent.postMessage({ type: 'phone-reload-demo' }, location.origin);
 };
+const ximalayaChildren = [
+  { name: '朵朵', gender: 'girl', birthday: '2021-05-18' },
+];
+const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const genderText = (gender) => gender === 'boy' ? '男孩' : gender === 'girl' ? '女孩' : '';
+const avatarFor = (gender) => gender === 'boy' ? './assets/onboarding/account-avatar.webp' : './assets/onboarding/child.webp';
 const familyRoles = [
   ['爸爸', 'father'], ['妈妈', 'mother'], ['爷爷', 'paternal-grandfather'],
   ['奶奶', 'paternal-grandmother'], ['外公', 'maternal-grandfather'], ['外婆', 'maternal-grandmother'],
@@ -17,22 +23,35 @@ const localISODate = () => {
 };
 
 function mountChild(root, { child, onChoose, onBack }) {
+  const importList = [];
+  if (child?.name) importList.push(child);
+  ximalayaChildren.forEach((item) => {
+    if (!importList.some((existing) => existing.name === item.name)) importList.push(item);
+  });
+  const importCards = importList.map((item, index) => {
+    const recommended = item.ageGroup || ageGroupFromBirthday(item.birthday) || '3-6';
+    const meta = [genderText(item.gender), `推荐 ${ageGroupLabels[recommended]}`].filter(Boolean).join(' · ');
+    return `<button class="onboard-child-option" data-choice="import" data-index="${index}" type="button">
+      <img src="${avatarFor(item.gender)}" alt="">
+      <span class="onboard-child-copy"><strong data-child-name>${escapeHTML(item.name)}</strong><small>${escapeHTML(meta)}</small></span>
+      <span class="onboard-child-tag">导入</span>
+    </button>`;
+  }).join('');
   root.innerHTML = `
     <div class="onboard-screen onboard-child">
       ${back}
       <h1>选择要绑定的宝贝</h1>
-      <button class="onboard-child-option" data-choice="existing" type="button" ${child ? '' : 'hidden'}>
-        <img src="./assets/onboarding/child.webp" alt="">
-        <span data-child-name></span><i aria-hidden="true"></i>
-      </button>
+      ${importList.length ? `<p class="onboard-child-group">导入喜马拉雅儿童已有宝贝档案</p>${importCards}` : ''}
+      <p class="onboard-child-group">或新建宝贝档案</p>
       <button class="onboard-child-option" data-choice="new" type="button">
         <span class="onboard-plus" aria-hidden="true">+</span>
-        <span>新建宝贝</span><i aria-hidden="true"></i>
+        <span class="onboard-child-copy"><strong>新建宝贝档案</strong><small>手动填写昵称、性别与生日</small></span><i aria-hidden="true"></i>
       </button>
     </div>`;
-  root.querySelector('[data-child-name]').textContent = child?.name || '';
-  root.querySelector('[data-choice="existing"]').onclick = () => onChoose(child);
-  root.querySelector('[data-choice="new"]').onclick = () => onChoose({ name: '', gender: '', birthday: '' });
+  root.querySelectorAll('[data-choice="import"]').forEach((button) => {
+    button.onclick = () => onChoose(importList[Number(button.dataset.index)], 'imported');
+  });
+  root.querySelector('[data-choice="new"]').onclick = () => onChoose({ name: '', gender: '', birthday: '', ageGroup: '' }, 'created');
   root.querySelector('[data-step-back]').onclick = onBack;
 }
 
@@ -88,11 +107,15 @@ function mountRole(root, { role = '', onNext, onBack }) {
   root.querySelector('[data-step-back]').onclick = onBack;
 }
 
-function mountProfile(root, { draft, onDraftChange, onSave, onBack }) {
+function mountProfile(root, { draft, source = 'created', onDraftChange, onSave, onBack }) {
+  const imported = source === 'imported';
   root.innerHTML = `
     <form class="onboard-screen onboard-details onboard-profile">
       ${back}
-      <header class="onboard-details-title"><h1>填写宝贝信息</h1></header>
+      <header class="onboard-details-title">
+        <h1>${imported ? '确认宝贝信息' : '填写宝贝信息'}</h1>
+        ${imported ? '<p class="onboard-import-note">已从喜马拉雅儿童导入，可按需微调</p>' : ''}
+      </header>
       <div class="onboard-glass">
         <label class="onboard-field"><span>宝贝昵称</span>
           <input name="nickname" type="text" maxlength="16" autocomplete="off" required>
@@ -110,6 +133,12 @@ function mountProfile(root, { draft, onDraftChange, onSave, onBack }) {
             <span class="onboard-date-copy" aria-hidden="true"></span>
           </span>
         </label>
+        <fieldset class="onboard-field">
+          <legend>内容与对话分龄</legend>
+          <div class="onboard-genders onboard-ages">
+            ${ageGroups.map((age) => `<label><input class="onboard-sr-only" type="radio" name="ageGroup" value="${age}" required><span>${ageGroupLabels[age]}<em data-rec="${age}" hidden>推荐</em></span></label>`).join('')}
+          </div>
+        </fieldset>
       </div>
       <button class="onboard-primary onboard-profile-cta" type="submit">与设备建立连接</button>
     </form>`;
@@ -119,17 +148,31 @@ function mountProfile(root, { draft, onDraftChange, onSave, onBack }) {
   nickname.value = draft.name;
   form.elements.gender.value = draft.gender;
   birthday.value = draft.birthday;
+  const initialAge = draft.ageGroup || ageGroupFromBirthday(draft.birthday) || '3-6';
+  form.elements.ageGroup.value = initialAge;
   const dateCopy = root.querySelector('.onboard-date-copy');
+  const syncRecommended = () => {
+    const rec = ageGroupFromBirthday(birthday.value);
+    root.querySelectorAll('[data-rec]').forEach((tag) => { tag.hidden = tag.dataset.rec !== rec; });
+  };
   const updateDraft = () => {
     draft.name = nickname.value;
     draft.gender = form.elements.gender.value;
     draft.birthday = birthday.value;
+    draft.ageGroup = form.elements.ageGroup.value;
     const date = birthday.valueAsDate;
     dateCopy.textContent = date ? showDate.format(date) : '选择日期';
     dateCopy.classList.toggle('is-placeholder', !date);
+    syncRecommended();
     nickname.setCustomValidity('');
   };
   updateDraft();
+  birthday.addEventListener('change', () => {
+    const rec = ageGroupFromBirthday(birthday.value);
+    if (rec) form.elements.ageGroup.value = rec;
+    updateDraft();
+    onDraftChange(draft);
+  });
   const rememberDraft = () => {
     updateDraft();
     onDraftChange(draft);
@@ -219,9 +262,14 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
         mountChild(root, {
           child: setup.profile,
           onBack: () => goToBindingStep('scan'),
-          onChoose: (child) => {
-            const draft = { name: child.name, gender: child.gender, birthday: child.birthday };
-            goToBindingStep('role', { draft, role: child.role || '' });
+          onChoose: (child, source) => {
+            const draft = {
+              name: child.name || '',
+              gender: child.gender || '',
+              birthday: child.birthday || '',
+              ageGroup: child.ageGroup || ageGroupFromBirthday(child.birthday) || '',
+            };
+            goToBindingStep('role', { draft, role: child.role || '', source });
           },
         });
         break;
@@ -235,6 +283,7 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
       case 'profile':
         mountProfile(root, {
           draft: { ...setup.progress.draft },
+          source: setup.progress.source || 'created',
           onDraftChange: (draft) => save({ progress: { ...setup.progress, draft: { ...draft } } }),
           onBack: () => goToBindingStep('role'),
           onSave: async (child) => {
@@ -243,9 +292,9 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
             form.querySelector('.onboard-bind-error')?.remove();
             root.insertAdjacentHTML('beforeend', '<div class="onboard-progress"><div role="status"><i aria-hidden="true"></i>正在连接设备…</div></div>');
             const progress = root.querySelector('.onboard-progress');
-            const profile = { ...child, role: setup.progress.role };
+            const profile = { ...child, role: setup.progress.role, source: setup.progress.source || 'created' };
             try {
-              await onBind();
+              await onBind({ babyName: profile.name, ageGroup: profile.ageGroup });
               if (!form.isConnected) return;
               save({ profile, bound: true, started: false, progress: null });
               onProfileChange(profile, { paired: true });

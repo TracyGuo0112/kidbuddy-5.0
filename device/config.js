@@ -14,15 +14,15 @@ export const deviceConfig = {
   },
   chatArtwork: {
     src: './assets/children-mascot-transparent.png',
-    alt: 'Kid Buddy啵啵',
+    alt: 'Kid Buddy波波',
   },
   media: { loadingMs: 650, slowMs: 4000 },
   voice: { thinkingMs: 1600, speakingMs: 3500, ttsMs: 3000, timeoutMs: 5000, defaultOutcome: 'live' },
   aiIntroduction: {
-    '0-3': '我是啵啵，会讲故事，也会陪你说话。',
-    '3-6': '我是啵啵，一个 AI。我有时会答错，重要的事问问爸爸妈妈。',
-    '6-9': '我是 AI 啵啵，不是真人。回答可能有错，重要的事请和家长确认。',
-    '9-12': '我是 AI 啵啵，不是真人。回答可能有错，重要的事情请自己再确认一次。',
+    '0-3': '你好呀！我是波波，陪你听故事、聊聊天！',
+    '3-6': '你好呀！我是 AI 小伙伴波波，陪你聊天讲故事！',
+    '6-9': '你好！我是 AI 波波，陪你聊天和探索，大事记得问爸妈哦。',
+    '9-12': '你好！我是 AI 波波，不是真人，重要问题可以再向家长确认。',
   },
   voiceExamples: [
     { id: 'audio', label: '我想听科普故事' },
@@ -118,7 +118,7 @@ export const deviceConfig = {
     },
   },
   chatLabels: {
-    idle: ['按一下 A 键和我聊聊'],
+    idle: ['点一下和我聊聊'],
     recording: ['我在听', '说完会自动发送'],
     thinking: ['想一想…'],
     speaking: ['正在回答'],

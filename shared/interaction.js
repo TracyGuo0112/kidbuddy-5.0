@@ -195,7 +195,7 @@ window.addEventListener('message', (event) => {
       else if (phoneStep === 'app' && deviceStatus) {
         if (stepChanged) {
           if (deviceStatus.activated && deviceStatus.online) notice('设备已连接', '可在手机守护页查看位置和使用记录。');
-          else if (!deviceStatus.activated) notice('设备待绑定', '点「连接我的啵啵」开始绑定。');
+          else if (!deviceStatus.activated) notice('设备待绑定', '点「连接我的波波」开始绑定。');
           else notice('设备离线', '守护页保留上次同步的位置和记录。');
         }
         flushCast();

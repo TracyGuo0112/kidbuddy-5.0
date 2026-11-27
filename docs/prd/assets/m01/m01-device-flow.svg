@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 460" width="1380" height="460">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .step-tag { font: 700 12px -apple-system, "PingFang SC", sans-serif; fill: #fff; }
+      .step-name { font: 700 14px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .note { font: 400 11.5px -apple-system, "PingFang SC", sans-serif; fill: #555b50; }
+      .scr-h { font: 700 13px -apple-system, "PingFang SC", sans-serif; fill: #fff; }
+      .scr-p { font: 400 10.5px -apple-system, "PingFang SC", sans-serif; fill: #cfd6e4; }
+      .scr-dark-h { font: 700 13px -apple-system, "PingFang SC", sans-serif; fill: #1a2130; }
+      .scr-dark-p { font: 400 10px -apple-system, "PingFang SC", sans-serif; fill: #4f596b; }
+      .badge-new { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #9c4200; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#b4b9ad"/>
+    </marker>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1a1f16" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="1380" height="460" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M01 · 设备端（圆屏）开箱联网、扫码绑定与首次见面全流程</text>
+  <text x="32" y="64" class="sub">方案 A：出厂内置 4G SIM 卡开机自动联网直接出码 · 品牌统一「喜马拉雅儿童 App」· 绑定后新增波波首次见面仪式（Aha Moment）</text>
+
+  <!-- Step 1: Boot -->
+  <g transform="translate(30, 96)">
+    <g filter="url(#shadow)">
+      <circle cx="95" cy="115" r="88" fill="#ffdc25" stroke="#e8c300" stroke-width="3"/>
+      <rect x="157" y="42" width="16" height="26" rx="8" transform="rotate(36 165 55)" fill="#ff7b24"/>
+      <rect x="180" y="102" width="8" height="28" rx="4" fill="#d9b600"/>
+      <circle cx="95" cy="115" r="72" fill="#0d1424"/>
+    </g>
+    <!-- Bobo silhouette -->
+    <circle cx="95" cy="108" r="30" fill="#ffe14d"/>
+    <circle cx="84" cy="104" r="4.5" fill="#182032"/>
+    <circle cx="106" cy="104" r="4.5" fill="#182032"/>
+    <path d="M87 118 Q95 125 103 118" fill="none" stroke="#182032" stroke-width="3" stroke-linecap="round"/>
+    <text x="95" y="158" text-anchor="middle" class="scr-p">开机动画 · 3–5s</text>
+
+    <rect x="14" y="218" width="24" height="20" rx="10" fill="#2c3329"/>
+    <text x="26" y="232" text-anchor="middle" class="step-tag">1</text>
+    <text x="46" y="233" class="step-name">开机动画 (boot)</text>
+    <text x="14" y="256" class="note">• 播放波波开机视频，默认满亮度</text>
+    <text x="14" y="274" class="note">• 轻触屏幕可跳过，超时 5s 自动进下态</text>
+    <text x="14" y="292" class="note">• 后台同步发起 4G 驻网检查</text>
+  </g>
+
+  <line x1="216" y1="211" x2="248" y2="211" stroke="#b4b9ad" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: 4G Searching / Offline -->
+  <g transform="translate(255, 96)">
+    <g filter="url(#shadow)">
+      <circle cx="95" cy="115" r="88" fill="#ffdc25" stroke="#e8c300" stroke-width="3"/>
+      <rect x="157" y="42" width="16" height="26" rx="8" transform="rotate(36 165 55)" fill="#ff7b24"/>
+      <rect x="180" y="102" width="8" height="28" rx="4" fill="#d9b600"/>
+      <circle cx="95" cy="115" r="72" fill="#131b2e"/>
+    </g>
+    <!-- 4G signal icon -->
+    <circle cx="95" cy="86" r="18" fill="#22304e"/>
+    <rect x="85" y="88" width="4" height="6" rx="1.5" fill="#ffb84d"/>
+    <rect x="91" y="84" width="4" height="10" rx="1.5" fill="#ffb84d"/>
+    <rect x="97" y="80" width="4" height="14" rx="1.5" fill="#4f5f80"/>
+    <rect x="103" y="76" width="4" height="18" rx="1.5" fill="#4f5f80"/>
+    <text x="95" y="122" text-anchor="middle" class="scr-h">4G 联网异常</text>
+    <text x="95" y="139" text-anchor="middle" class="scr-p">请移至信号好区域</text>
+    <rect x="61" y="150" width="68" height="22" rx="11" fill="#2c3c5e"/>
+    <text x="95" y="165" text-anchor="middle" class="scr-p" fill="#fff">重新联网</text>
+
+    <rect x="14" y="218" width="24" height="20" rx="10" fill="#8b6220"/>
+    <text x="26" y="232" text-anchor="middle" class="step-tag">2</text>
+    <text x="46" y="233" class="step-name">4G 异常兜底态</text>
+    <text x="14" y="256" class="note">• 仅当 4G 未就绪/断网时出现</text>
+    <text x="14" y="274" class="note">• 自动重试 + 支持手动点「重新联网」</text>
+    <text x="14" y="292" class="note">• 联网成功自动切入「扫码绑定」页</text>
+  </g>
+
+  <line x1="441" y1="211" x2="473" y2="211" stroke="#b4b9ad" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: QR Code -->
+  <g transform="translate(480, 96)">
+    <g filter="url(#shadow)">
+      <circle cx="95" cy="115" r="88" fill="#ffdc25" stroke="#e8c300" stroke-width="3"/>
+      <rect x="157" y="42" width="16" height="26" rx="8" transform="rotate(36 165 55)" fill="#ff7b24"/>
+      <rect x="180" y="102" width="8" height="28" rx="4" fill="#d9b600"/>
+      <circle cx="95" cy="115" r="72" fill="#0d1424"/>
+    </g>
+    <text x="95" y="70" text-anchor="middle" class="scr-h">扫码绑定波波</text>
+    <!-- QR box -->
+    <rect x="65" y="79" width="60" height="60" rx="8" fill="#fff"/>
+    <rect x="72" y="86" width="14" height="14" rx="2" fill="#111"/>
+    <rect x="104" y="86" width="14" height="14" rx="2" fill="#111"/>
+    <rect x="72" y="118" width="14" height="14" rx="2" fill="#111"/>
+    <rect x="92" y="102" width="8" height="8" fill="#111"/>
+    <rect x="104" y="114" width="12" height="12" fill="#111"/>
+    <text x="95" y="155" text-anchor="middle" class="scr-p" fill="#ffe14d">用喜马拉雅儿童 App</text>
+    <text x="95" y="169" text-anchor="middle" class="scr-p">扫一扫完成绑定</text>
+
+    <rect x="14" y="218" width="24" height="20" rx="10" fill="#2c3329"/>
+    <text x="26" y="232" text-anchor="middle" class="step-tag">3</text>
+    <text x="46" y="233" class="step-name">绑定二维码 (bind-qr)</text>
+    <text x="14" y="256" class="note">• 4G 已连通，直接呈现设备专属二维码</text>
+    <text x="14" y="274" class="note">• 统一口径：用「喜马拉雅儿童 App」扫码</text>
+    <text x="14" y="292" class="note">• 仅展示二维码，不外露数字校验码</text>
+  </g>
+
+  <line x1="666" y1="211" x2="698" y2="211" stroke="#b4b9ad" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: Scanned -->
+  <g transform="translate(705, 96)">
+    <g filter="url(#shadow)">
+      <circle cx="95" cy="115" r="88" fill="#ffdc25" stroke="#e8c300" stroke-width="3"/>
+      <rect x="157" y="42" width="16" height="26" rx="8" transform="rotate(36 165 55)" fill="#ff7b24"/>
+      <rect x="180" y="102" width="8" height="28" rx="4" fill="#d9b600"/>
+      <circle cx="95" cy="115" r="72" fill="#0d1424"/>
+    </g>
+    <circle cx="95" cy="86" r="18" fill="#25a86b"/>
+    <path d="M87 86 L93 92 L104 80" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="95" y="122" text-anchor="middle" class="scr-h">二维码已识别</text>
+    <text x="95" y="139" text-anchor="middle" class="scr-p">请在手机上完成设置</text>
+    <rect x="61" y="150" width="68" height="21" rx="10.5" fill="#26314a"/>
+    <text x="95" y="164" text-anchor="middle" class="scr-p">重新扫码</text>
+
+    <rect x="14" y="218" width="24" height="20" rx="10" fill="#2c3329"/>
+    <text x="26" y="232" text-anchor="middle" class="step-tag">4</text>
+    <text x="46" y="233" class="step-name">已识别等待 (scanned)</text>
+    <text x="14" y="256" class="note">• 手机扫码成功后实时同步切换</text>
+    <text x="14" y="274" class="note">• 家长在手机选导入/新建档案与身份</text>
+    <text x="14" y="292" class="note">• 误扫可点「重新扫码」退回二维码</text>
+  </g>
+
+  <line x1="891" y1="211" x2="923" y2="211" stroke="#b4b9ad" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 5: Done -->
+  <g transform="translate(930, 96)">
+    <g filter="url(#shadow)">
+      <circle cx="95" cy="115" r="88" fill="#ffdc25" stroke="#e8c300" stroke-width="3"/>
+      <rect x="157" y="42" width="16" height="26" rx="8" transform="rotate(36 165 55)" fill="#ff7b24"/>
+      <rect x="180" y="102" width="8" height="28" rx="4" fill="#d9b600"/>
+      <circle cx="95" cy="115" r="72" fill="#0d1424"/>
+    </g>
+    <circle cx="95" cy="96" r="22" fill="#25a86b"/>
+    <path d="M85 96 L92 103 L106 88" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="95" y="140" text-anchor="middle" class="scr-h">绑定成功</text>
+    <text x="95" y="157" text-anchor="middle" class="scr-p">正在认识新朋友…</text>
+
+    <rect x="14" y="218" width="24" height="20" rx="10" fill="#2c3329"/>
+    <text x="26" y="232" text-anchor="middle" class="step-tag">5</text>
+    <text x="46" y="233" class="step-name">绑定成功 (done)</text>
+    <text x="14" y="256" class="note">• 同步宝贝昵称/分龄/主家长通讯录</text>
+    <text x="14" y="274" class="note">• 停留约 1.2s 后自动进入初次见面</text>
+    <text x="14" y="292" class="note">• 设备正式标记为 activated = true</text>
+  </g>
+
+  <line x1="1116" y1="211" x2="1148" y2="211" stroke="#ff7b24" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <!-- Step 6: Aha Moment -->
+  <g transform="translate(1155, 96)">
+    <g filter="url(#shadow)">
+      <circle cx="95" cy="115" r="88" fill="#ffdc25" stroke="#ff7b24" stroke-width="3.5"/>
+      <!-- Pulsing highlight on A key -->
+      <circle cx="165" cy="55" r="22" fill="#ff7b24" fill-opacity="0.22" stroke="#ff7b24" stroke-width="2" stroke-dasharray="4 3"/>
+      <rect x="157" y="42" width="16" height="26" rx="8" transform="rotate(36 165 55)" fill="#ff6a00"/>
+      <rect x="180" y="102" width="8" height="28" rx="4" fill="#d9b600"/>
+      <circle cx="95" cy="115" r="72" fill="#0d1424"/>
+    </g>
+    <!-- Real hardware style: full-bleed dimmed Bobo + top dots + 1:30 glowing pill + huge centered white text -->
+    <circle cx="95" cy="120" r="46" fill="#ffe14d" fill-opacity="0.45"/>
+    <circle cx="80" cy="112" r="5" fill="#182032" fill-opacity="0.65"/>
+    <circle cx="110" cy="112" r="5" fill="#182032" fill-opacity="0.65"/>
+    <!-- Top glowing dots -->
+    <circle cx="85" cy="64" r="3" fill="#9fe052"/>
+    <circle cx="95" cy="64" r="4" fill="#b4f056"/>
+    <circle cx="105" cy="64" r="3" fill="#9fe052"/>
+    <!-- 1:30 glowing rim pill -->
+    <rect x="142" y="72" width="7" height="19" rx="3.5" transform="rotate(-34 145 81)" fill="#e3ff42"/>
+    <!-- Huge centered 2-line white text -->
+    <text x="95" y="114" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="18" font-weight="700" fill="#ffffff">按住按键</text>
+    <text x="95" y="137" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="18" font-weight="700" fill="#ffffff">和波波对话</text>
+
+    <rect x="14" y="218" width="24" height="20" rx="10" fill="#ff7b24"/>
+    <text x="26" y="232" text-anchor="middle" class="step-tag">6</text>
+    <text x="46" y="233" class="step-name">初次见面 / 按住大字</text>
+    <rect x="172" y="218" width="38" height="20" rx="10" fill="#ffebd6"/>
+    <text x="191" y="232" text-anchor="middle" class="badge-new">NEW</text>
+    <text x="14" y="256" class="note">• 初次见面：波波清晰居中 + 亲密度位显「嗨，昵称！」</text>
+    <text x="14" y="274" class="note">• 语音提示按住右上物理键；按住时才弹两行超大字</text>
+    <text x="14" y="292" class="note">• 复刻实机1.4寸小屏大字，直接替代文字介绍页</text>
+  </g>
+</svg>

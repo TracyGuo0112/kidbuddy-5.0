@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .card-h { font: 700 15px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .card-p { font: 400 12px -apple-system, "PingFang SC", sans-serif; fill: #555b50; }
+      .ui-h { font: 700 18px -apple-system, "PingFang SC", sans-serif; fill: #1e231c; }
+      .ui-m { font: 600 13px -apple-system, "PingFang SC", sans-serif; fill: #252b22; }
+      .ui-s { font: 400 11px -apple-system, "PingFang SC", sans-serif; fill: #757c6f; }
+      .tag { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #fff; }
+      .warn { font: 700 12px -apple-system, "PingFang SC", sans-serif; fill: #b43b2a; }
+    </style>
+    <filter id="phone-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1d2219" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="620" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M01 · 家长端（喜马拉雅儿童 App 硬件专区）未绑定初始态界面规范</text>
+  <text x="32" y="64" class="sub">核心变更：未绑定态仅展示【守护】与【我的】2 个底部 Tab，隐藏【故事】Tab；绑定成功后自动切换为 3 Tab</text>
+
+  <!-- Phone 1: Unbound Guard -->
+  <g transform="translate(46, 94)">
+    <g filter="url(#phone-shadow)">
+      <rect x="0" y="0" width="290" height="492" rx="30" fill="#fffefa" stroke="#e2e0d5" stroke-width="2"/>
+    </g>
+    <!-- Top sun area -->
+    <path d="M2 30 Q2 2 30 2 L260 2 Q288 2 288 30 L288 242 L2 242 Z" fill="#fff2ab"/>
+    <text x="20" y="26" class="ui-s">9:41</text>
+    <text x="240" y="26" class="ui-s">5G 80%</text>
+    <text x="20" y="56" class="ui-m">没有宝贝信息</text>
+    <circle cx="262" cy="52" r="14" fill="#fff8d6" stroke="#ead98a"/>
+    <text x="262" y="56" text-anchor="middle" class="ui-s">💬</text>
+    <text x="22" y="114" class="ui-h">每一个发现，</text>
+    <text x="22" y="140" class="ui-h">都有你陪伴。</text>
+    <!-- Bobo mascot placeholder -->
+    <circle cx="222" cy="142" r="38" fill="#ffe14d" stroke="#f0c700" stroke-width="2"/>
+    <circle cx="212" cy="137" r="4" fill="#232920"/>
+    <circle cx="232" cy="137" r="4" fill="#232920"/>
+    <path d="M214 150 Q222 157 230 150" fill="none" stroke="#232920" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="20" y="206" width="96" height="22" rx="11" fill="#fff9db"/>
+    <text x="68" y="221" text-anchor="middle" class="ui-s">尚未绑定设备</text>
+
+    <!-- Sheet -->
+    <rect x="2" y="232" width="286" height="190" rx="22" fill="#fffefa"/>
+    <rect x="22" y="266" width="246" height="46" rx="23" fill="#20241d"/>
+    <text x="145" y="294" text-anchor="middle" class="ui-m" fill="#fff">连接我的波波 →</text>
+    <text x="145" y="334" text-anchor="middle" class="ui-s">扫描设备屏幕上的二维码完成绑定</text>
+    <rect x="22" y="356" width="246" height="46" rx="12" fill="#f7f6ef" stroke="#ecead9" stroke-dasharray="4 3"/>
+    <text x="145" y="383" text-anchor="middle" class="ui-s">定位 / 今日动态 / 探索图鉴 / 陪伴时刻（绑定后展示）</text>
+
+    <!-- Bottom Nav: ONLY 2 TABS -->
+    <line x1="2" y1="426" x2="288" y2="426" stroke="#eceae0"/>
+    <rect x="8" y="430" width="274" height="56" rx="20" fill="#fffefa"/>
+    <!-- Highlight border for 2-tab rule -->
+    <rect x="14" y="432" width="262" height="48" rx="12" fill="none" stroke="#d94f3d" stroke-width="2" stroke-dasharray="5 3"/>
+    <!-- Tab 1 active -->
+    <rect x="64" y="437" width="44" height="24" rx="9" fill="#ffe14d"/>
+    <text x="86" y="453" text-anchor="middle" class="ui-s" fill="#232920">🛡</text>
+    <text x="86" y="474" text-anchor="middle" class="ui-s" fill="#1e231c" font-weight="700">守护</text>
+    <!-- Tab 2 inactive -->
+    <text x="204" y="453" text-anchor="middle" class="ui-s">👤</text>
+    <text x="204" y="474" text-anchor="middle" class="ui-s">我的</text>
+  </g>
+
+  <!-- Phone 2: Unbound Mine -->
+  <g transform="translate(384, 94)">
+    <g filter="url(#phone-shadow)">
+      <rect x="0" y="0" width="290" height="492" rx="30" fill="#f6f6f2" stroke="#e2e0d5" stroke-width="2"/>
+    </g>
+    <text x="20" y="26" class="ui-s">9:41</text>
+    <text x="240" y="26" class="ui-s">5G 80%</text>
+    <text x="20" y="58" class="ui-h">我的</text>
+
+    <!-- Card 1: Profile unbound -->
+    <rect x="16" y="72" width="258" height="106" rx="16" fill="#fff" stroke="#eceae0"/>
+    <circle cx="48" cy="102" r="18" fill="#eee"/>
+    <text x="76" y="106" class="ui-m">尚未绑定波波</text>
+    <rect x="30" y="130" width="230" height="34" rx="17" fill="#ffe14d"/>
+    <text x="145" y="151" text-anchor="middle" class="ui-m">连接我的波波</text>
+
+    <!-- Card 2: VIP -->
+    <rect x="16" y="188" width="258" height="54" rx="16" fill="#fff9e2" stroke="#f0dfa0"/>
+    <text x="30" y="212" class="ui-m">VIP 会员权益</text>
+    <text x="30" y="230" class="ui-s">未绑定态仍可查看/开通</text>
+    <text x="220" y="220" class="ui-s" fill="#9a6e00" font-weight="700">立即开通 ›</text>
+
+    <!-- Card 3: Controls disabled -->
+    <rect x="16" y="252" width="258" height="96" rx="16" fill="#fff" stroke="#eceae0"/>
+    <text x="30" y="274" class="ui-m">设备与陪伴设置</text>
+    <text x="140" y="274" class="ui-s">连接设备后可设置</text>
+    <rect x="28" y="286" width="234" height="22" rx="6" fill="#f5f5f1"/>
+    <text x="38" y="301" class="ui-s" fill="#a8aea2">晚安仪式 / AI对话 / 上课禁用 …（灰态禁用）</text>
+    <rect x="28" y="314" width="234" height="22" rx="6" fill="#f5f5f1"/>
+    <text x="38" y="329" class="ui-s" fill="#a8aea2">白名单 / 拍照隐私 / 家庭通讯录（灰态禁用）</text>
+
+    <!-- Card 4: Help available -->
+    <rect x="16" y="358" width="258" height="58" rx="16" fill="#fff" stroke="#eceae0"/>
+    <text x="30" y="380" class="ui-m">帮助与家庭设置</text>
+    <text x="30" y="400" class="ui-s">使用指南 · 上传日志 · 联系客服 · 关于我们（可用）</text>
+
+    <!-- Bottom Nav: ONLY 2 TABS -->
+    <line x1="2" y1="426" x2="288" y2="426" stroke="#eceae0"/>
+    <rect x="8" y="430" width="274" height="56" rx="20" fill="#fffefa"/>
+    <rect x="14" y="432" width="262" height="48" rx="12" fill="none" stroke="#d94f3d" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="86" y="453" text-anchor="middle" class="ui-s">🛡</text>
+    <text x="86" y="474" text-anchor="middle" class="ui-s">守护</text>
+    <rect x="182" y="437" width="44" height="24" rx="9" fill="#ffe14d"/>
+    <text x="204" y="453" text-anchor="middle" class="ui-s" fill="#232920">👤</text>
+    <text x="204" y="474" text-anchor="middle" class="ui-s" fill="#1e231c" font-weight="700">我的</text>
+  </g>
+
+  <!-- Right Spec Callouts -->
+  <g transform="translate(712, 94)">
+    <rect x="0" y="0" width="374" height="492" rx="18" fill="#fff" stroke="#e4e2d8"/>
+
+    <rect x="20" y="22" width="76" height="22" rx="11" fill="#d94f3d"/>
+    <text x="58" y="37" text-anchor="middle" class="tag">核心规则 1</text>
+    <text x="106" y="38" class="card-h">未绑定态 2-Tab 导航收口</text>
+    <text x="20" y="66" class="card-p">• 底栏仅显示「守护」「我的」2 列均分（grid: 2）</text>
+    <text x="20" y="86" class="card-p">• 彻底隐藏「故事」Tab（因选集投播强依赖设备）</text>
+    <text x="20" y="106" class="card-p">• 路由防越权：未绑定时外部深链访问 #stories，</text>
+    <text x="20" y="124" class="card-p">  壳层自动重定向至「守护」页</text>
+
+    <line x1="20" y1="146" x2="354" y2="146" stroke="#efede4"/>
+
+    <rect x="20" y="164" width="76" height="22" rx="11" fill="#2c3329"/>
+    <text x="58" y="179" text-anchor="middle" class="tag">核心规则 2</text>
+    <text x="106" y="180" class="card-h">绑定成功后恢复 3-Tab</text>
+    <!-- Mini nav comparison -->
+    <rect x="20" y="196" width="334" height="44" rx="10" fill="#fbfaf5" stroke="#e6e4d8"/>
+    <text x="86" y="222" text-anchor="middle" class="ui-m">🛡 守护</text>
+    <text x="187" y="222" text-anchor="middle" class="ui-m" fill="#207a4c">📖 故事（解锁）</text>
+    <text x="292" y="222" text-anchor="middle" class="ui-m">👤 我的</text>
+    <text x="20" y="262" class="card-p">• 绑定完成且点击「开始陪伴」后恢复 3 列底栏</text>
+    <text x="20" y="282" class="card-p">• 解绑/设备恢复出厂时，自动退回 2 Tab 并回守护</text>
+
+    <line x1="20" y1="304" x2="354" y2="304" stroke="#efede4"/>
+
+    <rect x="20" y="322" width="76" height="22" rx="11" fill="#8b6220"/>
+    <text x="58" y="337" text-anchor="middle" class="tag">核心规则 3</text>
+    <text x="106" y="338" class="card-h">未绑定态可用能力边界</text>
+    <text x="20" y="366" class="card-p">✓ 允许发起扫码绑定（守护 / 我的双入口）</text>
+    <text x="20" y="388" class="card-p">✓ 允许查看/开通 VIP 会员权益与历史消息</text>
+    <text x="20" y="410" class="card-p">✓ 允许访问使用指南、上传日志、客服、关于我们</text>
+    <text x="20" y="432" class="card-p">✕ 设备定位、今日动态、图鉴、陪伴时刻均隐藏</text>
+    <text x="20" y="454" class="card-p">✕ 「设备与陪伴设置」10 项控件全部灰态不可点击</text>
+  </g>
+</svg>

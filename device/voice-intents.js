@@ -51,8 +51,7 @@ export function resolveVoiceWords(query, { albums, demos, age, pending, context,
   const mentioned = matchCue(context?.heard);
   const namedAlbum = albums.find(album => words.includes(normalize(album.title)));
   const playDemo = [
-    [/消防员/, 'play-fire'], [/小医生|当医生/, 'play-doctor'], [/宇航员|航天员/, 'play-space'],
-    [/蒲公英|种子旅行|吹气魔法/, 'play-seed'], [/恐龙岛|互动剧场|分支剧场/, 'play-island'],
+    [/蒲公英|种子旅行|吹气魔法/, 'play-seed'],
   ].find(([pattern]) => pattern.test(words))?.[1];
   if (playDemo) {
     const demo = demos[playDemo];
@@ -60,10 +59,10 @@ export function resolveVoiceWords(query, { albums, demos, age, pending, context,
   }
   if (/调音瓶|声音豆/.test(words)) return answerTurn(query, '来合成一颗声音豆吧！', { command: { kind: 'play', mode: 'sound-bean' } });
   if (/看看这是什么|帮我看看|拍照识图|这是什么东西/.test(words)) return answerTurn(query, '一起看看吧！', { command: { kind: 'camera' } });
-  if (/^(?:啵啵|波波)?我(?:有点|有一点|真的|很|好)?(?:生气|不开心)(?:了|啦|呢)?$/.test(words)) {
+  if (/^(?:波波)?我(?:有点|有一点|真的|很|好)?(?:生气|不开心)(?:了|啦|呢)?$/.test(words)) {
     return answerTurn(query, '我们一起把小乌云吹跑吧。', { command: { kind: 'play', mode: 'play-blow' } });
   }
-  const habitWords = words.match(/^(?:啵啵|波波)?我(?:现在)?(?:要|想|准备|该)(?:开始)?(刷牙|收拾玩具|收玩具)(?:了|啦|咯)?$/);
+  const habitWords = words.match(/^(?:波波)?我(?:现在)?(?:要|想|准备|该)(?:开始)?(刷牙|收拾玩具|收玩具)(?:了|啦|咯)?$/);
   if (habitWords) {
     const brush = habitWords[1] === '刷牙';
     return answerTurn(query, brush ? '一起打败牙齿怪兽！' : '一起送玩具回家吧！', { command: { kind: 'play', mode: 'play-habit', action: brush ? 'familyplay-brush' : 'familyplay-tidy' } });
@@ -111,7 +110,7 @@ export function resolveVoiceWords(query, { albums, demos, age, pending, context,
       results: (demo.albumIds || []).map(id => albums.find(album => album.id === id)).filter(Boolean).map(brief) };
   }
   if (/播放|想听|我要听/.test(words)) {
-    const title = words.replace(/^(请|啵啵|我想|我要|帮我|给我|播放|听听|听)+/, '');
+    const title = words.replace(/^(请|波波|我想|我要|帮我|给我|播放|听听|听)+/, '');
     const matches = title && albums.filter(album => normalize(album.title).includes(title));
     return matches?.length ? { outcome: 'audio', query, results: matches.map(brief) } : { outcome: 'not-found', query };
   }

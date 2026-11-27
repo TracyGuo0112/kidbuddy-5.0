@@ -212,6 +212,7 @@
         }
       }
       .bottom-nav { border-radius:0; height:var(--primary-nav-height); padding:12px 18px 20px; background:#fffefa; border-top:1px solid #efefe8; box-shadow:none; }
+      .bottom-nav[data-tabs="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .nav-item { position:relative; font-size:10px; gap:5px; color:#969b8d; }
       .nav-icon { width:40px; height:28px; border-radius:10px; color:#8c9383; }
       .nav-icon svg { width:19px; height:19px; stroke-width:1.6; }
@@ -306,8 +307,12 @@
       let membershipReturn = "mine";
       const immersive = new Set();
       const navigation = document.querySelector(".bottom-nav");
+      const storiesNav = navigation.querySelector('[data-nav="stories"]');
       const callDialog = document.querySelector("#global-call-dialog");
       const syncNavigation = () => {
+        const bound = onboarding.binding === "bound";
+        storiesNav.hidden = !bound;
+        navigation.dataset.tabs = bound ? "3" : "2";
         const active = device.dataset.screen;
         navigation.hidden = device.hidden || callDialog.open || !["home", "stories", "mine"].includes(active) || immersive.has(active);
       };
@@ -362,6 +367,7 @@
 
       const switchScreen = (screen, historyMode = "push") => {
         screen = aliases.get(screen) ?? screen;
+        if (!setupComplete() && screen === "stories") screen = "home";
         if (!Object.hasOwn(screens, screen)) return;
         if (pendingDetail?.screen !== screen) pendingDetail = null;
         onboarding.close();

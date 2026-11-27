@@ -23,7 +23,7 @@ export function summarizeTurn({ question = '', answer = '' } = {}) {
     .slice(0, 2);
   if (!tags.length) tags.push('闲聊');
   const gist = firstSentence(answer) || String(question).trim();
-  const summary = gist.length > 26 ? `${gist.slice(0, 26)}…` : gist || '和啵啵聊了一会儿';
+  const summary = gist.length > 26 ? `${gist.slice(0, 26)}…` : gist || '和波波聊了一会儿';
   return { summary, tags };
 }
 

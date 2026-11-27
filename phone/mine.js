@@ -149,7 +149,7 @@ function displayReceipt(name) {
 
 function render(state = commerce.getState()) {
   const child = profile();
-  $('#mine-name').textContent = session.bound ? child.name : '尚未绑定啵啵';
+  $('#mine-name').textContent = session.bound ? child.name : '尚未绑定波波';
   $('#mine-profile-meta').hidden = !session.bound;
   $('#mine-gender').textContent = { boy: '♂ 男', girl: '♀ 女' }[child.gender] || '';
   $('#mine-age').textContent = ageGroupLabels[child.ageGroup] || '';

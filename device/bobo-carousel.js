@@ -1,9 +1,9 @@
 export const boboModes = [
-  { mode: 'home', title: '啵啵' },
-  { mode: 'bobo-stories', title: '找故事' },
-  { mode: 'bobo-explore', title: '爱探索' },
-  { mode: 'bobo-family', title: '家庭与好友' },
-  { mode: 'bobo-settings', title: '设置' },
+  { mode: 'home', title: '波波' },
+  { mode: 'bobo-stories', title: '波波的书房' },
+  { mode: 'bobo-explore', title: '波波的花园' },
+  { mode: 'bobo-family', title: '波波的朋友们' },
+  { mode: 'bobo-settings', title: '波波的工具箱' },
 ];
 
 export const boboPageOrder = boboModes.map(({ mode }) => mode);

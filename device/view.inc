@@ -38,7 +38,7 @@
           <div class="device-shell" id="device-shell">
             <div class="shell-art" id="shell-art" aria-hidden="true"></div>
             <button class="hardware-key" type="button" data-action="push-to-talk" aria-label="AI 键：短按倾听，长按说话，松手发送" aria-pressed="false" title="短按倾听 · 按住说话，松手发送 · 空格 / Enter"></button>
-            <button class="hardware-key power-key" type="button" data-action="power" aria-label="侧边返回键：短按返回上一级，长按三秒开关机" title="返回上一级"></button>
+            <button class="hardware-key power-key" type="button" data-action="power" aria-label="侧边返回键：按一下返回，按两下锁屏，长按三秒开关机" title="按一下返回 · 按两下锁屏 · 长按三秒开关机"></button>
             <div class="device-display">
               <div class="round-screen" id="device-screen" role="region" aria-label="设备圆屏"></div>
             </div>
@@ -85,6 +85,7 @@
             <label><input type="checkbox" id="demo-camera-enabled" checked>允许拍照</label>
             <label><input type="checkbox" id="demo-auto-lock">30 秒自动锁屏</label>
             <label><input type="checkbox" id="demo-charging">正在充电</label>
+            <label><input type="checkbox" id="demo-habit-fast">习惯挑战 ×10 加速</label>
           </div>
         <div class="library-demo-controls">
           <label for="media-scenario">模拟音频加载状态（仅演示）</label>
@@ -113,10 +114,6 @@
               <option value="seek-backward">控制播放 · 快退15秒</option>
               <option value="play-cloud">陪你玩 · 我不开心</option>
               <option value="play-brush">陪你玩 · 我要刷牙</option>
-              <option value="play-island">陪你玩 · 听恐龙岛大冒险</option>
-              <option value="play-fire">陪你玩 · 我要当消防员</option>
-              <option value="play-doctor">陪你玩 · 我要当小医生</option>
-              <option value="play-space">陪你玩 · 我要当宇航员</option>
               <option value="play-seed">陪你玩 · 吹蒲公英去种子旅行</option>
               <option value="long-answer">长回答 · 白天的月亮</option>
               <option value="story-qa">故事内问答 · 孙悟空</option>

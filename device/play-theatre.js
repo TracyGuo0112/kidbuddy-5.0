@@ -1,13 +1,18 @@
 import { chapters, endings, propRoles, remindNarration } from './play-theatre-story.js';
+import { renderScreenHeader } from './utility-view.js';
 
 import { readCompanion, recordTheatreEnding } from '../shared/growth-ledger.js';
 export { theatreEndingsKey } from '../shared/growth-ledger.js';
 const roleIds = Object.keys(propRoles);
 const effects = { fire: 'siren', doctor: 'pulse', space: 'rocket' };
 const effectFiles = new Set(Object.values(effects));
-const keyedButton = (key, label, action, icon = '') =>
-  `<button type="button" data-action="theatre-${action}" class="island-key island-key-${key ? 'a' : 'b'}">${key ? `<b>${key}</b>` : ''}<span>${label}</span><i aria-hidden="true">${icon}</i></button>`;
-const exitButton = (label = '返回') => `<button type="button" class="island-exit" data-action="theatre-back">${label}</button>`;
+const roleIcons = {
+  fire: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="24" width="38" height="22" rx="5" fill="#f04e45"/><path d="M46 28h7l5 8v10H46Z" fill="#ff7369"/><rect x="49" y="31" width="6" height="6" rx="1.5" fill="#d9f3ff"/><rect x="13" y="18" width="24" height="5" rx="2.5" fill="#ffde6b"/><circle cx="20" cy="48" r="6" fill="#2c3340"/><circle cx="20" cy="48" r="2.5" fill="#e6edf5"/><circle cx="48" cy="48" r="6" fill="#2c3340"/><circle cx="48" cy="48" r="2.5" fill="#e6edf5"/><circle cx="38" cy="21" r="4" fill="#63b3ff"/></svg>',
+  doctor: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 14v13a12 12 0 0 0 24 0V14" fill="none" stroke="#53d6a9" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="14" r="3.5" fill="#ffffff"/><circle cx="44" cy="14" r="3.5" fill="#ffffff"/><path d="M32 39v6a9 9 0 0 0 18 0v-4" fill="none" stroke="#85f0cb" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="36" r="7" fill="#fff5b8" stroke="#53d6a9" stroke-width="3.5"/><circle cx="50" cy="36" r="2.5" fill="#f06767"/></svg>',
+  space: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c11 8 15 20 14 33H18C17 28 21 16 32 8Z" fill="#eef4ff"/><path d="M25 14h14c-2-3-4.5-5-7-6-2.5 1-5 3-7 6Z" fill="#ff6b6b"/><circle cx="32" cy="27" r="6.5" fill="#59b5ff" stroke="#2c4e82" stroke-width="2.5"/><path d="M18 35l-7 9 9-1Zm28 0 7 9-9-1Z" fill="#ff844b"/><path d="M26 42h12l-6 14Z" fill="#ffdf5d"/></svg>',
+};
+const keyedButton = (label, action, icon = '', style = 'a') =>
+  `<button type="button" data-action="theatre-${action}" class="island-key island-key-${style}"><span>${label}</span>${icon ? `<i aria-hidden="true">${icon}</i>` : ''}</button>`;
 const badge = (icon, kind) => `<div class="island-picture island-picture-${kind}" aria-hidden="true"><span>${icon}</span></div>`;
 
 export function createTheatrePlay({ state, render, goBack, tone, speak, stopSpeech }) {
@@ -159,39 +164,45 @@ export function createTheatrePlay({ state, render, goBack, tone, speak, stopSpee
 
   function storyView() {
     const scene = chapters[chapter] || endings[chapter];
+    let title = '恐龙岛大冒险';
     let content;
     if (stage === 'cover') {
-      content = `${badge('🦕', 'shore')}<h3>恐龙岛大冒险</h3><p>跟着脚印，去找岛上的新朋友</p>
-        <button class="island-main" type="button" data-action="theatre-start">A · 出发</button>${exitButton()}`;
+      content = `${badge('🦕', 'shore')}<p>跟着脚印，去找岛上的新朋友</p>
+        <button class="island-main" type="button" data-action="theatre-start">出发！</button>`;
     } else if (stage === 'choose') {
+      title = chapter === 'shore' ? '往哪边走？' : '你会怎么做？';
       content = `<div class="island-steps" aria-hidden="true"><i></i><i class="${chapter === 'shore' ? '' : 'is-on'}"></i></div>
-        <h3>${chapter === 'shore' ? '往哪边走？' : '你会怎么做？'}</h3>
-        <div class="island-choices">${scene.choices.map(([, label, icon], index) => keyedButton('', label, index ? 'b' : 'a', icon)).join('')}</div>
-        ${exitButton()}`;
+        <div class="island-choices">${scene.choices.map(([, label, icon], index) => keyedButton(label, index ? 'b' : 'a', icon, index ? 'b' : 'a')).join('')}</div>`;
     } else if (stage === 'ending') {
-      content = `${badge(scene.icon, 'ending')}<h3>${scene.title}</h3>
-        <p>已解锁 ${readCompanion().theatreEndings.length} / 4 个结局<br>亲密度 +${reward.pointsDelta} · 能量豆 +${reward.energyDelta}</p>
-        <button class="island-main" type="button" data-action="theatre-start">A · 再探一次</button>${exitButton()}`;
+      title = scene.title;
+      content = `${badge(scene.icon, 'ending')}
+        <div class="island-badges"><span>🏆 ${readCompanion().theatreEndings.length}/4</span><span>❤️ +${reward.pointsDelta}</span><span>⚡ +${reward.energyDelta}</span></div>
+        <button class="island-main" type="button" data-action="theatre-start">再探一次</button>`;
     } else {
-      content = `${badge(scene.icon, chapter)}<h3>${scene.title}</h3><p>${scene.caption}</p>
-        <button class="island-main" type="button" data-action="theatre-next">A · 选路线</button>${exitButton()}`;
+      title = scene.title;
+      content = `${badge(scene.icon, chapter)}<p>${scene.caption}</p>
+        <button class="island-main" type="button" data-action="theatre-next">选路线</button>`;
     }
-    return `<section class="island-stage island-story island-${stage}" aria-label="互动剧场"><div class="island-sky" aria-hidden="true"></div><div class="island-content">${content}</div></section>`;
+    return `<section class="island-stage island-story island-${stage}" aria-label="互动剧场"><div class="island-sky" aria-hidden="true"></div>${renderScreenHeader(title)}<div class="island-content">${content}</div></section>`;
   }
 
   function propView() {
-    if (!role) return `<section class="island-stage island-wardrobe" aria-label="职业道具"><div class="island-content"><h3>今天当什么？</h3>
-      <div class="island-role-list">${roleIds.map((id, index) => `<button type="button" data-action="theatre-role" data-role="${id}" class="${cursor === index ? 'is-current' : ''}" aria-label="${propRoles[id].tool}"><i aria-hidden="true">${propRoles[id].icon}</i><strong>${propRoles[id].name}</strong></button>`).join('')}</div>
-      <p>点选角色 · A 选中 · B 返回</p>${exitButton()}</div></section>`;
+    if (!role) return `<section class="island-stage island-wardrobe" aria-label="职业道具">
+      ${renderScreenHeader('今天当什么？')}
+      <div class="island-content">
+        <div class="island-role-list">${roleIds.map((id, index) => `<button type="button" data-action="theatre-role" data-role="${id}" class="${cursor === index ? 'is-current' : ''}" aria-label="${propRoles[id].tool}"><i aria-hidden="true">${roleIcons[id]}</i><strong>${propRoles[id].name}</strong></button>`).join('')}</div>
+      </div></section>`;
 
     const prop = propRoles[role];
     const caption = display === 'effect' ? prop.effect : display === 'dispatch' ? prop.dispatch
-      : role === 'doctor' ? '按住 A 键听听小熊的心跳' : 'A 触发效果 · 点右侧发调度 · B 换道具';
+      : role === 'doctor' ? '按住听听小熊的心跳' : '点亮它，开始执勤吧！';
     return `<section class="island-stage island-instrument island-${role} ${display ? 'instrument-active' : ''}" aria-label="${prop.tool}">
-      <div class="island-content"><h3>${prop.tool}</h3><div class="instrument-face" aria-hidden="true"><i></i><span>${prop.icon}</span></div>
-      <p class="instrument-caption" aria-live="polite">${caption}</p>
-      <div class="island-prop-keys">${keyedButton('A', prop.primary, 'effect')}${keyedButton('', prop.secondary, 'dispatch')}</div>
-      ${exitButton('换道具')}</div></section>`;
+      ${renderScreenHeader(prop.tool)}
+      <div class="island-content">
+        <button type="button" class="instrument-face" data-action="theatre-effect" aria-label="${prop.primary}"><i></i><span>${roleIcons[role]}</span></button>
+        <p class="instrument-caption" aria-live="polite">${caption}</p>
+        <div class="island-prop-keys">${keyedButton(prop.primary, 'effect', '', 'a')}${keyedButton(prop.secondary, 'dispatch', '', 'b')}</div>
+      </div></section>`;
   }
 
   function handleBack() {

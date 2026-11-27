@@ -11,8 +11,6 @@ const legacyModes = new Map(Object.entries({
   explore: 'bobo-explore',
   family: 'bobo-family',
   settings: 'bobo-settings',
-  'bobo-play': 'games',
-  'play-hub': 'explore-tools',
   mine: 'settings-list',
 }));
 export const resolveDeviceMode = (mode) => legacyModes.get(mode) ?? mode;
@@ -20,7 +18,8 @@ export const resolveDeviceMode = (mode) => legacyModes.get(mode) ?? mode;
 export function childPageDestination(mode, direction) {
   const index = childPages.indexOf(mode);
   if (index < 0 || !['left', 'right'].includes(direction)) return null;
-  return childPages[index + (direction === 'right' ? 1 : -1)] ?? null;
+  const step = direction === 'right' ? 1 : -1;
+  return childPages[(index + step + childPages.length) % childPages.length];
 }
 
 export function backDestination({ mode, queueOpen = false, playerOrigin = 'bobo-stories', collectionOrigin = 'catalog', chatOrigin = 'home', soundOrigin, playOrigin }) {
@@ -39,6 +38,6 @@ export function backDestination({ mode, queueOpen = false, playerOrigin = 'bobo-
   if (atlasModes.has(mode)) return soundOrigin || 'explore-tools';
   if (mode === 'explore-tools') return 'bobo-explore';
   if (['bobo-guests', 'bobo-wardrobe', 'companion-story'].includes(mode)) return 'bobo-growth';
-  if (mode.startsWith('play-')) return playOrigin || 'home';
+  if (mode.startsWith('play-')) return playOrigin || 'explore-tools';
   return 'home';
 }

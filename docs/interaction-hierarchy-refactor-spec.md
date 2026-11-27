@@ -26,7 +26,7 @@
 flowchart TD
   BOOT["开机动画 boot"] --> BIND_CHECK{"已激活绑定?"}
   BIND_CHECK -- "否" --> BIND["绑定二维码 bind"]
-  BIND_CHECK -- "是" --> HOME["L1-1 啵啵主屏 home"]
+  BIND_CHECK -- "是" --> HOME["L1-1 波波主屏 home"]
   BIND -- "绑定成功" --> HOME
 
   HOME <--> STORIES["L1-2 找故事 bobo-stories"]
@@ -35,7 +35,7 @@ flowchart TD
   FAMILY <--> SETTINGS["L1-5 设置 bobo-settings"]
 
   HOME --> CHAT["L2 AI 问问 chat"]
-  HOME --> GROWTH["L2 和啵啵的关系 bobo-growth"]
+  HOME --> GROWTH["L2 和波波的关系 bobo-growth"]
   GROWTH --> CSTORY["L3 彩蛋故事 companion-story (3阶段)"]
   GROWTH --> SC["L3 声音收集 sound-collection"]
 
@@ -83,7 +83,7 @@ flowchart TD
   SHELL --> ONBOARD["独立流 · 扫码绑定引导 onboarding (隐藏底栏)"]
 
   TAB1 -- "右上角消息 / 设备卡消息 / 陪伴时刻回信" --> MSG
-  TAB1 -- "未绑定: 连接我的啵啵" --> ONBOARD
+  TAB1 -- "未绑定: 连接我的波波" --> ONBOARD
   TAB1 -- "左上角宝贝头衔" --> TAB3
   TAB1 -- "点位置" --> DLG_LOC["底部抽屉: 位置详情"]
   TAB1 -- "点动态记录" --> DLG_REC["底部抽屉: 收听/聊天详情"]
@@ -110,8 +110,8 @@ flowchart TD
 ## 2. 设备端（圆屏）交互与层级规范
 
 ### 2.1 一级轮播与深度收敛规则
-- **一级频道维持 5 页**：`home`（啵啵主屏）、`bobo-stories`（找故事）、`bobo-explore`（爱探索）、`bobo-family`（家庭与好友）、`bobo-settings`（设置）。
-- **主屏分页可发现性**：`home` 页**显示**底部 5 点分页指示器（低饱和柔和圆点，位于爱心按钮下方安全弧区内，不遮挡啵啵与爱心），消除左右滑动无提示的问题。
+- **一级频道维持 5 页**：`home`（波波主屏）、`bobo-stories`（找故事）、`bobo-explore`（爱探索）、`bobo-family`（家庭与好友）、`bobo-settings`（设置）。
+- **主屏分页可发现性**：`home` 页**显示**底部 5 点分页指示器（低饱和柔和圆点，位于爱心按钮下方安全弧区内，不遮挡波波与爱心），消除左右滑动无提示的问题。
 - **「我的」层级移除与功能归位**：
   - 删除独立页面 `mine`（不再出现在「设置」下）。
   - **最近收听 (`recent`)** 与 **我的收藏 (`subscriptions`)** 统一收归到 `catalog`（找故事清单）顶部的双胶囊快捷入口（始终显示，无数据时展示空态引导）。
@@ -193,7 +193,7 @@ flowchart TD
 2. **设备守护卡（紧凑化）**：
    - 状态行（在线/离线/未开机 + 电量 + 上次同步时间）+ 位置与可折叠地图 + 双操作按钮：`打给{宝贝}`（触发全局通话）和 `发消息`（进入 `messages` 并聚焦语音输入）。
 3. **今天（时间线）**：
-   - 保留今日共听、与啵啵关系、收听/AI问答/习惯完成/位置/点亮声音卡/晚餐话题摘要；
+   - 保留今日共听、与波波关系、收听/AI问答/习惯完成/位置/点亮声音卡/晚餐话题摘要；
    - 点击收听详情里的「去找故事」跳转 Tab 2 `stories` 并打开搜索抽屉。
 4. **声音豆图鉴**：
    - 修复 `.sb-detail-dialog`：打开时通知 `shell.inc` `kidbuddy-immersive: true`，关闭时恢复 `false`，并支持点击遮罩背景关闭。
@@ -217,7 +217,7 @@ flowchart TD
 自上而下分为 **4 个清晰分区**：
 1. **儿童档案卡**：
    - 已绑定：展示头像、昵称、性别、年龄段标签（如 `3–6 岁`）+ `编辑 ›` 按钮 → 打开底部抽屉，支持编辑 **昵称、性别、出生日期、4 档年龄段（`0-3 / 3-6 / 6-9 / 9-12`，改生日自动联动推荐分龄，也可手动覆写）**，保存后同步更新 `setupKey` 并下发 `ageGroup` 命令。
-   - 未绑定：展示「尚未绑定啵啵」+ `连接我的啵啵` 主按钮。
+   - 未绑定：展示「尚未绑定波波」+ `连接我的波波` 主按钮。
 2. **VIP 会员权益卡**：
    - 始终可见！展示当前会员状态（VIP 在期 + 到期日 / VIP 已到期 / VIP 未开通）+ `续费 VIP` / `立即开通` 按钮 → 进入 `membership`（返回时回 `mine`）。
 3. **设备与陪伴设置分组**（未绑定时灰态禁用并提示「连接设备后可设置」；均接入现有 `parent-send-command` 与命令回执展示）：
@@ -460,7 +460,7 @@ flowchart TD
 - **具体操作**：
   1. **页面结构（`phone/views/account.inc`）**：
      - 统一顶部状态栏（实时上海时钟，不再硬编码 `9:41`）与「我的」页头；
-     - **区块 1 · 儿童档案卡**：头像、昵称、性别图标、年龄段徽章 + 「编辑」按钮（未绑定时显示「连接我的啵啵」CTA）；
+     - **区块 1 · 儿童档案卡**：头像、昵称、性别图标、年龄段徽章 + 「编辑」按钮（未绑定时显示「连接我的波波」CTA）；
      - **区块 2 · VIP 会员权益卡**：订阅 `createCommerceStore`，展示 VIP 在期到期日 / 已到期 / 未开通 + 主按钮（发送 `post('open-purchase', { albumId: 'membership' })`）；
      - **区块 3 · 设备与陪伴设置分组**（每项下方预留 `#<cmd>-receipt` 命令回执容器，复用 `displayReceipt()` 逻辑）：
        - `晚安仪式`（P0）→ 底部抽屉（从原 `content-settings.js` 迁移完整表单与校验逻辑，发 `schedule`）

@@ -11,7 +11,7 @@ const art = {
 export const cameraArt = (item = 'dino') => frame(art[item] || art.unclear);
 
 export const cameraItems = {
-  dino: { label: '霸王龙', english: 'Tyrannosaurus', cardId: 'dinosaur', albumId: 'science-animals', albumTitle: '动物的100个秘密',
+  dino: { label: '霸王龙', english: 'Tyrannosaurus', shortEnglish: 'T-Rex', cardId: 'dinosaur', albumId: 'science-animals', albumTitle: '动物的100个秘密',
     followUp: '霸王龙为什么前爪很短？', followUpAnswer: {
       '0-3': '它主要用大嘴巴咬东西，前爪就显得短短的。',
       '3-6': '它有大大的脑袋和有力的嘴。短前爪能做什么，科学家还在研究呢。',
@@ -47,7 +47,7 @@ export const cameraItems = {
     '6-9': '狗的嗅觉很灵敏，有些狗会经过训练帮忙找人。遇到不熟悉的狗，先问主人再靠近。',
     '9-12': '狗能分辨许多很淡的气味，因此可以接受搜救训练。观察陌生狗时保持距离，尾巴摇动也不一定代表想让人靠近。',
   } },
-  book: { label: '图画书', english: 'Picture book', cardId: 'book', albumId: 'stories-sleeping-beauty', albumTitle: '睡美人',
+  book: { label: '图画书', english: 'Picture book', shortEnglish: 'Book', cardId: 'book', albumId: 'stories-sleeping-beauty', albumTitle: '睡美人',
     followUp: '图画书里的图画有什么秘密？', followUpAnswer: {
       '0-3': '找找小动物的表情，它是开心还是困啦？',
       '3-6': '看看角落和人物的表情，图画会悄悄告诉你文字没说的事。',

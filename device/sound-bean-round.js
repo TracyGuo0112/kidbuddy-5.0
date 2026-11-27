@@ -13,7 +13,7 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     onUpdate() {
       update();
       if (model?.phase === 'capture' && camera.kind === 'unavailable' && state.camera.enabled) {
-        speak('摄像头没有打开。按上面的键，可以用演示色卡玩一轮。');
+        camera.useSample('red');
       }
     },
     onColor: colorChanged,
@@ -73,11 +73,11 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
       award: null,
       storyError: false,
     };
-    if (state.camera.enabled) camera.start();
+    if (state.camera.enabled) camera.useSample('red');
     speak(
       state.camera.enabled
-        ? '我是啵啵。把圆圈对准一种颜色，按上面的键拍下来吧！'
-        : '相机现在休息啦。可以请家长打开拍照权限。',
+        ? '选一种喜欢的颜色，点中间抓进瓶子里吧！'
+        : '相机现在休息啦。可以请爸爸妈妈打开拍照权限。',
     );
   }
   function startStory() {
@@ -159,7 +159,7 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
           : model.award.fresh
             ? '哇，调出了' + r.name + '！我把这个声音收进图鉴啦。'
             : '又调出了一颗' + r.name + '！送你一颗能量豆。';
-      speak(praise + '按上面的键，一起听《' + r.story + '》吧！');
+      speak(praise + '点下面听《' + r.story + '》吧！');
     });
   }
   function shake() {
@@ -174,7 +174,7 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     camera.stop();
     model.phase = 'mix';
     model.drop = false;
-    speak('快按三下上面的键，把颜色混在一起！');
+    speak('摇一摇，或者点三下瓶子，把颜色混在一起！');
     let last = 0;
     motionListener = (e) => {
       const a = e.acceleration;

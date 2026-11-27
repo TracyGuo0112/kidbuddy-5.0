@@ -10,7 +10,6 @@ import {
 import { guardDate } from '../shared/guard-activity.js';
 import { companionKey, readCompanion } from '../shared/growth-ledger.js';
 import { ipFriends } from '../shared/ip-friends.js';
-import { endings } from '../device/play-theatre-story.js';
 import { soundCards } from '../device/sound-cards.js';
 import { createNarrator } from '../device/narration.js';
 
@@ -83,14 +82,14 @@ export function mountSoundBeanParent(host, { isBound }) {
     }
     const card = soundCards.find(c => c.id === id);
     const friend = ipFriends.find(f => f.id === id);
-    const ending = endings[id];
-    const title = card?.title || friend?.name || ending.title;
-    const audioText = card ? `${card.narration} ${card.english}` : friend?.greeting || ending.narration;
-    const albumId = card?.albumId || friend?.albumId || 'play-theatre';
-    showDetail(id, title, `<div class="sb-featured"><span>${card?.symbol || friend?.icon || ending.icon}</span>
-      <div><strong>${card?.english || friend?.homeland || '互动剧场结局'}</strong><p>${card?.narration || friend?.greeting || ending.caption}</p></div></div>
-      ${ending ? `<audio controls preload="metadata" src="./assets/play-theatre/${id}.m4a" aria-label="重听结局"></audio>` : `<button type="button" class="sb-detail-action" data-atlas-speak>${card ? '🔊 试听讲解' : '♫ 重听回信'}</button>`}
-      <button type="button" class="sb-detail-action" data-atlas-album="${albumId}">${friend ? '听关联故事 · ' + friend.albumTitle : ending ? '再探恐龙岛' : '去选集投播'}</button>`);
+    if (!card && !friend) return;
+    const title = card?.title || friend.name;
+    const audioText = card ? `${card.narration} ${card.english}` : friend.greeting;
+    const albumId = card?.albumId || friend.albumId;
+    showDetail(id, title, `<div class="sb-featured"><span>${card?.symbol || friend.icon}</span>
+      <div><strong>${card?.english || friend.homeland}</strong><p>${card?.narration || friend.greeting}</p></div></div>
+      <button type="button" class="sb-detail-action" data-atlas-speak>${card ? '🔊 试听讲解' : '♫ 重听回信'}</button>
+      <button type="button" class="sb-detail-action" data-atlas-album="${albumId}">${friend ? '听关联故事 · ' + friend.albumTitle : '去选集投播'}</button>`);
     const replay = dialog.querySelector('[data-atlas-speak]');
     if (replay) replay.onclick = () => narrator.speak(audioText, null, friend || {});
   }
@@ -108,14 +107,14 @@ export function mountSoundBeanParent(host, { isBound }) {
       enabled = beanAlbumEnabled(),
       today = guardDate();
     const progress = readCompanion();
-    const { cards, theatreEndings, seedTravels, energyBeans } = progress;
-    const key = JSON.stringify([tab, enabled, today, cards, theatreEndings, seedTravels, energyBeans, records.map((e) => [e.id, e.listened])]);
+    const { cards, seedTravels, energyBeans } = progress;
+    const key = JSON.stringify([tab, enabled, today, cards, seedTravels, energyBeans, records.map((e) => [e.id, e.listened])]);
     if (fingerprint === key) return;
     fingerprint = key;
     const known = new Set(records.map((e) => e.recipe)),
       amount = [...known].filter((id) => id !== 'dark').length;
     const todayRows = records.filter((e) => guardDate(new Date(e.at)) === today);
-    const todayUnlocks = [progress.cardUnlockedAt, progress.theatreUnlockedAt, progress.seedTravelUnlockedAt]
+    const todayUnlocks = [progress.cardUnlockedAt, progress.seedTravelUnlockedAt]
       .flatMap(times => Object.values(times)).filter(at => Number.isFinite(at) && guardDate(at) === today).length;
     hasToday = todayRows.length > 0 || todayUnlocks > 0;
     const latest = todayRows[0],
@@ -126,8 +125,8 @@ export function mountSoundBeanParent(host, { isBound }) {
       ? `今天，宝贝用${nameColors(colorsOf(latest))}收集了「${r.name}」${listened > 0 ? '，还听了 ' + duration + '《' + r.story + '》' : ''}。`
       : todayUnlocks ? `今天新点亮了 ${todayUnlocks} 张卡。` : '今天还没有新收集。';
     const item = r => tile(r.id, r.name, badge(r), known.has(r.id));
-    const allKnown = new Set([...cards, ...known, ...theatreEndings, ...seedTravels]);
-    const tabs = [['cards', `声音/知识卡 (${cards.length}/${soundCards.length})`], ['beans', `声音豆 (${amount}/15)`], ['adventures', `冒险与 IP 旅行 (${theatreEndings.length}/4 · ${seedTravels.length}/6)`]];
+    const allKnown = new Set([...cards, ...known, ...seedTravels]);
+    const tabs = [['cards', `卡片 (${cards.length}/${soundCards.length})`], ['adventures', `收集 (${seedTravels.length}/6)`], ['beans', `声音豆 (${amount}/15)`]];
     let grid;
     if (tab === 'cards') {
       grid = `<div class="sb-tiles">${soundCards.map(c => tile(c.id, c.title, c.symbol, cards.includes(c.id))).join('')}</div>`;
@@ -135,8 +134,7 @@ export function mountSoundBeanParent(host, { isBound }) {
       grid = `<div class="sb-tiles">${beanRecipes.slice(0, 15).map(item).join('')}</div>
         ${known.has('dark') ? `<div class="sb-secret">隐藏彩蛋 ${item(beanRecipes.at(-1))}</div>` : ''}`;
     } else {
-      grid = `<h4>互动剧场结局</h4><div class="sb-tiles">${Object.entries(endings).map(([id, e]) => tile(id, e.title, e.icon, theatreEndings.includes(id))).join('')}</div>
-        <h4>种子旅行 · IP 家园</h4><div class="sb-tiles">${ipFriends.map(f => tile(f.id, f.name, f.icon, seedTravels.includes(f.id))).join('')}</div>`;
+      grid = `<h4>种子旅行 · 朋友家园</h4><div class="sb-tiles">${ipFriends.map(f => tile(f.id, f.name, f.icon, seedTravels.includes(f.id))).join('')}</div>`;
     }
     const oldPanel = host.querySelector('.sb-parent');
     const expanded = oldPanel?.open ?? false;

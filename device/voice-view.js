@@ -21,10 +21,15 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
   const returnChip = chatReturn?.player ? `<button class="voice-story-return" data-action="story-return" type="button" aria-label="回到${text(returnTitle)}，${returnTime}继续听">${icon('play')}<span>继续听《${text(returnTitle)}》<time>${returnTime}</time></span></button>` : '';
   const cameraButton = cameraEnabled ? `<button class="voice-example voice-camera-entry" data-action="voice-camera" type="button"><span>${icon('camera')}</span>拍照识图</button>` : '';
   const practice = session.englishMode && aiEnabled;
-  const practiceBar = practice ? '<div class="english-practice"><b>ABC 英语陪练</b><button type="button" data-action="voice-exit-english">切回中文</button></div>' : '';
+  const practiceBar = practice ? '<div class="english-practice"><b>ABC 英语陪练</b><span class="voice-guide-inline">说“说中文”可切回</span></div>' : '';
   const suggest = aiEnabled && !practice && ['idle', 'recording'].includes(status) && activeStory?.heard?.length;
-  const suggestions = suggest ? `<div class="story-suggestions">${['刚才讲了什么？', '再听一遍「' + activeStory.cue.title + '」'].map(prompt =>
-    `<button type="button" data-action="voice-suggestion" data-prompt="${text(prompt)}" title="${text(prompt)}">${text(prompt)}</button>`).join('')}</div>` : '';
+  const guideLines = suggest
+    ? [`1. 刚才讲了什么`, `2. 再听一遍「${activeStory.cue.title}」`]
+    : [`1. 为什么会打雷`, `2. 我想听科普故事`];
+  const guideSubtitle = (lines, lead = '你可以说') =>
+    `<div class="voice-guide-subtitle" role="note">${lead ? `<small>${text(lead)}</small>` : ''}${lines.map(line => `<span>${text(line)}</span>`).join('')}</div>`;
+  const suggestions = suggest ? guideSubtitle(guideLines, '你可以说 1 或 2') : '';
+  const aiNote = aiEnabled ? '<span class="voice-ai-note">内容由 AI 生成</span>' : '';
   let content;
 
   const time = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)].map(n => String(n).padStart(2, '0')).join(':');
@@ -39,7 +44,9 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
   const dots = '<div class="voice-dots" aria-hidden="true"><i></i><i></i><i></i></div>';
   const context = returnAlbum ? cover(returnAlbum, true) : '';
   const character = name => image('voice-character', name ? './assets/bobo-modes/' + name + '.webp' : artwork.src, artwork.alt);
-  const transcript = `<details class="voice-caption"><summary>文字</summary><div>${showTranscript ? query() : ''}<p class="voice-answer">${text(payload.answer)}</p>${returnChip}${history}</div></details>`;
+  const transcript = showTranscript
+    ? `<details class="voice-caption"><summary>看字</summary><div>${query()}<p class="voice-answer">${text(payload.answer)}</p>${history}</div></details>`
+    : '';
   if (status === 'speaking' || status === 'answered') {
     if (payload.command?.kind === 'replay' && payload.clip) {
       const percent = Math.max(0, Math.min(100, 100 * payload.clip.start / payload.duration));
@@ -47,11 +54,14 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
       content = ornament('replay', '找到这段啦', cover(payload.album), `<div class="voice-clip-line"><i style="left:${percent}%;width:${width}%"></i></div>
         <small>${time(payload.clip.start)}–${time(payload.clip.end)} · ${text(payload.clip.title)}</small>`);
     } else if (payload.recommendation && status === 'answered' && !payload.stopped) {
-      content = ornament('recommend', '要听一听吗？', cover(payload.recommendation), `<strong>${text(payload.recommendation.title)}</strong>${action('voice-accept', '▶　好呀，听听看')}`, transcript);
+      content = ornament('recommend', '要听一听吗？', cover(payload.recommendation), `<strong>${text(payload.recommendation.title)}</strong><p class="voice-subtitle-hint">说“好呀”就可以听啦</p>`, transcript);
     } else {
       const inStory = !!payload.album;
-      content = ornament(inStory ? 'context' : 'answer', inStory ? '关于这个故事' : status === 'speaking' ? '啵啵说' : payload.stopped ? '已停止播报' : '我说完啦',
-        payload.englishPhrase ? `<p class="english-phrase" lang="en">${text(payload.englishPhrase)}</p>` : (inStory ? context : '') + character(inStory ? 'stories' : ''), status === 'speaking' ? wave + action('voice-stop', '停止播报') : inStory ? returnChip : action('voice-retry', '再聊一句'), transcript);
+      const footer = status === 'speaking'
+        ? wave
+        : `<p class="voice-subtitle-hint">${inStory ? `说“好呀”继续听《${text(returnTitle)}》` : '按住右上按键继续聊'}</p>`;
+      content = ornament(inStory ? 'context' : 'answer', inStory ? '关于这个故事' : status === 'speaking' ? '波波说' : payload.stopped ? '已停止播报' : '我说完啦',
+        payload.englishPhrase ? `<p class="english-phrase" lang="en">${text(payload.englishPhrase)}</p>` : (inStory ? context : '') + character(inStory ? 'stories' : ''), footer, transcript);
     }
   } else if (status === 'results') {
     const results = payload.results || [];
@@ -62,31 +72,34 @@ export function renderVoiceView({ status = 'idle', payload = {}, artwork = {}, e
   } else if (status === 'announcing') {
     content = ornament('match', '找到啦', cover(payload), `<strong>${text(payload.title)}</strong><small>▶　开始播放</small>`);
   } else if (status === 'recording') {
-    const input = payload.typing ? `<form class="voice-text-form"><input class="voice-text-input" name="words" placeholder="输入你想说的话" aria-label="输入你想说的话" maxlength="100" autocomplete="off" required><button>发送</button></form>` : action('voice-enter-text', payload.unavailable ? '改用文字体验' : '输入一句话');
     const recommendation = session.recommendation ? payload.recommendedAlbum : null;
-    content = ornament('listen', recommendation ? '要听一听吗？' : payload.awaitingResume ? '要接着听吗？' : '我在听', recommendation ? cover(recommendation) : context + character(''), wave + (recommendation ? action('voice-accept', '▶　好呀') : '') + input);
+    const input = payload.typing ? `<form class="voice-text-form"><input class="voice-text-input" name="words" placeholder="输入你想说的话" aria-label="输入你想说的话" maxlength="100" autocomplete="off" required><button>发送</button></form>`
+      : recommendation ? '<p class="voice-subtitle-hint">说“好呀”就可以听啦</p>'
+      : payload.awaitingResume ? '<p class="voice-subtitle-hint">说“好呀”继续听故事</p>'
+      : !suggest ? '<p class="voice-subtitle-hint">可以说 1 为什么会打雷 · 2 听故事</p>' : '';
+    content = ornament('listen', recommendation ? '要听一听吗？' : payload.awaitingResume ? '要接着听吗？' : '我在听', recommendation ? cover(recommendation) : context + character(''), wave + input);
   } else if (status === 'thinking') {
     content = ornament('think', '想一想', character('explore'), dots);
   } else if (errorStates.has(status)) {
     const weak = ['offline', 'timeout'].includes(status);
     const missed = status === 'no-speech';
     const title = weak ? '信号有点弱' : missed ? '再说一遍？' : '没找到这个故事';
-    let buttons = '';
-    if (weak && payload.cached) buttons = action('voice-cached', '▶　听已下载的故事');
-    else if (missed && payload.retryStory) buttons = returnChip || (payload.cached ? action('voice-cached', '▶　先听个故事') : action('voice-stories', '去听故事'));
-    if (payload.typingAvailable) buttons += action('voice-offline-text', '改用文字体验');
-    if (!weak || !payload.cached) buttons += action('voice-retry', missed ? '再说一次' : '再试一次');
-    content = ornament(weak ? 'offline' : 'miss', title, character(''), buttons);
+    const hint = weak && payload.cached ? '可以去听已下载的故事'
+      : missed ? '按住右上按键再说一次吧'
+      : '换个名字再问问波波吧';
+    content = ornament(weak ? 'offline' : 'miss', title, character(''), `<p class="voice-subtitle-hint">${hint}</p>`);
   } else if (!aiEnabled) {
-    content = `<div class="voice-idle-content">${mascot('voice-idle-mascot')}<p class="voice-examples-title device-subtitle">家长已关闭 AI 对话</p><div class="voice-examples">${cameraButton}</div></div>`;
+    content = `<div class="voice-idle-content">${mascot('voice-idle-mascot')}<p class="voice-examples-title device-subtitle">聊天已休息</p><div class="voice-idle-chips">${cameraEnabled ? `<button class="voice-chip" data-action="voice-camera" type="button"><span>${icon('camera')}</span>拍一拍</button>` : ''}<button class="voice-chip" data-action="voice-stories" type="button"><span>${icon('book')}</span>听故事</button></div></div>`;
   } else if (introduction && suggest) {
-    content = '<div class="voice-idle-content"><h4 class="voice-examples-title">可以问问刚听到的故事</h4><button class="voice-retry" data-action="voice-intro-confirm" type="button">我来说</button></div>';
+    content = `<div class="voice-idle-content">${mascot('voice-idle-mascot')}${guideSubtitle(guideLines, '你可以说 1 或 2')}</div>`;
   } else if (introduction) {
-    content = `<div class="voice-introduction">${mascot('voice-idle-mascot')}<p>${text(introduction)}</p><button class="voice-retry" data-action="voice-intro-confirm" type="button">知道啦</button></div>`;
+    content = `<div class="voice-idle-content">${mascot('voice-idle-mascot')}${guideSubtitle(guideLines, '按住右上按键，你可以说')}</div>`;
   } else {
-    content = `<div class="voice-idle-content">${mascot('voice-idle-mascot')}<h4 class="voice-examples-title device-subtitle">${text(examplesTitle)}</h4>
-      <div class="voice-examples">${examples.slice(0, 2).map((example) => `<button class="voice-example" data-action="voice-example" data-demo-id="${text(example.id)}" type="button" aria-label="${text(example.label)}"><span aria-hidden="true">${icon('mic')}</span>${text(example.label)}</button>`).join('')}${cameraButton}</div></div>`;
+    content = `<div class="voice-idle-content">
+      ${mascot('voice-idle-mascot')}
+      ${!suggest ? guideSubtitle(guideLines, '按住右上按键，你可以说') : ''}
+    </div>`;
   }
 
-  return `<section class="voice-view voice-${text(status)} voice-age-${text(ageGroup)}${practice ? ' is-practicing' : ''}${suggest ? ' has-suggestions' : ''}" aria-label="${text(title)}语音对话">${renderScreenHeader(heading)}${practiceBar}${content}${suggestions}</section>`;
+  return `<section class="voice-view voice-${text(status)} voice-age-${text(ageGroup)}${practice ? ' is-practicing' : ''}${suggest ? ' has-suggestions' : ''}" aria-label="${text(title)}语音对话">${practiceBar}${content}${suggestions}${aiNote}</section>`;
 }

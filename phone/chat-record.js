@@ -13,8 +13,8 @@ export function renderChatRecord(record, babyName) {
       ${chatTags(record.tags)}
       <small>${record.askedAt ? dateTime.format(record.askedAt) : '时间待同步'} · 原始对话</small>
     </div>
-    <div class="chat-thread" aria-label="和啵啵的原始对话">
+    <div class="chat-thread" aria-label="和波波的原始对话">
       <div class="chat-bubble is-child"><span>${escapeHTML(babyName || '宝贝')}</span><p>${escapeHTML(record.question)}</p></div>
-      <div class="chat-bubble is-bobo"><span>啵啵</span><p>${escapeHTML(record.answer)}</p></div>
+      <div class="chat-bubble is-bobo"><span>波波</span><p>${escapeHTML(record.answer)}</p></div>
     </div>`;
 }

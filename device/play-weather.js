@@ -95,11 +95,12 @@ export function createWeatherPlay({ state, render, navigate, speak, stopSpeech, 
     leave() { stopStory(); inStory = ended = false; },
     view() {
       const moment = current || environment.current(), { sky } = moment, item = skies[sky];
+      const skySwap = '<button type="button" class="utility-action-right" data-action="weather-sky" aria-label="换个天气" title="换个天气">☁️</button>';
+      const storyWave = ended ? '' : '<div class="pm-story-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
       return `<section class="pm-panel pm-weather pm-${sky}${inStory ? ' pm-story' : ''}"><div class="pm-fall" aria-hidden="true">${flakes}</div>
-        ${renderScreenHeader(inStory ? item.title : '天气彩蛋')}<div class="pm-portrait" aria-hidden="true">${portrait(sky)}</div>
-        ${inStory ? `<p class="pm-text">${item.story}</p><button type="button" data-action="weather-open" class="pm-primary">${ended ? '再听一遍' : '从头听'}</button>` :
-          `<p class="pm-weather-title"><small>${moment.source} · ${item.label}</small><b>${item.title}</b></p><button type="button" data-action="weather-open" class="pm-primary">${sky === 'birthday' ? 'A　吹蜡烛' : 'A　听故事'}</button>`}
-        <button type="button" data-action="weather-sky" class="pm-link">换个天气 ›</button></section>`;
+        ${renderScreenHeader(inStory ? item.title : '天气彩蛋', { rightHtml: skySwap })}<div class="pm-portrait" aria-hidden="true">${portrait(sky)}</div>
+        ${inStory ? `${storyWave}<button type="button" data-action="weather-open" class="pm-primary">${ended ? '再听一遍' : '从头听'}</button>` :
+          `<p class="pm-weather-title"><small>${moment.source ? `${moment.source} · ` : ''}${item.label}</small><b>${item.title}</b></p><button type="button" data-action="weather-open" class="pm-primary">${sky === 'birthday' ? '🎂 吹蜡烛' : '▶ 听故事'}</button>`}</section>`;
     },
     action(name) {
       if (name === 'weather-hint') return acceptHint();
@@ -124,7 +125,7 @@ export function createWeatherPlay({ state, render, navigate, speak, stopSpeech, 
     homeHint() {
       if (!hint) return '';
       const item = skies[hint.sky];
-      return `<div class="weather-home-art pm-${hint.sky}" aria-hidden="true"><div class="pm-fall">${flakes}</div>${hint.sky !== 'rain' ? '<span>' + item.icon + '</span>' : ''}</div><button type="button" data-action="weather-hint" class="pm-home-hint">${item.icon}　A · ${item.title}</button>`;
+      return `<div class="weather-home-art pm-${hint.sky}" aria-hidden="true"><div class="pm-fall">${flakes}</div>${hint.sky !== 'rain' ? '<span>' + item.icon + '</span>' : ''}</div><button type="button" data-action="weather-hint" class="pm-home-hint">${item.icon} ${item.title}</button>`;
     },
   };
 }

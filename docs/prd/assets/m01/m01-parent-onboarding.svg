@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 560" width="1380" height="560">
+  <defs>
+    <style>
+      .bg { fill: #f7f6f1; }
+      .title { font: 700 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1c1f1a; }
+      .sub { font: 400 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #666b60; }
+      .st-num { font: 700 11px -apple-system, "PingFang SC", sans-serif; fill: #fff; }
+      .st-h { font: 700 14px -apple-system, "PingFang SC", sans-serif; fill: #1c1f1a; }
+      .ui-h { font: 700 14px -apple-system, "PingFang SC", sans-serif; fill: #1d221a; }
+      .ui-m { font: 600 11.5px -apple-system, "PingFang SC", sans-serif; fill: #242a21; }
+      .ui-s { font: 400 10.5px -apple-system, "PingFang SC", sans-serif; fill: #697063; }
+      .note { font: 400 11px -apple-system, "PingFang SC", sans-serif; fill: #555b50; }
+      .pill { font: 700 10px -apple-system, "PingFang SC", sans-serif; fill: #206b42; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#9ea596"/>
+    </marker>
+    <filter id="card-sh" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1b2017" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1380" height="560" rx="18" class="bg"/>
+  <text x="32" y="42" class="title">M01 · 家长端扫码绑定与双路径建档流程（导入已有档案 vs 新建档案）</text>
+  <text x="32" y="64" class="sub">扫码识别后清晰分流「从喜马拉雅儿童导入宝贝档案」与「新建宝贝档案」；连接成功页保持家长端现有交互不变</text>
+
+  <!-- Step 1: Scan -->
+  <g transform="translate(30, 96)">
+    <g filter="url(#card-sh)">
+      <rect x="0" y="0" width="218" height="330" rx="24" fill="#fffefa" stroke="#e2e0d5" stroke-width="1.5"/>
+    </g>
+    <text x="16" y="34" class="ui-m">‹ 返回</text>
+    <text x="109" y="64" text-anchor="middle" class="ui-h">扫码绑定</text>
+    <text x="109" y="83" text-anchor="middle" class="ui-s">扫描波波屏幕上的二维码</text>
+    <rect x="44" y="102" width="130" height="122" rx="18" fill="#182032"/>
+    <rect x="64" y="122" width="90" height="82" rx="8" fill="none" stroke="#ffe14d" stroke-width="2.2" stroke-dasharray="14 6"/>
+    <circle cx="109" cy="163" r="24" fill="#ffdc25"/>
+    <rect x="97" y="151" width="24" height="24" rx="3" fill="#fff"/>
+    <rect x="24" y="262" width="170" height="36" rx="18" fill="#20241d"/>
+    <text x="109" y="284" text-anchor="middle" class="ui-m" fill="#fff">识别演示二维码</text>
+    <text x="109" y="314" text-anchor="middle" class="ui-s">异常态：离线/关机/已绑定提示</text>
+
+    <rect x="0" y="348" width="22" height="20" rx="10" fill="#2c3329"/>
+    <text x="11" y="362" text-anchor="middle" class="st-num">1</text>
+    <text x="28" y="363" class="st-h">扫码识别</text>
+    <text x="0" y="384" class="note">• 校验在线/未绑定/设备码匹配</text>
+    <text x="0" y="402" class="note">• 成功后设备切至「已识别」态</text>
+  </g>
+
+  <line x1="254" y1="260" x2="282" y2="260" stroke="#9ea596" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2: Import or Create -->
+  <g transform="translate(288, 96)">
+    <g filter="url(#card-sh)">
+      <rect x="0" y="0" width="234" height="330" rx="24" fill="#fffefa" stroke="#ff9d42" stroke-width="2"/>
+    </g>
+    <text x="16" y="34" class="ui-m">‹</text>
+    <text x="18" y="62" class="ui-h">选择要绑定的宝贝</text>
+    <text x="18" y="80" class="ui-s">可直接导入喜马拉雅儿童档案</text>
+
+    <!-- Section A: Import existing -->
+    <text x="18" y="106" class="ui-s" fill="#206b42" font-weight="700">导入已有宝贝档案</text>
+    <rect x="16" y="114" width="202" height="60" rx="14" fill="#f3fbf6" stroke="#b9e2c8"/>
+    <circle cx="42" cy="144" r="16" fill="#ffd9df"/>
+    <text x="42" y="149" text-anchor="middle" class="ui-m">👧</text>
+    <text x="66" y="138" class="ui-m">朵朵 · 女孩</text>
+    <text x="66" y="156" class="ui-s">5岁 · 自动匹配 3–6 岁</text>
+    <rect x="168" y="133" width="40" height="20" rx="10" fill="#d9f3e3"/>
+    <text x="188" y="147" text-anchor="middle" class="pill">导入</text>
+
+    <rect x="16" y="182" width="202" height="50" rx="14" fill="#fff" stroke="#e8e6dc"/>
+    <circle cx="42" cy="207" r="14" fill="#dbeeff"/>
+    <text x="42" y="211" text-anchor="middle" class="ui-s">👦</text>
+    <text x="66" y="203" class="ui-m">乐乐 · 男孩</text>
+    <text x="66" y="219" class="ui-s">7岁 · 自动匹配 6–9 岁</text>
+
+    <!-- Section B: Create new -->
+    <text x="18" y="254" class="ui-s" font-weight="700">或新建档案</text>
+    <rect x="16" y="262" width="202" height="46" rx="14" fill="#fff" stroke="#d9d7cc" stroke-dasharray="4 3"/>
+    <circle cx="42" cy="285" r="13" fill="#ffe14d"/>
+    <text x="42" y="289" text-anchor="middle" class="ui-m">+</text>
+    <text x="66" y="289" class="ui-m">新建宝贝档案</text>
+
+    <rect x="0" y="348" width="22" height="20" rx="10" fill="#ff7b24"/>
+    <text x="11" y="362" text-anchor="middle" class="st-num">2</text>
+    <text x="28" y="363" class="st-h">导入或新建宝贝档案</text>
+    <text x="0" y="384" class="note">• 明确区分「导入已有」与「新建」</text>
+    <text x="0" y="402" class="note">• 导入态直接带出昵称/性别/生日/分龄</text>
+    <text x="0" y="420" class="note">• 若 App 暂无档案，隐藏导入区仅显新建</text>
+  </g>
+
+  <line x1="528" y1="260" x2="556" y2="260" stroke="#9ea596" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3: Family Role -->
+  <g transform="translate(562, 96)">
+    <g filter="url(#card-sh)">
+      <rect x="0" y="0" width="218" height="330" rx="24" fill="#fffefa" stroke="#e2e0d5" stroke-width="1.5"/>
+    </g>
+    <text x="16" y="34" class="ui-m">‹</text>
+    <text x="18" y="62" class="ui-h">请选择您的家庭身份</text>
+    <text x="18" y="80" class="ui-s">将作为设备通讯录主联系人</text>
+
+    <!-- 6 roles + custom -->
+    <g transform="translate(18, 96)">
+      <rect x="0" y="0" width="54" height="54" rx="12" fill="#fff7cc" stroke="#f0c700" stroke-width="1.8"/>
+      <text x="27" y="34" text-anchor="middle" class="ui-m">妈妈</text>
+      <rect x="64" y="0" width="54" height="54" rx="12" fill="#f7f6f0"/>
+      <text x="91" y="34" text-anchor="middle" class="ui-m">爸爸</text>
+      <rect x="128" y="0" width="54" height="54" rx="12" fill="#f7f6f0"/>
+      <text x="155" y="34" text-anchor="middle" class="ui-m">爷爷</text>
+
+      <rect x="0" y="64" width="54" height="54" rx="12" fill="#f7f6f0"/>
+      <text x="27" y="98" text-anchor="middle" class="ui-m">奶奶</text>
+      <rect x="64" y="64" width="54" height="54" rx="12" fill="#f7f6f0"/>
+      <text x="91" y="98" text-anchor="middle" class="ui-m">外公</text>
+      <rect x="128" y="64" width="54" height="54" rx="12" fill="#f7f6f0"/>
+      <text x="155" y="98" text-anchor="middle" class="ui-m">外婆</text>
+
+      <rect x="0" y="128" width="182" height="30" rx="10" fill="#fff" stroke="#ddd"/>
+      <text x="91" y="147" text-anchor="middle" class="ui-s">+ 自定义身份（≤12 字）</text>
+    </g>
+    <rect x="24" y="274" width="170" height="36" rx="18" fill="#20241d"/>
+    <text x="109" y="296" text-anchor="middle" class="ui-m" fill="#fff">下一步</text>
+
+    <rect x="0" y="348" width="22" height="20" rx="10" fill="#2c3329"/>
+    <text x="11" y="362" text-anchor="middle" class="st-num">3</text>
+    <text x="28" y="363" class="st-h">选择家庭身份</text>
+    <text x="0" y="384" class="note">• 6 个高频预设 + 自定义输入</text>
+    <text x="0" y="402" class="note">• 自动设为家庭通讯录主联系人</text>
+  </g>
+
+  <line x1="786" y1="260" x2="814" y2="260" stroke="#9ea596" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 4: Confirm / Fill Profile -->
+  <g transform="translate(820, 96)">
+    <g filter="url(#card-sh)">
+      <rect x="0" y="0" width="246" height="330" rx="24" fill="#fffefa" stroke="#e2e0d5" stroke-width="1.5"/>
+    </g>
+    <text x="16" y="34" class="ui-m">‹</text>
+    <text x="18" y="60" class="ui-h">确认 / 填写宝贝信息</text>
+    <rect x="148" y="46" width="80" height="18" rx="9" fill="#eaf8ef"/>
+    <text x="188" y="59" text-anchor="middle" class="pill">导入自动预填</text>
+
+    <text x="18" y="90" class="ui-s">宝贝昵称（≤16 字，波波首句会喊TA）</text>
+    <rect x="18" y="96" width="210" height="30" rx="9" fill="#f7f6f0"/>
+    <text x="28" y="115" class="ui-m">朵朵</text>
+
+    <text x="18" y="142" class="ui-s">性别</text>
+    <rect x="18" y="148" width="98" height="28" rx="9" fill="#f7f6f0"/>
+    <text x="67" y="166" text-anchor="middle" class="ui-s">♂ 男孩</text>
+    <rect x="128" y="148" width="100" height="28" rx="9" fill="#fff4c4" stroke="#f0c700"/>
+    <text x="178" y="166" text-anchor="middle" class="ui-m">♀ 女孩</text>
+
+    <text x="18" y="192" class="ui-s">出生年月日</text>
+    <rect x="18" y="198" width="210" height="28" rx="9" fill="#f7f6f0"/>
+    <text x="28" y="216" class="ui-m">2021年5月18日</text>
+
+    <!-- Auto age group preview -->
+    <rect x="18" y="234" width="210" height="32" rx="9" fill="#f3fbf6" stroke="#b9e2c8"/>
+    <text x="28" y="254" class="ui-s" fill="#206b42" font-weight="700">推荐分龄：3–6 岁（可点此微调）</text>
+
+    <rect x="22" y="278" width="202" height="36" rx="18" fill="#20241d"/>
+    <text x="123" y="300" text-anchor="middle" class="ui-m" fill="#fff">与设备建立连接</text>
+
+    <rect x="0" y="348" width="22" height="20" rx="10" fill="#2c3329"/>
+    <text x="11" y="362" text-anchor="middle" class="st-num">4</text>
+    <text x="28" y="363" class="st-h">确认/填写档案与分龄</text>
+    <text x="0" y="384" class="note">• 导入路径自动预填并允许微调</text>
+    <text x="0" y="402" class="note">• 根据生日实时展示推荐四档分龄</text>
+    <text x="0" y="420" class="note">• 点击后触发双向建连 + Loading</text>
+  </g>
+
+  <line x1="1072" y1="260" x2="1100" y2="260" stroke="#9ea596" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 5: Connected (unchanged) -->
+  <g transform="translate(1106, 96)">
+    <g filter="url(#card-sh)">
+      <rect x="0" y="0" width="234" height="330" rx="24" fill="#fffefa" stroke="#e2e0d5" stroke-width="1.5"/>
+    </g>
+    <circle cx="117" cy="126" r="30" fill="#25a86b"/>
+    <path d="M104 126 L113 135 L131 116" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="117" y="182" text-anchor="middle" class="ui-h">设备已连接</text>
+    <text x="117" y="204" text-anchor="middle" class="ui-s">保持家长端现有形态不变</text>
+
+    <rect x="24" y="274" width="186" height="36" rx="18" fill="#20241d"/>
+    <text x="117" y="296" text-anchor="middle" class="ui-m" fill="#fff">开始陪伴</text>
+
+    <rect x="0" y="348" width="22" height="20" rx="10" fill="#25a86b"/>
+    <text x="11" y="362" text-anchor="middle" class="st-num">5</text>
+    <text x="28" y="363" class="st-h">连接成功（维持现状）</text>
+    <text x="0" y="384" class="note">• 家长端页面不动，点「开始陪伴」</text>
+    <text x="0" y="402" class="note">  进入「守护」主页并解锁 3-Tab</text>
+    <text x="0" y="420" class="note">• 与此同时设备端进入「首次见面」</text>
+  </g>
+</svg>

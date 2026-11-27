@@ -5,7 +5,7 @@
 
 import { commerceKey } from './commerce.js';
 import { personalLibraryKey } from './personal-library-store.js';
-import { companionKey, readCompanion, theatreEndingsKey } from './growth-ledger.js';
+import { companionKey, readCompanion } from './growth-ledger.js';
 import { guardCameraKey, guardChatKey, guardUsageKey, guardDate } from './guard-activity.js';
 import { beanEventPrefix } from './sound-bean.js';
 import { habitResultKey, habits } from './family-play.js';
@@ -75,12 +75,10 @@ export function stageDemo(now = Date.now()) {
     write(companionKey, { ...progress, points: 56, energyBeans: 6, energyEarnedTotal: 6,
       cards: ['frog', 'thunder', 'dinosaur'], cardUnlockedAt: { frog: todayAt(90), thunder: todayAt(60), dinosaur: todayAt(20) },
       cardSource: { frog: 'listen', thunder: 'chat', dinosaur: 'camera' }, cameraDailyItems: ['dino'],
-      theatreEndings: ['scarf'], theatreUnlockedAt: { scarf: todayAt(45) }, theatreLastAt: { scarf: todayAt(45) },
       seedTravels: ['qiqi'], seedTravelCount: { qiqi: 1 }, seedTravelUnlockedAt: { qiqi: todayAt(35) }, seedTravelLastAt: { qiqi: todayAt(35) },
       unlockedGuests: ['bobo', 'qiqi'], lastInteractionAt: todayAt(10),
-      daily: { ...progress.daily, date, cards: 3, bean: 8, habit: 8, camera: 5, blow: 8, theatre: 10 },
+      daily: { ...progress.daily, date, cards: 3, bean: 8, habit: 8, camera: 5, blow: 8 },
     }),
-    write(theatreEndingsKey, ['scarf']),
     write(beanEventPrefix + beanEvent.id, beanEvent),
     write(guardCameraKey, [{ id: 'demo-camera-dino', item: 'dino', at: todayAt(20), label: dino.label, english: dino.english,
       answer: dino.answers['6-9'], cardId: dino.cardId, albumId: dino.albumId, albumTitle: dino.albumTitle, photo: null }]),
