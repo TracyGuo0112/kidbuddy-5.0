@@ -3,7 +3,7 @@ import { createVoiceOutput } from './voice-output.js';
 const dimDuration = 30000;
 const gentleVolume = 26;
 
-export function createBedtime({ state, sleepDisplay, render, startPlayback, syncAudio, finishPlayback, completed, announce }) {
+export function createBedtime({ state, sleepDisplay, render, startPlayback, syncAudio, finishPlayback, completed, announce, hasTrackAudio = () => true }) {
   const greeting = createVoiceOutput(() => Math.min(state.device.volume, 32));
 
   function begin(albumId, episodeId, minutes, duration) {
@@ -37,7 +37,10 @@ export function createBedtime({ state, sleepDisplay, render, startPlayback, sync
     if (!session) return;
     clearInterval(session.ramp);
     greeting.stop();
-    if (state.device.volume === session.appliedVolume) state.device.volume = session.originalVolume;
+    if (state.device.volume === session.appliedVolume) {
+      state.device.volume = session.originalVolume;
+      syncAudio();
+    }
     state.listeningSession = null;
   }
 
@@ -67,7 +70,7 @@ export function createBedtime({ state, sleepDisplay, render, startPlayback, sync
 
   function end(natural = false) {
     const session = state.listeningSession;
-    if (!session || session.ramp) return;
+    if (!session || session.ramp || session.finished) return;
     const volume = state.device.volume;
     const start = Date.now();
     session.ramp = setInterval(() => {
@@ -75,12 +78,18 @@ export function createBedtime({ state, sleepDisplay, render, startPlayback, sync
       const progress = Math.min(1, (Date.now() - start) / 3000);
       setLevel(session, volume * (1 - progress));
       if (progress < 1) return;
+      if (session.finished) return;
+      session.finished = true;
+      clearInterval(session.ramp);
+      session.ramp = null;
       if (!session.audioStopped) {
         session.audioStopped = true;
         finishPlayback(session.albumId);
       }
-      if (natural && session.introVisible && dimFactor() > 0) return;
-      if (session.introVisible && natural) { session.introVisible = false; sleepDisplay(); }
+      if (natural) {
+        session.introVisible = false;
+        sleepDisplay();
+      }
       const reward = natural && session.playedSeconds > 0;
       cancel();
       if (reward) completed();
@@ -102,7 +111,7 @@ export function createBedtime({ state, sleepDisplay, render, startPlayback, sync
         document.querySelectorAll('.round-screen[data-mode="bedtime"]').forEach(screen => { screen.style.filter = `brightness(${factor * brightness})`; });
       }
     }
-    if (!state.players.album.playing || session.ramp) return;
+    if (!state.players.album.playing || !hasTrackAudio() || session.ramp) return;
     session.playedSeconds += 1;
     if (state.device.volume !== session.appliedVolume) {
       // A child or parent can still set the desired level during a bedtime session.
@@ -114,7 +123,7 @@ export function createBedtime({ state, sleepDisplay, render, startPlayback, sync
       setLevel(session, target + (session.originalVolume - target) * Math.max(0, 1 - session.playedSeconds / session.volumeFadeSeconds));
     }
     session.remaining -= 1;
-    if (session.remaining <= 0) end();
+    if (session.remaining <= 0) end(true);
   }
 
   return { begin, cancel, end, tick, dimFactor, leaveIntro, suspendGreeting };

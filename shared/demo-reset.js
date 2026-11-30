@@ -4,7 +4,7 @@ import { commerceKey } from './commerce.js';
 import { aiIntroductionKey, deviceAgeGroupKey, deviceControlsKey, parentControlsKey } from './device-controls.js';
 import { devicePreferencesKey } from './device-preferences.js';
 import { deviceFocusKey, parentFocusKey } from './focus-plan.js';
-import { guardCameraKey, guardChatKey, guardSosKey, guardUsageKey, pendingDailyLimitKey } from './guard-activity.js';
+import { guardCameraKey, guardChatKey, guardSosKey, guardUsageKey, pendingDailyLimitKey, sosNoticeDismissedKey } from './guard-activity.js';
 import { clearSoundBeans } from './sound-bean.js';
 import { clearFamilyPlay } from './family-play.js';
 import { familyMembersKey } from './family-members.js';
@@ -38,7 +38,7 @@ const deviceKeys = [
   membershipCacheKey, scheduleRunKey, 'kidbuddy.play-greetings.v1', 'kidbuddy.play-weather.city.v1', theatreEndingsKey,
 ];
 const accountKeys = [
-  ...deviceKeys, setupKey, 'kidbuddy.activity-center.v1', callLogKey, commerceKey, familyMembersKey, guardChatKey, guardCameraKey, guardSosKey,
+  ...deviceKeys, setupKey, 'kidbuddy.activity-center.v1', callLogKey, commerceKey, familyMembersKey, guardChatKey, guardCameraKey, guardSosKey, sosNoticeDismissedKey,
   guardUsageKey, notifySettingsKey, parentControlsKey, parentFocusKey, parentScheduleKey, parentWhitelistKey,
   pendingCommandsKey, pendingDailyLimitKey, personalLibraryKey, studyListKey, voiceThreadKey,
   devicePreferencesKey, 'kidbuddy.traffic-demo.v1', companionKey, 'kidbuddy.companion.v2', 'kidbuddy.companion.v1', listeningDiaryKey,

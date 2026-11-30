@@ -152,6 +152,7 @@ function render() {
   renderDay();
 }
 function openDialog(title, html) {
+  delete $('#guard-dialog-body').dataset.cameraRecordId;
   $('#guard-dialog-body').innerHTML = `<div class="guard-dialog-head"><h2 id="guard-dialog-title">${title}</h2><button type="button" data-dialog-close aria-label="关闭">${icon('x')}</button></div>${html}`;
   if (!dialog.open) dialog.showModal();
   post('kidbuddy-immersive', { on: true });
@@ -160,15 +161,26 @@ function openBinding() {
   if (dialog.open) dialog.close();
   post('open-setup');
 }
+function syncCameraDialogPhoto() {
+  const id = dialog.open && $('#guard-dialog-body').dataset.cameraRecordId;
+  if (!id) return;
+  const slot = $('#guard-dialog-body [data-camera-photo-slot]');
+  if (!slot) return;
+  const entry = readCameraHistory().find(item => item.id === id);
+  slot.innerHTML = entry && beanAlbumEnabled() && isBeanPhoto(entry.photo)
+    ? `<img class="guard-camera-photo" src="${entry.photo}" alt="孩子当时拍下的照片">`
+    : '';
+}
 function openCameraRecord(id) {
   const entry = readCameraHistory().find(item => item.id === id);
   if (!session.bound || !entry) return;
   const photo = beanAlbumEnabled() && isBeanPhoto(entry.photo)
     ? `<img class="guard-camera-photo" src="${entry.photo}" alt="孩子当时拍下的照片">` : '';
   const heading = entry.mode === 'word' ? '拍照识单词' : '拍照识物';
-  openDialog(heading, `${photo}<div class="guard-transcript"><strong>${escapeHTML(entry.mode === 'word' ? `${entry.english} · ${entry.label}` : `${entry.label} · ${entry.english}`)}</strong>
+  openDialog(heading, `<div data-camera-photo-slot>${photo}</div><div class="guard-transcript"><strong>${escapeHTML(entry.mode === 'word' ? `${entry.english} · ${entry.label}` : `${entry.label} · ${entry.english}`)}</strong>
     <p>${escapeHTML(entry.answer)}</p><small>${dateTime(entry.at)}</small></div>
     <button class="guard-primary" type="button" data-camera-album="${escapeHTML(entry.albumId)}">去投播《${escapeHTML(entry.albumTitle)}》</button>`);
+  $('#guard-dialog-body').dataset.cameraRecordId = id;
 }
 
 function openRecord(kind, index) {
@@ -321,9 +333,12 @@ render();
 post('parent-device-ready');
 
 window.addEventListener('storage', event => {
-  if (event.key === companionKey || event.key === guardCameraKey || event.key === guardSosKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
+  if (event.key === companionKey || event.key === guardCameraKey || event.key === guardSosKey || event.key === null || event.key.startsWith(beanPrefix)) {
+    renderDay();
+    syncCameraDialogPhoto();
+  }
 });
-window.addEventListener('sound-beans-change', renderDay);
+window.addEventListener('sound-beans-change', () => { renderDay(); syncCameraDialogPhoto(); });
 window.addEventListener('companion-award', renderDay);
 window.addEventListener('camera-history-change', renderDay);
 window.addEventListener('sos-history-change', renderDay);

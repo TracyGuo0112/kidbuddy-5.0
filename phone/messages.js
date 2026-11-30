@@ -1,8 +1,9 @@
 import { readFamilySetup } from '../shared/demo-reset.js';
 import { createCommerceStore, unreadReminders, visibleReminders } from '../shared/commerce.js';
 import { appendVoiceMessage, markVoicePlayed, readVoiceThread, subscribeVoiceThread } from '../shared/voice-thread.js';
-import { clipSource } from '../shared/family-play.js';
+import { clipSource, discardClip, makePlayId, recordPlayClip, saveClip } from '../shared/family-play.js';
 import { callLogKey, formatCallDuration, formatCallTime, readCallLog } from '../shared/call-log.js';
+import { guardSosKey, readSosHistory, sosNoticeDismissedKey } from '../shared/guard-activity.js';
 import { phoneAlbums } from './catalog.js';
 import { watchCommerce } from './commerce-watch.js';
 
@@ -32,6 +33,16 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&'
 const voiceClock = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
 let babyGender = '';
 
+function readDismissedSosId() {
+  try { return localStorage.getItem(sosNoticeDismissedKey) || ''; }
+  catch { return ''; }
+}
+function saveDismissedSosId(id) {
+  if (!id) return;
+  try { localStorage.setItem(sosNoticeDismissedKey, id); }
+  catch { /* ignore */ }
+}
+
 function renderAvatar(kind, name) {
   if (kind === 'child') {
     const src = babyGender === 'boy' ? './assets/onboarding/account-avatar.webp' : './assets/onboarding/child.webp';
@@ -60,7 +71,7 @@ function renderVoice(message) {
     ? `<span class="reply-target">→ ${escapeHTML(message.to)}</span>`
     : '';
   const selfSuffix = isSelf ? '（我）' : '';
-  const secret = child && message.clipId ? ' · 秘密回信' : '';
+  const secret = child && (message.secret === true || message.clipId === 'sample-signal-reply') ? ' · 秘密回信' : '';
   const label = `播放${isFriend ? '朋友' : ''}${sender}的${message.seconds}秒语音`;
   const avatar = renderAvatar(child ? 'child' : isFriend ? 'friend' : 'family', sender);
   const bubble = `<button type="button" class="voice-message" data-id="${escapeHTML(message.id)}" data-from="${message.from}" data-sender="${escapeHTML(sender)}" data-role="${isFriend ? 'friend' : child ? 'child' : 'family'}" data-duration="${message.seconds}"
@@ -75,7 +86,10 @@ function renderCallRow(entry) {
   const currentParent = familyRole || '家长';
   const peer = entry.name && entry.name !== currentParent ? entry.name : '你';
   const relation = entry.direction === 'out' ? `${babyName}打给${peer}` : `${peer}打给${babyName}`;
-  return `<p class="call-row" data-at="${entry.at}">${formatCallTime(entry.at)} · ${escapeHTML(relation)} · ${entry.missed ? '未接' : formatCallDuration(entry.duration)}</p>`;
+  const callbackAction = entry.name === '紧急 SOS' && entry.missed
+    ? '<button type="button" class="call-row-action" data-call-callback>一键回拨</button>'
+    : '';
+  return `<p class="call-row" data-at="${entry.at}"><span>${formatCallTime(entry.at)} · ${escapeHTML(relation)} · ${entry.missed ? '未接' : formatCallDuration(entry.duration)}</span>${callbackAction}</p>`;
 }
 function renderTimeline() {
   const entries = bound ? [
@@ -103,6 +117,7 @@ const parentMessage = (message) => {
   window.parent.postMessage(message, location.origin);
 };
 let recording = null;
+let recordToken = 0;
 let activeVoice = null;
 let replyAudio = null;
 let playbackTimer;
@@ -111,6 +126,7 @@ let familyRole = '';
 let bound = null;
 let online = null;
 let powered = null;
+let liveSosPhase = null;
 
 const reminderCover = (reminder, album) => {
   const source = escapeHTML(reminder.cover || album?.cover || '');
@@ -190,6 +206,7 @@ const renderSos = (message) => {
     canceled: '孩子已取消 SOS',
   };
   if (!phases[message.phase]) return;
+  liveSosPhase = ['countdown', 'calling', 'connected'].includes(message.phase) ? message.phase : null;
   const call = { connected: '紧急通话已接通', unanswered: '暂未接听', unavailable: '流量年卡已过期无法呼叫' };
   const location = { sent: '位置已发送', failed: '位置发送失败', pending: '位置仍在发送' };
   const place = message.locationName ? `（${escapeHTML(message.locationName)}）` : '';
@@ -204,33 +221,63 @@ const renderSos = (message) => {
   sosNotice.innerHTML = `<h2>${phases[message.phase]}</h2>${detail ? `<p>${detail}</p>` : ''}`;
   const actions = document.createElement('div');
   actions.className = 'sos-notice-actions';
-  if (['calling', 'connected', 'result'].includes(message.phase) && message.location !== 'failed') {
-    const viewLoc = document.createElement('button');
-    viewLoc.type = 'button';
-    viewLoc.className = 'reminder-action';
-    viewLoc.textContent = '查看位置';
-    viewLoc.onclick = () => parentMessage({ type: 'open-guard-location' });
-    actions.append(viewLoc);
+  const addAction = (label, onClick, extraClass = '') => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `reminder-action${extraClass ? ` ${extraClass}` : ''}`;
+    btn.textContent = label;
+    btn.onclick = onClick;
+    actions.append(btn);
+  };
+  if (message.phase === 'calling') {
+    addAction('接听', () => parentMessage({ type: 'phone-sos-answer' }), 'sos-action-primary');
+    addAction('返回来电', () => parentMessage({ type: 'phone-reopen-sos' }));
+    if (message.location !== 'failed') addAction('查看位置', () => parentMessage({ type: 'open-guard-location' }));
+    addAction('挂断', () => parentMessage({ type: 'phone-sos-decline' }), 'sos-action-danger');
+  } else if (message.phase === 'connected') {
+    addAction('返回通话', () => parentMessage({ type: 'phone-reopen-sos' }), 'sos-action-primary');
+    if (message.location !== 'failed') addAction('查看位置', () => parentMessage({ type: 'open-guard-location' }));
+    addAction('挂断', () => parentMessage({ type: 'phone-sos-decline' }), 'sos-action-danger');
+  } else if (message.phase === 'result' && message.location !== 'failed') {
+    addAction('查看位置', () => parentMessage({ type: 'open-guard-location' }));
   }
   if (message.phase === 'result' && message.call === 'unanswered') {
-    const callback = document.createElement('button');
-    callback.type = 'button';
-    callback.className = 'reminder-action';
-    callback.textContent = '一键回拨';
-    callback.onclick = () => parentMessage({ type: 'phone-start-call' });
-    actions.append(callback);
+    addAction('一键回拨', () => parentMessage({ type: 'phone-start-call' }));
   }
   if (['result', 'canceled'].includes(message.phase)) {
-    const dismiss = document.createElement('button');
-    dismiss.type = 'button';
-    dismiss.className = 'reminder-action';
-    dismiss.textContent = '知道了';
-    dismiss.onclick = () => { sosNotice.hidden = true; syncEmpty(); };
-    actions.append(dismiss);
+    const sosId = message.id || (message.phase === 'result' ? readSosHistory()[0]?.id : '');
+    addAction('知道了', () => {
+      if (sosId) saveDismissedSosId(sosId);
+      sosNotice.hidden = true;
+      syncEmpty();
+    });
   }
   if (actions.childElementCount) sosNotice.append(actions);
   sosNotice.hidden = false;
   syncEmpty();
+};
+const restoreSosNotice = () => {
+  if (!bound) {
+    liveSosPhase = null;
+    sosNotice.hidden = true;
+    syncEmpty();
+    return;
+  }
+  if (liveSosPhase) return;
+  const latest = readSosHistory()[0];
+  if (latest && latest.call === 'unanswered' && readDismissedSosId() !== latest.id) {
+    renderSos({
+      id: latest.id,
+      phase: 'result',
+      call: latest.call,
+      location: latest.location,
+      locationName: latest.locationName,
+      duration: latest.duration,
+    });
+  } else if (sosNotice.hidden === false && readDismissedSosId() === latest?.id) {
+    sosNotice.hidden = true;
+    syncEmpty();
+  }
 };
 const openPurchase = (albumId = 'membership') => {
   stopInteractions();
@@ -252,11 +299,18 @@ const stopPlayback = () => {
   }
   activeVoice = null;
 };
-const resetRecording = () => {
+const resetRecording = ({ cancelRecorder = true } = {}) => {
+  recordToken++;
+  const current = recording;
   recording = null;
+  if (cancelRecorder) current?.controller?.cancel();
   recordingCard.hidden = true;
   holdButton.textContent = '按住说话';
   holdButton.setAttribute('aria-pressed', 'false');
+};
+const cancelActiveRecording = () => {
+  if (!recording || recording.pendingStop || recording.released) return;
+  resetRecording();
 };
 const stopInteractions = () => {
   stopPlayback();
@@ -264,47 +318,109 @@ const stopInteractions = () => {
   clearTimeout(toastTimer);
   toast.hidden = true;
 };
+const handleRecordedClip = (token, clip) => {
+  if (!recording || recording.token !== token) return;
+  const canceled = recording.canceled;
+  const elapsed = (recording.releasedAt || performance.now()) - recording.started;
+  resetRecording({ cancelRecorder: false });
+  if (canceled) return showToast('已取消录音');
+  if (elapsed < 400) return showToast('按住按钮说话，松开发送');
+  if (!clip?.url) return showToast('录音失败，请重试');
+  if (bound === false) return showToast('先绑定设备才能发语音');
+  if (powered === false) return showToast('波波当前未开机，暂时发不出去');
+  if (online === false) return showToast('波波流量年卡已过期，请先续费流量年卡');
+  const clipId = makePlayId();
+  try {
+    saveClip(clipId, clip.url);
+  } catch {
+    return showToast('本机存储空间不足，语音未能发送');
+  }
+  const seconds = Math.min(60, Math.max(1, Math.round(clip.seconds || elapsed / 1000)));
+  const sender = familyRole || '家长';
+  try {
+    const { message } = appendVoiceMessage({ from: 'parent', sender, role: 'family', seconds, clipId });
+    parentMessage({ type: 'device-voice-message', id: message.id, caller: sender, sender, duration: seconds, clipId });
+    showToast('语音消息已发送');
+  } catch {
+    discardClip(clipId);
+    showToast('语音消息发送失败，请重试');
+  }
+};
 const startRecording = (startY = 0) => {
   if (recording) return;
   stopPlayback();
   toast.hidden = true;
-  recording = { started: performance.now(), startY, canceled: false };
+  if (bound === false) return showToast('先绑定设备才能发语音');
+  if (powered === false) return showToast('波波当前未开机，暂时发不出去');
+  if (online === false) return showToast('波波流量年卡已过期，请先续费流量年卡');
+  const token = ++recordToken;
+  const current = { token, started: performance.now(), startY, canceled: false, released: false, releasedAt: 0, controller: null, pendingStop: false };
+  recording = current;
   recordingCard.hidden = false;
   recordingLabel.textContent = '正在说话…';
   holdButton.textContent = '松开发送';
   holdButton.setAttribute('aria-pressed', 'true');
+  recordPlayClip((clip) => handleRecordedClip(token, clip), 60).then((controller) => {
+    if (!recording || recording.token !== token) {
+      controller.cancel();
+      return;
+    }
+    current.controller = controller;
+    if (current.canceled) {
+      resetRecording();
+      showToast('已取消录音');
+      return;
+    }
+    if (current.released) {
+      const elapsed = current.releasedAt - current.started;
+      if (elapsed < 400) {
+        resetRecording();
+        showToast('按住按钮说话，松开发送');
+      } else {
+        current.pendingStop = true;
+        controller.stop();
+      }
+    }
+  }).catch(() => {
+    if (!recording || recording.token !== token) return;
+    resetRecording({ cancelRecorder: false });
+    showToast('麦克风未开启，请允许麦克风权限后重试');
+  });
 };
 const finishRecording = () => {
-  if (!recording) return;
+  if (!recording || recording.pendingStop || recording.released) return;
   const elapsed = performance.now() - recording.started;
-  const canceled = recording.canceled;
-  resetRecording();
-  if (canceled) return showToast('已取消录音');
-  if (elapsed < 400) return showToast('按住按钮说话，松开发送');
-  if (bound === false) return showToast('先绑定设备才能发语音');
-  if (powered === false) return showToast('波波当前未开机，暂时发不出去');
-  if (online === false) return showToast('波波流量年卡已过期，请先续费流量年卡');
-  const seconds = Math.min(60, Math.max(1, Math.round(elapsed / 1000)));
-  const sender = familyRole || '家长';
-  const { message } = appendVoiceMessage({ from: 'parent', sender, role: 'family', seconds });
-  parentMessage({ type: 'device-voice-message', id: message.id, caller: sender, sender, duration: seconds });
-  showToast('语音消息已发送');
+  if (recording.canceled) {
+    resetRecording();
+    return showToast('已取消录音');
+  }
+  if (elapsed < 400) {
+    resetRecording();
+    return showToast('按住按钮说话，松开发送');
+  }
+  recording.released = true;
+  recording.releasedAt = performance.now();
+  recordingLabel.textContent = '正在发送…';
+  if (recording.controller) {
+    recording.pendingStop = true;
+    recording.controller.stop();
+  }
 };
 
 holdButton.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
   event.preventDefault();
-  holdButton.setPointerCapture(event.pointerId);
+  try { holdButton.setPointerCapture(event.pointerId); } catch { /* ignore */ }
   startRecording(event.clientY);
 });
 holdButton.addEventListener('pointermove', (event) => {
-  if (!recording) return;
+  if (!recording || recording.pendingStop || recording.released) return;
   recording.canceled = recording.startY - event.clientY > 50;
   recordingLabel.textContent = recording.canceled ? '松开取消' : '正在说话…';
 });
 holdButton.addEventListener('pointerup', finishRecording);
-holdButton.addEventListener('pointercancel', resetRecording);
-holdButton.addEventListener('lostpointercapture', resetRecording);
+holdButton.addEventListener('pointercancel', cancelActiveRecording);
+holdButton.addEventListener('lostpointercapture', cancelActiveRecording);
 holdButton.addEventListener('keydown', (event) => {
   if (![' ', 'Enter'].includes(event.key)) return;
   event.preventDefault();
@@ -315,7 +431,7 @@ holdButton.addEventListener('keyup', (event) => {
   event.preventDefault();
   finishRecording();
 });
-holdButton.addEventListener('blur', resetRecording);
+holdButton.addEventListener('blur', cancelActiveRecording);
 reminderList.addEventListener('click', event => {
   const purchaseButton = event.target.closest('[data-purchase-album]');
   if (purchaseButton) {
@@ -354,6 +470,11 @@ reminderDots.addEventListener('click', event => {
   card?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
 });
 stream.addEventListener('click', event => {
+  if (event.target.closest('[data-call-callback]')) {
+    stopInteractions();
+    parentMessage({ type: 'phone-start-call' });
+    return;
+  }
   const button = event.target.closest('.voice-message');
   if (!button) return;
   const wasPlaying = activeVoice === button;
@@ -370,7 +491,7 @@ stream.addEventListener('click', event => {
     player.onended = stopPlayback;
     player.onerror = () => { if (replyAudio === player) { stopPlayback(); showToast('播放失败，点一下重试'); } };
     player.play().then(() => {
-      if (button.dataset.from === 'child') markVoicePlayed(button.dataset.id);
+      if (replyAudio === player && button.dataset.from === 'child') markVoicePlayed(button.dataset.id);
     }).catch(() => player.onerror?.());
     return;
   }
@@ -406,7 +527,10 @@ window.addEventListener('message', (event) => {
       bound = event.data.state.bound;
       needsRender = true;
     }
-    if (needsRender) renderTimeline();
+    if (needsRender) {
+      renderTimeline();
+      restoreSosNotice();
+    }
     if (typeof event.data.state?.online === 'boolean') online = event.data.state.online;
     if (typeof event.data.state?.powered === 'boolean') powered = event.data.state.powered;
   }
@@ -415,7 +539,7 @@ window.addEventListener('message', (event) => {
   if (event.data?.type === 'phone-screen-active') {
     screenActive = Boolean(event.data.active);
     if (!event.data.active) stopInteractions();
-    else { renderTimeline(); markRemindersRead(); }
+    else { renderTimeline(); restoreSosNotice(); markRemindersRead(); }
   }
   if (event.data?.type === 'contact-open' && screenActive) {
     if (event.data.action === 'voice') {
@@ -424,7 +548,7 @@ window.addEventListener('message', (event) => {
     }
   }
 });
-window.addEventListener('blur', resetRecording);
+window.addEventListener('blur', cancelActiveRecording);
 window.addEventListener('pagehide', stopInteractions);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopInteractions(); });
 renderReminders(commerce.getState());
@@ -432,6 +556,7 @@ renderTimeline();
 subscribeVoiceThread(renderTimeline);
 window.addEventListener('storage', event => {
   if (event.key === null || event.key === callLogKey) renderTimeline();
+  if (event.key === null || event.key === guardSosKey || event.key === sosNoticeDismissedKey) restoreSosNotice();
 });
 watchCommerce(commerce);
 // An expired reminder must disappear even when no new storage event arrives.

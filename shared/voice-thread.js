@@ -23,6 +23,7 @@ const normalize = (value) => {
         ...(typeof message.to === 'string' && message.to.trim() ? { to: message.to.trim() } : {}),
         at: message.at,
         ...(typeof message.clipId === 'string' && /^[a-z0-9-]+$/i.test(message.clipId) ? { clipId: message.clipId } : {}),
+        ...(message.secret === true ? { secret: true } : {}),
         seconds: Number.isFinite(message.seconds) ? Math.max(1, Math.min(60, message.seconds)) : 5,
         played: message.played === true,
       }))
@@ -45,7 +46,7 @@ function writeVoiceThread(messages, storageArea = storage()) {
   return next;
 }
 
-export function appendVoiceMessage({ from, sender = '', role, to = '', seconds = 5, at = Date.now(), clipId }, storageArea = storage()) {
+export function appendVoiceMessage({ from, sender = '', role, to = '', seconds = 5, at = Date.now(), clipId, secret = false }, storageArea = storage()) {
   const thread = readVoiceThread(storageArea);
   const message = {
     id: identifier(),
@@ -56,6 +57,7 @@ export function appendVoiceMessage({ from, sender = '', role, to = '', seconds =
     at,
     seconds,
     ...(clipId ? { clipId } : {}),
+    ...(secret ? { secret: true } : {}),
     played: false,
   };
   return { thread: writeVoiceThread([...thread.messages, message], storageArea), message };

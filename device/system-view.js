@@ -268,7 +268,7 @@ function renderVoiceInbox(state) {
     ${renderScreenHeader('语音消息', { backAction: 'overlay-close', backLabel: '收起' })}
     ${rows ? `<ul class="voice-inbox-list" role="region" aria-label="语音消息列表">${rows}</ul>` : '<p class="voice-inbox-empty">还没有语音消息</p>'}
     <div class="voice-inbox-actions">
-      <button class="system-button voice-inbox-reply${state.voiceInboxRecording ? ' is-recording' : ''}" type="button" data-action="voice-inbox-reply" aria-pressed="${Boolean(state.voiceInboxRecording)}">${state.voiceInboxRecording ? `松开发送 · ${state.voiceInboxRecording.seconds}″` : '🎤 按住说话'}</button>
+      <button class="system-button voice-inbox-reply${state.voiceInboxRecording ? ' is-recording' : ''}" type="button" data-action="voice-inbox-reply" aria-pressed="${Boolean(state.voiceInboxRecording)}">${state.voiceInboxRecording ? (state.voiceInboxRecording.canceled ? '松开取消' : `松开发送 · ${state.voiceInboxRecording.seconds}″`) : '🎤 按住说话'}</button>
     </div>
   </section>`;
 }

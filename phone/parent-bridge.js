@@ -37,6 +37,7 @@ let deviceActivated = false;
 let familyMembers = readFamilyMembers();
 let requestedFamily = null;
 let reportedFamily = null;
+let activeSosEvent = null;
 let pairingSequence = 0;
 const pairingRequests = new Map();
 const albums = new Map(worldCollections.flatMap((collection) => collection.albums.map((album) => [album.id, album])));
@@ -201,8 +202,11 @@ window.addEventListener('message', (event) => {
     if (message?.type === 'device-call-state' && message.state === 'ended') {
       appendCall({ direction: message.direction === 'out' ? 'out' : 'in', name: message.caller || '', duration: message.duration || 0, missed: Boolean(message.missed) });
     }
-    if (message?.type === 'device-sos' && message.phase === 'result' && message.call !== 'unavailable') {
-      appendCall({ direction: 'out', name: '紧急 SOS', duration: message.duration || 0, missed: message.call !== 'connected' });
+    if (message?.type === 'device-sos') {
+      activeSosEvent = ['countdown', 'calling', 'connected'].includes(message.phase) ? message : null;
+      if (message.phase === 'result' && message.call !== 'unavailable') {
+        appendCall({ direction: 'out', name: '紧急 SOS', duration: message.duration || 0, missed: message.call !== 'connected' });
+      }
     }
     if (message?.type === 'device-command-result') commands.receive(message);
     if (message?.type === 'device-status') {
@@ -247,6 +251,7 @@ window.addEventListener('message', (event) => {
     }
     if (message?.type === 'device-bind-state' && typeof message.activated === 'boolean') {
       deviceActivated = message.activated;
+      if (!deviceActivated) activeSosEvent = null;
       update(message.activated ? { bound: Boolean(profile) } : { bound: false, location: null, lastSync: null });
       if (!deviceActivated) {
         pairingRequests.forEach((request) => request.complete(false, '设备已回到待绑定状态，请重新扫码。'));
@@ -263,6 +268,7 @@ window.addEventListener('message', (event) => {
   if (!frames.some((frame) => frame.contentWindow === event.source)) return;
   if (message?.type === 'parent-device-ready') {
     event.source.postMessage({ type: 'parent-device-state', state: getParentDeviceState() }, origin);
+    if (activeSosEvent && session.bound) event.source.postMessage(activeSosEvent, origin);
     window.parent.postMessage({ type: 'device-status-request' }, origin);
   }
   if (message?.type === 'parent-send-command' && session.bound) {

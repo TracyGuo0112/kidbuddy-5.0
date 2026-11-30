@@ -195,7 +195,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     navigator.vibrate?.(55);
     const visited = readCompanion().seedTravels;
     const friend = ipFriends.find(item => !visited.includes(item.id)) || ipFriends[Math.floor(Math.random() * ipFriends.length)];
-    reward = recordSeedTravel(friend.id);
+    reward = recordSeedTravel(friend.id, { online: Boolean(state.device.network) });
     arrivalTimer = setTimeout(() => {
       if (!playing()) return;
       arrival = { friend, reward };

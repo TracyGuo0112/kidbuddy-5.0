@@ -1,4 +1,4 @@
-import { readCompanion } from '../shared/growth-ledger.js';
+import { readCompanion, syncCompanionAtlas } from '../shared/growth-ledger.js';
 import { renderScreenHeader } from './utility-view.js';
 import { renderCollectionTabs } from './companion-view.js';
 import { beanColors, beanRecipes, readBeanEvents, syncBeans } from '../shared/sound-bean.js';
@@ -262,7 +262,10 @@ export function createSoundBeans({ state, render, navigate, toast, speak, stopSp
   }
   function tick(allowOffer = false) {
     const online = Boolean(state.device.network && state.device.activated && state.device.powered);
-    if (online && !wasOnline) syncBeans();
+    if (online && !wasOnline) {
+      syncBeans();
+      syncCompanionAtlas();
+    }
     wasOnline = online;
     if (mode) {
       round.cameraPolicy();

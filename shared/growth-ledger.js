@@ -102,6 +102,7 @@ function normalizeDaily(raw, date) {
     passiveBond: count(today.passiveBond, ENERGY_RULES.passiveBond.dailyCap),
     energyEarned: count(today.energyEarned),
     cards: count(today.cards, 5),
+    bedtimeCount: count(today.bedtimeCount),
     completedEpisodes: ids(today.completedEpisodes),
     cameraItems: ids(today.cameraItems),
   };
@@ -146,6 +147,26 @@ export function readCompanion(now = Date.now()) {
   const unlockedOutfits = [...new Set(['default', ...ids(value.unlockedOutfits).filter(id => validOutfitIds.has(id))])];
   const unlockedGuests = [...new Set(['bobo', ...ids(value.unlockedGuests).filter(id => validIpIds.has(id))])];
   const seedTravels = ids(value.seedTravels).filter(id => validIpIds.has(id));
+  const seedTravelSet = new Set(seedTravels);
+  const syncedSeedTravels = Array.isArray(value.syncedSeedTravels)
+    ? ids(value.syncedSeedTravels).filter(id => seedTravelSet.has(id))
+    : [...seedTravels];
+  const syncedSeedSet = new Set(syncedSeedTravels);
+  const pickSynced = (source) => Object.fromEntries(
+    Object.entries(record(source)).filter(([id]) => syncedSeedSet.has(id))
+  );
+  const seedTravelUnlockedAt = record(value.seedTravelUnlockedAt);
+  const seedTravelLastAt = record(value.seedTravelLastAt);
+  const seedTravelCount = record(value.seedTravelCount);
+  const syncedSeedTravelUnlockedAt = value.syncedSeedTravelUnlockedAt && typeof value.syncedSeedTravelUnlockedAt === 'object'
+    ? pickSynced(value.syncedSeedTravelUnlockedAt)
+    : pickSynced(seedTravelUnlockedAt);
+  const syncedSeedTravelLastAt = value.syncedSeedTravelLastAt && typeof value.syncedSeedTravelLastAt === 'object'
+    ? pickSynced(value.syncedSeedTravelLastAt)
+    : pickSynced(seedTravelLastAt);
+  const syncedSeedTravelCount = value.syncedSeedTravelCount && typeof value.syncedSeedTravelCount === 'object'
+    ? pickSynced(value.syncedSeedTravelCount)
+    : pickSynced(seedTravelCount);
   // 旧原型余额迁移：按最高档倍率保购买力（仅一次性从 v2 迁入 v3）
   const migratedFromLegacy = Boolean(!stored && legacy && Object.keys(legacy).length);
   const rawPoints = count(value.points);
@@ -187,11 +208,16 @@ export function readCompanion(now = Date.now()) {
     cardUnlockedAt: record(value.cardUnlockedAt),
     cardSource: record(value.cardSource),
     seedTravels,
-    seedTravelUnlockedAt: record(value.seedTravelUnlockedAt),
-    seedTravelLastAt: record(value.seedTravelLastAt),
-    seedTravelCount: record(value.seedTravelCount),
+    seedTravelUnlockedAt,
+    seedTravelLastAt,
+    seedTravelCount,
+    syncedSeedTravels,
+    syncedSeedTravelUnlockedAt,
+    syncedSeedTravelLastAt,
+    syncedSeedTravelCount,
     episodeHeard: record(value.episodeHeard),
     energyLog: Array.isArray(value.energyLog) ? value.energyLog.slice(0, 30) : [],
+    bedtimeCompletions: Array.isArray(value.bedtimeCompletions) ? value.bedtimeCompletions.slice(0, 30) : [],
     redemptions: Array.isArray(value.redemptions) ? value.redemptions.slice(0, 20) : [],
     daily: normalizeDaily(value.daily, date),
   };
@@ -446,11 +472,20 @@ export function recordBedtimeCompletion() {
     progress.daily.listenCount += 1;
     energy = ENERGY_RULES.listen.energy;
   }
+  progress.daily.bedtimeCount = count(progress.daily.bedtimeCount) + 1;
+  progress.bedtimeCompletions.unshift({
+    id: `bedtime-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    at: Date.now(),
+    date: progress.daily.date,
+    energy,
+  });
+  progress.bedtimeCompletions = progress.bedtimeCompletions.slice(0, 30);
   awardPassiveBond(progress);
   return finishInteraction(progress, beforePoints, beforeHighest, {
     energy,
     logKind: 'listen',
     logLabel: '晚安听故事',
+    changed: true,
   });
 }
 
@@ -500,18 +535,48 @@ export function recordBlowCompletion() {
   return awardExplore(readCompanion(), '花园吹气魔法');
 }
 
-export function recordSeedTravel(ipId) {
+export function recordSeedTravel(ipId, { online = true } = {}) {
   const progress = readCompanion();
   if (!ipFriends.some(friend => friend.id === ipId)) return result(progress, { ok: false, reason: 'unknown' });
+  const now = Date.now();
   const fresh = !progress.seedTravels.includes(ipId);
   if (fresh) {
     progress.seedTravels.push(ipId);
-    progress.seedTravelUnlockedAt[ipId] = Date.now();
+    progress.seedTravelUnlockedAt[ipId] = now;
   }
   if (!progress.unlockedGuests.includes(ipId)) progress.unlockedGuests.push(ipId);
   progress.seedTravelCount[ipId] = count(progress.seedTravelCount[ipId]) + 1;
-  progress.seedTravelLastAt[ipId] = Date.now();
+  progress.seedTravelLastAt[ipId] = now;
+  if (online) {
+    if (!progress.syncedSeedTravels.includes(ipId)) progress.syncedSeedTravels.push(ipId);
+    progress.syncedSeedTravelUnlockedAt[ipId] = progress.seedTravelUnlockedAt[ipId];
+    progress.syncedSeedTravelLastAt[ipId] = progress.seedTravelLastAt[ipId];
+    progress.syncedSeedTravelCount[ipId] = progress.seedTravelCount[ipId];
+  }
   return awardExplore(progress, '种子旅行探索', { newlyUnlocked: fresh });
+}
+
+export function syncCompanionAtlas() {
+  const progress = readCompanion();
+  const nextTravels = [...new Set(progress.seedTravels)];
+  const nextUnlockedAt = { ...progress.seedTravelUnlockedAt };
+  const nextLastAt = { ...progress.seedTravelLastAt };
+  const nextCount = { ...progress.seedTravelCount };
+  const unchanged =
+    JSON.stringify(progress.syncedSeedTravels) === JSON.stringify(nextTravels) &&
+    JSON.stringify(progress.syncedSeedTravelUnlockedAt) === JSON.stringify(nextUnlockedAt) &&
+    JSON.stringify(progress.syncedSeedTravelLastAt) === JSON.stringify(nextLastAt) &&
+    JSON.stringify(progress.syncedSeedTravelCount) === JSON.stringify(nextCount);
+  if (unchanged) return false;
+  progress.syncedSeedTravels = nextTravels;
+  progress.syncedSeedTravelUnlockedAt = nextUnlockedAt;
+  progress.syncedSeedTravelLastAt = nextLastAt;
+  progress.syncedSeedTravelCount = nextCount;
+  save(progress);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('companion-award', { detail: result(progress, { changed: true }) }));
+  }
+  return true;
 }
 
 export function recordCameraDiscovery({ item, cardId, mode = 'object' }) {

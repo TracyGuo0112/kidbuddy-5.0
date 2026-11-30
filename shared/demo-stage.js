@@ -78,6 +78,7 @@ export function stageDemo(now = Date.now()) {
       cards: ['frog', 'thunder', 'dinosaur'], cardUnlockedAt: { frog: todayAt(90), thunder: todayAt(60), dinosaur: todayAt(20) },
       cardSource: { frog: 'listen', thunder: 'chat', dinosaur: 'camera' },
       seedTravels: ['nezha', 'haxiaolang'], seedTravelCount: { nezha: 1, haxiaolang: 1 }, seedTravelUnlockedAt: { nezha: todayAt(35), haxiaolang: todayAt(25) }, seedTravelLastAt: { nezha: todayAt(35), haxiaolang: todayAt(25) },
+      syncedSeedTravels: ['nezha', 'haxiaolang'], syncedSeedTravelCount: { nezha: 1, haxiaolang: 1 }, syncedSeedTravelUnlockedAt: { nezha: todayAt(35), haxiaolang: todayAt(25) }, syncedSeedTravelLastAt: { nezha: todayAt(35), haxiaolang: todayAt(25) },
       unlockedGuests: ['bobo', 'nezha', 'haxiaolang'], activeGuest: 'nezha', lastInteractionAt: todayAt(10),
       energyLog: [
         { id: 'demo-log-1', at: todayAt(20), delta: 10, kind: 'explore', label: '拍照识物', balance: 45 },
@@ -105,7 +106,7 @@ export function stageDemo(now = Date.now()) {
       { id: 'demo-voice-dad', from: 'parent', sender: '爸爸', role: 'family', at: now - 48 * 60000, seconds: 8, played: true },
       { id: 'demo-voice-child-dad', from: 'child', sender: '', to: '爸爸', at: now - 44 * 60000, seconds: 6, played: true },
       { id: 'demo-voice-parent', from: 'parent', sender: '妈妈', role: 'family', at: now - 35 * 60000, seconds: 11, played: true, clipId: 'sample-family-stage' },
-      { id: 'demo-voice-child', from: 'child', sender: '', to: '妈妈', at: now - 22 * 60000, seconds: 4, played: false, clipId: 'sample-signal-reply' },
+      { id: 'demo-voice-child', from: 'child', sender: '', to: '妈妈', at: now - 22 * 60000, seconds: 4, played: false, clipId: 'sample-signal-reply', secret: true },
       { id: 'demo-voice-friend', from: 'parent', sender: '乐乐', role: 'friend', at: now - 14 * 60000, seconds: 7, played: true },
       { id: 'demo-voice-child-friend', from: 'child', sender: '', to: '乐乐', at: now - 11 * 60000, seconds: 5, played: false },
     ] }),

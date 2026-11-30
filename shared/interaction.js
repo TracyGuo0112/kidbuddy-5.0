@@ -166,6 +166,7 @@ restartSetup.addEventListener('click', () => {
   sendDevice({ type: 'device-set-network', online: true });
   sendDevice({ type: 'device-start-binding' });
   sendPhone({ type: 'phone-setup' });
+  notice('重走新手引导', '已保留家庭语音、对话、收听记录和晚安计划，可在手机重新扫码绑定。');
 });
 
 window.addEventListener('message', (event) => {

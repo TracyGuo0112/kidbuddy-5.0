@@ -46,8 +46,12 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
     const recipe = beanRecipes.find(r => r.id === record.recipe);
     if (recipe) add(record.at, `<h3>调出声音豆</h3><p>${recipe.icon} ${recipe.name}</p>`);
   }
+  const syncedTravels = new Set(progress.syncedSeedTravels || progress.seedTravels || []);
+  const syncedLastAt = progress.syncedSeedTravelLastAt || progress.seedTravelLastAt || {};
+  const syncedUnlockedAt = progress.syncedSeedTravelUnlockedAt || progress.seedTravelUnlockedAt || {};
   for (const friend of ipFriends) {
-    const at = progress.seedTravelLastAt[friend.id] ?? progress.seedTravelUnlockedAt[friend.id];
+    if (!syncedTravels.has(friend.id)) continue;
+    const at = syncedLastAt[friend.id] ?? syncedUnlockedAt[friend.id];
     if (Number.isFinite(at) && guardDate(at) === date) {
       add(at, `<h3>种子旅行到达了 ${friend.homeland}</h3><p>🌱 收到了${friend.name}的回信</p>`);
     }

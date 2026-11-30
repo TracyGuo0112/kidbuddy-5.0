@@ -70,25 +70,29 @@ export function mountSoundBeanParent(host, { isBound }) {
     dialog.showModal();
     post('kidbuddy-immersive', { on: true });
   }
+  function renderBeanPhotoSection(id) {
+    const enabled = beanAlbumEnabled();
+    if (!enabled) {
+      return '<p class="sb-privacy-note">「孩子的视角」抓色照片留存默认关闭（隐私优先），可在「我的 → 隐私设置」主动开启。</p>';
+    }
+    const images = events().filter(e => e.recipe === id).map(event => ({ event, photos: beanPhotos(event.id) })).filter(row => row.photos.length);
+    return images.length
+      ? `<h4>孩子的视角</h4><div class="sb-shots">${images.map(({ event, photos }) => `<figure><div>${photos.map((src, i) => `<img loading="lazy" src="${src}" alt="孩子拍下的第${i + 1}种颜色">`).join('')}</div><figcaption>${new Date(event.at).toLocaleDateString('zh-CN')} · ${nameColors(colorsOf(event))}</figcaption></figure>`).join('')}</div>`
+      : '';
+  }
   function showItem(id) {
     const recipe = beanRecipes.find(r => r.id === id);
     if (recipe) {
-      const enabled = beanAlbumEnabled();
-      const images = enabled ? events().filter(e => e.recipe === id).map(event => ({ event, photos: beanPhotos(event.id) })).filter(row => row.photos.length) : [];
-      const photoSection = !enabled
-        ? '<p class="sb-privacy-note">「孩子的视角」抓色照片留存默认关闭（隐私优先），可在「我的 → 隐私设置」主动开启。</p>'
-        : images.length
-          ? `<h4>孩子的视角</h4><div class="sb-shots">${images.map(({ event, photos }) => `<figure><div>${photos.map((src, i) => `<img loading="lazy" src="${src}" alt="孩子拍下的第${i + 1}种颜色">`).join('')}</div><figcaption>${new Date(event.at).toLocaleDateString('zh-CN')} · ${nameColors(colorsOf(event))}</figcaption></figure>`).join('')}</div>`
-          : '';
       showDetail(id, recipe.name, `<div class="sb-featured"><span>${badge(recipe)}</span><div><strong>${recipe.story}</strong><small>声音豆故事 · 本地试听</small></div></div>
         <audio controls preload="metadata" src="${recipe.audio}" aria-label="${recipe.story}"></audio>
-        ${photoSection}`);
+        <div class="sb-photo-region" data-sb-photos>${renderBeanPhotoSection(id)}</div>`);
       dialog.querySelector('audio').play().catch(() => {});
       return;
     }
     const card = soundCards.find(c => c.id === id);
     const friend = ipFriends.find(f => f.id === id);
     if (!card && !friend) return;
+    if (friend && !readCompanion().syncedSeedTravels.includes(friend.id)) return;
     const title = card?.title || friend.name;
     const audioText = card ? `${card.narration} ${card.english}` : friend.greeting;
     const albumId = card?.albumId || friend.albumId;
@@ -113,14 +117,15 @@ export function mountSoundBeanParent(host, { isBound }) {
       enabled = beanAlbumEnabled(),
       today = guardDate();
     const progress = readCompanion();
-    const { cards, seedTravels, energy } = progress;
+    const { cards, energy } = progress;
+    const seedTravels = progress.syncedSeedTravels;
     const key = JSON.stringify([tab, enabled, today, cards, seedTravels, energy, records.map((e) => [e.id, e.listened])]);
     if (fingerprint === key) return;
     fingerprint = key;
     const known = new Set(records.map((e) => e.recipe)),
       amount = [...known].filter((id) => id !== 'dark').length;
     const todayRows = records.filter((e) => guardDate(new Date(e.at)) === today);
-    const todayUnlocks = [progress.cardUnlockedAt, progress.seedTravelUnlockedAt]
+    const todayUnlocks = [progress.cardUnlockedAt, progress.syncedSeedTravelUnlockedAt]
       .flatMap(times => Object.values(times)).filter(at => Number.isFinite(at) && guardDate(at) === today).length;
     hasToday = todayRows.length > 0 || todayUnlocks > 0;
     const latest = todayRows[0],
@@ -153,6 +158,10 @@ export function mountSoundBeanParent(host, { isBound }) {
     if (oldPanel) oldPanel.replaceWith(panel);
     else host.prepend(panel);
     if (detail && !allKnown.has(detail)) close();
+    else if (detail && dialog) {
+      const photoRegion = dialog.querySelector('[data-sb-photos]');
+      if (photoRegion) photoRegion.innerHTML = renderBeanPhotoSection(detail);
+    }
   }
   host.addEventListener('click', (e) => {
     const btn = e.target.closest('button');

@@ -91,7 +91,11 @@
     .reminder-dot[aria-current="true"] { width: 4.4cqw; background: #d6a800; }
     .message-empty { margin: 16cqw 0; color: #9aa094; font-size: 3.4cqw; line-height: 1.8; text-align: center; }
     .from-child .voice-message[data-unread="true"]::after { content: "●"; font-size: 2cqw; color: #c4574a; }
-    .call-row { width: fit-content; max-width: 100%; margin: 3cqw auto; padding: 1.5cqw 3cqw; border-radius: 999px; color: #62695e; background: #eef0ec; text-align: center; font-size: 3cqw; }
+    .sos-notice-actions .reminder-action { width: auto; flex: 1 1 auto; min-width: 24cqw; margin-top: 0; padding: 0 3.2cqw; }
+    .sos-notice-actions .sos-action-primary { background: #37a976; color: #fff; }
+    .sos-notice-actions .sos-action-danger { background: #d9534b; color: #fff; }
+    .call-row { width: fit-content; max-width: 100%; margin: 3cqw auto; padding: 1.5cqw 3cqw; border-radius: 999px; color: #62695e; background: #eef0ec; text-align: center; font-size: 3cqw; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1.8cqw; }
+    .call-row-action { padding: .6cqw 2.4cqw; border-radius: 999px; background: var(--yellow); color: #24261c; font-size: 2.75cqw; font-weight: 700; }
   </style>
 </head>
 <body>

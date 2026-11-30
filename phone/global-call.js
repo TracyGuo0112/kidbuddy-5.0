@@ -1,4 +1,4 @@
-export function mountGlobalCall(dialog, { getState, send, onChange, openSetup, openLocation }) {
+export function mountGlobalCall(dialog, { sosBar, getState, send, onChange, openSetup, openLocation }) {
   const badge = dialog.querySelector('#call-sos-badge');
   const name = dialog.querySelector('#call-name');
   const status = dialog.querySelector('#call-status');
@@ -6,11 +6,24 @@ export function mountGlobalCall(dialog, { getState, send, onChange, openSetup, o
   const answer = dialog.querySelector('.answer');
   const hang = dialog.querySelector('.hang');
   const locate = dialog.querySelector('.locate');
+  const barReopen = sosBar?.querySelector('#sos-bar-reopen');
+  const barTitle = sosBar?.querySelector('#sos-bar-title');
+  const barMeta = sosBar?.querySelector('#sos-bar-meta');
+  const barAnswer = sosBar?.querySelector('#sos-bar-answer');
+  const barHang = sosBar?.querySelector('#sos-bar-hang');
   const toast = document.querySelector('#call-toast');
   let timer;
   let timeout;
   let toastTimeout;
   let sosPhase = null;
+  let sosMinimized = false;
+  let sosLocation = '';
+  let sosStartedAt = 0;
+
+  const formatElapsed = (startedAt) => {
+    const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    return `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+  };
 
   function notify(text) {
     toast.textContent = text;
@@ -19,25 +32,45 @@ export function mountGlobalCall(dialog, { getState, send, onChange, openSetup, o
     toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 2600);
   }
 
+  function syncSosBar() {
+    if (!sosBar) return;
+    const visible = Boolean(sosPhase && sosMinimized);
+    sosBar.hidden = !visible;
+    if (!visible) return;
+    const child = getState().babyName || '宝贝';
+    const place = sosLocation || getState().location?.name || '阳光幼儿园';
+    if (barTitle) barTitle.textContent = sosPhase === 'connected' ? `${child} · 紧急通话中` : `${child} · 紧急 SOS 来电`;
+    if (barMeta) {
+      barMeta.textContent = sosPhase === 'connected' && sosStartedAt
+        ? `${formatElapsed(sosStartedAt)} · 点此返回通话`
+        : `${place} · 点此返回来电`;
+    }
+    if (barAnswer) barAnswer.hidden = sosPhase === 'connected';
+  }
+
   function clearSosUi() {
     sosPhase = null;
+    sosMinimized = false;
+    sosLocation = '';
+    sosStartedAt = 0;
     dialog.classList.remove('is-sos');
     if (badge) badge.hidden = true;
     if (loc) loc.hidden = true;
     if (locate) locate.hidden = true;
+    if (sosBar) sosBar.hidden = true;
   }
 
   function end(notifyDevice = true) {
     clearInterval(timer);
     clearTimeout(timeout);
     const wasSos = Boolean(sosPhase);
-    if (!dialog.open) {
+    if (!dialog.open && !wasSos) {
       clearSosUi();
       return;
     }
     if (notifyDevice) send(wasSos ? 'device-sos-decline' : 'device-call-end');
     clearSosUi();
-    dialog.close();
+    if (dialog.open) dialog.close();
     onChange();
   }
 
@@ -53,28 +86,75 @@ export function mountGlobalCall(dialog, { getState, send, onChange, openSetup, o
     timeout = setTimeout(() => { end(); notify(incoming ? '未接来电' : '孩子暂时没有接听'); }, 31000);
   }
 
-  function showSos(message) {
-    clearInterval(timer);
-    clearTimeout(timeout);
-    sosPhase = 'calling';
+  function renderSosDialog() {
     const child = getState().babyName || '宝贝';
-    const place = message.locationName || getState().location?.name || '阳光幼儿园';
+    const place = sosLocation || getState().location?.name || '阳光幼儿园';
     dialog.classList.add('is-sos');
     if (badge) badge.hidden = false;
     name.textContent = `${child} · 紧急呼叫`;
-    status.textContent = '孩子触发 SOS 求助，请立即接听';
+    if (sosPhase === 'connected' && sosStartedAt) {
+      status.textContent = `紧急通话中 · ${formatElapsed(sosStartedAt)}`;
+    } else if (sosPhase === 'calling') {
+      status.textContent = '孩子触发 SOS 求助，请立即接听';
+    }
     if (loc) {
       loc.textContent = `定位：${place} · 刚刚上报`;
       loc.hidden = false;
     }
-    answer.hidden = false;
+    answer.hidden = sosPhase === 'connected';
     if (locate) locate.hidden = false;
+  }
+
+  function showSos(message = {}) {
+    clearTimeout(timeout);
+    if (sosPhase !== 'connected') {
+      clearInterval(timer);
+      sosPhase = 'calling';
+    }
+    sosLocation = message.locationName || sosLocation || getState().location?.name || '阳光幼儿园';
+    sosMinimized = false;
+    syncSosBar();
+    renderSosDialog();
     if (!dialog.open) dialog.showModal();
     onChange();
-    answer.focus();
+    (sosPhase === 'connected' ? hang : answer).focus();
+  }
+
+  function minimizeSos() {
+    if (!sosPhase) return;
+    sosMinimized = true;
+    if (dialog.open) dialog.close();
+    syncSosBar();
+    onChange();
+  }
+
+  function reopenSos() {
+    if (!sosPhase) return false;
+    sosMinimized = false;
+    syncSosBar();
+    renderSosDialog();
+    if (!dialog.open) dialog.showModal();
+    onChange();
+    (sosPhase === 'connected' ? hang : answer).focus();
+    return true;
+  }
+
+  function answerSos() {
+    if (sosPhase !== 'calling') return false;
+    reopenSos();
+    status.textContent = '正在接通…';
+    send('device-sos-answer');
+    return true;
+  }
+
+  function declineSos() {
+    if (!sosPhase) return false;
+    end(true);
+    return true;
   }
 
   function start() {
+    if (sosPhase) return reopenSos();
     if (dialog.open) return;
     const session = getState();
     if (!session.bound) return openSetup();
@@ -99,8 +179,7 @@ export function mountGlobalCall(dialog, { getState, send, onChange, openSetup, o
       hang.focus();
       const started = Date.now() - (Number(message.duration) || 0) * 1000;
       const tick = () => {
-        const elapsed = Math.floor((Date.now() - started) / 1000);
-        status.textContent = `已接通 · ${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+        status.textContent = `已接通 · ${formatElapsed(started)}`;
       };
       tick();
       timer = setInterval(tick, 1000);
@@ -110,19 +189,26 @@ export function mountGlobalCall(dialog, { getState, send, onChange, openSetup, o
   function updateSos(message) {
     if (!getState().bound) return;
     if (message.phase === 'calling') {
+      sosPhase = 'calling';
+      sosStartedAt = 0;
       showSos(message);
       return;
     }
     if (message.phase === 'connected') {
-      if (!dialog.open) showSos(message);
       sosPhase = 'connected';
+      sosLocation = message.locationName || sosLocation || getState().location?.name || '阳光幼儿园';
+      sosStartedAt = Date.now();
       clearInterval(timer);
-      answer.hidden = true;
-      hang.focus();
-      const started = Date.now();
+      if (!sosMinimized) {
+        renderSosDialog();
+        if (!dialog.open) dialog.showModal();
+        onChange();
+        hang.focus();
+      }
       const tick = () => {
-        const elapsed = Math.floor((Date.now() - started) / 1000);
-        status.textContent = `紧急通话中 · ${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+        const text = formatElapsed(sosStartedAt);
+        status.textContent = `紧急通话中 · ${text}`;
+        syncSosBar();
       };
       tick();
       timer = setInterval(tick, 1000);
@@ -147,10 +233,13 @@ export function mountGlobalCall(dialog, { getState, send, onChange, openSetup, o
   });
   hang.addEventListener('click', () => end());
   locate?.addEventListener('click', () => {
-    if (sosPhase) end(false);
+    if (sosPhase) minimizeSos();
     openLocation?.();
   });
+  barReopen?.addEventListener('click', () => reopenSos());
+  barAnswer?.addEventListener('click', () => answerSos());
+  barHang?.addEventListener('click', () => declineSos());
   dialog.addEventListener('cancel', event => { event.preventDefault(); end(); });
   window.addEventListener('pagehide', () => end());
-  return { start, update, updateSos };
+  return { start, update, updateSos, reopenSos, answerSos, declineSos };
 }

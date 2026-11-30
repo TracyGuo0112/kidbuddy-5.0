@@ -3,8 +3,8 @@ import { appendVoiceMessage, readVoiceThread } from '../shared/voice-thread.js';
 import { normalizeAgeGroup } from './config.js';
 import { stepQuickLevel, quickLevelLabel } from './quick-levels.js';
 import { guardDate, hasReachedDailyLimit, isDailyLimit, rememberCameraDiscovery, rememberSosEvent, saveGuardUsage } from '../shared/guard-activity.js';
-import { recordCameraDiscovery } from '../shared/growth-ledger.js';
-import { beanAlbumEnabled } from '../shared/sound-bean.js';
+import { recordCameraDiscovery, syncCompanionAtlas } from '../shared/growth-ledger.js';
+import { beanAlbumEnabled, syncBeans } from '../shared/sound-bean.js';
 import { cameraItems } from './camera-art.js';
 import { createLiveCamera } from './live-camera.js';
 import { createNarrator } from './narration.js';
@@ -21,7 +21,7 @@ import { readFamilySetup } from '../shared/demo-reset.js';
 export function createSystemController({ state, render, syncModeControls, announce, postReview, pausePlayers,
   voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, onPlayB, loadAudio,
   startBedtime, endListening, leaveBedtimeIntro, openStories, onCameraAsk, onCameraStory, onCameraPracticeWord, onWhitelistChange,
-  onFirstMeetTalk, onFirstMeetDone, onSosLocationRefresh, getLocationName }) {
+  onFirstMeetTalk, onFirstMeetDone, onSosLocationRefresh, getLocationName, playVoiceMessage, stopVoicePlayback, cancelVoiceInboxRecording }) {
   const timers = new Map();
   const cameraNarrator = createNarrator(() => state.device.volume);
   const bindNarrator = createNarrator(() => state.device.volume);
@@ -72,6 +72,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     stopAll();
     cancelStoryReturn();
     clearHold();
+    cancelVoiceInboxRecording?.({ render: false });
     pausePlayers();
     state.overlay = null;
     state.paywall = null;
@@ -186,6 +187,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     stopAll();
     clearHold();
     cancelStoryReturn();
+    cancelVoiceInboxRecording?.({ render: false });
     pausePlayers();
     state.overlay = null;
     state.paywall = null;
@@ -251,6 +253,10 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (!value && state.mode === 'chat' && ['recording', 'thinking', 'speaking', 'announcing'].includes(state.chat)) {
       voice.reset(); voice.start(); voice.release('offline');
     }
+    if (recovered && state.device.activated && state.device.powered) {
+      syncBeans();
+      syncCompanionAtlas();
+    }
     if (recovered && state.mode === 'chat' && ['offline', 'timeout'].includes(state.chat)) voice.reset();
     render();
   }
@@ -306,7 +312,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       state.device.lockView = 'off';
     }
     state.interrupted = { players: structuredClone(state.players), locked: state.device.locked, overlay: state.overlay, previous: state.interrupted };
-    clearHold(); cancelStoryReturn(); pausePlayers({ keepBedtime: true });
+    clearHold(); cancelStoryReturn(); cancelVoiceInboxRecording?.({ render: false }); pausePlayers({ keepBedtime: true });
     if (['recording', 'thinking', 'speaking', 'announcing'].includes(state.chat)) voice.reset();
     stop('camera-shoot'); stop('camera-recognize'); stop('camera-result');
     state.camera.phase = 'idle';
@@ -484,11 +490,13 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function startCall(caller, outgoing = false) {
     if (!state.device.activated) return toast('设备还没绑定，先让家长扫码绑定吧');
-    if (!state.device.powered || updating() || state.overlay?.type === 'sos' || state.call.state !== 'idle') return;
+    if (!state.device.powered || updating() || state.call.state !== 'idle') return;
+    if (state.overlay?.type === 'sos' && state.sos.phase !== 'result') return;
     const contact = caller || primaryContact();
     // Only the child can dial a contact other than the paired parent.
     if (outgoing && !state.family.includes(contact)) return toast(`${contact}不在通讯录里，不能拨打哦`);
     if (!state.device.network) return toast('流量年卡已过期，请让爸爸妈妈在 App 充值续费哦');
+    if (state.overlay?.type === 'sos' && state.sos.phase === 'result') finishSOS();
     if (state.mode === 'bind' && state.bind.step === 'first-meet') finishFirstMeet();
     suspend();
     state.call = { state: outgoing ? 'outgoing' : 'incoming', outgoing, caller: contact, startedAt: 0 };
@@ -541,13 +549,13 @@ export function createSystemController({ state, render, syncModeControls, announ
     const locationName = state.sos.locationName || getLocationName?.() || '阳光幼儿园';
     Object.assign(state.sos, { phase: 'result', call, location, locationName, duration });
     if (state.overlay?.payload) state.overlay.payload.phase = 'result';
-    rememberSosEvent({ at: Date.now(), call, location, locationName, duration });
+    const saved = rememberSosEvent({ at: Date.now(), call, location, locationName, duration });
     announce({
       connected: '紧急通话已结束',
       unanswered: '家长未接通，位置已发给家长',
       unavailable: '流量年卡已过期，暂时无法呼叫',
     }[call]);
-    postReview({ type: 'device-sos', phase: 'result', call, location, locationName, duration });
+    postReview({ type: 'device-sos', id: saved?.id, phase: 'result', call, location, locationName, duration });
     render();
   }
   function answerSOS() {
@@ -644,17 +652,35 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function receiveVoice(message) {
     if (!state.device.activated || !state.device.powered) return;
-    state.voiceMessage = { playing: false, duration: Math.max(1, Number(message?.duration) || 3), sender: message?.caller || message?.sender || primaryContact() };
+    const duration = Math.max(1, Number(message?.duration) || 3);
+    const sender = message?.caller || message?.sender || primaryContact();
     // The frame can receive the alert before the matching storage event.
-    const messages = readVoiceThread().messages;
-    state.voiceThread = message?.id && messages.some((item) => item.id === message.id)
-      ? messages : appendVoiceMessage({ from: 'parent', sender: state.voiceMessage.sender, seconds: state.voiceMessage.duration }).thread.messages;
+    let messages = readVoiceThread().messages;
+    let entry = message?.id ? messages.find((item) => item.id === message.id) : null;
+    if (!entry) {
+      const appended = appendVoiceMessage({
+        from: 'parent',
+        sender,
+        role: 'family',
+        seconds: duration,
+        ...(message?.clipId ? { clipId: message.clipId } : {}),
+      });
+      entry = appended.message;
+      messages = appended.thread.messages;
+    }
+    state.voiceThread = messages;
+    state.voiceMessage = {
+      id: entry.id,
+      clipId: entry.clipId || message?.clipId || '',
+      playing: false,
+      duration: entry.seconds || duration,
+      sender: entry.sender || sender,
+    };
     render();
   }
   function playVoice() {
-    if (blocked()) return;
-    state.voiceMessage.playing = true; render();
-    later('voice-message', Math.max(1, state.voiceMessage.duration || 3) * 1000, () => { state.voiceMessage = null; render(); });
+    if (blocked() || !state.voiceMessage) return;
+    playVoiceMessage?.(state.voiceMessage, { fromHome: true });
   }
   function showAiDisabled() {
     if (state.overlay) return;
@@ -700,7 +726,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (state.overlay?.type === 'camera-result') { cameraAgain(); return true; }
     if (state.overlay?.type === 'ota' && !updating()) { resume(); return true; }
     if (['factory-reset-confirm', 'screen-timeout', 'device-info', 'power-confirm'].includes(state.overlay?.type)) { state.overlay = null; render(); return true; }
-    if (state.overlay?.type === 'voice-inbox') { state.overlay = null; state.voicePlaying = null; render(); return true; }
+    if (state.overlay?.type === 'voice-inbox') { cancelVoiceInboxRecording?.({ render: false }); stopVoicePlayback?.(); state.overlay = null; state.voicePlaying = null; render(); return true; }
     if (blocked({ allowRestricted: true })) return true;
     if (state.mode === 'camera') { exitCamera(); return true; }
     return false;
@@ -763,7 +789,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       'settings-shutdown': () => { state.overlay = { type: 'power-confirm', payload: { kind: 'shutdown' } }; render(); },
       'power-confirm-reboot': () => { state.overlay = null; boot(); },
       'power-confirm-shutdown': () => { state.overlay = null; shutdown(); },
-      'overlay-close': () => state.overlay?.type === 'camera-result' ? cameraAgain() : ['factory-reset-confirm', 'screen-timeout', 'device-info', 'power-confirm'].includes(state.overlay?.type) ? (state.overlay = null, render()) : state.overlay?.type === 'voice-inbox' ? (state.overlay = null, state.voicePlaying = null, render()) : resume(),
+      'overlay-close': () => state.overlay?.type === 'camera-result' ? cameraAgain() : ['factory-reset-confirm', 'screen-timeout', 'device-info', 'power-confirm'].includes(state.overlay?.type) ? (state.overlay = null, render()) : state.overlay?.type === 'voice-inbox' ? (cancelVoiceInboxRecording?.({ render: false }), stopVoicePlayback?.(), state.overlay = null, state.voicePlaying = null, render()) : resume(),
       'voice-message-play': playVoice,
     };
     if (!actions[action]) return false;

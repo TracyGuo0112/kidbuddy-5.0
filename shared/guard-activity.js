@@ -5,6 +5,7 @@ export const guardUsageKey = 'kidbuddy.device-usage.v1';
 export const guardCameraKey = 'kidbuddy.device-camera-history.v1';
 export const guardChatKey = 'kidbuddy.device-chat-history.v1';
 export const guardSosKey = 'kidbuddy.device-sos-history.v1';
+export const sosNoticeDismissedKey = 'kidbuddy.sos-notice-dismissed.v1';
 export const pendingDailyLimitKey = 'kidbuddy.parent-daily-limit-pending.v1';
 
 const calendar = new Intl.DateTimeFormat('en-CA', {

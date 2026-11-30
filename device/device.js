@@ -30,7 +30,8 @@ import { captureChatReturn, restoreChatReturn } from './chat-return.js';
 import { renderVoiceView } from './voice-view.js';
 import { createCommerceStore, contentAccess, membershipStatus } from '../shared/commerce.js';
 import { FREE_EPISODE_COUNT, isPreviewEpisode, isMembershipCacheFresh, MEMBERSHIP_CACHE_MS, membershipCacheKey } from '../shared/membership-rules.js';
-import { readVoiceThread, markVoicePlayed, appendVoiceMessage } from '../shared/voice-thread.js';
+import { readVoiceThread, markVoicePlayed, appendVoiceMessage, subscribeVoiceThread } from '../shared/voice-thread.js';
+import { clipSource, discardClip, makePlayId, recordPlayClip, saveClip } from '../shared/family-play.js';
 import { deviceWhitelistKey, isAlbumAllowed, readWhitelist } from '../shared/content-whitelist.js';
 import { readDevicePreferences } from '../shared/device-preferences.js';
 import { purchaseLink, purchaseQR } from '../shared/purchase-link.js';
@@ -159,6 +160,14 @@ const companion = createCompanionMoments({ state, render: renderScreens,
 window.addEventListener('companion-award', () => {
   queueMicrotask(renderScreens);
 });
+subscribeVoiceThread((thread) => {
+  state.voiceThread = thread.messages;
+  if (state.voiceMessage?.id) {
+    const match = thread.messages.find((item) => item.id === state.voiceMessage.id);
+    if (!match || (match.played && !state.voiceMessage.playing)) state.voiceMessage = null;
+  }
+  queueMicrotask(renderScreens);
+});
 const modeLabels = { ...playLabels, 'family-contacts': '波波的朋友们', 'settings-list': '波波的工具箱', 'explore-tools': '波波的花园', 'play-hub': '波波的游乐场', 'bobo-growth': '和波波的关系', 'bobo-guests': '做客朋友', 'bobo-wardrobe': '波波装扮', 'companion-story': '小星星的回信', 'adventure-book': '探索图鉴', 'adventure-card': '冒险纪念卡', 'sound-collection': '探索图鉴', 'sound-card': '声音卡', games: '波波的游乐场', boot: '正在开机', bind: '设备绑定', lock: '锁屏', camera: '拍一拍', home: '波波', albums: '分类听单', catalog: '波波的书房', recent: '最近收听', subscriptions: '我的收藏', album: '专辑播放', story: '音频播放', chat: 'AI问问', ...Object.fromEntries(boboModes.map(({ mode, title }) => [mode, title])) };
 const play = createPlayRoom({ state, render: renderScreens, navigate: selectMode, goBack, openAlbum: openTravelAlbum, toast: text => system.toast(text), companionBusy: () => companion.active || companion.welcome });
 const screenPositions = new Map();
@@ -171,58 +180,233 @@ let feedbackTimer;
 let mediaScenario = 'normal';
 let paywallTimer;
 let voiceInboxTimer;
+let voiceInboxAudio = null;
+let voicePlaybackToken = 0;
 let voiceInboxRecordTimer;
-function cancelVoiceInboxRecording({ render = true } = {}) {
+let voiceInboxRecordToken = 0;
+function stopVoicePlayback({ clearHome = false } = {}) {
+  voicePlaybackToken++;
+  clearTimeout(voiceInboxTimer);
+  voiceInboxTimer = null;
+  if (voiceInboxAudio) {
+    voiceInboxAudio.onended = null;
+    voiceInboxAudio.onerror = null;
+    voiceInboxAudio.pause();
+    voiceInboxAudio = null;
+  }
+  state.voicePlaying = null;
+  if (state.voiceMessage) {
+    if (clearHome) state.voiceMessage = null;
+    else state.voiceMessage.playing = false;
+  }
+}
+function playDeviceVoice(target, { fromHome = false } = {}) {
+  if (!target) return;
+  const threadMessages = readVoiceThread().messages;
+  const message = (target.id && threadMessages.find((item) => item.id === target.id)) || target;
+  const id = message.id || target.id || '';
+  const alreadyPlaying = (fromHome && state.voiceMessage?.playing) || (!fromHome && id && state.voicePlaying === id);
+  if (alreadyPlaying) {
+    stopVoicePlayback();
+    renderScreens();
+    return;
+  }
+  stopVoicePlayback();
+  pausePlayers({ keepVoice: true });
+  const clipId = message.clipId || target.clipId || '';
+  const senderLabel = message.from === 'child' ? '我的' : message.sender || target.sender || '家长';
+  const durationSec = Math.max(1, Number(message.seconds || target.duration) || 3);
+  const token = ++voicePlaybackToken;
+  const markPlayed = () => {
+    if (id && message.from !== 'child') {
+      state.voiceThread = markVoicePlayed(id).messages;
+    }
+  };
+  const finish = () => {
+    if (token !== voicePlaybackToken) return;
+    stopVoicePlayback({ clearHome: Boolean(id && state.voiceMessage?.id === id) || fromHome });
+    renderScreens();
+  };
+  if (clipId) {
+    const source = clipSource(clipId);
+    if (!source) {
+      system.toast('这段录音暂时不可用');
+      renderScreens();
+      return;
+    }
+    const player = new Audio(source);
+    voiceInboxAudio = player;
+    player.volume = Math.max(0, Math.min(1, state.device.volume / 100));
+    state.voicePlaying = id || null;
+    if (state.voiceMessage && (fromHome || (id && state.voiceMessage.id === id))) state.voiceMessage.playing = true;
+    renderScreens();
+    player.onended = finish;
+    player.onerror = () => {
+      if (token !== voicePlaybackToken) return;
+      stopVoicePlayback();
+      system.toast('播放失败，点一下重试');
+      renderScreens();
+    };
+    player.play().then(() => {
+      if (token !== voicePlaybackToken) return;
+      markPlayed();
+      renderScreens();
+      announce(`正在播放${senderLabel}的语音`);
+    }).catch(() => player.onerror?.());
+    return;
+  }
+  markPlayed();
+  state.voicePlaying = id || null;
+  if (state.voiceMessage && (fromHome || (id && state.voiceMessage.id === id))) state.voiceMessage.playing = true;
+  renderScreens();
+  announce(`正在播放${senderLabel}的语音`);
+  voiceInboxTimer = setTimeout(finish, durationSec * 1000);
+}
+function cancelVoiceInboxRecording({ render = true, cancelRecorder = true } = {}) {
+  voiceInboxRecordToken++;
   clearInterval(voiceInboxRecordTimer);
   voiceInboxRecordTimer = null;
-  if (!state.voiceInboxRecording) return;
+  const current = state.voiceInboxRecording;
+  if (!current) return;
   state.voiceInboxRecording = null;
+  if (cancelRecorder) current.controller?.cancel();
   if (render) renderScreens();
 }
-function finishVoiceInboxRecording() {
+function handleVoiceInboxClip(token, clip) {
   const rec = state.voiceInboxRecording;
-  if (!rec) return;
-  const elapsed = Date.now() - rec.startedAt;
-  cancelVoiceInboxRecording({ render: false });
+  if (!rec || rec.token !== token) return;
+  const canceled = rec.canceled;
+  const elapsed = (rec.releasedAt || Date.now()) - rec.startedAt;
+  cancelVoiceInboxRecording({ render: false, cancelRecorder: false });
+  if (canceled) {
+    renderScreens();
+    return system.toast('已取消录音');
+  }
   if (elapsed < 400) {
     renderScreens();
     return system.toast('按住说话，松开发送');
+  }
+  if (!clip?.url) {
+    renderScreens();
+    return system.toast('录音失败，请重试');
   }
   if (!hasDeviceNetwork()) {
     renderScreens();
     return system.toast('流量年卡已过期，请让爸爸妈妈在 App 充值续费哦');
   }
-  const seconds = Math.min(60, Math.max(1, Math.round(elapsed / 1000)));
-  state.voiceThread = appendVoiceMessage({ from: 'child', seconds }).thread.messages;
+  const clipId = makePlayId();
+  try {
+    saveClip(clipId, clip.url);
+  } catch {
+    renderScreens();
+    return system.toast('本机存储空间不足，语音未能发送');
+  }
+  const seconds = Math.min(60, Math.max(1, Math.round(clip.seconds || elapsed / 1000)));
+  try {
+    state.voiceThread = appendVoiceMessage({ from: 'child', seconds, clipId }).thread.messages;
+  } catch {
+    discardClip(clipId);
+    renderScreens();
+    return system.toast('语音发送失败，请重试');
+  }
   renderScreens();
   announce('语音已发给家长');
 }
+function finishVoiceInboxRecording() {
+  const rec = state.voiceInboxRecording;
+  if (!rec || rec.pendingStop || rec.released) return;
+  const elapsed = Date.now() - rec.startedAt;
+  if (rec.canceled) {
+    cancelVoiceInboxRecording({ render: true });
+    return system.toast('已取消录音');
+  }
+  if (elapsed < 400) {
+    cancelVoiceInboxRecording({ render: true });
+    return system.toast('按住说话，松开发送');
+  }
+  rec.released = true;
+  rec.releasedAt = Date.now();
+  clearInterval(voiceInboxRecordTimer);
+  voiceInboxRecordTimer = null;
+  if (rec.controller) {
+    rec.pendingStop = true;
+    rec.controller.stop();
+  }
+}
 document.addEventListener('pointerdown', (event) => {
   const btn = event.target.closest?.('[data-action="voice-inbox-reply"]');
-  if (!btn || event.button !== 0 || state.overlay?.type !== 'voice-inbox') return;
+  if (!btn || event.button !== 0 || state.overlay?.type !== 'voice-inbox' || state.voiceInboxRecording) return;
   event.preventDefault();
   if (!hasDeviceNetwork()) return system.toast('流量年卡已过期，请让爸爸妈妈在 App 充值续费哦');
-  clearTimeout(voiceInboxTimer);
-  state.voicePlaying = null;
-  state.voiceInboxRecording = { startedAt: Date.now(), seconds: 1, pointerId: event.pointerId };
+  stopVoicePlayback();
+  const token = ++voiceInboxRecordToken;
+  const rec = {
+    token,
+    startedAt: Date.now(),
+    startY: event.clientY,
+    seconds: 1,
+    pointerId: event.pointerId,
+    canceled: false,
+    released: false,
+    releasedAt: 0,
+    controller: null,
+    pendingStop: false,
+  };
+  state.voiceInboxRecording = rec;
   try { btn.setPointerCapture(event.pointerId); } catch { /* ignore */ }
   renderScreens();
   clearInterval(voiceInboxRecordTimer);
   voiceInboxRecordTimer = setInterval(() => {
-    if (!state.voiceInboxRecording || state.overlay?.type !== 'voice-inbox') return cancelVoiceInboxRecording();
-    const sec = Math.min(60, Math.max(1, Math.round((Date.now() - state.voiceInboxRecording.startedAt) / 1000)));
+    if (state.voiceInboxRecording !== rec || state.overlay?.type !== 'voice-inbox') return cancelVoiceInboxRecording();
+    const sec = Math.min(60, Math.max(1, Math.round((Date.now() - rec.startedAt) / 1000)));
     if (sec >= 60) return finishVoiceInboxRecording();
-    if (sec !== state.voiceInboxRecording.seconds) {
-      state.voiceInboxRecording.seconds = sec;
+    if (sec !== rec.seconds) {
+      rec.seconds = sec;
       renderScreens();
     }
   }, 250);
+  recordPlayClip((clip) => handleVoiceInboxClip(token, clip), 60).then((controller) => {
+    if (state.voiceInboxRecording !== rec || rec.token !== token) {
+      controller.cancel();
+      return;
+    }
+    rec.controller = controller;
+    if (rec.canceled) {
+      cancelVoiceInboxRecording({ render: true });
+      system.toast('已取消录音');
+      return;
+    }
+    if (rec.released) {
+      const elapsed = rec.releasedAt - rec.startedAt;
+      if (elapsed < 400) {
+        cancelVoiceInboxRecording({ render: true });
+        system.toast('按住说话，松开发送');
+      } else {
+        rec.pendingStop = true;
+        controller.stop();
+      }
+    }
+  }).catch(() => {
+    if (state.voiceInboxRecording !== rec || rec.token !== token) return;
+    cancelVoiceInboxRecording({ render: true, cancelRecorder: false });
+    system.toast('麦克风未开启，请允许麦克风权限后重试');
+  });
+});
+document.addEventListener('pointermove', (event) => {
+  const rec = state.voiceInboxRecording;
+  if (!rec || event.pointerId !== rec.pointerId || rec.pendingStop || rec.released) return;
+  const nextCanceled = rec.startY - event.clientY > 45;
+  if (nextCanceled !== rec.canceled) {
+    rec.canceled = nextCanceled;
+    renderScreens();
+  }
 });
 document.addEventListener('pointerup', (event) => {
   if (state.voiceInboxRecording && event.pointerId === state.voiceInboxRecording.pointerId) finishVoiceInboxRecording();
 });
 document.addEventListener('pointercancel', (event) => {
-  if (state.voiceInboxRecording && event.pointerId === state.voiceInboxRecording.pointerId) cancelVoiceInboxRecording();
+  const rec = state.voiceInboxRecording;
+  if (rec && event.pointerId === rec.pointerId && !rec.pendingStop && !rec.released) cancelVoiceInboxRecording();
 });
 let storyReturnTimer;
 let system;
@@ -253,15 +437,18 @@ const storyAudio = createStoryAudio(id => {
     const album = playerAlbum('album');
     const player = state.players.album;
     const tracks = tracksFor('album');
-    const nextIndex = player.index + 1;
-    // M11：晚安仪式严格按设定时长熏听，单集播完未到时长且下一集可播则顺延续播
-    if (state.listeningSession.remaining > 0 && album && nextIndex < tracks.length && !playbackBlock(album, nextIndex)) {
+    // M11：晚安仪式严格按设定时长熏听，续播前必须确认后续集同时有真实音频与播放权限
+    const nextIndex = album && state.listeningSession.remaining > 0
+      ? tracks.findIndex((track, index) => index > player.index && Boolean(voiceStories[track.id]?.src) && !playbackBlock(album, index))
+      : -1;
+    if (nextIndex !== -1) {
       recordPlayback('album');
-      state.players.album = stepTrack(player, 1, tracks.length);
+      state.players.album = selectTrack(player, nextIndex, tracks.length);
       state.listeningSession.episodeId = currentTrack('album').id;
       loadAudio('album', { autoplay: true });
       return;
     }
+    recordPlayback('album');
     return bedtime.end(true);
   }
   const mode = state.mode;
@@ -292,7 +479,8 @@ function syncStoryAudio() {
   const player = mode && (allowedAlbum(albumId) || (albumId && albumId === state.parentCastAlbumId)) && state.players[mode];
   storyAudio.sync(mode && currentTrack(mode), player, state.device.volume, !state.listeningSession);
 }
-const pausePlayers = ({ keepBedtime = false } = {}) => {
+const pausePlayers = ({ keepBedtime = false, keepVoice = false } = {}) => {
+  if (!keepVoice) stopVoicePlayback();
   if (state.listeningSession) {
     if (keepBedtime) bedtime.suspendGreeting();
     else bedtime.cancel();
@@ -636,6 +824,7 @@ function loadAudio(mode, { retry = false, autoplay = true } = {}) {
   const player = state.players[mode];
   player.resumeAfterLoad = autoplay;
   player.playing = false;
+  player.lastAudioPos = undefined;
   const scenario = retry && mediaScenario === 'failure' ? 'normal' : mediaScenario;
   const sourceAvailable = hasDeviceNetwork() || storyAudio.isCached(currentTrack(mode)?.id) || Boolean(album && cachedAlbumIds().has(album.id));
   mediaSessions[mode].load({ scenario, online: sourceAvailable });
@@ -1570,6 +1759,7 @@ function checkSchedule(now = new Date()) {
 const bedtime = createBedtime({
   state, sleepDisplay: () => system.sleepDisplay(), render: renderScreens, completed: recordBedtimeCompletion, announce,
   startPlayback: () => loadAudio('album'), syncAudio: syncStoryAudio,
+  hasTrackAudio: () => Boolean(voiceStories[currentTrack('album')?.id]?.src),
   finishPlayback(albumId) {
     pausePlayers({ keepBedtime: true });
     announce('睡前故事结束，晚安');
@@ -1644,7 +1834,8 @@ system = createSystemController({ state, render: renderScreens, syncModeControls
     acknowledgeVoiceIntroduction();
     startTalking();
   },
-  loadAudio, startBedtime, endListening: () => bedtime.end(), leaveBedtimeIntro: bedtime.leaveIntro, openStories: () => selectMode('catalog') });
+  loadAudio, startBedtime, endListening: () => bedtime.end(false), leaveBedtimeIntro: bedtime.leaveIntro, openStories: () => selectMode('catalog'),
+  playVoiceMessage: playDeviceVoice, stopVoicePlayback, cancelVoiceInboxRecording });
 
 // Pointer capture preserves release outside the key without starting capture on a short press.
 document.addEventListener('pointerdown', (event) => {
@@ -1834,19 +2025,15 @@ document.addEventListener('click', (event) => {
   const voiceAction = actionButton?.dataset.action;
   if (voiceAction === 'family-voice-inbox') {
     if (!state.device.powered || state.device.locked || state.overlay || state.paywall) return;
-    state.voicePlaying = null;
+    stopVoicePlayback();
+    state.voiceThread = readVoiceThread().messages;
     state.overlay = { type: 'voice-inbox' };
     return renderScreens();
   }
   if (voiceAction === 'voice-inbox-play') {
     const message = state.voiceThread.find((item) => item.id === actionButton.dataset.id);
     if (!message) return;
-    if (message.from === 'parent') state.voiceThread = markVoicePlayed(message.id).messages;
-    state.voicePlaying = message.id;
-    renderScreens();
-    clearTimeout(voiceInboxTimer);
-    voiceInboxTimer = setTimeout(() => { state.voicePlaying = null; renderScreens(); }, message.seconds * 1000);
-    announce(`正在播放${message.from === 'child' ? '我的' : message.sender || '家长'}的语音`);
+    playDeviceVoice(message);
     return;
   }
   if (voiceAction === 'voice-inbox-reply') {
@@ -2319,17 +2506,28 @@ setInterval(() => {
     if (!deferLock && album && !canPlayEpisode(album, player.index) && blockedPlayback(album, { episodeIndex: player.index, intent: { kind: 'player', mode, autoplay: true }, source: '继续收听' })) return;
     const bedtimeTrack = mode === 'album' && state.listeningSession;
     const track = currentTrack(mode);
-    const localTrack = Boolean(voiceStories[track?.id]);
+    const localTrack = Boolean(voiceStories[track?.id]?.src);
+    if (bedtimeTrack && !localTrack) {
+      player.playing = false;
+      bedtime.end(false);
+      return;
+    }
     const position = localTrack && storyAudio.position(track.id);
     if (localTrack && !Number.isFinite(position)) return;
-    if (localTrack) player.elapsed = Math.floor(position);
-    if (state.device.volume > 0 && album) {
+    const prevElapsed = player.elapsed;
+    const prevPos = player.lastAudioPos;
+    if (localTrack) {
+      player.elapsed = Math.floor(position);
+      player.lastAudioPos = position;
+    }
+    const audioAdvanced = !localTrack || !Number.isFinite(prevPos) || position > prevPos + 0.05 || player.elapsed !== prevElapsed;
+    if (state.device.volume > 0 && album && audioAdvanced && !(localTrack && storyAudio.hasEnded(track.id))) {
       const listenAward = recordListeningTick(track, player.elapsed);
       if (listenAward?.energyDelta > 0) notifyEnergyGain(listenAward);
       if (!localTrack) noteHeardSecond(album.id, track, player.elapsed);
     }
     if (bedtimeTrack || (localTrack && !storyAudio.hasEnded(track.id))) {
-      if (player.elapsed % 5 === 0) {
+      if (player.elapsed % 5 === 0 && !(localTrack && storyAudio.hasEnded(track.id))) {
         storyAudio.reportPlayed();
         recordPlayback(mode);
       }

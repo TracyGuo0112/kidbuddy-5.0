@@ -47,6 +47,54 @@ button:focus-visible { outline: 3px solid rgba(45, 122, 90, .55); outline-offset
 .kb-call.is-sos .kb-call-avatar { box-shadow: 0 0 0 2.6cqw rgba(255, 114, 102, .35), 0 0 0 5.4cqw rgba(255, 114, 102, .15); }
 .kb-sos-badge { display: inline-flex; align-items: center; gap: 1.4cqw; padding: 1.2cqw 3.2cqw; margin-bottom: 3.4cqw; border-radius: 999px; background: #e03c32; color: #fff; font-size: 2.8cqw; font-weight: 700; letter-spacing: .25cqw; }
 .kb-sos-location { margin: -2.4cqw 0 5.2cqw; padding: 1.8cqw 3.6cqw; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff5e5; font-size: 2.8cqw; font-weight: 600; }
+.kb-sos-bar {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(370px, calc(100vw - 20px));
+  z-index: 38;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #b9241d, #8d1712);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(125, 22, 18, .36);
+}
+.kb-sos-bar-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.kb-sos-bar-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: #ffd75e;
+  box-shadow: 0 0 0 4px rgba(255, 215, 94, .28);
+  animation: kb-pulse 1.4s infinite;
+}
+.kb-sos-bar-copy { display: grid; gap: 1px; min-width: 0; }
+.kb-sos-bar-copy strong { font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kb-sos-bar-copy small { font-size: 11px; color: rgba(255, 245, 229, .86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.kb-sos-bar-answer, .kb-sos-bar-hang {
+  flex: none;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.kb-sos-bar-answer { background: #37a976; color: #fff; }
+.kb-sos-bar-hang { background: rgba(255, 255, 255, .18); color: #fff; }
 @keyframes kb-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 
 .kb-toast {

@@ -118,7 +118,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     saveClip(clipId, record.url);
     try {
       if (updated) saveSignal(updated);
-      const { message } = appendVoiceMessage({ from: 'child', to: signal?.sender || '', seconds, clipId, at });
+      const { message } = appendVoiceMessage({ from: 'child', to: signal?.sender || '', seconds, clipId, at, secret: true });
       if (!readVoiceThread().messages.some(item => item.id === message.id)) throw new Error();
     } catch (error) {
       if (updated) saveSignal(previous);

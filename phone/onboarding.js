@@ -237,6 +237,10 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
     onProfileChange(null);
     reloadApp();
   };
+  const restartSetup = () => {
+    save({ bound: false, started: false, progress: null });
+    onProfileChange(null);
+  };
   const onSubpageChange = (active) => {
     shell.dataset.scanning = String(active && shell.dataset.step === 'scan');
   };
@@ -344,6 +348,7 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
       if (setup.bound || setup.progress) save({ bound: false, started: false, progress: null });
       onProfileChange(null);
     },
+    restartSetup,
     resetFamily,
     open() {
       if (shell.hidden) show(pairingStep());

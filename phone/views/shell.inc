@@ -275,6 +275,17 @@
         </div>
           <p class="screen-status" aria-live="polite">当前页面：守护</p>
       </section>
+      <div class="kb-sos-bar" id="global-sos-bar" role="region" aria-label="进行中的紧急求助" hidden>
+        <button class="kb-sos-bar-main" id="sos-bar-reopen" type="button">
+          <span class="kb-sos-bar-dot" aria-hidden="true"></span>
+          <span class="kb-sos-bar-copy">
+            <strong id="sos-bar-title">紧急 SOS 呼叫中</strong>
+            <small id="sos-bar-meta">点此返回来电</small>
+          </span>
+        </button>
+        <button class="kb-sos-bar-answer" id="sos-bar-answer" type="button">接听</button>
+        <button class="kb-sos-bar-hang" id="sos-bar-hang" type="button">挂断</button>
+      </div>
       <dialog class="kb-call" id="global-call-dialog" aria-labelledby="call-name" aria-describedby="call-status">
         <span class="kb-sos-badge" id="call-sos-badge" hidden>紧急 SOS</span>
         <div class="kb-call-avatar"><img src="./assets/children-mascot-transparent.png" alt=""></div>
@@ -414,7 +425,15 @@
         switchScreen(screen);
       };
       const openGuardLocation = () => openDetail("home", { type: "open-guard-location" });
-      const calls = mountGlobalCall(callDialog, { getState: getParentDeviceState, send: sendDemo, onChange: syncNavigation, openSetup: openOnboarding, openLocation: openGuardLocation });
+      const sosBar = document.querySelector("#global-sos-bar");
+      const calls = mountGlobalCall(callDialog, {
+        sosBar,
+        getState: getParentDeviceState,
+        send: sendDemo,
+        onChange: syncNavigation,
+        openSetup: openOnboarding,
+        openLocation: openGuardLocation,
+      });
       let hostToastTimer;
       const showShellToast = (text) => {
         const el = document.querySelector("#call-toast");
@@ -436,7 +455,10 @@
           if (event.data?.type === "phone-navigate") {
             switchScreen(event.data.screen);
           }
-          if (event.data?.type === "phone-setup") onboarding.resetFamily();
+          if (event.data?.type === "phone-setup") {
+            onboarding.restartSetup();
+            openOnboarding({ historyMode: "replace" });
+          }
           if (event.data?.type === "device-call-state") calls.update(event.data);
           if (event.data?.type === "device-sos") calls.updateSos(event.data);
           if (event.data?.type === "device-bind-state" && event.data.activated === false && onboarding.binding !== "unbound") {
@@ -465,6 +487,9 @@
           if (message?.type === "open-setup") openOnboarding();
           if (message?.type === "open-messages") openDetail("messages", { type: "contact-open", action: message.action });
           if (message?.type === "phone-start-call") calls.start();
+          if (message?.type === "phone-reopen-sos") calls.reopenSos();
+          if (message?.type === "phone-sos-answer") calls.answerSos();
+          if (message?.type === "phone-sos-decline") calls.declineSos();
           if (message?.type === "open-guard-location") openGuardLocation();
           if (active === "messages" && message?.type === "open-home") {
             const from = history.state?.from;
@@ -512,7 +537,8 @@
       if (entry.searchParams.get("setup") === "1") {
         entry.searchParams.delete("setup");
         history.replaceState(null, "", entry);
-        onboarding.resetFamily();
+        onboarding.restartSetup();
+        openOnboarding({ historyMode: "replace" });
       } else {
         followLocation("replace");
       }
