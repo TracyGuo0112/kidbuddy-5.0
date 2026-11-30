@@ -1,7 +1,5 @@
 const prefix = 'kidbuddy.family-play.';
 export const familySignalPrefix = prefix + 'signal.';
-export const habitRequestKey = prefix + 'habit-request';
-export const habitResultKey = prefix + 'habit-result';
 const clipKey = (id) => prefix + 'audio.' + id;
 
 const listKeys = () => Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter(Boolean);
@@ -25,25 +23,34 @@ export function listSignals() {
 export const saveSignal = signal => saveFamilyItem(familySignalPrefix + signal.id, signal);
 export const makePlayId = () => globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
 export function clipSource(id) {
-  if (id === 'sample-signal-reply') return './assets/family-play/signal-reply.m4a';
-  if (typeof id === 'string' && id.startsWith('sample-family-')) return sampleSignalUrl;
+  if (typeof id !== 'string' || !id) return null;
   const value = localStorage.getItem(clipKey(id));
   return /^data:audio\//.test(value || '') ? value : null;
 }
 export const discardClip = id => localStorage.removeItem(clipKey(id));
 export const saveClip = (id, url) => localStorage.setItem(clipKey(id), url);
-export const sampleSignalUrl = './assets/family-signal.m4a';
-export const signalSource = signal => signal?.recorded ? clipSource(signal.id) : sampleSignalUrl;
+export const signalSource = signal => signal?.recorded ? clipSource(signal.id) : null;
 
-export function createSignal({ sender, trigger, dueAt, recording }) {
-  if (recording && (!Number.isFinite(recording.seconds) || recording.seconds < 5 ||
-      recording.seconds > 60 || typeof recording.url !== 'string' || !recording.url.startsWith('data:audio/'))) {
-    throw new TypeError('录音应为 5–60 秒的音频。');
+export function createSignal({ sender, trigger = 'time', dueAt = null, recording }) {
+  if (!['time', 'boot'].includes(trigger)) {
+    throw new TypeError('送达时机仅支持指定时间或下次开机。');
+  }
+  if (!recording || !Number.isFinite(recording.seconds) || recording.seconds < 5 ||
+      recording.seconds > 60 || typeof recording.url !== 'string' || !recording.url.startsWith('data:audio/')) {
+    throw new TypeError('录音应为 5–60 秒的真声音频。');
   }
   const id = makePlayId();
-  if (recording) saveClip(id, recording.url);
-  const signal = { id, sender, trigger, dueAt, createdAt: Date.now(), status: 'queued',
-    recorded: Boolean(recording), seconds: recording?.seconds ?? 11 };
+  saveClip(id, recording.url);
+  const signal = {
+    id,
+    sender,
+    trigger,
+    dueAt: trigger === 'time' ? dueAt : null,
+    createdAt: Date.now(),
+    status: 'queued',
+    recorded: true,
+    seconds: Math.round(recording.seconds),
+  };
   try { saveSignal(signal); } catch (error) { discardClip(id); throw error; }
   return signal;
 }
@@ -108,36 +115,4 @@ export async function recordPlayClip(onFinish, maxSeconds = 60, { stopOnSilence 
     } catch { /* Manual stop and the duration limit still work without an analyser. */ }
   }
   return { stop, cancel() { discarded = true; stop(); } };
-}
-
-export const habits = {
-  brush: { title: '刷牙', seconds: 120, icon: '🪥', cues: [[0, '拿好牙刷，一起画小圈！'], [30, '换一边，轻轻刷左边的大牙。'], [60, '换右边，大牙也要干净。'], [90, '张开嘴，刷刷牙齿里面。'], [105, '最后十五秒，准备漱口啦。']], done: '打败了牙齿怪兽' },
-  tidy: { title: '收玩具', seconds: 180, icon: '🧸', cues: [[0, '玩具要回家啦，先找到它们的小篮子。'], [45, '积木排好队，一起回盒子。'], [90, '抱抱小动物，送它们回家。'], [135, '看看桌子下面，还有谁没回家？'], [165, '还剩十五秒，一起检查一下。']], done: '把玩具送回了家' },
-};
-
-export function requestHabit(kind, fast = false) {
-  if (!Object.hasOwn(habits, kind)) return null;
-  const pending = readFamilyItem(habitRequestKey);
-  if (Object.hasOwn(habits, pending?.kind)) return pending;
-  const request = { id: makePlayId(), kind, at: Date.now(), fast: fast === true };
-  saveFamilyItem(habitRequestKey, request);
-  return request;
-}
-
-export function readHabitResults() {
-  const latest = readFamilyItem(habitResultKey);
-  const records = Array.isArray(latest?.history) ? [...latest.history, latest] : [latest];
-  return records.filter(item => Number.isFinite(item?.at) && Object.hasOwn(habits, item.kind))
-    .map(({ history, ...item }) => item);
-}
-
-export function recordHabitResult(kind, elapsed, early = false) {
-  const result = { kind, elapsed, early, at: Date.now() };
-  saveFamilyItem(habitResultKey, { ...result, history: readHabitResults().slice(-59) });
-  return result;
-}
-
-export function habitReceipt({ kind, early }) {
-  if (kind === 'brush') return '宝宝刚刚打败了牙齿怪兽，完成了今日刷牙！';
-  return '宝宝把玩具送回了家，' + (early ? '提前完成了收玩具挑战！' : '完成了收玩具挑战！');
 }

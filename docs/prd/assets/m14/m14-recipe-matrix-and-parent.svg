@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" width="1160" height="520">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .ct { font: 700 13px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .cb { font: 400 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+      .rn { font: 700 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .rs { font: 400 10px "Noto Sans SC", "PingFang SC", sans-serif; fill: #6E7167; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="520" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1112" height="68" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="48" class="title">M14 · 5 色两两组合（15 颗常规声音豆）+ 暗处隐藏彩蛋全配方表</text>
+  <text x="44" y="70" class="sub">红 / 黄 / 蓝 / 绿 / 白 5 种实景主色两两无序组合（含同色组合）共 15 颗常规声音豆，加暗处单抓黑光触发第 16 颗「暗夜星尘」</text>
+
+  <!-- 15 Regular Recipes (5 columns x 3 rows) -->
+  <rect x="24" y="104" width="1112" height="276" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+
+  <!-- Row 1 -->
+  <rect x="42" y="122" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="62" cy="144" r="7" fill="#FF6664"/><circle cx="78" cy="144" r="7" fill="#FF6664"/>
+  <text x="94" y="148" class="rn">噼啪篝火糖</text>
+  <text x="54" y="176" class="rs">红+红 · 人类是怎么发现火的？</text>
+
+  <rect x="260" y="122" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="280" cy="144" r="7" fill="#FF6664"/><circle cx="296" cy="144" r="7" fill="#FFCE54"/>
+  <text x="312" y="148" class="rn">轰隆火山果</text>
+  <text x="272" y="176" class="rs">红+黄 · 恐龙为什么会灭绝？</text>
+
+  <rect x="478" y="122" width="204" height="72" rx="12" fill="#FFF9DB" stroke="#EED268"/>
+  <circle cx="498" cy="144" r="7" fill="#FF6664"/><circle cx="514" cy="144" r="7" fill="#69AFFF"/>
+  <text x="530" y="148" class="rn">呜哇消防铃</text>
+  <text x="490" y="176" class="rs">红+蓝 · 勇敢消防车大冒险</text>
+
+  <rect x="696" y="122" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="716" cy="144" r="7" fill="#FF6664"/><circle cx="732" cy="144" r="7" fill="#75D28B"/>
+  <text x="748" y="148" class="rn">咔嚓西瓜豆</text>
+  <text x="708" y="176" class="rs">红+绿 · 夏天里的水果秘密</text>
+
+  <rect x="914" y="122" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="934" cy="144" r="7" fill="#FF6664"/><circle cx="950" cy="144" r="7" fill="#FAF9EB" stroke="#CBD5E1"/>
+  <text x="966" y="148" class="rn">叮铃圣诞钟</text>
+  <text x="926" y="176" class="rs">红+白 · 雪夜里的铃铛</text>
+
+  <!-- Row 2 -->
+  <rect x="42" y="206" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="62" cy="228" r="7" fill="#FFCE54"/><circle cx="78" cy="228" r="7" fill="#FFCE54"/>
+  <text x="94" y="232" class="rn">嗡嗡蜂蜜罐</text>
+  <text x="54" y="260" class="rs">黄+黄 · 勤劳小蜜蜂的一天</text>
+
+  <rect x="260" y="206" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="280" cy="228" r="7" fill="#FFCE54"/><circle cx="296" cy="228" r="7" fill="#69AFFF"/>
+  <text x="312" y="232" class="rn">哗啦雷雨云</text>
+  <text x="272" y="260" class="rs">黄+蓝 · 雨滴的奇妙旅行</text>
+
+  <rect x="478" y="206" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="498" cy="228" r="7" fill="#FFCE54"/><circle cx="514" cy="228" r="7" fill="#75D28B"/>
+  <text x="530" y="232" class="rn">吱吱大草原</text>
+  <text x="490" y="260" class="rs">黄+绿 · 非洲动物大百科</text>
+
+  <rect x="696" y="206" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="716" cy="228" r="7" fill="#FFCE54"/><circle cx="732" cy="228" r="7" fill="#FAF9EB" stroke="#CBD5E1"/>
+  <text x="748" y="232" class="rn">叮咚起床号</text>
+  <text x="708" y="260" class="rs">黄+白 · 太阳公公为什么早起？</text>
+
+  <rect x="914" y="206" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="934" cy="228" r="7" fill="#69AFFF"/><circle cx="950" cy="228" r="7" fill="#69AFFF"/>
+  <text x="966" y="232" class="rn">咕噜深海泡</text>
+  <text x="926" y="260" class="rs">蓝+蓝 · 海底两万里儿童版</text>
+
+  <!-- Row 3 -->
+  <rect x="42" y="290" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="62" cy="312" r="7" fill="#69AFFF"/><circle cx="78" cy="312" r="7" fill="#75D28B"/>
+  <text x="94" y="316" class="rn">嘎嘎池塘曲</text>
+  <text x="54" y="344" class="rs">蓝+绿 · 小蝌蚪找妈妈</text>
+
+  <rect x="260" y="290" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="280" cy="312" r="7" fill="#69AFFF"/><circle cx="296" cy="312" r="7" fill="#FAF9EB" stroke="#CBD5E1"/>
+  <text x="312" y="316" class="rn">呼呼海浪螺</text>
+  <text x="272" y="344" class="rs">蓝+白 · 听，大海在呼吸</text>
+
+  <rect x="478" y="290" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="498" cy="312" r="7" fill="#75D28B"/><circle cx="514" cy="312" r="7" fill="#75D28B"/>
+  <text x="530" y="316" class="rn">嗷呜恐龙林</text>
+  <text x="490" y="344" class="rs">绿+绿 · 恐龙大陆</text>
+
+  <rect x="696" y="290" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="716" cy="312" r="7" fill="#75D28B"/><circle cx="732" cy="312" r="7" fill="#FAF9EB" stroke="#CBD5E1"/>
+  <text x="748" y="316" class="rn">呼呼蒲公英</text>
+  <text x="708" y="344" class="rs">绿+白 · 风是从哪里来的？</text>
+
+  <rect x="914" y="290" width="204" height="72" rx="12" fill="#FAFAF7" stroke="#EAECE3"/>
+  <circle cx="934" cy="312" r="7" fill="#FAF9EB" stroke="#CBD5E1"/><circle cx="950" cy="312" r="7" fill="#FAF9EB" stroke="#CBD5E1"/>
+  <text x="966" y="316" class="rn">沙沙踩雪靴</text>
+  <text x="926" y="344" class="rs">白+白 · 冰雪王国的秘密</text>
+
+  <!-- Bottom Row: Secret Easter Egg + Parent Sync -->
+  <rect x="24" y="396" width="548" height="104" rx="16" fill="#181626" stroke="#7C3AED" stroke-width="1.5"/>
+  <rect x="42" y="412" width="132" height="22" rx="11" fill="#7C3AED"/>
+  <text x="53" y="427" class="pill" fill="#FFFFFF">第 16 颗 · 隐藏彩蛋</text>
+  <circle cx="196" cy="423" r="8" fill="#787392" stroke="#C4B5FD"/>
+  <text x="212" y="428" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#FFE57F">暗夜星尘 ·《星星的晚安曲》</text>
+  <text x="42" y="456" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" fill="#CBD5E1">当取景中心 ≥80% 像素偏暗（max(R,G,B) ≤ 27）时，光圈自动变为「抓夜空」；</text>
+  <text x="42" y="478" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" fill="#CBD5E1">单次抓取即跳过第 2 色与摇晃步骤，直接揭晓彩蛋，不计入 15 颗常规进度分母。</text>
+
+  <rect x="588" y="396" width="548" height="104" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="606" y="412" width="166" height="22" rx="11" fill="#DCFCE7"/>
+  <text x="617" y="427" class="pill" fill="#166534">家长端「探索图鉴」同步</text>
+  <text x="606" y="454" class="cb">• 守护页折叠卡实时摘要：「今天，宝贝用红色和蓝色收集了『呜哇消防铃』，还听了 1 分钟」</text>
+  <text x="606" y="474" class="cb">• 声音豆 Tab 展示 15 格 + 已解锁时下方显露「隐藏彩蛋 · 暗夜星尘」</text>
+  <text x="606" y="492" class="cb">• 点击已解锁声音豆弹贴底抽屉：支持本地试听短故事；「孩子的视角」抓色照默认关闭</text>
+</svg>

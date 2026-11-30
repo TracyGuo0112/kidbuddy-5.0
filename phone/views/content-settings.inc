@@ -28,7 +28,13 @@
       <button type="button" data-action="connect">连接设备</button>
     </section>
     <div class="set-b">
-      <header class="sb-title"><h1>给<span id="child-name">孩子</span>选故事</h1></header>
+      <header class="sb-title">
+        <h1>给<span id="child-name">孩子</span>选故事</h1>
+        <button type="button" class="sb-bedtime-pill" data-action="bedtime" aria-label="设置晚安仪式">
+          <span class="sb-bedtime-moon" aria-hidden="true">☾</span>
+          <span id="stories-bedtime-summary">晚安仪式</span>
+        </button>
+      </header>
       <button type="button" data-action="search" class="sb-search"><i aria-hidden="true"></i>搜索专辑或故事</button>
       <section class="sb-pick">
         <div class="sb-source"><i aria-hidden="true"></i><span id="feature-source"></span></div>
@@ -42,11 +48,6 @@
         <div class="sb-subhead"><h2>故事库</h2><button type="button" class="sb-all" data-action="search">查看全部 <i>›</i></button></div>
         <div class="story-filters" aria-label="故事分类" role="group"></div>
         <div class="sb-grid" id="more-stories"></div>
-      </section>
-      <section aria-label="晚安仪式快捷入口">
-        <button type="button" class="sb-bedtime-btn" data-action="bedtime"><span aria-hidden="true">🌙</span>
-          <span><strong>晚安仪式 · 睡前听单</strong><small id="stories-bedtime-summary"></small></span><i aria-hidden="true">›</i>
-        </button>
       </section>
     </div>
   </main>

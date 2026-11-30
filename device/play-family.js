@@ -11,7 +11,6 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
   let signal = null;
   let phase = 'empty';
   let detail = '';
-  let replyUnavailable = false;
   let recorder = null;
   let recordedSeconds = 0, microphoneLevel = 0;
   let audio = null;
@@ -37,13 +36,13 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     pending = listSignals().filter(item => item.status !== 'opened');
   };
   const updateSignal = status => {
-    if (!signal || signal.sample) return;
+    if (!signal) return;
     const at = Date.now();
     signal = { ...signal, status, ...(status === 'opened' ? { openedAt: at } : { deliveredAt: at }) };
     saveSignal(signal);
     dirty = true;
   };
-  const eligible = item => item.status === 'waiting' || (item.trigger === 'boot' ? bootAt > item.createdAt : Date.now() >= item.dueAt);
+  const eligible = item => item.status === 'waiting' || (item.trigger === 'boot' ? bootAt > item.createdAt : Number.isFinite(item.dueAt) && Date.now() >= item.dueAt);
   function stopCue() {
     if (cueAudio) { cueAudio.pause(); cueAudio.onerror = null; cueAudio = null; }
   }
@@ -68,7 +67,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     radio.play().catch(announce);
   };
   function playSignal() {
-    if (!signal || (!signal.sample && !online())) return;
+    if (!signal || !online()) return;
     cleanup();
     phase = 'playing';
     detail = '';
@@ -88,15 +87,21 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     audio.onended = () => {
       if (current !== generation || !secretMode()) return;
       if (signal.id) {
-        const clipId = signal.recorded ? signal.id : 'sample-family-' + signal.id;
+        const clipId = signal.id;
         const old = readVoiceThread().messages.find(item => item.clipId === clipId);
-        const saved = old || appendVoiceMessage({ from: 'parent', sender: signal.sender, clipId,
-          seconds: Math.round(signal.seconds || audio.duration || 11), at: signal.deliveredAt || signal.createdAt }).message;
+        const saved = old || appendVoiceMessage({
+          from: 'parent',
+          sender: signal.sender,
+          role: 'family',
+          clipId,
+          seconds: Math.round(signal.seconds || audio.duration || 11),
+          at: signal.deliveredAt || signal.createdAt,
+        }).message;
         markVoicePlayed(saved.id);
       }
       updateSignal('opened');
       phase = 'heard';
-      speak('要给' + who(signal.sender) + '回个秘密信号吗？按一下上面的键就能说哦。');
+      speak('要给' + who(signal.sender) + '回个秘密信号吗？点一下屏幕就能说哦。');
       render();
     };
     audio.onerror = () => { if (current === generation) failed(); };
@@ -104,19 +109,20 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     render();
   }
   function sendReply(record) {
-    const clipId = record ? makePlayId() : 'sample-signal-reply';
-    const seconds = Math.max(1, Math.round(record?.seconds ?? 4));
+    if (!record) return;
+    const clipId = makePlayId();
+    const seconds = Math.max(1, Math.round(record.seconds));
     const at = Date.now();
     const previous = signal;
     const updated = signal?.id ? { ...signal, reply: { clipId, seconds, at } } : null;
-    if (record) saveClip(clipId, record.url);
+    saveClip(clipId, record.url);
     try {
       if (updated) saveSignal(updated);
-      const { message } = appendVoiceMessage({ from: 'child', seconds, clipId, at });
+      const { message } = appendVoiceMessage({ from: 'child', to: signal?.sender || '', seconds, clipId, at });
       if (!readVoiceThread().messages.some(item => item.id === message.id)) throw new Error();
     } catch (error) {
       if (updated) saveSignal(previous);
-      if (record) discardClip(clipId);
+      discardClip(clipId);
       throw error;
     }
     if (updated) { signal = updated; dirty = true; }
@@ -125,7 +131,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     speak('发给' + who(signal?.sender) + '啦！');
   }
   async function reply() {
-    if (!online()) { detail = '联网后就能回信了'; render(); return; }
+    if (!online()) { detail = '流量年卡已过期，续费后就能回信了'; render(); return; }
     if (phase === 'record') { recorder?.stop(); return; }
     if (phase !== 'heard') return;
     cleanup();
@@ -139,7 +145,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
         recorder = null;
         if (!record || record.seconds < .45 || !online()) {
           phase = 'heard';
-          detail = !online() ? '联网后再试一次' : '没录清楚，再说一次吧';
+          detail = !online() ? '流量年卡已过期，续费后再试一次' : '没录清楚，再说一次吧';
         } else {
           try {
             sendReply(record);
@@ -161,23 +167,22 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     } catch {
       if (current !== generation) return;
       phase = 'heard';
-      detail = '麦克风未开启，可重试或寄示例';
-      replyUnavailable = true;
+      detail = '麦克风未开启，请允许权限后重试';
     }
     render();
   }
 
   const secretView = () => {
-    const sender = signal?.sample ? '示例' : who(signal?.sender);
+    const sender = who(signal?.sender);
     let icon = '✉️', title = '秘密信号', copy = '', controls = '';
     switch (phase) {
-      case 'empty': copy = '等家人寄来一个小秘密'; controls = button('sample','听示例信号'); break;
-      case 'envelope': title = '有新信号！'; copy = detail || `来自${sender}`; controls = button('open','拆开听听'); break;
-      case 'playing': icon = '🎙️'; title = `${sender}的声音`; copy = '正在播放…'; controls = button('back','稍后再听',true); break;
-      case 'heard': icon = '💌'; title = '要回一封信吗？'; copy = detail || '说一句送给家人'; controls = button('reply','🎤 录回信') + (replyUnavailable ? button('sample-reply','寄示例',true) : button('back','下次吧',true)); break;
+      case 'empty': copy = '等家人从消息页埋下秘密信号'; controls = button('back', '回首页', true); break;
+      case 'envelope': title = '有新信号！'; copy = detail || `来自${sender}`; controls = button('open', '拆开听听'); break;
+      case 'playing': icon = '🎙️'; title = `${sender}的声音`; copy = '正在播放…'; controls = button('back', '稍后再听', true); break;
+      case 'heard': icon = '💌'; title = '要回一封信吗？'; copy = detail || '说一句送给家人'; controls = button('reply', '🎤 录回信') + button('back', '下次吧', true); break;
       case 'request': icon = '🎙️'; title = '准备录音'; copy = '请允许使用麦克风'; break;
-      case 'record': icon = '🎙️'; title = '听你说呢'; copy = '说完点寄出'; controls = button('reply','寄出'); break;
-      case 'sent': icon = '💌'; title = '寄出啦！'; copy = '家人很快就能听到'; controls = button('back','好耶'); break;
+      case 'record': icon = '🎙️'; title = '听你说呢'; copy = '说完停顿自动寄出，或点寄出'; controls = button('reply', '寄出'); break;
+      case 'sent': icon = '💌'; title = '寄出啦！'; copy = '家人很快就能听到'; controls = button('back', '好耶'); break;
     }
     const art = phase === 'envelope'
       ? '<span class="fp-art fp-envelope"><img src="./assets/children-mascot-transparent.png" alt=""><i aria-hidden="true">✉️</i></span>'
@@ -194,7 +199,6 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
         signal = online() ? pending.find(item => item.status === priority && eligible(item)) || pending.find(eligible) : null;
         phase = signal ? 'envelope' : 'empty';
         detail = '';
-        replyUnavailable = false;
         arrivedAt = Date.now();
         const openNow = openFromHome;
         openFromHome = false;
@@ -218,36 +222,24 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
       if (!allowed()) return true;
       if (id === 'back') { goBack(); return true; }
       if (secretMode()) {
-        if (id === 'sample') { signal = { sample: true }; playSignal(); }
         if (id === 'open' && phase === 'envelope') playSignal();
         if (id === 'reply') reply();
-        if (id === 'sample-reply' && phase === 'heard' && replyUnavailable && online()) {
-          try { sendReply(null); } catch { detail = '回信没有保存好，请再试一次'; }
-          render();
-        }
       }
       return true;
     },
-    key(key, phaseName) {
-      if (state.mode !== 'play-secret') return false;
-      if (phaseName !== 'press' || !allowed()) return false;
-      if (key !== 'A') return false;
-      if (phase === 'envelope') playSignal();
-      else if (phase === 'empty') { signal = { sample: true }; playSignal(); }
-      else if (phase === 'heard' || phase === 'record') reply();
-      else if (phase === 'sent') goBack();
-      else return false;
-      return true;
+    key() {
+      // 秘密信号页纯圆屏触控，右上 A 键不做快捷键（B 键随时返回）。
+      return false;
     },
     tick() {
       if (state.device.powered && !wasOn) bootAt = Date.now();
       wasOn = state.device.powered;
-      if (secretMode() && !online() && (['playing','record','request'].includes(phase) || (phase === 'envelope' && signal))) {
+      if (secretMode() && !online() && (['playing', 'record', 'request'].includes(phase) || (phase === 'envelope' && signal))) {
         cleanup(); phase = 'empty'; signal = null; render();
       }
       if (!allowed() || !online()) return;
       refreshInbox();
-      if (secretMode() && phase === 'envelope' && !signal?.sample && Date.now() - arrivedAt >= 15000) { goBack(); return; }
+      if (secretMode() && phase === 'envelope' && Date.now() - arrivedAt >= 15000) { goBack(); return; }
       if (secretMode() && phase === 'empty' && pending.some(item => item.status === 'waiting')) {
         this.enter('play-secret'); render(); return;
       }

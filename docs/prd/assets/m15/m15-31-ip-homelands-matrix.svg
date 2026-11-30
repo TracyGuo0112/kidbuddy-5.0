@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" width="1160" height="560">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .nm { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .hm { font: 400 10px "Noto Sans SC", "PingFang SC", sans-serif; fill: #6E7167; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="560" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <rect x="24" y="20" width="1112" height="68" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="48" class="title">M15 · 31 位喜马拉雅儿童官方 IP 家园与 1:1 专辑映射总览</text>
+  <text x="44" y="70" class="sub">每位 IP 配齐去底字官方头像（assets/ip-friends/*.png）、专属音色回信语音、主屏做客权限与一对一关联可播专辑，未集齐前按序零重复解锁</text>
+
+  <rect x="24" y="102" width="1112" height="366" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+
+  <!-- 8 rows x 4 cols (31 items + 1 summary cell) -->
+  <!-- Row 1 -->
+  <rect x="40" y="116" width="262" height="38" rx="8" fill="#FFF9DB" stroke="#EED268"/><text x="52" y="133" class="nm">01 李哪吒 · 陈塘关小学</text><text x="52" y="147" class="hm">《李哪吒上学记·一年级》</text>
+  <rect x="312" y="116" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="133" class="nm">02 哈小浪 · 星狗小学</text><text x="324" y="147" class="hm">《哈小浪上学记》</text>
+  <rect x="584" y="116" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="133" class="nm">03 奶龙 · 奶龙乐园</text><text x="596" y="147" class="hm">《奶龙搞笑大冒险》</text>
+  <rect x="856" y="116" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="868" y="133" class="nm">04 汪汪队 · 冒险湾总部</text><text x="868" y="147" class="hm">《汪汪队立大功》</text>
+
+  <!-- Row 2 -->
+  <rect x="40" y="160" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="52" y="177" class="nm">05 海底小纵队 · 章鱼堡基地</text><text x="52" y="191" class="hm">《海底小纵队》</text>
+  <rect x="312" y="160" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="177" class="nm">06 奥特曼 · 光之国</text><text x="324" y="191" class="hm">《奥特曼英雄故事》</text>
+  <rect x="584" y="160" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="177" class="nm">07 哆啦A梦 · 大雄的房间</text><text x="596" y="191" class="hm">《哆啦A梦奇幻故事》</text>
+  <rect x="856" y="160" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="868" y="177" class="nm">08 小猪佩奇 · 山顶小屋</text><text x="868" y="191" class="hm">《小猪佩奇欢乐日常》</text>
+
+  <!-- Row 3 -->
+  <rect x="40" y="204" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="52" y="221" class="nm">09 100个秘密 · 秘密实验室</text><text x="52" y="235" class="hm">《动物的100个秘密》</text>
+  <rect x="312" y="204" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="221" class="nm">10 三国演义 · 卧龙书院</text><text x="324" y="235" class="hm">《三国演义》</text>
+  <rect x="584" y="204" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="221" class="nm">11 宝宝巴士 · 奇奇妙妙乐园</text><text x="596" y="235" class="hm">《宝宝巴士启蒙故事》</text>
+  <rect x="856" y="204" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="868" y="221" class="nm">12 大中华寻宝记 · 神兽博物馆</text><text x="868" y="235" class="hm">《大中华寻宝记》</text>
+
+  <!-- Row 4 -->
+  <rect x="40" y="248" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="52" y="265" class="nm">13 植物大战僵尸 · 阳光花园</text><text x="52" y="279" class="hm">《植物大战僵尸大冒险》</text>
+  <rect x="312" y="248" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="265" class="nm">14 我的世界 · 方块大陆</text><text x="324" y="279" class="hm">《我的世界冒险日记》</text>
+  <rect x="584" y="248" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="265" class="nm">15 安全警长 · 安全警局</text><text x="596" y="279" class="hm">《安全警长啦布拉多》</text>
+  <rect x="856" y="248" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="868" y="265" class="nm">16 奇妙萌可 · 情感王国</text><text x="868" y="279" class="hm">《奇妙萌可魔法日记》</text>
+
+  <!-- Row 5 -->
+  <rect x="40" y="292" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="52" y="309" class="nm">17 我是不白吃 · 不白吃厨房</text><text x="52" y="323" class="hm">《我是不白吃美食百科》</text>
+  <rect x="312" y="292" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="309" class="nm">18 好奇侦探社 · 迷雾侦探屋</text><text x="324" y="323" class="hm">《好奇侦探社》</text>
+  <rect x="584" y="292" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="309" class="nm">19 好奇心出发 · 好奇星球</text><text x="596" y="323" class="hm">《好奇心出发》</text>
+  <rect x="856" y="292" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="868" y="309" class="nm">20 晚安妈妈 · 星光卧室</text><text x="868" y="323" class="hm">《晚安妈妈睡前故事》</text>
+
+  <!-- Row 6 -->
+  <rect x="40" y="336" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="52" y="353" class="nm">21 保林叔叔 · 保林故事屋</text><text x="52" y="367" class="hm">《保林叔叔讲故事》</text>
+  <rect x="312" y="336" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="353" class="nm">22 嘉庆叔叔 · 魔法书房</text><text x="324" y="367" class="hm">《嘉庆叔叔故事会》</text>
+  <rect x="584" y="336" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="353" class="nm">23 曲小奇 · 小奇成长营</text><text x="596" y="367" class="hm">《曲小奇成长记》</text>
+  <rect x="856" y="336" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="868" y="353" class="nm">24 小鸡敦敦 · 阳光鸡舍</text><text x="868" y="367" class="hm">《小鸡敦敦趣事多》</text>
+
+  <!-- Row 7 -->
+  <rect x="40" y="380" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="52" y="397" class="nm">25 开心锤锤 · 锤锤欢乐村</text><text x="52" y="411" class="hm">《开心锤锤爆笑故事》</text>
+  <rect x="312" y="380" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="397" class="nm">26 多多罗 · 多多罗小镇</text><text x="324" y="411" class="hm">《多多罗奇遇记》</text>
+  <rect x="584" y="380" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="397" class="nm">27 妖精学校 · 云端学院</text><text x="596" y="411" class="hm">《妖精学校魔法课》</text>
+  <rect x="856" y="380" width="262" height="38" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="868" y="397" class="nm">28 北少侠 · 竹林侠客居</text><text x="868" y="411" class="hm">《北少侠武侠传奇》</text>
+
+  <!-- Row 8 -->
+  <rect x="40" y="424" width="262" height="36" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="52" y="440" class="nm">29 东方幻游记 · 山海奇境</text><text x="52" y="453" class="hm">《东方幻游记》</text>
+  <rect x="312" y="424" width="262" height="36" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="324" y="440" class="nm">30 小品一家人 · 温馨小屋</text><text x="324" y="453" class="hm">《小品一家人》</text>
+  <rect x="584" y="424" width="262" height="36" rx="8" fill="#FAFAF7" stroke="#EAECE3"/><text x="596" y="440" class="nm">31 少年派 · 奇幻星海船</text><text x="596" y="453" class="hm">《少年派奇幻冒险》</text>
+  <rect x="856" y="424" width="262" height="36" rx="8" fill="#DCFCE7" stroke="#86EFAC"/><text x="868" y="440" class="nm" fill="#166534">共 31 位官方 IP · 全集 1:1 关联</text><text x="868" y="453" class="hm" fill="#166534">全部入库 M06 探索图鉴「IP朋友」</text>
+
+  <!-- Bottom Cross-Module Summary -->
+  <rect x="24" y="482" width="1112" height="58" rx="14" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <rect x="40" y="499" width="164" height="24" rx="12" fill="#FFDF22"/>
+  <text x="51" y="515" class="pill" fill="#1F201D">双端联动与板块 E 收官</text>
+  <text x="218" y="515" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#4A3E10">点「请它做客」联动 M05 主屏做客与 AI 开场白 · 点「▶ 听故事」联动 M10 书房播放器 · 家长端在「探索图鉴 → IP朋友」重听回信并一键投播对应专辑</text>
+</svg>

@@ -35,3 +35,7 @@ button.mine-row:active { background: var(--accent-surface); }
 button.mine-row:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
 .round-screen[data-mode='chat'] { touch-action: pan-y; }
 .catalog-whitelist { display: block; margin: 0 auto 2cqw; text-align: center; color: var(--accent-color); font-size: 3.8cqw; }
+.catalog-data-expired { display: block; margin: 0 auto 2.2cqw; padding: 1.4cqw 3cqw; border-radius: 99px; background: #3b2a17; border: .35cqw solid #a96d2d; color: #ffd49c; font-size: 3.4cqw; font-weight: 600; text-align: center; }
+.album-progress { display: block; margin-top: .8cqw; color: #a7b4a2; font-size: 3.3cqw; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.album-progress.is-expired { color: #f4b77a; }
+.personal-album.is-needs-data { opacity: .62; }

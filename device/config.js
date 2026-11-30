@@ -55,7 +55,6 @@ export const deviceConfig = {
       '6-9': '孙悟空学会了七十二变和筋斗云，本领很大。他觉得天庭没有尊重自己，于是反抗天庭。这就是故事里的“大闹天宫”。',
       '9-12': '七十二变和筋斗云让孙悟空有能力反抗天庭。天庭给他的职位和他对自己的看法不相称，这让冲突越来越激烈。',
     } },
-    'play-cloud': { outcome: 'talk', query: '我不开心', answer: '我们一起把乌云吹跑吧。', command: { kind: 'play', mode: 'play-blow' } },
     'play-seed': { outcome: 'talk', query: '吹蒲公英去种子旅行', answer: '让小种子出发吧！', command: { kind: 'play', mode: 'play-blow', scene: 'flower' } },
     'seek-forward': { outcome: 'seek', query: '快进15秒', delta: 15 },
     'seek-backward': { outcome: 'seek', query: '快退15秒', delta: -15 },

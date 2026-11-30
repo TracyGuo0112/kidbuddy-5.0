@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" font-family="'PingFang SC','Noto Sans SC',sans-serif">
+  <rect width="1120" height="520" rx="22" fill="#F8F7F2" stroke="#E5E2D7" stroke-width="2"/>
+  <rect x="28" y="24" width="1064" height="58" rx="14" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.5"/>
+  <text x="52" y="50" font-size="19" font-weight="700" fill="#1C1F1A">M07 · 右上橙色 A 键触发机制与 AI 对话全状态机（1.4 寸圆屏纯语音闭环）</text>
+  <text x="52" y="70" font-size="12.5" fill="#5A6054">限定 4 处场景触发 | 按住 ≥260ms 即刻进倾听波形、松手发送（兼容短按自动停话）| 去标题栏 / 去选项按钮 / AI 生成归位底部</text>
+
+  <!-- Row 1: Main Happy Path -->
+  <rect x="28" y="106" width="172" height="126" rx="16" fill="#141618" stroke="#FF7B1A" stroke-width="2"/>
+  <rect x="44" y="122" width="84" height="20" rx="10" fill="#FF7B1A"/>
+  <text x="86" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">A 键触发入口</text>
+  <text x="44" y="162" font-size="12.5" font-weight="700" fill="#F3F3EE">限定 4 处场景</text>
+  <text x="44" y="182" font-size="11" fill="#C4CBCF">• home / first-meet</text>
+  <text x="44" y="198" font-size="11" fill="#C4CBCF">• album / story 播放页</text>
+  <text x="44" y="214" font-size="11" fill="#C4CBCF">• chat 对话页内续聊</text>
+
+  <path d="M200 169 L232 169" stroke="#FF7B1A" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="236" y="106" width="186" height="126" rx="16" fill="#132924" stroke="#3D8A74" stroke-width="2"/>
+  <rect x="252" y="122" width="90" height="20" rx="10" fill="#3D8A74"/>
+  <text x="297" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">recording 倾听</text>
+  <text x="252" y="162" font-size="12.5" font-weight="700" fill="#E6F5EE">实时波形 + 1/2 字幕</text>
+  <text x="252" y="182" font-size="11" fill="#B5D4C6">• 长按 ≥260ms 即刻显波形</text>
+  <text x="252" y="198" font-size="11" fill="#B5D4C6">• 短按开麦，静音 1s 自动发</text>
+  <text x="252" y="214" font-size="11" fill="#FFDF22">• 主屏大字层绝不遮挡波形</text>
+
+  <path d="M422 169 L454 169" stroke="#6E7469" stroke-width="2"/>
+
+  <rect x="458" y="106" width="166" height="126" rx="16" fill="#231E33" stroke="#7E6BB3" stroke-width="2"/>
+  <rect x="474" y="122" width="84" height="20" rx="10" fill="#7E6BB3"/>
+  <text x="516" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">thinking 思考</text>
+  <text x="474" y="162" font-size="12.5" font-weight="700" fill="#F1E6FF">意图解析 &amp; 路由</text>
+  <text x="474" y="182" font-size="11" fill="#C9BCE0">• 提示音 + 三点呼吸</text>
+  <text x="474" y="198" font-size="11" fill="#C9BCE0">• 去标点命中 1 / 2</text>
+  <text x="474" y="214" font-size="11" fill="#C9BCE0">• 7 大意图分流仲裁</text>
+
+  <path d="M624 169 L656 169" stroke="#6E7469" stroke-width="2"/>
+
+  <rect x="660" y="106" width="194" height="126" rx="16" fill="#2E221B" stroke="#D98A54" stroke-width="2"/>
+  <rect x="676" y="122" width="94" height="20" rx="10" fill="#D98A54"/>
+  <text x="723" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">speaking 播报</text>
+  <text x="676" y="162" font-size="12.5" font-weight="700" fill="#FFE8D6">分龄语音回答 + 同步</text>
+  <text x="676" y="182" font-size="11" fill="#DEC4B1">• 6–12 岁右上角可点「看字」</text>
+  <text x="676" y="198" font-size="11" fill="#DEC4B1">• 按 A 键立即打断进入新提问</text>
+  <text x="676" y="214" font-size="11" fill="#DEC4B1">• 同步家长端「和波波聊了什么」</text>
+
+  <path d="M854 169 L886 169" stroke="#6E7469" stroke-width="2"/>
+
+  <rect x="890" y="106" width="202" height="126" rx="16" fill="#1D2022" stroke="#FFDF22" stroke-width="2"/>
+  <rect x="906" y="122" width="94" height="20" rx="10" fill="#FFDF22"/>
+  <text x="953" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1F1A">answered 完成</text>
+  <text x="906" y="162" font-size="12.5" font-weight="700" fill="#F3F3EE">结算能量 &amp; 等待指令</text>
+  <text x="906" y="182" font-size="11" fill="#D2D7D9">• 1 轮有效问答即 ⚡ +5（日限2）</text>
+  <text x="906" y="198" font-size="11" fill="#D2D7D9">• 常态不自动开麦（按 A 键续聊）</text>
+  <text x="906" y="214" font-size="11" fill="#FFDF22">• 听中问 5s 自动回故事（按A追问）</text>
+
+  <!-- Row 2: Branches (Audio Search / Exceptions / Parent Disable) -->
+  <rect x="28" y="264" width="336" height="196" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="46" y="280" width="114" height="22" rx="11" fill="#292E27"/>
+  <text x="103" y="295" text-anchor="middle" font-size="11" font-weight="700" fill="#FFE14D">分支 A · 语音找故事</text>
+  <text x="46" y="324" font-size="12.5" font-weight="700" fill="#1C1F1A">单候选直播 vs 多候选列表（白名单过滤）</text>
+  <text x="46" y="346" font-size="11.5" fill="#4A4F48">• 命中唯一专辑 → 跳过列表直进 announcing（3s 播报）</text>
+  <text x="46" y="366" font-size="11.5" fill="#4A4F48">• 命中多个专辑 → results 滚动卡片列表，点选播报开播</text>
+  <text x="46" y="386" font-size="11.5" fill="#4A4F48">• 命中未开通 VIP 专辑 → 按 M12 试听首集或弹 VIP 锁</text>
+  <text x="46" y="406" font-size="11.5" fill="#4A4F48">• 命中家长内容白名单限制 → 温和拒绝并退回闲聊</text>
+  <text x="46" y="434" font-size="11" fill="#767D71">播报期间按侧边 B 键可取消播放返回候选列表</text>
+
+  <rect x="392" y="264" width="340" height="196" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="410" y="280" width="114" height="22" rx="11" fill="#C64E44"/>
+  <text x="467" y="295" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">分支 B · 4 类异常兜底</text>
+  <text x="410" y="324" font-size="12.5" font-weight="700" fill="#1C1F1A">温和提示 + 降级收听，绝不死循环</text>
+  <text x="410" y="346" font-size="11.5" fill="#4A4F48">• no-speech（第 1 次）：「没听清，按住右上按键再说一次」</text>
+  <text x="410" y="366" font-size="11.5" fill="#4A4F48">• no-speech（连 2 次）：降级引导「咱们先听故事好吗？」</text>
+  <text x="410" y="386" font-size="11.5" fill="#4A4F48">• offline / timeout：「信号有点弱，可以先听已下载故事」</text>
+  <text x="410" y="406" font-size="11.5" fill="#4A4F48">• not-found：「没找到这个故事，换个名字再问问波波」</text>
+  <text x="410" y="434" font-size="11" fill="#767D71">所有异常态均取消自动开麦，等待孩子主动按 A 键或 B 键返回</text>
+
+  <rect x="760" y="264" width="332" height="196" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="778" y="280" width="116" height="22" rx="11" fill="#2D7A5A"/>
+  <text x="836" y="295" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">分支 C · 家长管控</text>
+  <text x="778" y="324" font-size="12.5" font-weight="700" fill="#1C1F1A">远程开关 &amp; 上课禁用拦截护栏</text>
+  <text x="778" y="346" font-size="11.5" fill="#4A4F48">• 家长关「AI 对话」→ 设备显示「聊天已休息」，仅留</text>
+  <text x="778" y="364" font-size="11.5" fill="#4A4F48">  「拍一拍 / 听故事」替代入口，A 键不触发识别</text>
+  <text x="778" y="386" font-size="11.5" fill="#4A4F48">• 上课禁用 / 每日时长用完 → 方案 A 轻拦截，禁开 AI</text>
+  <text x="778" y="406" font-size="11.5" fill="#4A4F48">• 侧边 B 键零例外：任意对话态单按 B 键立即清定时并</text>
+  <text x="778" y="424" font-size="11.5" fill="#4A4F48">  退回来源页（主屏 / 播放页原进度）</text>
+
+  <!-- Footer -->
+  <rect x="28" y="476" width="1064" height="28" rx="8" fill="#EFECE2"/>
+  <text x="560" y="494" text-anchor="middle" font-size="11.5" font-weight="600" fill="#464D42">铁律提醒：「内容由 AI 生成」仅展示在 chat 对话页底部（bottom: 5cqw），严禁出现在主屏大字覆盖层中；对话会话无交互满 10 分钟自动重置上下文</text>
+</svg>

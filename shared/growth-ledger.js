@@ -22,7 +22,6 @@ export const ENERGY_RULES = {
   listen: { energy: 10, dailyCap: 2, label: '听故事' },
   chat: { energy: 5, dailyCap: 2, label: '和波波聊天' },
   explore: { energy: 10, dailyCap: 2, label: '花园探索' },
-  quiz: { energy: 5, dailyCap: 1, label: '听后轻闯关' },
   feed: { cost: 5, bond: 10, dailyCap: 2, label: '喂波波吃能量' },
   passiveBond: { step: 2, dailyCap: 6 },
   decay: { graceDays: 3, perDay: 5 },
@@ -99,13 +98,11 @@ function normalizeDaily(raw, date) {
     listenCount: count(today.listenCount, ENERGY_RULES.listen.dailyCap),
     chatCount: count(today.chatCount, ENERGY_RULES.chat.dailyCap),
     exploreCount: count(today.exploreCount, ENERGY_RULES.explore.dailyCap),
-    quizCount: count(today.quizCount, ENERGY_RULES.quiz.dailyCap),
     feedCount: count(today.feedCount, ENERGY_RULES.feed.dailyCap),
     passiveBond: count(today.passiveBond, ENERGY_RULES.passiveBond.dailyCap),
     energyEarned: count(today.energyEarned),
     cards: count(today.cards, 5),
     completedEpisodes: ids(today.completedEpisodes),
-    completedQuizzes: ids(today.completedQuizzes),
     cameraItems: ids(today.cameraItems),
   };
 }
@@ -525,25 +522,6 @@ export function recordCameraDiscovery({ item, cardId, mode = 'object' }) {
   const card = unlockCard(progress, soundCards.find(entry => entry.id === cardId), 'camera');
   if (!firstToday && !card) return result(progress);
   return awardExplore(progress, mode === 'word' ? '拍照识单词' : '拍照识物', { card });
-}
-
-export function recordQuizCompletion(episodeId) {
-  const progress = readCompanion();
-  if (!episodeId || progress.daily.completedQuizzes.includes(episodeId)) return result(progress);
-  const beforePoints = progress.points;
-  const beforeHighest = progress.highestStage;
-  progress.daily.completedQuizzes.push(episodeId);
-  let energy = 0;
-  if (progress.daily.quizCount < ENERGY_RULES.quiz.dailyCap) {
-    progress.daily.quizCount += 1;
-    energy = ENERGY_RULES.quiz.energy;
-  }
-  awardPassiveBond(progress);
-  return finishInteraction(progress, beforePoints, beforeHighest, {
-    energy,
-    logKind: 'quiz',
-    logLabel: '听后轻闯关',
-  });
 }
 
 export function feedCompanion() {

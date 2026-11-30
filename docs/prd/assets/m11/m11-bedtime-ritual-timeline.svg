@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380">
+  <defs>
+    <style>
+      .title { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; fill: #1c2019; }
+      .sub { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12px; fill: #666e60; }
+      .h { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f241c; }
+      .h-l { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #f5f6ff; }
+      .body { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #4a5246; }
+      .body-l { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #c2c9dc; }
+      .tag { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d49b00"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="380" rx="20" fill="#f7f6f0" stroke="#e4e2d5"/>
+  <text x="32" y="40" class="title">M11 · 晚安仪式全周期时间轴（严格按设定时长熏听 · 渐暗息屏 · 3 秒渐弱收尾）</text>
+  <text x="32" y="62" class="sub">定时触发（如 20:30）或孩子口说「我要睡觉了」进入；单集播完若未到设定时长，静默续播下一集直至到点</text>
+
+  <!-- Step 1 -->
+  <rect x="32" y="96" width="225" height="196" rx="16" fill="#181f2e" stroke="#32405e"/>
+  <rect x="48" y="112" width="112" height="22" rx="11" fill="#ffdf22"/>
+  <text x="104" y="127" text-anchor="middle" class="tag" fill="#181c16">T+0s · 轻声问候</text>
+  <text x="48" y="156" class="h-l">戴睡帽波波晚安屏</text>
+  <text x="48" y="178" class="body-l">• 定时到点 / 口说「晚安」</text>
+  <text x="48" y="198" class="body-l">• 轻声播报（音量上限 32%）：</text>
+  <text x="48" y="216" class="body-l">  “晚安啦，闭上眼睛，</text>
+  <text x="48" y="232" class="body-l">   波波陪你听故事。”</text>
+  <text x="48" y="264" class="tag" fill="#8bd6ff">→ 自动拉起所选睡前专辑</text>
+
+  <line x1="257" y1="194" x2="291" y2="194" stroke="#d49b00" stroke-width="2" marker-end="url(#arr-g)"/>
+
+  <!-- Step 2 -->
+  <rect x="293" y="96" width="235" height="196" rx="16" fill="#181f2e" stroke="#32405e"/>
+  <rect x="309" y="112" width="134" height="22" rx="11" fill="#8bd6ff"/>
+  <text x="376" y="127" text-anchor="middle" class="tag" fill="#102232">T+0~30s · 渐暗息屏</text>
+  <text x="309" y="156" class="h-l">护眼渐暗 + 音量平滑下降</text>
+  <text x="309" y="178" class="body-l">• 30 秒内屏幕亮度线性渐暗</text>
+  <text x="309" y="198" class="body-l">• 第 30 秒自动息屏防亮屏刺眼</text>
+  <text x="309" y="218" class="body-l">• 音量平滑降至轻柔值 26%</text>
+  <text x="309" y="238" class="body-l">• 若手动调音量则尊重手动值</text>
+  <text x="309" y="264" class="tag" fill="#a8e2be">→ 无任何光影弹窗打扰</text>
+
+  <line x1="528" y1="194" x2="562" y2="194" stroke="#d49b00" stroke-width="2" marker-end="url(#arr-g)"/>
+
+  <!-- Step 3 -->
+  <rect x="564" y="96" width="248" height="196" rx="16" fill="#ffffff" stroke="#dddad0"/>
+  <rect x="580" y="112" width="160" height="22" rx="11" fill="#fff3bf"/>
+  <text x="660" y="127" text-anchor="middle" class="tag" fill="#7a5b00">熏听中 · 按设定时长续播</text>
+  <text x="580" y="156" class="h">单集太短？自动静默续播！</text>
+  <text x="580" y="178" class="body">• 检查 remaining &gt; 0 且下集可播</text>
+  <text x="580" y="198" class="body">• 自动顺延播放下一集（如设 30m</text>
+  <text x="580" y="216" class="body">  自动连播第 01→02→03 集）</text>
+  <text x="580" y="238" class="body">• 全程保持息屏与 26% 轻柔音量</text>
+  <text x="580" y="264" class="tag" fill="#2d6a42">✓ 不弹任何问答或提醒中断入睡</text>
+
+  <line x1="812" y1="194" x2="846" y2="194" stroke="#d49b00" stroke-width="2" marker-end="url(#arr-g)"/>
+
+  <!-- Step 4 -->
+  <rect x="848" y="96" width="240" height="196" rx="16" fill="#181f2e" stroke="#32405e"/>
+  <rect x="864" y="112" width="136" height="22" rx="11" fill="#c5b4f7"/>
+  <text x="932" y="127" text-anchor="middle" class="tag" fill="#21163d">到设定时长 · 渐弱停播</text>
+  <text x="864" y="156" class="h-l">3 秒平滑静音 + 陪伴结算</text>
+  <text x="864" y="178" class="body-l">• 到达设定时长（10–60 分钟）</text>
+  <text x="864" y="198" class="body-l">• 3 秒音量平滑渐弱至 0 停播</text>
+  <text x="864" y="218" class="body-l">• 恢复常规音量配置供次日使用</text>
+  <text x="864" y="238" class="body-l">• 静默记入晚安陪伴完成</text>
+  <text x="864" y="264" class="tag" fill="#ffdf22">→ 保持熄屏，守护整晚安眠</text>
+
+  <!-- Bottom note -->
+  <rect x="32" y="314" width="1056" height="44" rx="14" fill="#efede3" stroke="#dedbd0"/>
+  <rect x="48" y="325" width="84" height="22" rx="11" fill="#22261e"/>
+  <text x="90" y="340" text-anchor="middle" class="tag" fill="#ffdf22">打断保护</text>
+  <text x="148" y="341" class="h">熏听中孩子手动切集、拖动进度、按 A 键问波波或接入家人来电时，平滑退出晚安会话并恢复正常音量</text>
+</svg>

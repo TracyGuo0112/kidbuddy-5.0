@@ -17,6 +17,7 @@
 .voice-inbox-avatar { display: grid; width: 10.5cqw; height: 10.5cqw; flex: none; place-items: center; border-radius: 50%; background: #3a3a30; font-size: 4cqw; overflow: hidden; }
 .voice-inbox-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .voice-inbox-avatar[data-from="child"] { color: var(--accent-ink); background: var(--accent-color); }
+.voice-inbox-avatar[data-from="friend"] { color: #0f3a2c; background: #8be0bc; font-weight: 700; }
 .voice-inbox-copy { display: grid; min-width: 0; flex: 1; gap: .5cqw; }
 .voice-inbox-copy strong { font-size: 4.5cqw; line-height: 1.2; }
 .voice-inbox-copy small { font-size: 3.6cqw; color: #bdbcb0; line-height: 1.2; }
@@ -24,4 +25,5 @@
 .voice-inbox-state { color: var(--accent-color); font-size: 4.2cqw; flex: none; }
 .voice-inbox-actions { display: flex; width: 72cqw; justify-content: center; margin-top: auto; }
 .voice-inbox-actions .system-button { min-width: 44cqw; min-height: 12.5cqw; padding: 2cqw 5cqw; font-size: 4.5cqw; border-radius: 99px; }
+.voice-inbox-reply.is-recording { background: #ff9f43; color: #1f1705; box-shadow: 0 0 0 1.4cqw #ff9f4355; }
 .voice-inbox-empty { margin: 14cqw 0 0; color: #a5a59b; font-size: 4.4cqw; }

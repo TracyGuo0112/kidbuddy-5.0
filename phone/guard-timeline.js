@@ -1,4 +1,4 @@
-import { guardDate, readCameraHistory } from '../shared/guard-activity.js';
+import { guardDate, readCameraHistory, readSosHistory } from '../shared/guard-activity.js';
 import { isCuriosityQuestion } from '../shared/chat-summary.js';
 import { companionStageNames, intimacyStage } from '../device/companion-progress.js';
 import { soundCards } from '../device/sound-cards.js';
@@ -26,10 +26,21 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
       <span><strong>${escapeHTML(record.title)}</strong><small>${escapeHTML(record.episodeTitle || '查看收听足迹')}</small></span>`)}`);
   }
   for (const { record } of todayEntries(readCameraHistory(), 'at', date)) {
-    add(record.at, `<h3>拍照探索</h3><button type="button" class="timeline-record" data-camera-record="${escapeHTML(record.id)}">认出了 ${escapeHTML(record.label)} · ${escapeHTML(record.english)}</button>`);
+    const isWord = record.mode === 'word';
+    const heading = isWord ? '拍照识单词' : '拍照识物';
+    const badge = isWord ? '<span class="timeline-english-tag">ABC 识单词</span>' : '';
+    const summary = isWord
+      ? `认出了 ${escapeHTML(record.english)} · ${escapeHTML(record.label)}`
+      : `认出了 ${escapeHTML(record.label)} · ${escapeHTML(record.english)}`;
+    add(record.at, `<h3>${heading}</h3><button type="button" class="timeline-record" data-camera-record="${escapeHTML(record.id)}">${badge}${summary}</button>`);
   }
   for (const { record, index } of questions) {
-    add(record.askedAt, `<h3>和波波聊了聊</h3>${recordButton('chat', index, `<span class="timeline-question">${escapeHTML(record.question || record.summary)}</span>`)}`);
+    const ctxTag = record.albumTitle
+      ? `<span class="timeline-album-tag">听《${escapeHTML(record.albumTitle)}》时问</span>`
+      : record.englishMode
+        ? '<span class="timeline-english-tag">ABC 英语陪练</span>'
+        : '';
+    add(record.askedAt, `<h3>和波波聊了聊</h3>${recordButton('chat', index, `<span class="timeline-chat-wrap">${ctxTag}<span class="timeline-question">${escapeHTML(record.question || record.summary)}</span></span>`)}`);
   }
   for (const { record } of todayEntries(readBeanEvents(true), 'at', date)) {
     const recipe = beanRecipes.find(r => r.id === record.recipe);
@@ -40,6 +51,17 @@ export function renderGuardTimeline(session, progress, { escapeHTML, clock }, no
     if (Number.isFinite(at) && guardDate(at) === date) {
       add(at, `<h3>种子旅行到达了 ${friend.homeland}</h3><p>🌱 收到了${friend.name}的回信</p>`);
     }
+  }
+  for (const { record } of todayEntries(readSosHistory(), 'at', date)) {
+    const callText = record.call === 'connected'
+      ? `紧急通话已接通${record.duration > 0 ? `（${record.duration} 秒）` : ''}`
+      : record.call === 'unavailable'
+        ? '流量年卡已过期，无法呼叫与定位'
+        : '家长暂未接听，请及时回拨确认安全';
+    const placeBtn = record.location === 'sent'
+      ? `<button type="button" class="timeline-place" data-guard-action="location">上报位置：${escapeHTML(record.locationName || '阳光幼儿园')}　›</button>`
+      : '';
+    add(record.at, `<h3><span class="timeline-sos-tag">紧急 SOS</span> 触发求助</h3><p>${callText}</p>${placeBtn}`, 'sos');
   }
   const { location } = session;
   if (Number.isFinite(location?.updatedAt) && guardDate(location.updatedAt) === date) {

@@ -1,6 +1,10 @@
 .set-b{display:grid;gap:12px;padding:15px 15px 20px;background:#f6f6ef;color:#2d332b;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
 .set-b *{box-sizing:border-box}.set-b h2,.set-b h3,.set-b p{margin:0}.set-b button{font:inherit;cursor:pointer;color:inherit;padding:0;text-align:left;border:0;background:transparent}
-.set-b .sb-title h1{font-size:23px;font-weight:735;line-height:1.28;letter-spacing:-.6px}
+.set-b .sb-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.set-b .sb-title h1{font-size:22px;font-weight:735;line-height:1.28;letter-spacing:-.5px;min-width:0}
+.set-b .sb-bedtime-pill{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:99px;border:1px solid #dfd8be;background:#fffdf4;color:#4a4326;font-size:12px;font-weight:650;white-space:nowrap}
+.set-b .sb-bedtime-pill.is-on{border-color:#e5d27b;background:#fff3be;color:#6c5200}
+.set-b .sb-bedtime-moon{font-size:13px;line-height:1;color:#9d7b00}
 .set-b .sb-search{height:39px;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #e5e6d9;border-radius:12px;background:white;font-size:13px;color:#74776b}
 .set-b .sb-search>i{width:13px;height:13px;border:1.65px solid #777e71;border-radius:50%;position:relative}.set-b .sb-search>i::after{content:"";position:absolute;width:6px;height:2px;background:#777e71;bottom:-2px;right:-4px;transform:rotate(45deg)}
 .set-b .sb-pick{border:1px solid #e6d781;border-radius:18px;background:linear-gradient(140deg,#ffea85 0%,#fff2b2 72%,#fff1ab 100%);padding:14px 16px 16px}
@@ -42,6 +46,14 @@
 .story-filters{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
 .set-b .story-filters button{flex:none;border-radius:99px;background:#f0f2e9;padding:6px 11px;font-size:12px}
 .set-b .story-filters [aria-pressed="true"]{background:#343b28;color:#fff9dc}
-.set-b .sb-access{position:absolute;top:5px;left:5px;padding:2px 6px;border-radius:8px;background:#e3eedb;color:#334c33;font-size:10px;font-weight:650}
-.set-b .sb-bedtime-btn{display:flex;gap:12px;align-items:center;width:100%;padding:13px 15px;border:1px solid #e5e7db;border-radius:15px;background:white}
-.sb-bedtime-btn strong,.sb-bedtime-btn small{display:block}.sb-bedtime-btn small{margin-top:3px;color:#69715f}.sb-bedtime-btn i{margin-left:auto;font-style:normal}
+.set-b .sb-access{position:absolute;top:5px;left:5px;padding:2px 6px;border-radius:8px;background:#e3eedb;color:#275c34;font-size:10px;font-weight:700}
+.set-b .sb-access.is-vip{background:#ffe14d;color:#2e2a14}
+.settings-enabled{display:flex;justify-content:space-between;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.settings-enabled input{width:19px;height:19px;accent-color:#967c17}
+#sheet-body fieldset{min-width:0;margin:0;padding:0;border:0}
+#sheet-body legend{margin-bottom:7px;font-size:13px;color:#505747}
+.repeat-days{display:flex;flex-wrap:wrap;gap:7px}
+.repeat-days label{display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border-radius:7px;background:#f4f4eb;font-size:13px}
+.repeat-days input{accent-color:#967c17}
+#sheet-body .form-error{margin:0;color:#99422b;font-size:13px}
+#sheet-body .sheet-note{margin:0;color:#626959;font-size:12.5px;line-height:1.5}

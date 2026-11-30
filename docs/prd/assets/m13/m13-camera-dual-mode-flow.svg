@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .ct { font: 700 14px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .cb { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .wt { font: 700 13px "Noto Sans SC", "PingFang SC", sans-serif; fill: #FFFFFF; }
+      .wb { font: 400 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #CBD5E1; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C4A018"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="540" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1112" height="72" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="49" class="title">M13 · 拍照识物 &amp; 拍照识单词（真相机闭环与双模式分流）</text>
+  <text x="44" y="73" class="sub">波波的花园 2×2 双入口 → 权限/低电/4G 年卡校验 → 真相机取景（仅触屏大快门，A 键不做快门）→ 矢量科普结果页双模分流 → 入图鉴 &amp; +10⚡</text>
+
+  <!-- Step 1: Entry -->
+  <rect x="24" y="112" width="214" height="248" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="40" y="128" width="116" height="22" rx="11" fill="#FFF2B2"/>
+  <text x="50" y="143" class="pill" fill="#5F4800">1. 波波的花园入口</text>
+  <rect x="40" y="162" width="182" height="72" rx="12" fill="#1D2022"/>
+  <text x="54" y="186" class="wt">拍照识物（object）</text>
+  <text x="54" y="206" class="wb">• 花园 2×2 卡片直入</text>
+  <text x="54" y="222" class="wb">• 语音喊「拍一拍」直达</text>
+  <rect x="40" y="246" width="182" height="72" rx="12" fill="#0F2537" stroke="#38BDF8"/>
+  <text x="54" y="270" class="wt">拍照识单词（word）</text>
+  <text x="54" y="290" class="wb">• 花园 2×2 独立卡片</text>
+  <text x="54" y="306" class="wb">• 专注英文发音 + 跟读</text>
+  <text x="40" y="344" class="cb" font-size="11">前置拦截：关拍照 / ≤10% 低电</text>
+
+  <line x1="238" y1="236" x2="278" y2="236" stroke="#C4A018" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2: Live Viewfinder & Capture -->
+  <rect x="284" y="112" width="272" height="248" rx="16" fill="#14171A" stroke="#FFDF22" stroke-width="1.5"/>
+  <rect x="300" y="128" width="144" height="22" rx="11" fill="#FFDF22"/>
+  <text x="311" y="143" class="pill" fill="#1F201D">2. 真相机取景与触屏快门</text>
+  <text x="300" y="174" class="wt">live-camera.js 实机取景</text>
+  <text x="300" y="196" class="wb">• getUserMedia 后置摄像头（640×480）</text>
+  <text x="300" y="216" class="wb">• 无摄像头时自动回退矢量演示物体</text>
+  <text x="300" y="236" class="wb">• 仅底部波波黄大快门键触发「咔嚓！」</text>
+  <text x="300" y="256" class="wb">• 右上 A 键不做快门，B 键随时退出</text>
+  <rect x="300" y="272" width="240" height="72" rx="10" fill="#1F2428" stroke="#374151"/>
+  <text x="312" y="294" class="wt" font-size="12">拍后 2 段平滑反馈（共 1.6s）</text>
+  <text x="312" y="314" class="wb">400ms 闪光「咔嚓！」→ 1200ms「让我看一看…」</text>
+  <text x="312" y="332" class="wb">4G 年卡过期拦截：提示家长在 App 充值续费</text>
+
+  <!-- Branch Arrows from Step 2 to Step 3A and Step 3B -->
+  <path d="M 556 186 L 606 186" stroke="#16A34A" stroke-width="2" fill="none" marker-end="url(#arr-green)"/>
+  <path d="M 556 294 L 606 294" stroke="#0284C7" stroke-width="2" fill="none" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 3A: Object Recognition Result -->
+  <rect x="612" y="112" width="272" height="148" rx="16" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
+  <rect x="628" y="126" width="146" height="22" rx="11" fill="#DCFCE7"/>
+  <text x="639" y="141" class="pill" fill="#166534">3A. 拍照识物结果页</text>
+  <text x="628" y="168" class="ct">矢量科普插画 + 4 档分龄讲解</text>
+  <text x="628" y="188" class="cb">• 0–6 岁中文童趣科普；6–12 岁附英文词</text>
+  <text x="628" y="208" class="cb">• 右上角唯一「再拍一张」图标</text>
+  <text x="628" y="228" class="cb">• 底部双键：<tspan font-weight="700" fill="#1F201D">🎤 问一问</tspan>（AI 追问）+</text>
+  <text x="628" y="246" class="cb">  <tspan font-weight="700" fill="#166534">▶ 听故事</tspan>（直通关联专辑）</text>
+
+  <!-- Step 3B: Word Recognition Result -->
+  <rect x="612" y="272" width="272" height="150" rx="16" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <rect x="628" y="286" width="154" height="22" rx="11" fill="#E0F2FE"/>
+  <text x="639" y="301" class="pill" fill="#075985">3B. 拍照识单词结果页</text>
+  <text x="628" y="328" class="ct">矢量插画 + 英文大标题首播跟读</text>
+  <text x="628" y="348" class="cb">• 拍完即播：英文 → 中文释义 → 跟我读</text>
+  <text x="628" y="368" class="cb">• 右上角唯一「再拍一张」（已去重）</text>
+  <text x="628" y="388" class="cb">• 底部双键：<tspan font-weight="700" fill="#1F201D">🔊 听发音</tspan>（重复领读）+</text>
+  <text x="628" y="406" class="cb">  <tspan font-weight="700" fill="#0369A1">ABC 练一句</tspan>（带词直入 M09 英语陪练）</text>
+
+  <!-- Step 4: Rewards & Sync -->
+  <line x1="884" y1="186" x2="924" y2="236" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-green)"/>
+  <line x1="884" y1="340" x2="924" y2="288" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <rect x="930" y="112" width="206" height="310" rx="16" fill="#FFFDF5" stroke="#EED268" stroke-width="1.5"/>
+  <rect x="946" y="128" width="132" height="22" rx="11" fill="#FFDF22"/>
+  <text x="957" y="143" class="pill" fill="#1F201D">4. 图鉴入库 &amp; 能量</text>
+  <text x="946" y="172" class="ct">点亮「探索图鉴」卡片</text>
+  <text x="946" y="194" class="cb">• 霸王龙 → 动物声音卡</text>
+  <text x="946" y="214" class="cb">• 苹果/小狗/图画书 →</text>
+  <text x="946" y="232" class="cb">  3 张拍照知识卡（M06）</text>
+  <text x="946" y="252" class="cb">• 首次解锁标「✨ 新卡片」</text>
+  <line x1="946" y1="270" x2="1120" y2="270" stroke="#EFE8C4"/>
+  <text x="946" y="292" class="ct">共享花园探索能量池</text>
+  <text x="946" y="314" class="cb">• 每次有效识别 +10⚡</text>
+  <text x="946" y="334" class="cb">• 日限 2 次（+20⚡）</text>
+  <text x="946" y="354" class="cb">• 严守全机 50⚡ 日上限</text>
+  <text x="946" y="378" class="cb">• 未看清（unclear）不发</text>
+  <text x="946" y="396" class="cb">  能量，温和引导再拍</text>
+
+  <!-- Bottom Bar: Unclear Fallback & Privacy -->
+  <rect x="24" y="444" width="1112" height="74" rx="14" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="40" y="460" width="150" height="24" rx="12" fill="#FFF2B2"/>
+  <text x="51" y="476" class="pill" fill="#5F4800">M13 兜底与物理键铁律</text>
+  <text x="206" y="476" class="cb"><tspan font-weight="700" fill="#1F201D">未看清兜底：</tspan>展示「我没看清」+ 分龄重拍指引 + 单键「再拍一张」（不扣次不发能量）</text>
+  <text x="206" y="499" class="cb"><tspan font-weight="700" fill="#1F201D">物理键纯净化：</tspan>相机页仅触屏快门拍照，右上 A 键不做快门（防与 AI 语音键心智混淆）；单按 B 键返回/退出相机</text>
+</svg>

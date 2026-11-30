@@ -3,6 +3,8 @@
 .chat-summary small { display: block; margin-top: 8px; font-size: 11px; color: #8d9385; }
 .chat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chat-tags span { padding: 3px 9px; border-radius: 999px; background: #f1f2e6; color: #6d755c; font-size: 11px; }
+.chat-tags span.is-album { background: #fff4c4; color: #7a5c00; font-weight: 600; }
+.chat-tags span.is-english { background: #e3f2fa; color: #195b7a; font-weight: 600; }
 .chat-thread { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .chat-bubble { max-width: 86%; }
 .chat-bubble span { display: block; margin-bottom: 4px; font-size: 10px; color: #9aa091; }

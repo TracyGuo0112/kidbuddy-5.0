@@ -11,6 +11,7 @@ import { beanEventPrefix } from './sound-bean.js';
 import { cameraItems } from '../device/camera-art.js';
 import { listeningDiaryKey } from './listening-diary.js';
 import { familyMembersKey } from './family-members.js';
+import { callLogKey } from './call-log.js';
 import { voiceThreadKey } from './voice-thread.js';
 import { deviceScheduleKey, parentScheduleKey } from './listening-schedule.js';
 import { defaultFocusPlan, deviceFocusKey, parentFocusKey } from './focus-plan.js';
@@ -85,20 +86,28 @@ export function stageDemo(now = Date.now()) {
         { id: 'demo-log-4', at: todayAt(90), delta: 10, kind: 'listen', label: '听完故事', balance: 20 },
       ],
       redemptions: [],
-      daily: { ...progress.daily, date, listenSeconds: 23 * 60, listenCount: 1, chatCount: 1, exploreCount: 2, quizCount: 0, feedCount: 0, passiveBond: 6, energyEarned: 35, cards: 3, cameraItems: ['dino'] },
+      daily: { ...progress.daily, date, listenSeconds: 23 * 60, listenCount: 1, chatCount: 1, exploreCount: 2, feedCount: 0, passiveBond: 6, energyEarned: 35, cards: 3, cameraItems: ['dino'] },
     }),
     write(beanEventPrefix + beanEvent.id, beanEvent),
     write(guardCameraKey, [{ id: 'demo-camera-dino', item: 'dino', at: todayAt(20), label: dino.label, english: dino.english,
       answer: dino.answers['6-9'], cardId: dino.cardId, albumId: dino.albumId, albumTitle: dino.albumTitle, photo: null }]),
     write(guardChatKey, [
-      { id: 'demo-chat-1', question: '孙悟空为什么能大闹天宫？', answer: '孙悟空学会了七十二变和筋斗云，本领很大，又觉得天庭没有尊重自己，于是大闹天宫。', askedAt: now - 60 * 60 * 1000 },
+      { id: 'demo-chat-english', question: 'I like blue!', answer: 'Great job! You said blue! Now try, I love stories! 发音真清楚！接着试试“我爱听故事” I love stories！', askedAt: now - 40 * 60 * 1000, englishMode: true },
+      { id: 'demo-chat-1', question: '孙悟空为什么能大闹天宫？', answer: '孙悟空学会了七十二变和筋斗云，本领很大，又觉得天庭没有尊重自己，于是大闹天宫。', askedAt: now - 60 * 60 * 1000, albumTitle: '西游记' },
       { id: 'demo-chat-elephant', question: '大象用鼻子也能打招呼吗？', answer: '可以呀，两头熟悉的大象会轻轻碰一碰鼻子。', askedAt: now - 3 * 60 * 60 * 1000 },
       { id: 'demo-chat-2', question: '为什么要多喝水？', answer: '喝水能让身体保持水分，运动出汗以后更要记得补水。', askedAt: now - 20 * 60 * 60 * 1000 },
     ]),
     write(familyMembersKey, ['爸爸', '奶奶']),
+    write(callLogKey, { version: 1, entries: [
+      { id: 'demo-call-dad', direction: 'in', name: '爸爸', duration: 78, missed: false, at: now - 52 * 60000 },
+    ] }),
     write(voiceThreadKey, { version: 1, messages: [
-      { id: 'demo-voice-parent', from: 'parent', sender: '妈妈', at: now - 35 * 60000, seconds: 11, played: true, clipId: 'sample-family-stage' },
-      { id: 'demo-voice-child', from: 'child', sender: '', at: now - 22 * 60000, seconds: 4, played: false, clipId: 'sample-signal-reply' },
+      { id: 'demo-voice-dad', from: 'parent', sender: '爸爸', role: 'family', at: now - 48 * 60000, seconds: 8, played: true },
+      { id: 'demo-voice-child-dad', from: 'child', sender: '', to: '爸爸', at: now - 44 * 60000, seconds: 6, played: true },
+      { id: 'demo-voice-parent', from: 'parent', sender: '妈妈', role: 'family', at: now - 35 * 60000, seconds: 11, played: true, clipId: 'sample-family-stage' },
+      { id: 'demo-voice-child', from: 'child', sender: '', to: '妈妈', at: now - 22 * 60000, seconds: 4, played: false, clipId: 'sample-signal-reply' },
+      { id: 'demo-voice-friend', from: 'parent', sender: '乐乐', role: 'friend', at: now - 14 * 60000, seconds: 7, played: true },
+      { id: 'demo-voice-child-friend', from: 'child', sender: '', to: '乐乐', at: now - 11 * 60000, seconds: 5, played: false },
     ] }),
     write(parentScheduleKey, schedule),
     write(deviceScheduleKey, schedule),

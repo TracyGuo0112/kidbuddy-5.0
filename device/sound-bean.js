@@ -78,7 +78,7 @@ export function createSoundBeans({ state, render, navigate, toast, speak, stopSp
   }
   function leave() {
     if (mode === 'sound-bean' && state.mode === 'sound-bean-book') {
-      bottleSnapshot = { model: round.model, sample: round.camera.kind === 'sample' ? round.camera.color : null };
+      bottleSnapshot = { model: round.model };
     } else if (!['sound-bean', 'sound-collection', 'sound-bean-book', 'adventure-book', 'sound-card', 'adventure-card'].includes(state.mode)) bottleSnapshot = null;
     openingHomePress = false;
     mode = null;
@@ -91,36 +91,19 @@ export function createSoundBeans({ state, render, navigate, toast, speak, stopSp
     if (!state.camera.enabled)
       return `<section class="bean-scene bean-center" aria-label="相机已关闭">${bottleHeader()}<span class="bean-symbol">📷</span><h3>相机休息啦</h3><p>请爸妈打开拍照权限</p></section>`;
     const waiting = round.camera.kind === 'loading';
-    return `<section class="bean-scene bean-center" aria-label="选择取色方式">${bottleHeader()}${beanBottle([])}<h3>${waiting ? '打开相机中…' : '用颜色球来调音'}</h3>${button('demo', '🎨 选颜色调音', '用颜色球调音', 'class="bean-cta"')}${waiting ? '' : button('retry', '打开相机', '重试摄像头', 'class="bean-link"')}</section>`;
+    return `<section class="bean-scene bean-center" aria-label="${waiting ? '打开相机中' : '相机暂时不可用'}">${bottleHeader()}${beanBottle([])}<h3>${waiting ? '正在打开相机…' : '相机暂时打不开'}</h3>${waiting ? '<p>马上就能抓颜色啦</p>' : `<p>请检查摄像头权限后重试</p>${button('retry', '重新打开相机', '重试摄像头', 'class="bean-cta"')}`}</section>`;
   }
   function captureView(m) {
-    if (!state.camera.enabled || !['sample', 'live'].includes(round.camera.kind)) return fallbackView();
-    const demo = round.camera.kind === 'sample',
-      c = round.camera.color,
+    if (!state.camera.enabled || round.camera.kind !== 'live') return fallbackView();
+    const c = round.camera.color,
       colorName = beanColors[c]?.[0] || '',
       slots = [0, 1].map((i) => (m.colors[i] ? ball(m.colors[i]) : '<i class="bean-slot"></i>')).join('');
-    const swatches = Object.entries(beanColors)
-      .map(([id, [name, hex]]) =>
-        button(
-          'color',
-          '',
-          name + '色',
-          `data-color="${id}" class="bean-swatch" style="--bead:${hex}" aria-pressed="${id === c}"`,
-        ),
-      )
-      .join('');
     const stepText = m.colors.length && !m.drop ? '抓第 2 个颜色' : m.colors.length === 2 ? '抓第 2 个颜色' : '抓第 1 个颜色';
-    const modeSwitch = !m.drop
-      ? (demo
-          ? '<button type="button" class="utility-action-right" data-action="bean-retry" aria-label="切到真实相机" title="切换实景相机">📷</button>'
-          : '<button type="button" class="utility-action-right" data-action="bean-demo" aria-label="切回颜色球" title="切换颜色球">🎨</button>')
-      : '';
-    return `<section class="bean-camera ${demo ? 'bean-demo' : ''}" style="--ring:${paint(c)}" aria-label="${demo ? '颜色球取色' : '真实取景'}">
-      <div class="bean-preview"></div><div class="bean-halo"></div>${bottleHeader(modeSwitch)}
+    return `<section class="bean-camera" style="--ring:${paint(c)}" aria-label="真实相机抓色">
+      <div class="bean-preview"></div><div class="bean-halo"></div>${bottleHeader()}
       <small class="bean-stage-label">${stepText}</small>
       ${button('capture', `<b>${c === 'dark' ? '抓夜空' : colorName ? `抓${colorName}光` : '抓颜色'}</b>`, '拍下中心颜色', 'class="bean-reticle"')}
       ${m.drop ? `<span class="bean-falling" style="--offset:${m.colors.length === 1 ? '-8cqw' : '8cqw'}">${ball(m.colors.at(-1))}</span>` : ''}
-      ${demo ? `<div class="bean-palette">${swatches}</div>` : ''}
       <div class="bean-tray" aria-label="已收集${m.colors.length}种颜色">${slots}</div></section>`;
   }
   function reward(m) {
@@ -237,33 +220,13 @@ export function createSoundBeans({ state, render, navigate, toast, speak, stopSp
     else if (name === 'bean-mix') round.mix();
     else if (name === 'bean-capture') round.capture();
     else if (m?.phase === 'capture' && state.camera.enabled && !m.drop) {
-      if (name === 'bean-demo') round.camera.useSample('red');
       if (name === 'bean-retry') round.camera.start();
-      if (name === 'bean-color' && round.camera.kind === 'sample') {
-        if (data.color === round.camera.color) round.capture();
-        else round.camera.useSample(data.color);
-      }
     }
     return true;
   }
-  function key(key, phase) {
-    if (!active() || key !== 'A') return false;
-    if (openingHomePress) {
-      if (phase === 'release' || phase === 'cancel') openingHomePress = false;
-      return true;
-    }
-    if (phase !== 'release') return true;
-    const m = round.model;
-    if (m?.phase === 'story') round.replay();
-    else if (mode === 'sound-bean-book') {
-      if (card) openStory();
-    } else if (m?.phase === 'capture') {
-      if (state.camera.enabled && ['loading', 'unavailable', 'off'].includes(round.camera.kind))
-        round.camera.useSample('red');
-      else round.capture();
-    } else if (m?.phase === 'mix') round.mix();
-    else if (m?.phase === 'reward') openStory();
-    return true;
+  function key() {
+    // 调音瓶内不做右上 A 键快门/摇晃，全部走触屏抓色 + 摇晃/点瓶子合成（仅 B 键随时返回）。
+    return false;
   }
   function eligible() {
     const d = state.device;

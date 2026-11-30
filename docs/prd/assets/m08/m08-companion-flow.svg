@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560">
+  <defs>
+    <style>
+      .title { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; fill: #1c2019; }
+      .sub { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12px; fill: #666e60; }
+      .h { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f241c; }
+      .h-light { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #f7f6ee; }
+      .body { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #4a5246; }
+      .body-light { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #c6cec3; }
+      .tag { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8575"/>
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d49b00"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="560" rx="20" fill="#f7f6f0" stroke="#e4e2d5"/>
+  <text x="32" y="40" class="title">M08 · 故事上下文伴听与原音频回放状态链路（已移除听后轻闯关）</text>
+  <text x="32" y="62" class="sub">方案 B：剧情/百科问必直答不留悬念，仅拦截未播片段跳转；答完固定 5 秒无缝回原故事续播且绝不自动开麦</text>
+
+  <!-- Stage 1: Playing -->
+  <rect x="32" y="92" width="215" height="196" rx="16" fill="#181d19" stroke="#363e36"/>
+  <rect x="48" y="108" width="88" height="22" rx="11" fill="#ffdf22"/>
+  <text x="92" y="123" text-anchor="middle" class="tag" fill="#1b1d17">1. 故事播放中</text>
+  <text x="48" y="152" class="h-light">书房 / 语音点播页</text>
+  <text x="48" y="174" class="body-light">• 实播进度 currentMs</text>
+  <text x="48" y="194" class="body-light">• 静音(音量0)不计足迹</text>
+  <text x="48" y="214" class="body-light">• 触发：橙色 A 键</text>
+  <text x="48" y="232" class="body-light">  或底部「问波波」</text>
+  <rect x="48" y="248" width="183" height="26" rx="8" fill="#263128"/>
+  <text x="139" y="265" text-anchor="middle" class="tag" fill="#a8e2be">采集 snapshot + 原子暂停</text>
+
+  <!-- Natural end box below Stage 1 -->
+  <rect x="32" y="324" width="215" height="118" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <rect x="48" y="340" width="112" height="22" rx="11" fill="#eef5eb"/>
+  <text x="104" y="355" text-anchor="middle" class="tag" fill="#2b6b41">单集自然播完（无闯关）</text>
+  <text x="48" y="382" class="body">• 非晚安：自动连播下一集</text>
+  <text x="48" y="402" class="body">• 单曲循环：归零重播本集</text>
+  <text x="48" y="422" class="body">• 晚安模式：渐弱停播不连播</text>
+  <line x1="139" y1="288" x2="139" y2="322" stroke="#7c8575" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="247" y1="190" x2="283" y2="190" stroke="#d49b00" stroke-width="2" marker-end="url(#arrow-gold)"/>
+
+  <!-- Stage 2: In-Story Listening -->
+  <rect x="285" y="92" width="225" height="196" rx="16" fill="#142924" stroke="#2c5347"/>
+  <rect x="301" y="108" width="102" height="22" rx="11" fill="#48b88c"/>
+  <text x="352" y="123" text-anchor="middle" class="tag" fill="#0d1e18">2. 听中问倾听态</text>
+  <text x="301" y="152" class="h-light">纯净圆屏上下文态</text>
+  <text x="301" y="174" class="body-light">• 自动隐藏顶部「中文｜ABC」</text>
+  <text x="301" y="194" class="body-light">• 左上叠加小专辑封面徽章</text>
+  <text x="301" y="214" class="body-light">• 底部非点击 1 / 2 引导：</text>
+  <text x="301" y="232" class="body-light">  1. 刚才讲了什么</text>
+  <text x="301" y="250" class="body-light">  2. 再听「片段」/ 倒回15s</text>
+  <text x="301" y="272" class="body-light" fill="#9fb2aa">• 底部注脚：内容由 AI 生成</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="510" y1="190" x2="546" y2="190" stroke="#7c8575" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3: Plan B Intent Routing -->
+  <rect x="548" y="92" width="265" height="350" rx="16" fill="#ffffff" stroke="#dedcd0"/>
+  <rect x="564" y="108" width="152" height="22" rx="11" fill="#fff3bf"/>
+  <text x="640" y="123" text-anchor="middle" class="tag" fill="#7a5b00">3. 方案 B 伴听意图仲裁</text>
+
+  <!-- Branch A: Direct Q&A -->
+  <rect x="564" y="142" width="233" height="92" rx="12" fill="#f7faf5" stroke="#d5e5d2"/>
+  <text x="576" y="162" class="h">A · 剧情问答 / 科普拓展（问必直答）</text>
+  <text x="576" y="182" class="body">• 优先匹配已听 cues，未命中亦可匹配</text>
+  <text x="576" y="198" class="body">  后续 upcoming 直接作答不留悬念</text>
+  <text x="576" y="216" class="body">• 无 cues 专辑结合专辑名/进度兜底</text>
+
+  <!-- Branch B: Replay Heard -->
+  <rect x="564" y="244" width="233" height="92" rx="12" fill="#fffaf0" stroke="#efe0b4"/>
+  <text x="576" y="264" class="h">B · 片段回放（已听精准 / 兜底 -15s）</text>
+  <text x="576" y="284" class="body">• 命中已听 cue：高亮进度条片段</text>
+  <text x="576" y="300" class="body">  (00:00–00:09 · 花果山) 直跳 cue.start</text>
+  <text x="576" y="318" class="body">• 无 cues 专辑：自动快退 15 秒重播</text>
+
+  <!-- Branch C: Upcoming Replay Guard -->
+  <rect x="564" y="346" width="233" height="80" rx="12" fill="#fdf4f2" stroke="#f0d1ca"/>
+  <text x="576" y="366" class="h">C · 未播片段跳播拦截（防误快进）</text>
+  <text x="576" y="386" class="body">• 说「再听一遍大闹天宫」但尚未播到</text>
+  <text x="576" y="404" class="body">• 提示「这段还没听到呢，接着听吧」</text>
+
+  <!-- Arrows 3 -> 4 -->
+  <line x1="813" y1="188" x2="848" y2="188" stroke="#7c8575" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="813" y1="290" x2="848" y2="345" stroke="#d49b00" stroke-width="1.8" marker-end="url(#arrow-gold)"/>
+  <line x1="813" y1="386" x2="848" y2="225" stroke="#7c8575" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+  <!-- Stage 4A: 5s Auto Resume -->
+  <rect x="850" y="92" width="238" height="202" rx="16" fill="#211d18" stroke="#473c2e"/>
+  <rect x="866" y="108" width="136" height="22" rx="11" fill="#ff9f43"/>
+  <text x="934" y="123" text-anchor="middle" class="tag" fill="#1e150c">4A. 5 秒无缝续听态</text>
+  <text x="866" y="152" class="h-light">答完绝不自动开麦</text>
+  <text x="866" y="174" class="body-light">• 底部提示：5 秒后继续听</text>
+  <text x="866" y="194" class="body-light">• 按 A 键：取消倒计时继续追问</text>
+  <text x="866" y="214" class="body-light">• 按 B 键：立刻回原故事播放</text>
+  <text x="866" y="234" class="body-light">• 同步发放 AI 对话 +5⚡</text>
+  <rect x="866" y="252" width="206" height="28" rx="8" fill="#342d22"/>
+  <text x="969" y="270" text-anchor="middle" class="tag" fill="#ffdf22">同步家长端「听《专辑》时问」</text>
+
+  <!-- Stage 4B: Direct Replay Jump -->
+  <rect x="850" y="314" width="238" height="128" rx="16" fill="#162328" stroke="#304b54"/>
+  <rect x="866" y="330" width="130" height="22" rx="11" fill="#70d6ff"/>
+  <text x="931" y="345" text-anchor="middle" class="tag" fill="#0d222a">4B. 立即跳点续播</text>
+  <text x="866" y="372" class="body-light">• 播报完直跳 cue.start / -15s</text>
+  <text x="866" y="392" class="body-light">• returnFromChat() 立刻调</text>
+  <text x="866" y="410" class="body-light">  syncStoryAudio() 零卡顿出声</text>
+
+  <!-- Bottom iron rule bar -->
+  <rect x="32" y="476" width="1056" height="54" rx="14" fill="#efede3" stroke="#dedbd0"/>
+  <rect x="48" y="492" width="84" height="22" rx="11" fill="#22261e"/>
+  <text x="90" y="507" text-anchor="middle" class="tag" fill="#ffdf22">M08 核心铁律</text>
+  <text x="148" y="508" class="h">1) 彻底取消听后轻闯关，全机日能量上限收敛至 50⚡  2) 方案 B 问必直答、仅拦截未播片段跳播  3) 听中问答完 5 秒自动续听且绝不自动开麦</text>
+</svg>

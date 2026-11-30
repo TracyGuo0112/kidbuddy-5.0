@@ -46,7 +46,15 @@ export function createParentCommands({ getState, update, send, persist = false, 
   const setStatus = (command, phase, text, patch = {}) => update({ ...patch, commands: {
     ...getState().commands, [command.name]: { ...command, phase, text },
   } });
-  const waitForOnline = (command) => setStatus(command, 'offline', getState().online === false ? '离线待生效 · 联网后下发' : '等待设备同步 · 连接后下发');
+  const waitForOnline = (command) => {
+    const s = getState();
+    const waitText = s.powered === false
+      ? '设备未开机 · 开机后自动下发'
+      : s.online === false
+        ? '流量年卡已过期 · 续费联网后下发'
+        : '等待设备同步 · 连接后下发';
+    setStatus(command, 'offline', waitText);
+  };
   const deliver = (command) => {
     if (pending.get(command.name)?.commandId !== command.commandId) return;
     if (!canDeliver()) return waitForOnline(command);

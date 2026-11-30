@@ -1,5 +1,4 @@
 import { createLiveCamera } from './live-camera.js';
-import { beanColors } from '../shared/sound-bean.js';
 
 export function sampleBeanColor(rgba) {
   const counts = { red: 0, yellow: 0, blue: 0, green: 0, white: 0 };
@@ -33,7 +32,6 @@ export function createBeanCamera({ onUpdate, onColor }) {
   sample.width = sample.height = 32;
   const ctx = sample.getContext('2d', { willReadFrequently: true });
   let color = null;
-  let sampleMode = false;
   let interval;
   const camera = createLiveCamera(() => {
     clearInterval(interval);
@@ -46,11 +44,9 @@ export function createBeanCamera({ onUpdate, onColor }) {
   function stop() {
     clearInterval(interval);
     color = null;
-    sampleMode = false;
     camera.stop();
   }
   function read() {
-    if (sampleMode) return color;
     const video = camera.video;
     if (camera.kind !== 'live' || !ctx || video.readyState < 2 || !video.videoWidth) return null;
     const w = video.videoWidth,
@@ -69,18 +65,10 @@ export function createBeanCamera({ onUpdate, onColor }) {
     }
     return color;
   }
-  function useSample(value) {
-    if (!Object.hasOwn(beanColors, value)) return;
-    if (!sampleMode) stop();
-    sampleMode = true;
-    color = value;
-    onUpdate();
-    onColor(value);
-  }
   return {
     start() { stop(); return camera.start(); },
-    stop, read, photo: camera.photo, useSample,
-    get kind() { return sampleMode ? 'sample' : camera.kind; },
+    stop, read, photo: camera.photo,
+    get kind() { return camera.kind; },
     get color() { return color; },
     attach: camera.attach,
   };

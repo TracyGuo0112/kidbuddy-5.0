@@ -29,6 +29,8 @@ export const PHONE_EVENTS = new Set([
   'device-incoming-call',
   'device-call-end',
   'device-call-answer',
+  'device-sos-answer',
+  'device-sos-decline',
   'device-binding-scan',
   'device-bind-complete',
   'device-voice-message',
@@ -70,6 +72,8 @@ export const PHONE_RELAY = new Set([
   'device-incoming-call',
   'device-call-end',
   'device-call-answer',
+  'device-sos-answer',
+  'device-sos-decline',
   'device-voice-message',
   'device-ota-available',
 ]);

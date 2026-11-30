@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 450" width="1120" height="450">
+  <defs>
+    <style>
+      .title { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; fill: #1c2019; }
+      .sub { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12px; fill: #666e60; }
+      .h { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f241c; }
+      .body { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #4a5246; }
+      .tag { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="450" rx="20" fill="#f7f6f0" stroke="#e4e2d5"/>
+  <text x="32" y="40" class="title">M09 · 4 档分龄英语难度梯度与家长端「ABC 英语陪练」标签协同</text>
+  <text x="32" y="62" class="sub">自动读取儿童档案 ageGroup：从 0–3 岁磨耳朵单词到 9–12 岁全英文润色，对话同步汇入家长端时间线与晚餐话题</text>
+
+  <!-- 4 Age Tier Cards -->
+  <rect x="32" y="88" width="248" height="200" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <rect x="48" y="104" width="94" height="22" rx="11" fill="#fff3bf"/>
+  <text x="95" y="119" text-anchor="middle" class="tag" fill="#7a5b00">0–3 岁 · 磨耳朵</text>
+  <text x="48" y="148" class="h">单词 + 拟声词</text>
+  <text x="48" y="170" class="body">• 朗读：0.84× 英文→中文接力</text>
+  <text x="48" y="190" class="body">• 句长：≤ 3 词高频词</text>
+  <rect x="48" y="206" width="216" height="66" rx="10" fill="#f5f9fc"/>
+  <text x="58" y="226" class="tag" fill="#195b7a">"Apple! Yum, apple!"</text>
+  <text x="58" y="246" class="body">苹果是 Apple，跟我拍拍手</text>
+  <text x="58" y="262" class="body">念 Apple！</text>
+
+  <rect x="298" y="88" width="248" height="200" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <rect x="314" y="104" width="102" height="22" rx="11" fill="#dff4e8"/>
+  <text x="365" y="119" text-anchor="middle" class="tag" fill="#1b6b4c">3–6 岁 · 短句跟读</text>
+  <text x="314" y="148" class="h">高频生活短句</text>
+  <text x="314" y="170" class="body">• 朗读：0.88× 英文→中文接力</text>
+  <text x="314" y="190" class="body">• 鼓励：夸奖 + 下句示范</text>
+  <rect x="314" y="206" width="216" height="66" rx="10" fill="#f5f9fc"/>
+  <text x="324" y="226" class="tag" fill="#195b7a">"Great job! Say, I like blue!"</text>
+  <text x="324" y="246" class="body">念得太棒啦！喜欢蓝色可以</text>
+  <text x="324" y="262" class="body">说 I like blue！</text>
+
+  <rect x="564" y="88" width="248" height="200" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <rect x="580" y="104" width="102" height="22" rx="11" fill="#e3f2fa"/>
+  <text x="631" y="119" text-anchor="middle" class="tag" fill="#195b7a">6–9 岁 · 场景造句</text>
+  <text x="580" y="148" class="h">日常问答与启发造句</text>
+  <text x="580" y="170" class="body">• 朗读：0.94× 纯英文浸润</text>
+  <text x="580" y="190" class="body">• 辅助：右上角开放「看字」</text>
+  <rect x="580" y="206" width="216" height="66" rx="10" fill="#f5f9fc"/>
+  <text x="590" y="226" class="tag" fill="#195b7a">"Nice! You said blue!"</text>
+  <text x="590" y="246" class="body">Can you make a sentence,</text>
+  <text x="590" y="262" class="body">like "I like blue"?</text>
+
+  <rect x="830" y="88" width="258" height="200" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <rect x="846" y="104" width="110" height="22" rx="11" fill="#ece6fa"/>
+  <text x="901" y="119" text-anchor="middle" class="tag" fill="#4e348c">9–12 岁 · 自由润色</text>
+  <text x="846" y="148" class="h">全英文聊 + 温和润色</text>
+  <text x="846" y="170" class="body">• 朗读：1.0× 常速纯英文</text>
+  <text x="846" y="190" class="body">• 润色：不打断，给地道替代句</text>
+  <rect x="846" y="206" width="226" height="66" rx="10" fill="#f5f9fc"/>
+  <text x="856" y="226" class="tag" fill="#4e348c">"Great choice! You can also</text>
+  <text x="856" y="244" class="body">say, My favorite thing is dog</text>
+  <text x="856" y="262" class="body">because it's cool!"</text>
+
+  <!-- Bottom Row: Parent Sync & Boundary with M13 -->
+  <rect x="32" y="308" width="590" height="114" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <text x="52" y="334" class="h">家长端协同（守护页「今天」与原始对话抽屉 · 不新增冗余独立卡）</text>
+  <rect x="52" y="348" width="96" height="22" rx="11" fill="#e3f2fa"/>
+  <text x="100" y="363" text-anchor="middle" class="tag" fill="#195b7a">ABC 英语陪练</text>
+  <text x="160" y="363" class="body">孩子："I like blue!" → 波波："Great job! You said blue! ..."</text>
+  <text x="52" y="394" class="body">• 彻底修复纯英文聊天被错标为「闲聊」的问题，与 M08 暖黄「听《专辑名》时问」并列区分</text>
+  <text x="52" y="411" class="body">• 能量归口：共享 AI 对话池（+5⚡×2），与听故事(20⚡)、花园(20⚡)共同严守每日 50⚡ 上限</text>
+
+  <rect x="640" y="308" width="448" height="114" rx="16" fill="#1b2632"/>
+  <text x="660" y="334" class="h" fill="#f4f8ff">与 M13「波波的花园 · 拍照识单词」边界区分</text>
+  <text x="660" y="360" class="body" fill="#c7d6e6">• M13 拍照识单词：真相机拍身边实物 → 识单个词 + 存图鉴</text>
+  <text x="660" y="382" class="body" fill="#c7d6e6">• M09 英语陪练：AI 对话内手切/语音直切 → 多轮口语跟读/查词</text>
+  <text x="660" y="404" class="tag" fill="#ffdf22">二者入口独立不冲突，在陪练中说出拍过的词可自然呼应鼓励</text>
+</svg>

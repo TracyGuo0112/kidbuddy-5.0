@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 450" width="1160" height="450">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .ct { font: 700 14px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .cb { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .th { font: 700 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #5F4800; }
+      .td { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #2E312B; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="450" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1112" height="68" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="48" class="title">M13 · 隐私护栏、4 档分龄讲解与家长端「今天」双模同步</text>
+  <text x="44" y="70" class="sub">圆屏永展清晰矢量插画不糊图 · 家长「隐私与拍照权限」总控实时生效 ·「视角相册留存」默认关闭 · 时间线精准区分识物与识单词</text>
+
+  <!-- Left: 4-Tier Age Matrix -->
+  <rect x="24" y="106" width="600" height="320" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <text x="44" y="134" class="ct">4 档分龄拍照讲解矩阵（以「霸王龙 / T-Rex」为例）</text>
+
+  <rect x="44" y="148" width="560" height="28" rx="8" fill="#FFF9DB"/>
+  <text x="58" y="166" class="th">年龄段</text>
+  <text x="148" y="166" class="th">拍照识物（讲解风格）</text>
+  <text x="412" y="166" class="th">拍照识单词 / ABC 练一句</text>
+
+  <line x1="44" y1="226" x2="604" y2="226" stroke="#EFEFE7"/>
+  <text x="58" y="198" class="td" font-weight="700">0–3 岁</text>
+  <text x="148" y="196" class="td">纯中文拟声短句（不展示长字幕）</text>
+  <text x="148" y="214" class="cb">「这是一只大恐龙！看看它大大的牙齿。」</text>
+  <text x="412" y="196" class="td">双语接力 0.88×</text>
+  <text x="412" y="214" class="cb">It is a T-Rex! 这是霸王龙</text>
+
+  <line x1="44" y1="278" x2="604" y2="278" stroke="#EFEFE7"/>
+  <text x="58" y="250" class="td" font-weight="700">3–6 岁</text>
+  <text x="148" y="248" class="td">中文特征引导（大插画优先）</text>
+  <text x="148" y="266" class="cb">「霸王龙有大大的牙齿和短短的前爪。」</text>
+  <text x="412" y="248" class="td">双语接力 0.88×</text>
+  <text x="412" y="266" class="cb">跟我读一遍：It is a T-Rex!</text>
+
+  <line x1="44" y1="330" x2="604" y2="330" stroke="#EFEFE7"/>
+  <text x="58" y="302" class="td" font-weight="700">6–9 岁</text>
+  <text x="148" y="300" class="td">科普背景 + 外显英文词 + 2 行字幕</text>
+  <text x="148" y="318" class="cb">「霸王龙生活在白垩纪末期，两后腿走路。」</text>
+  <text x="412" y="300" class="td">全英浸润 0.94×</text>
+  <text x="412" y="318" class="cb">Can you make a sentence?</text>
+
+  <text x="58" y="356" class="td" font-weight="700">9–12 岁</text>
+  <text x="148" y="354" class="td">深度科普事实 + 英文词 + 2 行字幕</text>
+  <text x="148" y="372" class="cb">「肉食恐龙，牙齿粗实能咬穿骨头，化石有咬痕。」</text>
+  <text x="412" y="354" class="td">全英浸润 0.94×</text>
+  <text x="412" y="372" class="cb">造句拓展 &amp; 自由英语对话</text>
+
+  <rect x="44" y="388" width="560" height="26" rx="8" fill="#FAFAF7" stroke="#EAECE3"/>
+  <text x="58" y="405" class="cb">圆屏结果页统一展示清晰矢量插画（永不直接铺满易糊的实拍图），保障 1.4 寸圆屏阅读清晰度。</text>
+
+  <!-- Right Top: Privacy Control Hierarchy -->
+  <rect x="642" y="106" width="494" height="154" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="658" y="122" width="176" height="22" rx="11" fill="#DCFCE7"/>
+  <text x="669" y="137" class="pill" fill="#166534">家长端「隐私与拍照权限」</text>
+  <text x="658" y="164" class="ct">双层开关 · 隐私最小化优先</text>
+  <text x="658" y="186" class="cb">1. <tspan font-weight="700" fill="#1F201D">允许设备拍照（默认开）：</tspan>关闭后设备实时强退相机，入口提示「家长关闭了拍照」</text>
+  <text x="658" y="208" class="cb">2. <tspan font-weight="700" fill="#1F201D">视角相册留存（默认关）：</tspan>仅家长主动开启时保存 160×160 JPEG 缩略图至详情抽屉</text>
+  <text x="658" y="230" class="cb">3. 级联约束：关闭拍照总开关时自动禁用视角相册留存，同步清掉挂起的结果叠层</text>
+  <text x="658" y="250" class="cb">4. 硬件自保：电量 ≤ 10% 拦截拍照（「先充会儿电再拍吧」），离页自动 stop 镜头轨道</text>
+
+  <!-- Right Bottom: Parent Guard Timeline Sync -->
+  <rect x="642" y="276" width="494" height="150" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="658" y="292" width="184" height="22" rx="11" fill="#E0F2FE"/>
+  <text x="669" y="307" class="pill" fill="#075985">家长端「守护 → 今天」同步</text>
+  <text x="658" y="334" class="ct">精准区分「拍照识物」与「拍照识单词」</text>
+  <rect x="658" y="346" width="224" height="34" rx="8" fill="#FAFAF7" stroke="#E4E7DC"/>
+  <text x="670" y="367" class="cb"><tspan font-weight="700" fill="#1F201D">拍照识物：</tspan>认出了 霸王龙 · Tyrannosaurus</text>
+  <rect x="892" y="346" width="228" height="34" rx="8" fill="#F0F9FF" stroke="#BAE6FD"/>
+  <text x="904" y="367" class="cb"><tspan font-weight="700" fill="#0369A1">ABC 识单词：</tspan>认出了 Apple · 苹果</text>
+  <text x="658" y="402" class="cb">• 点击时间线条目弹详情抽屉：展示科普讲解、可选实拍缩略图与一键「去投播《关联专辑》」</text>
+</svg>

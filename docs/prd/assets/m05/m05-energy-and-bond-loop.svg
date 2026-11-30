@@ -42,17 +42,13 @@
       <text x="14" y="116" class="body-l">完成 1 轮有效有问有答</text>
       <text x="14" y="130" font-size="11" font-weight="700" fill="#9ee8a6">+5⚡ / 次 · 日限 2 次（最高 10⚡）</text>
 
-      <rect y="148" width="290" height="68" rx="10" fill="#212529"/>
-      <text x="14" y="171" font-size="12.5" font-weight="700" fill="#ffd485">🌱 花园 4 项探索全覆盖</text>
-      <text x="14" y="190" class="body-l">拍照识物 / 识单词 / 调音瓶 / 种子旅行</text>
-      <text x="14" y="206" font-size="11" font-weight="700" fill="#9ee8a6">+10⚡ / 次 · 合并日限 2 次（最高 20⚡）</text>
+      <rect y="148" width="290" height="72" rx="10" fill="#212529"/>
+      <text x="14" y="172" font-size="12.5" font-weight="700" fill="#ffd485">🌱 花园 4 项探索全覆盖</text>
+      <text x="14" y="192" class="body-l">拍照识物 / 识单词 / 调音瓶 / 种子旅行</text>
+      <text x="14" y="209" font-size="11" font-weight="700" fill="#9ee8a6">+10⚡ / 次 · 合并日限 2 次（最高 20⚡）</text>
 
-      <rect y="228" width="290" height="54" rx="10" fill="#212529"/>
-      <text x="14" y="250" font-size="12.5" font-weight="700" fill="#f7a8c4">💡 听后轻闯关（彩蛋加分）</text>
-      <text x="14" y="269" font-size="11" font-weight="700" fill="#9ee8a6">+5⚡ / 次 · 日限 1 次（不卡主路径）</text>
-
-      <rect y="294" width="290" height="36" rx="10" fill="#2d2717" stroke="#6c5a1e"/>
-      <text x="145" y="317" text-anchor="middle" font-size="12" font-weight="700" fill="#ffdf22">每日能量上限 55⚡ · 静默基础好感 +2（限 +6）</text>
+      <rect y="236" width="290" height="44" rx="10" fill="#2d2717" stroke="#6c5a1e"/>
+      <text x="145" y="263" text-anchor="middle" font-size="12" font-weight="700" fill="#ffdf22">每日能量上限 50⚡ · 静默基础好感 +2（限 +6）</text>
     </g>
   </g>
 

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .ct { font: 700 14px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .cb { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .wt { font: 700 13px "Noto Sans SC", "PingFang SC", sans-serif; fill: #FFFFFF; }
+      .wb { font: 400 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #CBD5E1; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C4A018"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="540" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1112" height="72" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="49" class="title">M15 · 种子旅行（纯真麦吹气检测与 31 位官方 IP 家园闭环）</text>
+  <text x="44" y="73" class="sub">彻底移除 Mock「帮我吹」、A 键模拟与多余场景 · 聚焦单一核心玩法「种子旅行」· 自适应底噪气流门控 + 3 秒小口累加防挫败 · 31 位官方 IP 优先不重复解锁</text>
+
+  <!-- Step 1: Entry & Mic Calibration -->
+  <rect x="24" y="112" width="248" height="252" rx="16" fill="#11281E" stroke="#4ADE80" stroke-width="1.5"/>
+  <rect x="40" y="128" width="146" height="22" rx="11" fill="#4ADE80"/>
+  <text x="51" y="143" class="pill" fill="#0F261B">1. 真实麦克风底噪校准</text>
+  <text x="40" y="172" class="wt">直入「种子旅行」（零 Mock）</text>
+  <text x="40" y="194" class="wb">• 入口：波波的花园「种子旅行」或</text>
+  <text x="40" y="212" class="wb">  主屏 15s 闲置邀约「吹种子去旅行」</text>
+  <text x="40" y="234" class="wb">• 引导语播完自动开真麦（无假吹键）</text>
+  <text x="40" y="254" class="wb">• 前 320ms 自适应跟踪环境稳定底噪</text>
+  <text x="40" y="274" class="wb">• 仅响应突增吹气脉冲，过滤室内谈话</text>
+  <text x="40" y="294" class="wb">• 权限未授予展示「重新打开麦克风」</text>
+  <text x="40" y="316" class="wb">• 右上 A 键不做吹气键，B 键随时返回</text>
+  <text x="40" y="344" class="wb" fill="#86EFAC">实时合成带通白噪声微风反馈</text>
+
+  <line x1="272" y1="238" x2="314" y2="238" stroke="#16A34A" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2: Breath Meter & Assisted Accumulation -->
+  <rect x="320" y="112" width="248" height="252" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="336" y="128" width="144" height="22" rx="11" fill="#DCFCE7"/>
+  <text x="347" y="143" class="pill" fill="#166534">2. 吹气进度与防挫败</text>
+  <text x="336" y="172" class="ct">1.5s 满格 + 3s 小口累加</text>
+  <text x="336" y="196" class="cb">• <tspan font-weight="700" fill="#1F201D">标准模式：</tspan>单口持续吹气 1500ms</text>
+  <text x="336" y="214" class="cb">  即刻送 15 颗绒毛种子漫天起飞</text>
+  <text x="336" y="238" class="cb">• <tspan font-weight="700" fill="#166534">渐进护航（assisted）：</tspan>首次有效吹气</text>
+  <text x="336" y="256" class="cb">  3 秒后未满格，自动切入「小口累加」</text>
+  <text x="336" y="274" class="cb">  并播报「再轻轻吹一小口就飞起来啦」</text>
+  <text x="336" y="298" class="cb">• 有效阈值 ≥ 500ms 计入累计进度，</text>
+  <text x="336" y="316" class="cb">  彻底消除低龄儿童肺活量不足的挫败</text>
+  <text x="336" y="344" class="cb" font-weight="700" fill="#5F4800">满格后播种子飞散音效 + 55ms 震动</text>
+
+  <line x1="568" y1="238" x2="610" y2="238" stroke="#16A34A" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3: Arrival at 31 Official IP Homelands -->
+  <rect x="616" y="112" width="256" height="252" rx="16" fill="#FFFFFF" stroke="#EED268" stroke-width="1.5"/>
+  <rect x="632" y="128" width="166" height="22" rx="11" fill="#FFF2B2"/>
+  <text x="643" y="143" class="pill" fill="#5F4800">3. 抵达 31 位官方 IP 家园</text>
+  <text x="632" y="172" class="ct">优先不重复解锁（零抽卡挫败）</text>
+  <text x="632" y="196" class="cb">• 1.1s 飞行动画后抵达未解锁 IP 家园</text>
+  <text x="632" y="216" class="cb">• 31 位全部集齐后再进入随机重访</text>
+  <text x="632" y="238" class="cb">• 顶部展示家园名（如「陈塘关小学」）</text>
+  <text x="632" y="258" class="cb">• 居中去底字官方 IP 头像 + 首次标</text>
+  <text x="632" y="276" class="cb">  「✨ 新朋友」，点击头像重听专属回信</text>
+  <text x="632" y="298" class="cb">• 角色化 pitch / rate 语音播报问候</text>
+  <text x="632" y="320" class="cb">• 右上角「↻」可立即再吹一颗新种子</text>
+  <text x="632" y="344" class="cb" font-weight="700" fill="#166534">共享花园探索 +10⚡×2（上限 50⚡）</text>
+
+  <line x1="872" y1="238" x2="914" y2="238" stroke="#C4A018" stroke-width="2" marker-end="url(#arr-gold)"/>
+
+  <!-- Step 4: Dual Closed-Loop Outcomes -->
+  <rect x="920" y="112" width="216" height="252" rx="16" fill="#FFFDF5" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="936" y="128" width="136" height="22" rx="11" fill="#E0F2FE"/>
+  <text x="947" y="143" class="pill" fill="#075985">4. 听故事 &amp; 做客闭环</text>
+  <rect x="936" y="162" width="184" height="58" rx="10" fill="#FFFFFF" stroke="#EED268"/>
+  <text x="948" y="184" class="ct" font-size="13">▶ 听故事（1:1 专辑）</text>
+  <text x="948" y="204" class="cb">直通该 IP 专属可播专辑</text>
+  <rect x="936" y="230" width="184" height="58" rx="10" fill="#FFFFFF" stroke="#86EFAC"/>
+  <text x="948" y="252" class="ct" font-size="13">请它做客（回主屏）</text>
+  <text x="948" y="272" class="cb">setActiveGuest 陪波波聊天</text>
+  <rect x="936" y="298" width="184" height="52" rx="10" fill="#F6F6EF" stroke="#E4E7DC"/>
+  <text x="948" y="319" class="ct" font-size="12">同步点亮双端图鉴</text>
+  <text x="948" y="338" class="cb">「探索图鉴 → IP朋友 (N/31)」</text>
+
+  <!-- Bottom Guardrails -->
+  <rect x="24" y="384" width="1112" height="132" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="40" y="400" width="176" height="24" rx="12" fill="#FFF2B2"/>
+  <text x="51" y="416" class="pill" fill="#5F4800">M15 收敛与纯净化铁律</text>
+  <text x="40" y="446" class="cb"><tspan font-weight="700" fill="#1F201D">1. 单一核心玩法：</tspan>彻底移除「吹走小乌云」「吹生日蜡烛」、右上切换键及残留 play-theatre 引用，聚焦「种子旅行（31 官方 IP 家园）」。</text>
+  <text x="40" y="470" class="cb"><tspan font-weight="700" fill="#1F201D">2. 零 Mock 与 A 键纯净：</tspan>删除「💨 帮我吹」与长按 A 键模拟吹气；真实麦克风自动校准底噪并配合 3 秒小口累加，A 键不响应、B 键随时返回。</text>
+  <text x="40" y="494" class="cb"><tspan font-weight="700" fill="#1F201D">3. 全链路内容转化：</tspan>31 位官方 IP 均一对一绑定全库 57 张专辑中的专属可播专辑，点击「▶ 听故事」返回后完整保留抵达页快照，不丢上下文。</text>
+</svg>

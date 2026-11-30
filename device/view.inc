@@ -68,7 +68,7 @@
             <button type="button" data-action="demo-schedule" aria-label="模拟定时熏听到点">模拟到点</button>
             <button type="button" data-action="demo-end-listening" aria-label="演示：结束当前熏听">结束熏听</button>
             <button type="button" data-action="bind-complete">完成绑定（演示）</button>
-            <button type="button" data-action="demo-sos">模拟紧急呼叫</button>
+            <button type="button" data-action="demo-sos">触发紧急呼叫 (A+B)</button>
             <button type="button" data-action="demo-grant-energy">⚡ +30 能量</button>
             <button type="button" data-action="demo-idle-3">⏳ 模拟闲置 3 天</button>
             <button type="button" data-action="demo-idle-6">⏳ 模拟闲置 6 天</button>
@@ -77,8 +77,7 @@
             <label>信号<select id="demo-signal"><option value="4">4 格</option><option value="3">3 格</option><option value="2">2 格</option><option value="1">1 格</option></select></label>
             <label>电量<select id="demo-battery"><option value="68">68%</option><option value="100">100%</option><option value="20">20%</option><option value="10">10%</option><option value="3">3%</option></select></label>
             <label>激活状态<select id="demo-activated"><option value="true">已激活</option><option value="false">未激活</option></select></label>
-            <label>网络<select id="demo-network"><option value="true">正常</option><option value="false">断网</option></select></label>
-            <label>SOS 演示结果<select id="demo-sos-result"><option value="connected">接听，位置发送成功</option><option value="unanswered">未接听，位置发送成功</option><option value="location-failed">未接听，位置发送失败</option></select></label>
+            <label>流量年卡<select id="demo-network"><option value="true">有效（4G 在线）</option><option value="false">年卡已过期</option></select></label>
             <label>拍照对象<select id="demo-camera-item"><option value="dino">恐龙</option><option value="apple">苹果</option><option value="dog">小狗</option><option value="book">绘本</option><option value="unclear">看不清</option></select></label>
             <label>分龄<select id="demo-age"><option value="0-3">0–3 岁</option><option value="3-6">3–6 岁</option><option value="6-9">6–9 岁</option><option value="9-12">9–12 岁</option></select></label>
             <label>主屏换装场景<select id="demo-scene"><option value="auto">自动（生日/天气）</option><option value="normal">常态</option><option value="birthday">🎂 个人生日</option><option value="sunny">☀️ 晴天</option><option value="cloudy">☁️ 阴天</option><option value="rain">☔ 雨天</option><option value="snow">❄️ 雪天</option></select></label>

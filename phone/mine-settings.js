@@ -5,7 +5,6 @@ import { defaultFocusPlan, maxFocusSlots, normalizeFocusSlot } from '../shared/f
 import { familyMemberLimit, familyMembersKey, familyRoster, readFamilyMembers } from '../shared/family-members.js';
 import { devicePreferencesKey, readDevicePreferences } from '../shared/device-preferences.js';
 import { beanAlbumEnabled, enableBeanAlbum } from '../shared/sound-bean.js';
-import { readNotifySettings, writeNotifySettings } from '../shared/notify-settings.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const checked = value => value ? 'checked' : '';
@@ -27,7 +26,7 @@ function bedtimeForm(session) {
     <label class="settings-field">开始时间<input required type="time" name="time" value="${current?.time || '20:30'}"></label>
     <label class="settings-field">播放时长上限<select name="duration">${[...new Set([...durationOptions,duration])].sort((a,b)=>a-b).map(n => option(n,n+' 分钟',duration)).join('')}</select></label>
     <label class="settings-field">睡前专辑<select name="album">${legacy ? option(selected,(current.content || selected)+'（暂无录音）',selected) : ''}${recordedAlbums.map(album=>option(album.id,album.title,selected)).join('')}</select></label>
-    <p>故事播完会自动停止，最长播放到设定时长。</p>
+    <p>到点轻声问候并 30 秒渐暗息屏；单集播完未到时长自动续播下一集，到达设定时长后 3 秒渐弱停播。</p>
     <fieldset><legend>重复星期</legend>${daysOfWeek(current?.days ?? [0,1,2,3,4,5,6])}</fieldset>
     ${errorBox}${submit('保存晚安安排')}</form>`;
 }
@@ -103,10 +102,6 @@ export function createMineSettings({ getSession, openSheet, closeSheet, send, re
     if (!session.bound) return;
     if (panel === 'ai') return send('ai', session.aiEnabled === false);
     if (panel === 'proactive') return send('proactive', session.proactiveEnabled === false);
-    if (panel === 'vipReminders') {
-      writeNotifySettings({ remindersEnabled: !readNotifySettings().remindersEnabled });
-      return;
-    }
     const entry = panels[panel === 'camera' ? 'privacy' : panel];
     if (entry) openSheet(entry[0], entry[1](session));
   }

@@ -4,6 +4,7 @@ import { summarizeTurn } from './chat-summary.js';
 export const guardUsageKey = 'kidbuddy.device-usage.v1';
 export const guardCameraKey = 'kidbuddy.device-camera-history.v1';
 export const guardChatKey = 'kidbuddy.device-chat-history.v1';
+export const guardSosKey = 'kidbuddy.device-sos-history.v1';
 export const pendingDailyLimitKey = 'kidbuddy.parent-daily-limit-pending.v1';
 
 const calendar = new Intl.DateTimeFormat('en-CA', {
@@ -43,10 +44,21 @@ const normalizeChat = (entry) => {
   const question = typeof entry.question === 'string' ? entry.question : '';
   const answer = typeof entry.answer === 'string' ? entry.answer : '';
   if (!question && !answer) return null;
-  const { summary, tags } = entry.summary
+  const albumTitle = typeof entry.albumTitle === 'string' ? entry.albumTitle.trim() : '';
+  const englishMode = Boolean(entry.englishMode);
+  const { summary, tags: baseTags } = entry.summary
     ? { summary: entry.summary, tags: Array.isArray(entry.tags) && entry.tags.length ? entry.tags : ['闲聊'] }
-    : summarizeTurn({ question, answer });
-  return { id: entry.id, question, answer, askedAt: entry.askedAt, summary, tags };
+    : summarizeTurn({ question, answer, englishMode });
+  const prefixTags = [
+    ...(albumTitle ? [`听《${albumTitle}》`] : []),
+    ...(englishMode ? ['ABC 英语陪练'] : []),
+  ];
+  const tags = prefixTags.length ? [...prefixTags, ...baseTags.filter(tag => !prefixTags.includes(tag))] : baseTags;
+  return {
+    id: entry.id, question, answer, askedAt: entry.askedAt, summary, tags,
+    ...(albumTitle ? { albumTitle } : {}),
+    ...(englishMode ? { englishMode: true } : {}),
+  };
 };
 
 export function readChatHistory() {
@@ -82,4 +94,27 @@ export function rememberCameraDiscovery(entry) {
     write(guardCameraKey, records);
   }
   window.dispatchEvent(new Event('camera-history-change'));
+}
+
+export function readSosHistory() {
+  const entries = read(guardSosKey);
+  return Array.isArray(entries)
+    ? entries.filter(entry => entry && typeof entry.id === 'string' && Number.isFinite(entry.at)).slice(0, 50)
+    : [];
+}
+
+export function rememberSosEvent(entry) {
+  if (!entry || !Number.isFinite(entry.at)) return null;
+  const record = {
+    id: typeof entry.id === 'string' && entry.id ? entry.id : `sos-${entry.at}-${Math.random().toString(36).slice(2, 6)}`,
+    at: entry.at,
+    call: ['connected', 'unanswered', 'unavailable'].includes(entry.call) ? entry.call : 'unanswered',
+    location: entry.location === 'sent' ? 'sent' : 'failed',
+    locationName: typeof entry.locationName === 'string' && entry.locationName.trim() ? entry.locationName.trim() : '阳光幼儿园',
+    duration: Number.isFinite(entry.duration) ? Math.max(0, Math.floor(entry.duration)) : 0,
+  };
+  const next = [record, ...readSosHistory().filter(item => item.id !== record.id)].slice(0, 50);
+  write(guardSosKey, next);
+  window.dispatchEvent(new Event('sos-history-change'));
+  return record;
 }

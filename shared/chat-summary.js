@@ -15,12 +15,14 @@ const firstSentence = (text) => String(text || '')
   .map((part) => part.trim())
   .filter(Boolean)[0] || '';
 
-export function summarizeTurn({ question = '', answer = '' } = {}) {
+export function summarizeTurn({ question = '', answer = '', englishMode = false } = {}) {
   const text = `${question} ${answer}`;
+  const isEn = Boolean(englishMode) || (/[a-z]{3,}/i.test(question) && /[a-z]{3,}/i.test(answer));
   const tags = topics
     .filter(({ words }) => words.some((word) => text.includes(word)))
     .map(({ tag }) => tag)
     .slice(0, 2);
+  if (isEn && !tags.includes('英语')) tags.unshift('英语');
   if (!tags.length) tags.push('闲聊');
   const gist = firstSentence(answer) || String(question).trim();
   const summary = gist.length > 26 ? `${gist.slice(0, 26)}…` : gist || '和波波聊了一会儿';

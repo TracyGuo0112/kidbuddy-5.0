@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480">
+  <defs>
+    <style>
+      .title { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; fill: #1c2019; }
+      .sub { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12px; fill: #666e60; }
+      .h { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f241c; }
+      .h-l { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #f7f6ee; }
+      .body { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #4a5246; }
+      .body-l { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #c6cec3; }
+      .tag { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8575"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d49b00"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="480" rx="20" fill="#f7f6f0" stroke="#e4e2d5"/>
+  <text x="32" y="40" class="title">M10 · 设备端「波波的书房」三级信息架构（8 大分类 · 57 张专辑 · 全入口断点续播）</text>
+  <text x="32" y="62" class="sub">遵守 M02 无内嵌返回键铁律（侧边 B 键逐级返回）；白名单与流量年卡过期状态实时同步到目录层</text>
+
+  <!-- L1: Main Carousel Entry -->
+  <rect x="32" y="92" width="190" height="296" rx="16" fill="#181c19" stroke="#343b35"/>
+  <rect x="48" y="108" width="96" height="22" rx="11" fill="#ffdf22"/>
+  <text x="96" y="123" text-anchor="middle" class="tag" fill="#1a1d17">L1 · 主屏频道</text>
+  <text x="48" y="154" class="h-l">波波的书房</text>
+  <text x="48" y="176" class="body-l">• 5 频道第 2 位</text>
+  <text x="48" y="196" class="body-l">• 波波看书大插画</text>
+  <text x="48" y="216" class="body-l">• 左右循环滑动切换</text>
+  <text x="48" y="236" class="body-l">• 点屏进入书房首页</text>
+  <rect x="48" y="330" width="158" height="36" rx="10" fill="#262c27"/>
+  <text x="127" y="352" text-anchor="middle" class="tag" fill="#c7d1c3">A 键此处静默防误触</text>
+
+  <line x1="222" y1="240" x2="254" y2="240" stroke="#d49b00" stroke-width="2" marker-end="url(#arr-gold)"/>
+
+  <!-- L2: Study Home -->
+  <rect x="256" y="92" width="268" height="296" rx="16" fill="#ffffff" stroke="#e0dfd3"/>
+  <rect x="272" y="108" width="118" height="22" rx="11" fill="#fff3bf"/>
+  <text x="331" y="123" text-anchor="middle" class="tag" fill="#7a5b00">L2 · 书房首页</text>
+  <text x="272" y="152" class="h">双捷径 + 2×2 八大分类</text>
+  <rect x="272" y="166" width="112" height="28" rx="14" fill="#fff8d6" stroke="#ecd982"/>
+  <text x="328" y="184" text-anchor="middle" class="tag" fill="#6b5200">最近听（20条）</text>
+  <rect x="394" y="166" width="114" height="28" rx="14" fill="#fff8d6" stroke="#ecd982"/>
+  <text x="451" y="184" text-anchor="middle" class="tag" fill="#6b5200">我的收藏</text>
+  <text x="272" y="216" class="body">8 大分类（共 57 张专辑，含 31 IP）：</text>
+  <text x="272" y="236" class="body">• 诗词国学 · 新鲜故事 · 科普百科</text>
+  <text x="272" y="254" class="body">• 成长启蒙 · 历史人文 · 经典名著</text>
+  <text x="272" y="272" class="body">• 语文益智 · 快乐儿歌</text>
+  <rect x="272" y="294" width="236" height="76" rx="10" fill="#f7f6ef" stroke="#e4e1d4"/>
+  <text x="284" y="314" class="tag" fill="#7a5b00">状态实时透出：</text>
+  <text x="284" y="334" class="body">• 家长白名单 → 仅显勾选分类</text>
+  <text x="284" y="354" class="body">• 年卡过期 → 顶部提醒家长充值</text>
+
+  <line x1="524" y1="240" x2="556" y2="240" stroke="#7c8575" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- L3: Album Lists -->
+  <rect x="558" y="92" width="250" height="296" rx="16" fill="#ffffff" stroke="#e0dfd3"/>
+  <rect x="574" y="108" width="144" height="22" rx="11" fill="#dff4e8"/>
+  <text x="646" y="123" text-anchor="middle" class="tag" fill="#1b6b4c">L3 · 专辑列表 / 个人库</text>
+  <text x="574" y="152" class="h">全入口统一断点续播</text>
+  <text x="574" y="174" class="body">• 「最近听 / 收藏」显示副标：</text>
+  <rect x="574" y="184" width="148" height="24" rx="12" fill="#eef5eb"/>
+  <text x="648" y="200" text-anchor="middle" class="tag" fill="#2d6a42">续听 · 第 03 集</text>
+  <text x="574" y="228" class="body">• 从「分类列表」点已听专辑</text>
+  <text x="574" y="246" class="body">  同样默认断点续播（不重头放）</text>
+  <text x="574" y="270" class="body">• 封面角标：VIP / 限免清晰标注</text>
+  <text x="574" y="294" class="body">• 年卡过期态：已缓存正常可听，</text>
+  <text x="574" y="312" class="body">  未缓存置灰标「需充值流量年卡」</text>
+  <text x="574" y="338" class="body">• 空态提供「找故事 →」直达分类</text>
+
+  <line x1="808" y1="240" x2="840" y2="240" stroke="#d49b00" stroke-width="2" marker-end="url(#arr-gold)"/>
+
+  <!-- L4: Player & Queue -->
+  <rect x="842" y="92" width="246" height="296" rx="16" fill="#141916" stroke="#313a34"/>
+  <rect x="858" y="108" width="136" height="22" rx="11" fill="#ffdf22"/>
+  <text x="926" y="123" text-anchor="middle" class="tag" fill="#1a1d17">L4 · 圆屏播放器/选集</text>
+  <text x="858" y="152" class="h-l">极简顺序连播（无单集循环）</text>
+  <text x="858" y="176" class="body-l">• 右上「选集」点选任意集重听</text>
+  <text x="858" y="196" class="body-l">• 拖动进度条 / 长按左右快退进</text>
+  <text x="858" y="216" class="body-l">• 底部仅「收藏」+「问波波」</text>
+  <text x="858" y="236" class="body-l">• 锁屏/息屏后台继续熏听</text>
+  <text x="858" y="256" class="body-l">• 按 B 键退回列表立刻停止播放</text>
+  <rect x="858" y="284" width="214" height="86" rx="10" fill="#222a24"/>
+  <text x="870" y="306" class="tag" fill="#ffdf22">联动闭环：</text>
+  <text x="870" y="326" class="body-l">• A 键 / 问波波 → M08 听中问</text>
+  <text x="870" y="344" class="body-l">• 有效听满 80% → +10⚡（限2次）</text>
+  <text x="870" y="362" class="body-l">• 第 3 集起无 VIP → M12 扫码锁</text>
+
+  <!-- Bottom rule bar -->
+  <rect x="32" y="408" width="1056" height="48" rx="14" fill="#efede3" stroke="#dedbd0"/>
+  <rect x="48" y="421" width="84" height="22" rx="11" fill="#22261e"/>
+  <text x="90" y="436" text-anchor="middle" class="tag" fill="#ffdf22">M10 结构铁律</text>
+  <text x="148" y="437" class="h">全书房统一断点续播 · 仅保留顺序连播（砍单集循环）· 4G 流量年卡过期提醒家长充值 · 熄屏续播、退页即停</text>
+</svg>

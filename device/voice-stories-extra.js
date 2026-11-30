@@ -3,16 +3,6 @@ import { worldCollections } from './world-library.js';
 // Cue boundaries come from the sample offsets of the local demo narrations.
 export const extraVoiceStories = {
   "stories-nezha-episode-01": {
-    "quiz": {
-      "question": "哪吒最后在哪里找到了小铃铛？",
-      "options": [
-        "竹篮底下",
-        "屋顶上"
-      ],
-      "answerIndex": 0,
-      "praise": "叮！哪吒循着声音在竹篮底下找到了铃铛。",
-      "hint": "小铃铛最后在哪儿叮了一声？"
-    },
     "src": "./assets/voice-stories/stories-nezha.m4a",
     "duration": 38,
     "cues": [
@@ -55,16 +45,6 @@ export const extraVoiceStories = {
     ]
   },
   "science-ocean-episode-01": {
-    "quiz": {
-      "question": "为什么有的浪花看起来是白色的？",
-      "options": [
-        "里面藏着白沙",
-        "许多小气泡聚在一起"
-      ],
-      "answerIndex": 1,
-      "praise": "对啦，海浪卷进空气，形成许多小气泡。",
-      "hint": "想想海浪翻动时把什么卷进了水里。"
-    },
     "src": "./assets/voice-stories/science-ocean.m4a",
     "duration": 42,
     "cues": [

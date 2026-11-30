@@ -42,6 +42,11 @@ button:focus-visible { outline: 3px solid rgba(45, 122, 90, .55); outline-offset
 .kb-call-actions svg { width: 5.6cqw; height: 5.6cqw; }
 .kb-call-actions .hang span { background: #d9534b; color: #fff; }
 .kb-call-actions .answer span { background: #37a976; color: #fff; }
+.kb-call-actions .locate span { background: rgba(255, 255, 255, .18); color: #fff; }
+.kb-call.is-sos { background: radial-gradient(ellipse at 50% 10%, #7d221d, #230a0a 72%); }
+.kb-call.is-sos .kb-call-avatar { box-shadow: 0 0 0 2.6cqw rgba(255, 114, 102, .35), 0 0 0 5.4cqw rgba(255, 114, 102, .15); }
+.kb-sos-badge { display: inline-flex; align-items: center; gap: 1.4cqw; padding: 1.2cqw 3.2cqw; margin-bottom: 3.4cqw; border-radius: 999px; background: #e03c32; color: #fff; font-size: 2.8cqw; font-weight: 700; letter-spacing: .25cqw; }
+.kb-sos-location { margin: -2.4cqw 0 5.2cqw; padding: 1.8cqw 3.6cqw; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff5e5; font-size: 2.8cqw; font-weight: 600; }
 @keyframes kb-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 
 .kb-toast {

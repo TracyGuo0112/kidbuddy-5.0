@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .ct { font: 700 14px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .cb { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .wt { font: 700 13px "Noto Sans SC", "PingFang SC", sans-serif; fill: #FFFFFF; }
+      .wb { font: 400 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #CBD5E1; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C4A018"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="540" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1112" height="72" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="49" class="title">M18 · 双端家庭通话、双向语音微聊与异常精准拦截闭环</text>
+  <text x="44" y="73" class="sub">通讯录 8 人白名单（上课禁用永放行）· 通话纯触屏接听/挂断（无 A 键）· 双端统一按住说话（1–60s）· 精准区分未开机与 4G 流量年卡已过期</text>
+
+  <!-- Lane 1: Family Voice Call -->
+  <rect x="24" y="108" width="1112" height="196" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="40" y="122" width="192" height="24" rx="12" fill="#DCFCE7"/>
+  <text x="52" y="138" class="pill" fill="#166534">链路 A · 双向家庭语音通话</text>
+
+  <rect x="40" y="158" width="246" height="128" rx="14" fill="#14171A" stroke="#2E3336"/>
+  <text x="56" y="182" class="wt">1. 白名单发起呼叫（上限 8 人）</text>
+  <text x="56" y="204" class="wb">• 设备端「波波的朋友们」点家人呼出</text>
+  <text x="56" y="222" class="wb">• 家长端全局/消息页点电话图标呼出</text>
+  <text x="56" y="240" class="wb">• 上课禁用 / 时长用完永久放行</text>
+  <text x="56" y="258" class="wb">• 拦截：未开机 / 4G 流量年卡已过期</text>
+  <text x="56" y="276" class="wb">• 自动暂停音频并挂起当前页面现场</text>
+
+  <line x1="286" y1="222" x2="326" y2="222" stroke="#16A34A" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="332" y="158" width="254" height="128" rx="14" fill="#FAFAF7" stroke="#E4E7DC"/>
+  <text x="348" y="182" class="ct">2. 振铃与触屏接听（30s 超时）</text>
+  <text x="348" y="204" class="cb">• 设备端圆屏弹来电，仅触屏接听/挂断</text>
+  <text x="348" y="224" class="cb">• <tspan font-weight="700" fill="#1F201D">右上 A 键不做接听/挂断</tspan>（防误触）</text>
+  <text x="348" y="244" class="cb">• 若开启「家人来电自动接听」直接通</text>
+  <text x="348" y="264" class="cb">• 家长端任意 Tab 弹全局来电浮层</text>
+
+  <line x1="586" y1="222" x2="626" y2="222" stroke="#16A34A" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="632" y="158" width="232" height="128" rx="14" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="648" y="182" class="ct" fill="#166534">3. 实时通话 &amp; 计时</text>
+  <text x="648" y="204" class="cb">• 双端实时显示 MM:SS 通话时长</text>
+  <text x="648" y="224" class="cb">• 设备端展示说话波波 + 声波条</text>
+  <text x="648" y="244" class="cb">• 仅触屏「挂断」键结束通话</text>
+  <text x="648" y="264" class="cb">• SOS 发起时最高优先级抢占挂断</text>
+
+  <line x1="864" y1="222" x2="900" y2="222" stroke="#16A34A" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="906" y="158" width="214" height="128" rx="14" fill="#FFFDF5" stroke="#EED268"/>
+  <text x="922" y="182" class="ct">4. 现场恢复与 30 天流水</text>
+  <text x="922" y="204" class="cb">• 设备端 resume() 恢复原页面</text>
+  <text x="922" y="224" class="cb">• 30s 未接自动记「未接来电」</text>
+  <text x="922" y="244" class="cb">• 写入 call-log（保留 30 天 /</text>
+  <text x="922" y="262" class="cb">  最多 200 条）同步消息中心</text>
+
+  <!-- Lane 2: Two-Way Voice Messaging -->
+  <rect x="24" y="320" width="1112" height="200" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="40" y="334" width="224" height="24" rx="12" fill="#FFF2B2"/>
+  <text x="52" y="350" class="pill" fill="#5F4800">链路 B · 家庭与朋友共享双向微聊</text>
+
+  <rect x="40" y="370" width="332" height="134" rx="14" fill="#FAFAF7" stroke="#E4E7DC"/>
+  <text x="56" y="394" class="ct">家长端按住说话（phone/messages.js）</text>
+  <text x="56" y="416" class="cb">• 按住底部「按住说话」（&lt;400ms 提示按住说话）</text>
+  <text x="56" y="436" class="cb">• 上滑 &gt;50px 取消录音，最长 60 秒松开发送</text>
+  <text x="56" y="456" class="cb">• 拦截校验：未绑定 / 未开机 / 4G 流量年卡已过期</text>
+  <text x="56" y="476" class="cb">• 发送成功写入 voice-thread 并推送设备新语音气泡</text>
+  <text x="56" y="494" class="cb">• 同流展示妈妈（我）/ 爸爸（家人）/ 乐乐（朋友）</text>
+
+  <line x1="372" y1="437" x2="416" y2="437" stroke="#C4A018" stroke-width="2" marker-end="url(#arr-gold)"/>
+
+  <rect x="422" y="370" width="334" height="134" rx="14" fill="#14171A" stroke="#FFDF22" stroke-width="1.2"/>
+  <text x="438" y="394" class="wt">设备端收听气泡 + 语音信箱按住说话</text>
+  <text x="438" y="416" class="wb">• 一级主频道左上角弹新语音气泡（绝不挡波波脸）</text>
+  <text x="438" y="436" class="wb">• 「波波的朋友们」顶部置顶语音气泡进微聊信箱</text>
+  <text x="438" y="456" class="wb">• 升级「🎤 按住说话」真实按住计时录音（1–60s）</text>
+  <text x="438" y="476" class="wb">• 取消旧版单击假发 4 秒；发送前校验 4G 年卡</text>
+  <text x="438" y="494" class="wb">• 列表区分 家人 / 朋友（薄荷绿）与未读红点</text>
+
+  <line x1="756" y1="437" x2="796" y2="437" stroke="#C4A018" stroke-width="2" marker-end="url(#arr-gold)"/>
+
+  <rect x="802" y="370" width="318" height="134" rx="14" fill="#FFFDF5" stroke="#EED268"/>
+  <text x="818" y="394" class="ct">共享存储与未读红点聚合</text>
+  <text x="818" y="416" class="cb">• voice-thread 双端同源实时同步（最多 40 条）</text>
+  <text x="818" y="436" class="cb">• 孩子回语音 / 秘密回信自动点亮家长未读红点</text>
+  <text x="818" y="456" class="cb">• 家长点击语音气泡播完后自动 markVoicePlayed</text>
+  <text x="818" y="476" class="cb">• 家长端红点总数 = 未读想听卡 + 未播孩子语音</text>
+  <text x="818" y="494" class="cb">  + 进行中 SOS 告警（未绑定态强制归零）</text>
+</svg>

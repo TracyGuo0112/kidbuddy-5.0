@@ -14,11 +14,6 @@
 .is-unlocked .paywall-primary { top: 69%; left: 24%; width: 52%; min-height: 15cqw; font-size: 4.8cqw; }
 .paywall-qr { position: absolute; top: 26%; left: 32%; width: 36%; height: 36%; overflow: hidden; border-radius: 3.5cqw; background: #fff; }
 .paywall-qr svg { display: block; width: 100%; height: 100%; }
-.device-member-card { position: absolute; top: 30%; left: 16%; display: flex; width: 68%; height: 36%; flex-direction: column; justify-content: center; gap: 2.2cqw; padding: 4cqw 2cqw; border-radius: 5cqw; color: #76531e; background: linear-gradient(125deg, #fff1c5, #f6d67e); }
-.device-member-card > span { font-size: 4.2cqw; line-height: 1.4; }
-.device-member-card time { font-size: 7.2cqw; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.device-member-card small { font-size: 3.8cqw; line-height: 1.4; }
-.member-benefits .paywall-primary { top: 74%; left: 28%; width: 44%; min-height: 12cqw; font-size: 4.5cqw; }
 .is-renewing .paywall-qr { top: 26%; height: 36%; }
 .parent-purchase-preview { display: block; width: max-content; max-width: 100%; margin: 12px auto 0; padding: 12px 20px; border-radius: 999px; color: #33391f; background: #ffe27b; font-size: 13px; font-weight: 650; text-decoration: none; }
 .parent-purchase-preview[hidden] { display: none; }

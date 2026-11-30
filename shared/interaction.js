@@ -235,10 +235,11 @@ window.addEventListener('message', (event) => {
     if (event.data?.type === 'device-camera-result') notice('拍照识别完成', `设备认出了：${event.data.label}`);
     if (event.data?.type === 'device-sos') {
       const { phase, call, location } = event.data;
-      const result = { connected: '家长已接听', unanswered: '家长未接通', unavailable: '暂时无法呼叫' };
-      if (phase === 'result') notice(result[call], location === 'sent' ? '位置已发给家长。' : '位置发送失败。');
+      const result = { connected: '紧急通话已结束', unanswered: '家长未接通', unavailable: '流量年卡已过期，无法呼叫' };
+      if (phase === 'result') notice(result[call] || 'SOS 已结束', location === 'sent' ? '位置已发给家长。' : '位置发送失败。');
       if (phase === 'countdown') notice('SOS 倒计时', '倒计时内可以在设备上取消。');
-      if (phase === 'calling') notice('正在呼叫家长', '等待接听。');
+      if (phase === 'calling') notice('正在紧急呼叫家长', '已在家长端弹出紧急提醒，等待接听。');
+      if (phase === 'connected') notice('紧急通话已接通', '可在双端任意一侧挂断。');
       if (phase === 'canceled') notice('已取消 SOS', '设备已返回原来的页面。');
     }
     if (event.data?.type === 'device-size' && Number.isFinite(event.data.height) && event.data.height >= 200 && event.data.height <= 3000) device.style.height = `${event.data.height}px`;

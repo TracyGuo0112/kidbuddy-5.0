@@ -2,7 +2,7 @@ import { ageGroupFromBirthday, ageGroupLabels, ageGroups } from '../shared/age-g
 import { createCommerceStore, membershipStatus } from '../shared/commerce.js';
 import { readFamilySetup } from '../shared/demo-reset.js';
 import { beanAlbumEnabled, beanPhotoSetting } from '../shared/sound-bean.js';
-import { notifySettingsKey, readNotifySettings } from '../shared/notify-settings.js';
+import { devicePreferencesKey, readDevicePreferences } from '../shared/device-preferences.js';
 import { familyRoster } from '../shared/family-members.js';
 import { describeSchedule, scheduleClock } from '../shared/listening-schedule.js';
 import { watchCommerce } from './commerce-watch.js';
@@ -25,11 +25,10 @@ const controls = [
   ['limit', '每日使用时长', ['dailyLimit']],
   ['whitelist', '内容白名单', ['whitelist']],
   ['privacy', '隐私与拍照权限', ['camera']],
-  ['vipReminders', '孩子想听 VIP 提醒', []],
   ['family', '家庭通讯录', ['family']],
   ['preferences', '设备播放偏好', []],
 ];
-const isToggle = key => ['ai', 'proactive', 'vipReminders'].includes(key);
+const isToggle = key => ['ai', 'proactive'].includes(key);
 let session = {};
 let ready = false;
 let requestedPanel = '';
@@ -162,7 +161,9 @@ function render(state = commerce.getState()) {
   $('[data-mine-purchase]').textContent = vip.status === 'none' ? '立即开通' : '续费 VIP';
   $('#mine-bound-hint').hidden = Boolean(session.bound);
   const focusPlan = session.focusPlan;
-  const toggles = { ai: session.aiEnabled !== false, proactive: session.proactiveEnabled !== false, vipReminders: readNotifySettings().remindersEnabled !== false };
+  const toggles = { ai: session.aiEnabled !== false, proactive: session.proactiveEnabled !== false };
+  const prefs = readDevicePreferences();
+  const prefParts = [prefs.autoAnswer && '自动接听', prefs.autoPlay && '投播自动播'].filter(Boolean);
   const summaries = {
     bedtime: session.schedule?.enabled ? describeSchedule(session.schedule) : '未开启',
     ai: toggles.ai ? '已开启' : '已关闭',
@@ -171,8 +172,8 @@ function render(state = commerce.getState()) {
     limit: session.dailyLimit ? `${session.dailyLimit} 分钟` : '不限',
     whitelist: session.whitelist?.enabled ? `已开启 · 仅允许 ${session.whitelist.categories.length} 个分类` : '未开启（全部内容）',
     privacy: session.cameraEnabled === false ? '拍照已关闭' : (beanAlbumEnabled() ? '拍照已开 · 视角相册已开' : '拍照已开 · 相册已关'),
-    vipReminders: toggles.vipReminders ? '已开启 · 22:00–07:00 静默' : '已关闭',
     family: `${familyRoster(session.familyRole, session.familyMembers || []).length} 位联系人`,
+    preferences: prefParts.length ? prefParts.join(' · ') : '均关闭',
   };
   for (const [key, , commands] of controls) {
     const button = $(`[data-mine-panel="${key}"]`);
@@ -226,9 +227,9 @@ window.addEventListener('message', event => {
 
 const commerce = createCommerceStore({ onChange: render });
 window.addEventListener('storage', e => {
-  if (e.key === null || [beanPhotoSetting, notifySettingsKey].includes(e.key)) render();
+  if (e.key === null || e.key === beanPhotoSetting || e.key === devicePreferencesKey) render();
 });
-for (const event of ['notify-settings-change', 'sound-beans-change']) window.addEventListener(event, () => render());
+window.addEventListener('sound-beans-change', () => render());
 watchCommerce(commerce);
 const updateClock = () => { $('#mine-clock').textContent = scheduleClock(); };
 setInterval(updateClock, 15000);

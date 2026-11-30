@@ -5,7 +5,7 @@ const dateTime = new Intl.DateTimeFormat('zh-CN', {
   month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai',
 });
 
-export const chatTags = (tags = []) => `<span class="chat-tags">${tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join('')}</span>`;
+export const chatTags = (tags = []) => `<span class="chat-tags">${tags.map((tag) => `<span${tag.startsWith('听《') ? ' class="is-album"' : tag === 'ABC 英语陪练' ? ' class="is-english"' : ''}>${escapeHTML(tag)}</span>`).join('')}</span>`;
 
 export function renderChatRecord(record, babyName) {
   return `<div class="chat-summary">

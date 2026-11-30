@@ -23,7 +23,7 @@ export function mountUnreadBadge(button) {
       bound = Boolean(event.data.state?.bound);
       if (!bound) activeSos = false;
     } else if (event.data?.type === 'device-sos') {
-      activeSos = ['countdown', 'calling'].includes(event.data.phase);
+      activeSos = ['countdown', 'calling', 'connected'].includes(event.data.phase);
     } else return;
     refresh();
   });

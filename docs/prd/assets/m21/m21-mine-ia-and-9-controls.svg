@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+  <rect width="1120" height="560" rx="20" fill="#fbfbf6" stroke="#e4e7dc" stroke-width="1.5"/>
+  <rect x="24" y="20" width="1072" height="58" rx="14" fill="#fff4c4" stroke="#ebd88a"/>
+  <text x="44" y="45" font-size="16" font-weight="700" fill="#3a3310">M21 · 家长端「我的」Tab 全量信息架构、9 项远程管控与设备端职责边界</text>
+  <text x="44" y="65" font-size="12" fill="#6b5f27">儿童档案（4 档分龄全机联动）· VIP 会员权益卡 · 9 项远程管控（含设备播放偏好摘要）· 5 项帮助与解绑 · 音量/亮度/关机归设备端</text>
+
+  <!-- Left Column: Profile + VIP + Help -->
+  <rect x="24" y="96" width="336" height="440" rx="16" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="40" y="112" width="134" height="24" rx="12" fill="#eef4e9"/>
+  <text x="107" y="128" font-size="11.5" font-weight="700" fill="#3b5b39" text-anchor="middle">A · 档案、权益与帮助</text>
+
+  <rect x="40" y="148" width="304" height="114" rx="12" fill="#f7f9f4" stroke="#dce3d6"/>
+  <text x="54" y="169" font-size="12.5" font-weight="700" fill="#292e27">1. 儿童档案卡（绑定前显示「连接我的波波」）</text>
+  <text x="54" y="189" font-size="11.5" fill="#4f5b4e">• 昵称（≤16 字）+ 性别（男/女联动头像）</text>
+  <text x="54" y="208" font-size="11.5" fill="#4f5b4e">• 出生日期 → 自动推算 4 档分龄，支持手动覆写</text>
+  <text x="54" y="227" font-size="11.5" fill="#2d7a5a">• 保存即下发 ageGroup，同步驱动 M07/M09/M13</text>
+  <text x="54" y="246" font-size="11" fill="#778273">  （AI 对话语气 / 英语双语或全英 / 识物科普深度）</text>
+
+  <rect x="40" y="274" width="304" height="72" rx="12" fill="#fffdf3" stroke="#efe2a8"/>
+  <text x="54" y="295" font-size="12.5" font-weight="700" fill="#6b5400">2. VIP 会员权益卡（纯复用宿主收银台）</text>
+  <text x="54" y="315" font-size="11.5" fill="#5e5940">• 展示在期有效期 / 未开通状态（M12）</text>
+  <text x="54" y="333" font-size="11.5" fill="#5e5940">• 立即开通 / 续费 VIP → 宿主收银台静默返回</text>
+
+  <rect x="40" y="358" width="304" height="162" rx="12" fill="#f7f9f4" stroke="#dce3d6"/>
+  <text x="54" y="379" font-size="12.5" font-weight="700" fill="#292e27">3. 帮助与家庭设置（5 项全面产品化）</text>
+  <text x="54" y="399" font-size="11.5" fill="#4f5b4e">• 使用指南：设备操作（7 篇）+ 家长 App（8 篇）</text>
+  <text x="54" y="418" font-size="11.5" fill="#4f5b4e">• 上传日志：提交最近 7 天诊断日志（不含隐私）</text>
+  <text x="54" y="437" font-size="11.5" fill="#4f5b4e">• 联系客服：使用攻略 + 来电提醒（喜马拉雅儿童）</text>
+  <text x="54" y="456" font-size="11.5" fill="#4f5b4e">• 关于我们：版本号 + 隐私政策 + 用户协议</text>
+  <text x="54" y="475" font-size="11.5" fill="#b7332a" font-weight="600">• 家庭设置：「解绑当前设备」二次确认联动重置</text>
+  <text x="54" y="494" font-size="10.5" fill="#778273">  ※ 已彻底清除全部「演示/模拟/短按 AI 键接听」文案</text>
+
+  <!-- Middle Column: 9 Remote Controls Matrix -->
+  <rect x="378" y="96" width="440" height="440" rx="16" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="394" y="112" width="176" height="24" rx="12" fill="#fff3bf"/>
+  <text x="482" y="128" font-size="11.5" font-weight="700" fill="#6b5400" text-anchor="middle">B · 9 项设备与陪伴设置</text>
+  <text x="580" y="128" font-size="11" fill="#7a8274">未绑定态全部置灰不可点</text>
+
+  <g font-size="11.5">
+    <rect x="394" y="148" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="170" font-weight="700" fill="#292e27">1. 晚安仪式</text>
+    <text x="518" y="170" fill="#5b6659">时间 / 时长 / 专辑 / 重复星期 · 与故事页双向同步</text>
+
+    <rect x="394" y="190" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="212" font-weight="700" fill="#292e27">2. AI 对话</text>
+    <text x="518" y="212" fill="#5b6659">行内快捷开关 · 关闭后仅禁 AI 对话，保留听故事</text>
+
+    <rect x="394" y="232" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="254" font-weight="700" fill="#292e27">3. 主动陪伴</text>
+    <text x="518" y="254" fill="#5b6659">行内快捷开关 · 仅停 15s 闲置邀约，不影响点屏/通知</text>
+
+    <rect x="394" y="274" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="296" font-weight="700" fill="#292e27">4. 上课禁用</text>
+    <text x="518" y="296" fill="#5b6659">立即禁用 + 最多 4 段作息 · 永放行通话与 SOS</text>
+
+    <rect x="394" y="316" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="338" font-weight="700" fill="#292e27">5. 每日使用时长</text>
+    <text x="518" y="338" fill="#5b6659">不限 / 30 / 45 / 60 / 90m · 同源联动守护日报副标</text>
+
+    <rect x="394" y="358" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="380" font-weight="700" fill="#292e27">6. 内容白名单</text>
+    <text x="518" y="380" fill="#5b6659">按 8 大分类勾选（开启至少 1 项）· 家长投播直通</text>
+
+    <rect x="394" y="400" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="422" font-weight="700" fill="#292e27">7. 隐私与拍照</text>
+    <text x="518" y="422" fill="#5b6659">允许拍照开关 + 视角相册留存（默认关闭）</text>
+
+    <rect x="394" y="442" width="408" height="36" rx="9" fill="#f8f9f5" stroke="#e8ebe1"/>
+    <text x="406" y="464" font-weight="700" fill="#292e27">8. 家庭通讯录</text>
+    <text x="518" y="464" fill="#5b6659">上限 8 人（含主联系人）· 白名单外拒呼拒拨</text>
+
+    <rect x="394" y="484" width="408" height="36" rx="9" fill="#ebf7f1" stroke="#b9dfc9"/>
+    <text x="406" y="506" font-weight="700" fill="#1f6a4b">9. 设备播放偏好</text>
+    <text x="518" y="506" fill="#2a5a44">来电自动接听 + 投播自动播 · 补齐右侧实时摘要</text>
+  </g>
+
+  <!-- Right Column: 1.0 Responsibility Boundary -->
+  <rect x="836" y="96" width="260" height="440" rx="16" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="852" y="112" width="152" height="24" rx="12" fill="#e3f2fa"/>
+  <text x="928" y="128" font-size="11.5" font-weight="700" fill="#195b7a" text-anchor="middle">C · 双端管控边界（1.0）</text>
+
+  <rect x="852" y="148" width="228" height="176" rx="12" fill="#f5f8f2" stroke="#cfe0cb"/>
+  <text x="866" y="170" font-size="12.5" font-weight="700" fill="#2d4c32">家长端「我的」负责（远程）</text>
+  <text x="866" y="192" font-size="11.5" fill="#4f5f4e">• 成长档案与 4 档内容分龄</text>
+  <text x="866" y="212" font-size="11.5" fill="#4f5f4e">• 时间规则（晚安/课禁/限额）</text>
+  <text x="866" y="232" font-size="11.5" fill="#4f5f4e">• 能力边界（AI/主动/拍照/白名单）</text>
+  <text x="866" y="252" font-size="11.5" fill="#4f5f4e">• 家庭通讯录与接听/投播偏好</text>
+  <text x="866" y="272" font-size="11.5" fill="#4f5f4e">• VIP 续费、帮助与解绑设备</text>
+  <text x="866" y="302" font-size="10.5" fill="#2d7a5a">※ VIP 想听提醒常开，不设开关</text>
+
+  <rect x="852" y="338" width="228" height="182" rx="12" fill="#232629"/>
+  <text x="866" y="362" font-size="12.5" font-weight="700" fill="#ffdf22">设备端本机负责（不远程堆砌）</text>
+  <text x="866" y="385" font-size="11.5" fill="#e5e9e1">• 音量与屏幕亮度（下拉面板）</text>
+  <text x="866" y="406" font-size="11.5" fill="#e5e9e1">• 息屏时间（15s/30s/1m/3m）</text>
+  <text x="866" y="427" font-size="11.5" fill="#e5e9e1">• 设备信息与 OTA 软件升级</text>
+  <text x="866" y="448" font-size="11.5" fill="#e5e9e1">• 重启设备 / 关闭设备</text>
+  <text x="866" y="469" font-size="11.5" fill="#e5e9e1">• 恢复出厂设置（家长乘法锁）</text>
+  <text x="866" y="500" font-size="10.5" fill="#aeb5ab">边界清晰，家长设置页保持 9 项清爽</text>
+</svg>

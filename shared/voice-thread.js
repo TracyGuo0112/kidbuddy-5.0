@@ -19,6 +19,8 @@ const normalize = (value) => {
         id: message.id,
         from: message.from,
         sender: typeof message.sender === 'string' ? message.sender : '',
+        ...(message.role === 'friend' || message.role === 'family' ? { role: message.role } : {}),
+        ...(typeof message.to === 'string' && message.to.trim() ? { to: message.to.trim() } : {}),
         at: message.at,
         ...(typeof message.clipId === 'string' && /^[a-z0-9-]+$/i.test(message.clipId) ? { clipId: message.clipId } : {}),
         seconds: Number.isFinite(message.seconds) ? Math.max(1, Math.min(60, message.seconds)) : 5,
@@ -43,9 +45,19 @@ function writeVoiceThread(messages, storageArea = storage()) {
   return next;
 }
 
-export function appendVoiceMessage({ from, sender = '', seconds = 5, at = Date.now(), clipId }, storageArea = storage()) {
+export function appendVoiceMessage({ from, sender = '', role, to = '', seconds = 5, at = Date.now(), clipId }, storageArea = storage()) {
   const thread = readVoiceThread(storageArea);
-  const message = { id: identifier(), from: from === 'child' ? 'child' : 'parent', sender, at, seconds, ...(clipId ? { clipId } : {}), played: false };
+  const message = {
+    id: identifier(),
+    from: from === 'child' ? 'child' : 'parent',
+    sender,
+    ...(role === 'friend' || role === 'family' ? { role } : {}),
+    ...(typeof to === 'string' && to.trim() ? { to: to.trim() } : {}),
+    at,
+    seconds,
+    ...(clipId ? { clipId } : {}),
+    played: false,
+  };
   return { thread: writeVoiceThread([...thread.messages, message], storageArea), message };
 }
 

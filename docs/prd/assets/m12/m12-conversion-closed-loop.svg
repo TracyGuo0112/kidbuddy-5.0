@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .sec { font: 700 13px "Noto Sans SC", "PingFang SC", sans-serif; fill: #5F4800; }
+      .card-t { font: 700 14px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .card-b { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .pill-t { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #3B2D00; }
+      .white-t { font: 700 13px "Noto Sans SC", "PingFang SC", sans-serif; fill: #FFFFFF; }
+      .white-b { font: 400 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #CBD5E1; }
+      .arrow-t { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; fill: #6B5500; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C4A018"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="540" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1112" height="72" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="49" class="title">M12 · 双端 VIP 商业化转化与秒同步闭环</text>
+  <text x="44" y="73" class="sub">孩子端温和触墙（前 2 集免费试听）→ 当面扫码 / 后台常开推想听帮学卡 → 宿主统一儿童 VIP 收银台 → 支付成功静默返回 + 设备 900ms 自动续播</text>
+
+  <!-- Lane 1: Device Side -->
+  <rect x="24" y="108" width="1112" height="176" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="40" y="122" width="142" height="24" rx="12" fill="#1D2022"/>
+  <text x="53" y="138" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#FFDF22">儿童 1.4 寸圆屏端</text>
+
+  <!-- Device Step 1 -->
+  <rect x="40" y="158" width="224" height="110" rx="14" fill="#14171A" stroke="#2E3336"/>
+  <text x="56" y="182" class="white-t">1. 触达第 3 集 VIP 锁集</text>
+  <text x="56" y="204" class="white-b">• 前 2 集免费试听（无需会员）</text>
+  <text x="56" y="224" class="white-b">• 点选/连播到第 3 集触发拦截</text>
+  <text x="56" y="244" class="white-b">• 暂停播放，不弹独立会员信息页</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="264" y1="213" x2="314" y2="213" stroke="#C4A018" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Device Step 2 -->
+  <rect x="320" y="158" width="268" height="110" rx="14" fill="#14171A" stroke="#FFDF22" stroke-width="1.5"/>
+  <text x="336" y="182" class="white-t">2. 圆屏付费墙（双路径触达）</text>
+  <text x="336" y="204" class="white-b">• 标题「免费听完啦」+ 居中收银台 QR 码</text>
+  <text x="336" y="224" class="white-b">• 固定提示「喊爸妈扫码就能继续听」</text>
+  <text x="336" y="244" class="white-b">• 底部按钮「听其他免费故事」回书房重选</text>
+
+  <!-- Device Step 3 (Sync Unlocked) -->
+  <rect x="836" y="158" width="284" height="110" rx="14" fill="#0F291A" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="852" y="182" class="white-t">5. 设备秒解锁 &amp; 900ms 自动续播</text>
+  <text x="852" y="204" class="white-b">• 监听 commerce 变更，立即翻至「可以听啦 ✓」</text>
+  <text x="852" y="224" class="white-b">• 语音播报「爸爸妈妈已经开通啦！马上接着播」</text>
+  <text x="852" y="244" class="white-b">• 900ms 自动执行 continueUnlocked 续听锁集</text>
+
+  <!-- Lane 2: Parent App Side -->
+  <rect x="24" y="302" width="1112" height="218" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="40" y="316" width="176" height="24" rx="12" fill="#FFF2B2" stroke="#EED268"/>
+  <text x="53" y="332" class="pill-t">家长端（喜马拉雅儿童 App）</text>
+
+  <!-- Vertical dual bridge from Device Step 2 to Parent Step 3 -->
+  <path d="M 420 268 L 420 350" stroke="#C4A018" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <rect x="334" y="286" width="172" height="20" rx="10" fill="#FFF9DB" stroke="#F0DC82"/>
+  <text x="345" y="300" class="arrow-t">后台自动推想听（必开/24h去重）</text>
+
+  <path d="M 552 268 L 552 310 L 664 310 L 664 350" stroke="#C4A018" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr)"/>
+  <rect x="558" y="286" width="102" height="20" rx="10" fill="#FFF9DB" stroke="#F0DC82"/>
+  <text x="570" y="300" class="arrow-t">当面扫码直达</text>
+
+  <!-- Parent Step 3: 3 Conversion Entry Points -->
+  <rect x="40" y="356" width="440" height="146" rx="14" fill="#FAFAF7" stroke="#E4E7DC"/>
+  <text x="56" y="380" class="card-t">3. 家长端三大转化入口（多触点汇流）</text>
+  <rect x="56" y="392" width="408" height="30" rx="8" fill="#FFF9DB" stroke="#F0DC82"/>
+  <text x="68" y="411" class="card-b"><tspan font-weight="700" fill="#5F4800">入口 A · 消息页置顶横滑帮学卡：</tspan>《专辑》+ 对孩子帮助 + 查看价格与权益</text>
+  <rect x="56" y="428" width="408" height="28" rx="8" fill="#FFFFFF" stroke="#E4E7DC"/>
+  <text x="68" y="446" class="card-b"><tspan font-weight="700" fill="#1F201D">入口 B · 故事页选集抽屉：</tspan>选第 3 集起按钮变为「解锁本集」</text>
+  <rect x="56" y="462" width="408" height="28" rx="8" fill="#FFFFFF" stroke="#E4E7DC"/>
+  <text x="68" y="480" class="card-b"><tspan font-weight="700" fill="#1F201D">入口 C · 我的 → VIP 会员权益卡：</tspan>「立即开通 / 续费 VIP」</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="480" y1="429" x2="532" y2="429" stroke="#C4A018" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Parent Step 4: Unified Host Cashier -->
+  <rect x="538" y="356" width="320" height="146" rx="14" fill="#FFFDF5" stroke="#EED268" stroke-width="1.5"/>
+  <text x="554" y="380" class="card-t">4. 宿主统一儿童 VIP 收银台（纯复用）</text>
+  <text x="554" y="402" class="card-b">• 复用喜马拉雅儿童 App 统一收银台，不加专辑横幅</text>
+  <text x="554" y="422" class="card-b">• 套餐：年卡 ¥188（默认）/ 月卡 ¥25 / 季卡 ¥78</text>
+  <text x="554" y="442" class="card-b">• 状态机：idle → paying → syncing → done</text>
+  <text x="554" y="462" class="card-b">• 支付成功：清空全部待办提醒 + 延长/开启有效期</text>
+  <text x="554" y="482" class="card-b">• 完成后静默返回来源页（消息 / 故事 / 我的）</text>
+
+  <!-- Arrow 4 -> Parent Sync + Device Step 5 -->
+  <line x1="858" y1="429" x2="900" y2="429" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="906" y="356" width="214" height="146" rx="14" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="922" y="380" class="card-t" fill="#166534">6. 家长端权益秒生效</text>
+  <text x="922" y="404" class="card-b">• 消息页置顶提醒自动清空</text>
+  <text x="922" y="424" class="card-b">• 故事页全集可直接投播</text>
+  <text x="922" y="444" class="card-b">• 我的页显示「VIP 在期</text>
+  <text x="922" y="462" class="card-b">  · 有效期至 YYYY-MM-DD」</text>
+  <text x="922" y="484" class="card-b">• 支持在期续费顺延天数</text>
+
+  <!-- Upward sync arrow from Cashier to Device Step 5 -->
+  <path d="M 760 356 L 760 213 L 830 213" stroke="#16A34A" stroke-width="2.2" fill="none" marker-end="url(#arr-green)"/>
+  <rect x="688" y="286" width="144" height="20" rx="10" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="699" y="300" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#166534">purchase-completed 同步</text>
+</svg>

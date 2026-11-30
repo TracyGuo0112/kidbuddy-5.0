@@ -1,10 +1,10 @@
-import { createSignal, familySignalPrefix, listSignals, recordPlayClip, sampleSignalUrl } from '../shared/family-play.js';
+import { createSignal, familySignalPrefix, listSignals, recordPlayClip } from '../shared/family-play.js';
 
 const $ = id => document.getElementById('family-' + id);
 const dialog = $('dialog');
 const preview = $('preview');
 if (dialog && preview && $('open')) {
-  let role = '家长', bound = false, recording = null, controller = null, requesting = false, sample = false;
+  let role = '家长', bound = false, recording = null, controller = null, requesting = false;
   let token = 0;
   let timer;
   const status = text => { $('status').textContent = text; };
@@ -16,33 +16,29 @@ if (dialog && preview && $('open')) {
     else notice('');
   };
   const updateControls = () => {
-    $('submit').disabled = !(recording || sample) || Boolean(controller) || requesting;
-    $('sample').disabled = Boolean(controller) || requesting;
+    $('submit').disabled = !recording || Boolean(controller) || requesting;
     $('record').disabled = requesting;
   };
   const localTime = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   function reset() {
     token++;
     clearInterval(timer);
-    controller?.cancel(); controller = null; requesting = false; sample = false; recording = null;
+    controller?.cancel(); controller = null; requesting = false; recording = null;
     preview.pause(); preview.removeAttribute('src'); preview.load(); preview.hidden = true;
     $('record').textContent = '录一段话 · 5–60 秒';
     delete $('record').dataset.recording;
-    $('trigger').value = 'soon'; $('time-field').hidden = true; $('time').value = localTime(new Date(Date.now() + 60000));
-    status('请录音或选择示例。'); updateControls();
+    $('trigger').value = 'time';
+    $('time-field').hidden = false;
+    $('time').value = localTime(new Date(Date.now() + 5 * 60000));
+    status('请录制 5–60 秒真声语音。'); updateControls();
   }
   $('open').onclick = () => { if (!bound) return; reset(); dialog.showModal(); };
   $('close').onclick = () => dialog.close();
   dialog.addEventListener('close', reset);
-  $('sample').onclick = () => {
-    recording = null; sample = true;
-    preview.src = sampleSignalUrl; preview.hidden = false;
-    status('已选择「给小恐龙画一对翅膀」示例语音。'); updateControls();
-  };
   $('record').onclick = async () => {
     if (controller) { controller.stop(); return; }
     const current = ++token;
-    requesting = true; recording = null; sample = false; preview.pause(); preview.hidden = true;
+    requesting = true; recording = null; preview.pause(); preview.hidden = true;
     updateControls(); status('请允许浏览器打开麦克风。');
     try {
       const next = await recordPlayClip(clip => {
@@ -64,16 +60,16 @@ if (dialog && preview && $('open')) {
       timer = setInterval(() => status('正在录音 · ' + Math.floor((Date.now() - start) / 1000) + ' 秒'), 500);
     } catch {
       if (current !== token) return;
-      status('麦克风未开启。可以允许录音，也可以使用示例语音。');
+      status('麦克风未开启，请允许麦克风权限后重试。');
     }
     if (current === token) { requesting = false; updateControls(); }
   };
   $('trigger').onchange = () => { $('time-field').hidden = $('trigger').value !== 'time'; };
   $('form').onsubmit = event => {
     event.preventDefault();
-    if (!bound || (!sample && !recording) || requesting || controller) return;
-    const trigger = $('trigger').value;
-    const dueAt = trigger === 'time' ? new Date($('time').value).getTime() : Date.now() + 5000;
+    if (!bound || !recording || requesting || controller) return;
+    const trigger = $('trigger').value === 'boot' ? 'boot' : 'time';
+    const dueAt = trigger === 'time' ? new Date($('time').value).getTime() : null;
     if (trigger === 'time' && (!Number.isFinite(dueAt) || dueAt <= Date.now())) { status('请选择现在之后的送达时间。'); return; }
     try { createSignal({ sender: role, trigger, dueAt, recording }); }
     catch { status('本机存储空间不足，信号还没有寄出。'); return; }

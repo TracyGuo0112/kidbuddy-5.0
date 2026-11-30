@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 460" width="1160" height="460">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .ct { font: 700 14px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .cb { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="460" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <rect x="24" y="20" width="1112" height="68" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="48" class="title">M18 · 家长端统一消息中心分层结构与权限/异常矩阵</text>
+  <text x="44" y="70" class="sub">四层清晰信息架构（页头通话 → 置顶横滑 VIP 帮学卡 → 家庭/朋友共享微聊流 → 秘密信号与按住说话）确保消息不断裂、红点不漏报</text>
+
+  <!-- Left: 4-Layer Architecture -->
+  <rect x="24" y="106" width="540" height="330" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <text x="44" y="134" class="ct">统一消息中心四层结构（phone/views/messages.inc）</text>
+
+  <rect x="44" y="148" width="500" height="52" rx="10" fill="#FAFAF7" stroke="#E4E7DC"/>
+  <rect x="56" y="162" width="66" height="22" rx="11" fill="#1F201D"/><text x="68" y="177" class="pill" fill="#FFFFFF">L1 顶栏</text>
+  <text x="134" y="170" class="ct" font-size="13">返回「守护」+ 宝贝名 + 右上角一键语音通话</text>
+  <text x="134" y="190" class="cb">触发全局通话浮层；SOS 期间下方自动顶出红色紧急告警横幅</text>
+
+  <rect x="44" y="210" width="500" height="64" rx="10" fill="#FFF9DB" stroke="#EED268"/>
+  <rect x="56" y="224" width="66" height="22" rx="11" fill="#FFDF22"/><text x="68" y="239" class="pill" fill="#1F201D">L2 置顶</text>
+  <text x="134" y="234" class="ct" font-size="13">置顶可横滑「孩子想听 VIP 帮学卡」（必开不可关闭）</text>
+  <text x="134" y="254" class="cb">单卡 100% / 多卡 87% 右露下张边 + 分页圆点，必显「对孩子帮助」，不打断对话</text>
+
+  <rect x="44" y="284" width="500" height="72" rx="10" fill="#F0FDF4" stroke="#86EFAC"/>
+  <rect x="56" y="298" width="66" height="22" rx="11" fill="#16A34A"/><text x="68" y="313" class="pill" fill="#FFFFFF">L3 对话</text>
+  <text x="134" y="308" class="ct" font-size="13">家庭与朋友共享微聊流（按时间线混排语音 + 通话）</text>
+  <text x="134" y="328" class="cb">• 当前家长居右（妈妈（我））；孩子/其他家人（家人徽章）/朋友（薄荷绿朋友徽章）居左</text>
+  <text x="134" y="346" class="cb">• 孩子回复他人自动标「→ 爸爸」「→ 乐乐」；穿插多方通话时长/未接记录</text>
+
+  <rect x="44" y="366" width="500" height="54" rx="10" fill="#FAFAF7" stroke="#E4E7DC"/>
+  <rect x="56" y="380" width="66" height="22" rx="11" fill="#EAECE3"/><text x="68" y="395" class="pill" fill="#555850">L4 底栏</text>
+  <text x="134" y="388" class="ct" font-size="13">「埋一个秘密信号」（M19 入口）+【按住说话】主按钮</text>
+  <text x="134" y="408" class="cb">按住录音、上滑 50px 取消、松开发送（最长 60s）</text>
+
+  <!-- Right Top: Device Error Matrix -->
+  <rect x="584" y="106" width="552" height="176" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <text x="604" y="134" class="ct">双端通信异常精准提示矩阵（零旧版「离线/Wi-Fi」文案）</text>
+
+  <rect x="604" y="148" width="512" height="36" rx="8" fill="#242622"/>
+  <text x="618" y="170" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#FFDF22">家长端 · 设备未开机：</text>
+  <text x="752" y="170" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" fill="#FFFFFF">波波当前未开机，暂时无法呼叫 / 暂时发不出去</text>
+
+  <rect x="604" y="192" width="512" height="36" rx="8" fill="#FFF3D6" stroke="#F0C869"/>
+  <text x="618" y="214" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#92400E">家长端 · 4G 年卡过期：</text>
+  <text x="762" y="214" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" fill="#7A4300">波波流量年卡已过期，请先续费流量年卡</text>
+
+  <rect x="604" y="236" width="512" height="34" rx="8" fill="#F0F9FF" stroke="#BAE6FD"/>
+  <text x="618" y="257" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#0369A1">设备端 · 拨号/发语音：</text>
+  <text x="756" y="257" font-family="Noto Sans SC, PingFang SC, sans-serif" font-size="12" fill="#075985">流量年卡已过期，请让爸爸妈妈在 App 充值续费哦</text>
+
+  <!-- Right Bottom: Physical Key & Restriction Rules -->
+  <rect x="584" y="298" width="552" height="138" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="604" y="314" width="176" height="22" rx="11" fill="#DCFCE7"/>
+  <text x="615" y="329" class="pill" fill="#166534">安全放行与物理键纯净化</text>
+  <text x="604" y="356" class="cb">1. <tspan font-weight="700" fill="#1F201D">上课禁用 / 时长用完永放行：</tspan>「波波的朋友们」永不被管控锁死，保障亲子通信刚需。</text>
+  <text x="604" y="380" class="cb">2. <tspan font-weight="700" fill="#1F201D">通话去 A 键（纯触屏）：</tspan>来电与通话中均不响应右上 A 键，统一由圆屏「接听 / 挂断」触控。</text>
+  <text x="604" y="404" class="cb">3. <tspan font-weight="700" fill="#1F201D">通讯录白名单（8 人）：</tspan>家长「我的 → 家庭通讯录」维护，设备仅允许拨打白名单内成员。</text>
+  <text x="604" y="424" class="cb">4. <tspan font-weight="700" fill="#1F201D">自动接听可选：</tspan>家长可在「我的 → 设备播放偏好」开启「家人来电自动接听」。</text>
+</svg>

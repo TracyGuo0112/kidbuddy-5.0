@@ -1,7 +1,7 @@
 import { boboOutfits } from '../shared/ip-friends.js';
 import { mountUnreadBadge } from './unread-badge.js';
 import { mountSoundBeanParent } from './sound-bean.js';
-import { guardCameraKey, guardDate, readCameraHistory } from '../shared/guard-activity.js';
+import { guardCameraKey, guardDate, guardSosKey, readCameraHistory } from '../shared/guard-activity.js';
 import { beanAlbumEnabled, beanPrefix, isBeanPhoto } from '../shared/sound-bean.js';
 import { initialParentState } from './parent-commands.js';
 import { renderChatRecord } from './chat-record.js';
@@ -63,7 +63,9 @@ function finishLocationRefresh(message) {
 }
 
 function requestLocation() {
-  if (!session.bound || session.online !== true || locationRequest) return;
+  if (!session.bound || locationRequest) return;
+  if (session.powered === false) return toast('波波当前未开机，暂时无法刷新位置');
+  if (session.online !== true) return toast(session.online === false ? '波波流量年卡已过期，请续费后刷新位置' : '等待设备连接后再刷新位置');
   locationRequest = {
     previousReport: session.location?.updatedAt ?? 0,
     timeout: setTimeout(() => finishLocationRefresh('暂未收到设备位置，可以再试一次'), 5000),
@@ -82,6 +84,17 @@ function renderDay() {
   dateNode.dateTime = day.date;
   dateNode.textContent = day.dateLabel;
   $('#guard-listening-time').textContent = day.listened;
+  const limitNote = $('#guard-limit-note');
+  if (limitNote) {
+    if (session.dailyLimit !== null && Number.isFinite(session.dailyLimit)) {
+      const used = Math.max(0, Number(session.usedTodayMinutes) || 0);
+      limitNote.textContent = session.limitReached ? `已达今日限额 ${session.dailyLimit} 分钟` : `限额已用 ${used}/${session.dailyLimit} 分钟`;
+      limitNote.classList.toggle('is-reached', Boolean(session.limitReached));
+      limitNote.hidden = false;
+    } else {
+      limitNote.hidden = true;
+    }
+  }
   const sp = stageProgress(lastCompanion);
   $('#guard-stage').textContent = `Lv.${sp.stage} ${day.stage}`;
   const outfit = boboOutfits.find(item => item.id === lastCompanion.activeOutfit && item.cost > 0);
@@ -121,7 +134,7 @@ function render() {
     return;
   }
   $('#connection-label').textContent = state === 'online' ? '设备在线' : session.powered === false ? '设备未开机'
-    : session.online === false ? '设备离线' : '等待设备连接';
+    : session.online === false ? '流量年卡已过期' : '等待设备连接';
   $('#connection-meta').textContent = [
     session.battery != null && '电量 ' + session.battery + '%',
     session.lastSync && '同步于 ' + dateTime(session.lastSync),
@@ -131,8 +144,10 @@ function render() {
   $('#location-time').textContent = session.location?.updatedAt ? clock(session.location.updatedAt) + ' 上报' : '';
   $('#map-pin').hidden = !session.location;
   $('#map-empty').hidden = Boolean(session.location);
-  refreshButton.disabled = state !== 'online';
-  $('.guard-contact [data-parent-action="call"]').disabled = state !== 'online';
+  refreshButton.disabled = false;
+  refreshButton.classList.toggle('is-muted', state !== 'online');
+  $('.guard-contact [data-parent-action="call"]').disabled = false;
+  $('.guard-contact [data-parent-action="call"]').classList.toggle('is-muted', state !== 'online');
   renderLocationDetail();
   renderDay();
 }
@@ -150,7 +165,8 @@ function openCameraRecord(id) {
   if (!session.bound || !entry) return;
   const photo = beanAlbumEnabled() && isBeanPhoto(entry.photo)
     ? `<img class="guard-camera-photo" src="${entry.photo}" alt="孩子当时拍下的照片">` : '';
-  openDialog('拍照探索', `${photo}<div class="guard-transcript"><strong>${escapeHTML(entry.label)} · ${escapeHTML(entry.english)}</strong>
+  const heading = entry.mode === 'word' ? '拍照识单词' : '拍照识物';
+  openDialog(heading, `${photo}<div class="guard-transcript"><strong>${escapeHTML(entry.mode === 'word' ? `${entry.english} · ${entry.label}` : `${entry.label} · ${entry.english}`)}</strong>
     <p>${escapeHTML(entry.answer)}</p><small>${dateTime(entry.at)}</small></div>
     <button class="guard-primary" type="button" data-camera-album="${escapeHTML(entry.albumId)}">去投播《${escapeHTML(entry.albumTitle)}》</button>`);
 }
@@ -185,7 +201,13 @@ function renderLocationDetail() {
     return;
   }
   if (location) {
-    const connection = online === true ? '设备在线' : online === false ? '设备离线，显示最后上报的位置' : '等待设备连接，显示最后上报的位置';
+    const connection = online === true
+      ? '设备在线'
+      : session.powered === false
+        ? '设备未开机，显示最后上报的位置'
+        : online === false
+          ? '流量年卡已过期，显示最后上报的位置'
+          : '等待设备连接，显示最后上报的位置';
     status.textContent = `${connection} · ${dateTime(location.updatedAt)} 上报`;
   } else {
     status.textContent = bound ? '收到设备上报后，这里会显示位置。' : '绑定设备后可查看位置。';
@@ -231,13 +253,13 @@ function openLocation() {
   openDialog('位置详情', `
     <div class="guard-location-tabs" role="group" aria-label="位置视图"><button type="button" data-location-tab="live">实时位置</button><button type="button" data-location-tab="track">今日轨迹</button></div>
     <img class="guard-dialog-map" id="guard-location-detail-map" src="./assets/guard/neighborhood.png" alt="街区示意地图" hidden>
-    <div id="guard-track" hidden><div class="guard-track-map"><img src="./assets/guard/neighborhood.png" alt="家、上学路、阳光幼儿园到最近位置的演示路线">
+    <div id="guard-track" hidden><div class="guard-track-map"><img src="./assets/guard/neighborhood.png" alt="家、上学路、阳光幼儿园到最近位置的今日行程轨迹">
       <svg class="guard-track-svg" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><path d="M44 141 Q72 119 98 121 T136 94 Q147 62 185 68 T258 39"/>
-        <circle cx="44" cy="141" r="5"/><circle cx="98" cy="121" r="5"/><circle cx="185" cy="68" r="5"/><circle cx="258" cy="39" r="6"/></svg><small>演示轨迹</small></div>
+        <circle cx="44" cy="141" r="5"/><circle cx="98" cy="121" r="5"/><circle cx="185" cy="68" r="5"/><circle cx="258" cy="39" r="6"/></svg><small>4G + 北斗轨迹</small></div>
       <ol class="guard-track-list"><li><time>07:50</time> 幸福小区（家附近出发）</li><li><time>08:15</time> 到达阳光幼儿园（停留）</li>
         <li><time>16:10</time> 离开阳光幼儿园</li><li><time id="guard-track-time"></time> <span id="guard-track-last"></span></li></ol></div>
     <p id="guard-location-detail-status" role="status"></p>
-    <p class="guard-detail-note">演示位置 · © OpenStreetMap contributors · © OpenMapTiles</p>
+    <p class="guard-detail-note">4G + 北斗融合定位 · © OpenStreetMap contributors · © OpenMapTiles</p>
   `);
   $('#guard-dialog-body').dataset.locationTab = 'live';
   renderLocationDetail();
@@ -289,8 +311,9 @@ window.addEventListener('message', (event) => {
   session = { ...session, ...event.data.state };
   if (wasBound && !session.bound && dialog.open) dialog.close();
   if (locationRequest) {
-    if (!session.bound || session.online === false) finishLocationRefresh('设备已断开连接，暂时无法刷新位置');
-    else if (session.location?.updatedAt > locationRequest.previousReport) finishLocationRefresh('设备位置已更新');
+    if (!session.bound || session.online === false) {
+      finishLocationRefresh(session.powered === false ? '波波当前未开机，暂时无法刷新位置' : '波波流量年卡已过期，暂时无法刷新位置');
+    } else if (session.location?.updatedAt > locationRequest.previousReport) finishLocationRefresh('设备位置已更新');
   }
   render();
 });
@@ -298,9 +321,10 @@ render();
 post('parent-device-ready');
 
 window.addEventListener('storage', event => {
-  if (event.key === companionKey || event.key === guardCameraKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
+  if (event.key === companionKey || event.key === guardCameraKey || event.key === guardSosKey || event.key === null || event.key.startsWith(beanPrefix)) renderDay();
 });
 window.addEventListener('sound-beans-change', renderDay);
 window.addEventListener('companion-award', renderDay);
 window.addEventListener('camera-history-change', renderDay);
+window.addEventListener('sos-history-change', renderDay);
 setInterval(() => { if (!document.hidden) render(); }, 60000);

@@ -1,20 +1,8 @@
 export const notifySettingsKey = 'kidbuddy-parent-notify-settings.v1';
 
+// 「孩子想听 VIP 提醒」默认常开、不可关闭（系统内置 22:00–07:00 夜间静默与 24h 同专辑去重）。
 export const defaultNotifySettings = Object.freeze({ remindersEnabled: true });
 
 export function readNotifySettings() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(notifySettingsKey) || 'null');
-    return { ...defaultNotifySettings, ...(saved && typeof saved === 'object' ? saved : null) };
-  } catch {
-    return { ...defaultNotifySettings };
-  }
-}
-
-export function writeNotifySettings(patch) {
-  const settings = { ...readNotifySettings(), ...patch };
-  try { localStorage.setItem(notifySettingsKey, JSON.stringify(settings)); }
-  catch { return false; }
-  window.dispatchEvent(new Event('notify-settings-change'));
-  return true;
+  return { ...defaultNotifySettings, remindersEnabled: true };
 }

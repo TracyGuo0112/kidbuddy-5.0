@@ -110,7 +110,7 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
   return {
     sync, action, tick, openBlow: magic.openScene,
     handleBack: () => owners[current]?.handleBack?.() || false,
-    holdsA: () => current === 'play-blow',
+    holdsA: () => false,
     view(mode) {
       return owners[mode]?.view(mode) || '';
     },

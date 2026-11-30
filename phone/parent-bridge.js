@@ -85,7 +85,9 @@ function syncFamily() {
   };
   if (session.online !== true) {
     requestedFamily = null;
-    if (signature !== reportedFamily) receipt('offline', '离线待生效 · 联网后同步');
+    if (signature !== reportedFamily) {
+      receipt('offline', session.powered === false ? '设备未开机 · 开机后同步' : '流量年卡已过期 · 续费联网后同步');
+    }
     return;
   }
   if (requestedFamily !== signature) {
@@ -198,6 +200,9 @@ window.addEventListener('message', (event) => {
     // 通话结束就记一条流水，不管家长当时在看哪一页。
     if (message?.type === 'device-call-state' && message.state === 'ended') {
       appendCall({ direction: message.direction === 'out' ? 'out' : 'in', name: message.caller || '', duration: message.duration || 0, missed: Boolean(message.missed) });
+    }
+    if (message?.type === 'device-sos' && message.phase === 'result' && message.call !== 'unavailable') {
+      appendCall({ direction: 'out', name: '紧急 SOS', duration: message.duration || 0, missed: message.call !== 'connected' });
     }
     if (message?.type === 'device-command-result') commands.receive(message);
     if (message?.type === 'device-status') {

@@ -12,9 +12,6 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
   const camera = createBeanCamera({
     onUpdate() {
       update();
-      if (model?.phase === 'capture' && camera.kind === 'unavailable' && state.camera.enabled) {
-        camera.useSample('red');
-      }
     },
     onColor: colorChanged,
   });
@@ -73,10 +70,10 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
       award: null,
       storyError: false,
     };
-    if (state.camera.enabled) camera.useSample('red');
+    if (state.camera.enabled) camera.start();
     speak(
       state.camera.enabled
-        ? '选一种喜欢的颜色，点中间抓进瓶子里吧！'
+        ? '把镜头对准喜欢的颜色，点中间抓进瓶子里吧！'
         : '相机现在休息啦。可以请爸爸妈妈打开拍照权限。',
     );
   }
@@ -227,10 +224,7 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     stop,
     restore(snapshot) {
       model = snapshot.model;
-      if (model.phase === 'capture' && state.camera.enabled) {
-        if (snapshot.sample) camera.useSample(snapshot.sample);
-        else camera.start();
-      }
+      if (model.phase === 'capture' && state.camera.enabled) camera.start();
     },
     endStory() {
       stopStory();

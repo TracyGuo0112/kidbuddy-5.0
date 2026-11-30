@@ -276,10 +276,13 @@
           <p class="screen-status" aria-live="polite">当前页面：守护</p>
       </section>
       <dialog class="kb-call" id="global-call-dialog" aria-labelledby="call-name" aria-describedby="call-status">
+        <span class="kb-sos-badge" id="call-sos-badge" hidden>紧急 SOS</span>
         <div class="kb-call-avatar"><img src="./assets/children-mascot-transparent.png" alt=""></div>
         <h3 id="call-name"></h3><p id="call-status" role="status"></p>
+        <div class="kb-sos-location" id="call-sos-location" hidden></div>
         <div class="kb-call-actions">
           <button class="hang" type="button"><span aria-hidden="true">☎</span>挂断</button>
+          <button class="locate" type="button" hidden><span aria-hidden="true">📍</span>查看位置</button>
           <button class="answer" type="button"><span aria-hidden="true">☎</span>接听</button>
         </div>
       </dialog>
@@ -410,7 +413,8 @@
         pendingDetail = { screen, message };
         switchScreen(screen);
       };
-      const calls = mountGlobalCall(callDialog, { getState: getParentDeviceState, send: sendDemo, onChange: syncNavigation, openSetup: openOnboarding });
+      const openGuardLocation = () => openDetail("home", { type: "open-guard-location" });
+      const calls = mountGlobalCall(callDialog, { getState: getParentDeviceState, send: sendDemo, onChange: syncNavigation, openSetup: openOnboarding, openLocation: openGuardLocation });
       let hostToastTimer;
       const showShellToast = (text) => {
         const el = document.querySelector("#call-toast");
@@ -434,6 +438,7 @@
           }
           if (event.data?.type === "phone-setup") onboarding.resetFamily();
           if (event.data?.type === "device-call-state") calls.update(event.data);
+          if (event.data?.type === "device-sos") calls.updateSos(event.data);
           if (event.data?.type === "device-bind-state" && event.data.activated === false && onboarding.binding !== "unbound") {
             onboarding.forgetBinding();
             switchScreen("home", "replace");
@@ -460,6 +465,7 @@
           if (message?.type === "open-setup") openOnboarding();
           if (message?.type === "open-messages") openDetail("messages", { type: "contact-open", action: message.action });
           if (message?.type === "phone-start-call") calls.start();
+          if (message?.type === "open-guard-location") openGuardLocation();
           if (active === "messages" && message?.type === "open-home") {
             const from = history.state?.from;
             returnTo(["home", "mine", "stories"].includes(from) ? from : "home");

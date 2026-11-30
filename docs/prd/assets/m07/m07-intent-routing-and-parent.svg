@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" font-family="'PingFang SC','Noto Sans SC',sans-serif">
+  <rect width="1120" height="520" rx="22" fill="#F8F7F2" stroke="#E5E2D7" stroke-width="2"/>
+  <rect x="28" y="24" width="1064" height="58" rx="14" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.5"/>
+  <text x="52" y="50" font-size="19" font-weight="700" fill="#1C1F1A">M07 · 7 大语音意图优先级路由、分龄内容安全与家长端对话回看同步</text>
+  <text x="52" y="70" font-size="12.5" fill="#5A6054">去标点数字快选（说 1 / 2）+ 7 级意图仲裁防误触（修复 VIP/IP/AI 误切英语）+ 家长端「和波波聊了什么」原始记录</text>
+
+  <!-- Left: 7-Tier Priority Router -->
+  <rect x="28" y="102" width="626" height="394" rx="18" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <text x="48" y="132" font-size="15.5" font-weight="700" fill="#1C1F1A">语音意图路由优先级（从上至下精确匹配）</text>
+
+  <rect x="48" y="148" width="586" height="40" rx="10" fill="#F8F7F2"/>
+  <rect x="60" y="158" width="54" height="20" rx="10" fill="#292E27"/><text x="87" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFE14D">P0 归一</text>
+  <text x="128" y="172" font-size="12" font-weight="700" fill="#1C1F1A">说「1 / 2」去标点映射</text>
+  <text x="278" y="172" font-size="11.5" fill="#555C50">常态：1→为什么会打雷 / 2→听科普；听中问：1→刚才讲了什么 / 2→重听</text>
+
+  <rect x="48" y="196" width="586" height="40" rx="10" fill="#F8F7F2"/>
+  <rect x="60" y="206" width="54" height="20" rx="10" fill="#6B48B8"/><text x="87" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">P1 玩法</text>
+  <text x="128" y="220" font-size="12" font-weight="700" fill="#1C1F1A">花园玩法 / 晚安 / 拍照</text>
+  <text x="278" y="220" font-size="11.5" fill="#555C50">种子旅行 / 调音瓶 / 我不开心(吹乌云) / 帮我看看(拍照) / 要睡觉(晚安仪式)</text>
+
+  <rect x="48" y="244" width="586" height="40" rx="10" fill="#F8F7F2"/>
+  <rect x="60" y="254" width="54" height="20" rx="10" fill="#3B669C"/><text x="87" y="268" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">P2 英语</text>
+  <text x="128" y="268" font-size="12" font-weight="700" fill="#1C1F1A">英语陪练直切（防误触）</text>
+  <text x="278" y="268" font-size="11.5" fill="#555C50">仅显式说「练英语」或纯英文句触发（排除 VIP/IP/AI/OK）；说「说中文」退回</text>
+
+  <rect x="48" y="292" width="586" height="40" rx="10" fill="#F8F7F2"/>
+  <rect x="60" y="302" width="54" height="20" rx="10" fill="#2D7A5A"/><text x="87" y="316" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">P3 伴听</text>
+  <text x="128" y="316" font-size="12" font-weight="700" fill="#1C1F1A">听中问与播控（全 57 辑）</text>
+  <text x="278" y="316" font-size="11.5" fill="#555C50">有 cues 精准答+原段重播；无 cues 结合专辑/进度作答+快退 15s 重听</text>
+
+  <rect x="48" y="340" width="586" height="40" rx="10" fill="#F8F7F2"/>
+  <rect x="60" y="350" width="54" height="20" rx="10" fill="#D97324"/><text x="87" y="364" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">P4 点播</text>
+  <text x="128" y="364" font-size="12" font-weight="700" fill="#1C1F1A">语音搜故事与内容白名单</text>
+  <text x="278" y="364" font-size="11.5" fill="#555C50">精确命中专辑名直播；模糊类目给候选列表；受内容白名单与 VIP 权限约束</text>
+
+  <rect x="48" y="388" width="586" height="40" rx="10" fill="#F8F7F2"/>
+  <rect x="60" y="398" width="54" height="20" rx="10" fill="#B45D70"/><text x="87" y="412" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">P5 通信</text>
+  <text x="128" y="412" font-size="12" font-weight="700" fill="#1C1F1A">家庭呼叫（白名单拦截）</text>
+  <text x="278" y="412" font-size="11.5" fill="#555C50">「给妈妈打电话」直呼；非通讯录陌生人（如张三）安全拒绝并引导家长添加</text>
+
+  <rect x="48" y="436" width="586" height="44" rx="10" fill="#FFF9DB" stroke="#ECD780"/>
+  <rect x="60" y="448" width="54" height="20" rx="10" fill="#FFDF22"/><text x="87" y="462" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1F1A">P6 问答</text>
+  <text x="128" y="462" font-size="12" font-weight="700" fill="#1C1F1A">分龄百科 / 追问 / 安全</text>
+  <text x="278" y="462" font-size="11.5" fill="#5D5224">按 0–3 / 3–6 / 6–9 / 9–12 岁适配深度；保留近 5 轮追问；敏感话题温和安抚</text>
+
+  <!-- Right Top: Age & Safety -->
+  <rect x="676" y="102" width="416" height="190" rx="18" fill="#141618" stroke="#2E3336" stroke-width="1.5"/>
+  <rect x="694" y="120" width="118" height="22" rx="11" fill="#FFDF22"/>
+  <text x="753" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#1C1F1A">分龄表达与安全</text>
+  <text x="694" y="164" font-size="12" font-weight="700" fill="#F3F3EE">• 0–3 / 3–6 岁：纯语音极简具象回答，隐藏「看字」</text>
+  <text x="694" y="186" font-size="12" font-weight="700" fill="#F3F3EE">• 6–9 / 9–12 岁：支持因果/科普延展 + 开放「看字」</text>
+  <text x="694" y="210" font-size="11.5" fill="#C2C9CE">• 亲密度与做客联动：自动带称呼（好搭档/铁哥们）与</text>
+  <text x="694" y="228" font-size="11.5" fill="#C2C9CE">  首轮做客 IP 开场（「哪吒陪着波波说…」）</text>
+  <text x="694" y="252" font-size="11.5" fill="#FFD18C">• 敏感话题（如死亡/冲突）：零恐吓科学解释 + 情绪</text>
+  <text x="694" y="270" font-size="11.5" fill="#FFD18C">  安抚 + 引导找爸爸妈妈聊聊，同步家长端标注意图</text>
+
+  <!-- Right Bottom: Parent Chat Record -->
+  <rect x="676" y="308" width="416" height="188" rx="18" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="694" y="326" width="146" height="22" rx="11" fill="#292E27"/>
+  <text x="767" y="341" text-anchor="middle" font-size="11" font-weight="700" fill="#FFE14D">家长端 · 和波波聊了什么</text>
+  <text x="694" y="370" font-size="12" fill="#4A4F48">• 每次有效对话落盘至「守护 → 今天」时间线，可点击展开</text>
+  <text x="694" y="390" font-size="12" fill="#4A4F48">• M03 底部抽屉展示：一句话摘要 + 兴趣标签 + 原始对话气泡</text>
+  <text x="694" y="410" font-size="12" fill="#4A4F48">• 命中「科学/自然」等热点提问，自动反哺「故事」Tab 今日精选</text>
+  <text x="694" y="432" font-size="12" font-weight="700" fill="#2D7A5A">• 单轮有效问答同步结算 ⚡ +5 能量（日上限 2 次）与对应声音卡</text>
+  <text x="694" y="460" font-size="11" fill="#7C8377">注：网页 Demo 无麦克风权限时自动降级底部文字输入，真机为纯语音交互</text>
+</svg>

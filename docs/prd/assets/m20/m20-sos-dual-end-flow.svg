@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 z" fill="#5b6659"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 z" fill="#c93b32"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 z" fill="#2d7a5a"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="560" rx="20" fill="#fbfbf6" stroke="#e4e7dc" stroke-width="1.5"/>
+  <rect x="24" y="20" width="1072" height="58" rx="14" fill="#fdeceb" stroke="#f2c4bf"/>
+  <text x="44" y="45" font-size="16" font-weight="700" fill="#8f241d">M20 · 双端真实 SOS 紧急呼叫状态机与最高优先级抢占（已彻底移除 Mock 假结果）</text>
+  <text x="44" y="65" font-size="12" fill="#9a4b44">A+B 双键长按 2 秒触发 · 锁屏 / 课禁 / 时长用完 / 普通通话中一律最高优先级抢占 · 4G 年卡过期精准拦截</text>
+
+  <!-- Swimlane labels -->
+  <rect x="24" y="96" width="1072" height="194" rx="14" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="24" y="96" width="44" height="194" rx="14" fill="#232629"/>
+  <text x="46" y="193" font-size="13" font-weight="700" fill="#ffdf22" text-anchor="middle" transform="rotate(-90 46 193)">1.4 寸圆屏设备端</text>
+
+  <rect x="24" y="308" width="1072" height="228" rx="14" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="24" y="308" width="44" height="228" rx="14" fill="#fff3bf"/>
+  <text x="46" y="422" font-size="13" font-weight="700" fill="#594600" text-anchor="middle" transform="rotate(-90 46 422)">家长端（全局壳层 + 消息 + 守护）</text>
+
+  <!-- Device Step 1: Chord Trigger -->
+  <rect x="86" y="122" width="176" height="96" rx="12" fill="#fff6f5" stroke="#e8aba6" stroke-width="1.5"/>
+  <text x="174" y="144" font-size="13" font-weight="700" fill="#992921" text-anchor="middle">① 双键长按触发</text>
+  <text x="174" y="165" font-size="11.5" fill="#4f564d" text-anchor="middle">A + B 键同时长按 2s</text>
+  <text x="174" y="183" font-size="11" fill="#6b7468" text-anchor="middle">唤醒锁屏 · 挂断普通通话</text>
+  <text x="174" y="201" font-size="11" fill="#6b7468" text-anchor="middle">无视课禁与时长限额</text>
+
+  <!-- Device Step 2: 5s Countdown -->
+  <rect x="292" y="122" width="184" height="96" rx="12" fill="#fff0de" stroke="#e9c392" stroke-width="1.5"/>
+  <text x="384" y="144" font-size="13" font-weight="700" fill="#8c4d20" text-anchor="middle">② 5 秒防误触倒计时</text>
+  <text x="384" y="165" font-size="11.5" fill="#4f564d" text-anchor="middle">大字倒数 5 → 1 秒</text>
+  <text x="384" y="183" font-size="11" fill="#6b7468" text-anchor="middle">点「取消」或单按 B 键取消</text>
+  <text x="384" y="201" font-size="11" fill="#8c4d20" text-anchor="middle">推送 phase: countdown</text>
+
+  <!-- Device Step 3: Calling (30s) -->
+  <rect x="506" y="122" width="192" height="96" rx="12" fill="#fdeceb" stroke="#d9534b" stroke-width="1.5"/>
+  <text x="602" y="144" font-size="13" font-weight="700" fill="#a82720" text-anchor="middle">③ 紧急呼叫（30s 超时）</text>
+  <text x="602" y="165" font-size="11.5" fill="#4f564d" text-anchor="middle">立刻刷新并上报当前位置</text>
+  <text x="602" y="183" font-size="11" fill="#6b7468" text-anchor="middle">播报「位置已发给家长」</text>
+  <text x="602" y="201" font-size="11" fill="#a82720" text-anchor="middle">等待 device-sos-answer</text>
+
+  <!-- Device Step 4: Connected -->
+  <rect x="728" y="122" width="166" height="96" rx="12" fill="#ebf7f1" stroke="#62b58f" stroke-width="1.5"/>
+  <text x="811" y="144" font-size="13" font-weight="700" fill="#1f6a4b" text-anchor="middle">④ 紧急通话中</text>
+  <text x="811" y="165" font-size="11.5" fill="#4f564d" text-anchor="middle">实时计时 00:00 + 声波</text>
+  <text x="811" y="183" font-size="11" fill="#6b7468" text-anchor="middle">A 键全程禁用防误触</text>
+  <text x="811" y="201" font-size="11" fill="#6b7468" text-anchor="middle">双端任意一侧可挂断</text>
+
+  <!-- Device Step 5: Result -->
+  <rect x="920" y="122" width="158" height="96" rx="12" fill="#f5f7ee" stroke="#c8d1be" stroke-width="1.5"/>
+  <text x="999" y="144" font-size="13" font-weight="700" fill="#2d372d" text-anchor="middle">⑤ 结果页 &amp; 写账</text>
+  <text x="999" y="164" font-size="11" fill="#4f564d" text-anchor="middle">已结束 / 未接通（重试）</text>
+  <text x="999" y="181" font-size="11" fill="#b7332a" text-anchor="middle">4G 过期：年卡已过期</text>
+  <text x="999" y="199" font-size="11" fill="#2d7a5a" text-anchor="middle">写 guardSosKey 留痕</text>
+
+  <!-- 4G offline shortcut note inside Device lane -->
+  <rect x="292" y="232" width="786" height="40" rx="10" fill="#f7f7f2" stroke="#e4e7dc"/>
+  <text x="310" y="256" font-size="11.5" fill="#5c645a"><tspan font-weight="700" fill="#b7332a">4G 异常分支：</tspan>倒计时归零若 `!state.device.network`（流量年卡已过期），跳过呼叫直入结果页提示「流量年卡已过期 · 无法呼叫与发送位置」并记入异常留痕。</text>
+
+  <!-- Arrows Device row -->
+  <line x1="262" y1="170" x2="290" y2="170" stroke="#c93b32" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="476" y1="170" x2="504" y2="170" stroke="#c93b32" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="698" y1="170" x2="726" y2="170" stroke="#2d7a5a" stroke-width="2" marker-end="url(#arr-green)"/>
+  <line x1="894" y1="170" x2="918" y2="170" stroke="#5b6659" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Parent Step 1: Global Emergency Modal -->
+  <rect x="86" y="332" width="318" height="118" rx="12" fill="#7d221d" stroke="#a6362e" stroke-width="1.5"/>
+  <rect x="104" y="346" width="74" height="22" rx="11" fill="#e03c32"/>
+  <text x="141" y="361" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">紧急 SOS</text>
+  <text x="190" y="361" font-size="13" font-weight="700" fill="#ffffff">全局壳层强提醒弹窗（跨所有 Tab）</text>
+  <text x="104" y="384" font-size="11.5" fill="#ffece6">无论家长在守护 / 故事 / 我的 / 消息哪一页，立刻全屏弹出</text>
+  <text x="104" y="403" font-size="11.5" fill="#ffe0a3">定位胶囊：📍 阳光幼儿园 · 刚刚上报</text>
+  <rect x="104" y="416" width="84" height="24" rx="12" fill="#37a976"/>
+  <text x="146" y="432" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">一键接听</text>
+  <rect x="196" y="416" width="84" height="24" rx="12" fill="rgba(255,255,255,0.2)"/>
+  <text x="238" y="432" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">查看位置</text>
+  <rect x="288" y="416" width="84" height="24" rx="12" fill="#d9534b"/>
+  <text x="330" y="432" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">挂断拒接</text>
+
+  <!-- Parent Step 2: Messages SOS Card & Unread Badge -->
+  <rect x="434" y="332" width="306" height="118" rx="12" fill="#fff4e4" stroke="#e9c392" stroke-width="1.5"/>
+  <text x="452" y="356" font-size="13" font-weight="700" fill="#8c4d20">消息中心置顶 SOS 卡片 &amp; 红点联动</text>
+  <text x="452" y="378" font-size="11.5" fill="#5c4936">• 倒计时/呼叫/通话期间消息角标红点 +1</text>
+  <text x="452" y="397" font-size="11.5" fill="#5c4936">• 30s 无人接听或拒接后，保留在消息顶栏</text>
+  <text x="452" y="416" font-size="11.5" fill="#5c4936">• 提供「查看位置」「一键回拨」「知道了」</text>
+  <text x="452" y="435" font-size="11.5" fill="#8c4d20">• 同步写入家庭通话流水（名称：紧急 SOS）</text>
+
+  <!-- Parent Step 3: Guard Today Timeline -->
+  <rect x="770" y="332" width="308" height="118" rx="12" fill="#f5f8f2" stroke="#b9cfb4" stroke-width="1.5"/>
+  <text x="788" y="356" font-size="13" font-weight="700" fill="#2d4c32">「守护 → 今天」时间线红色留痕</text>
+  <text x="788" y="378" font-size="11.5" fill="#4f5f4e">• 写入 guardSosKey 实时同步守护日报</text>
+  <text x="788" y="397" font-size="11.5" fill="#4f5f4e">• 展示红色圆点 +「紧急 SOS」徽标 + 时长</text>
+  <text x="788" y="416" font-size="11.5" fill="#4f5f4e">• 内嵌「上报位置：阳光幼儿园 ›」直达地图</text>
+  <text x="788" y="435" font-size="11.5" fill="#2d7a5a">• 与通话记录 / 位置详情三端闭环互链</text>
+
+  <!-- Bottom cross-cutting rule strip -->
+  <rect x="86" y="468" width="992" height="48" rx="11" fill="#fffdf3" stroke="#efe2a8"/>
+  <text x="104" y="489" font-size="12" font-weight="700" fill="#6b5400">协议与防呆铁律：</text>
+  <text x="208" y="489" font-size="11.5" fill="#4f554b">① 新增 `device-sos-answer` / `device-sos-decline` 进 `shared/protocol.js`；② SOS 期间设备 A 键全程锁死、B 键负责取消/挂断/退出；</text>
+  <text x="208" y="507" font-size="11.5" fill="#4f554b">③ 彻底移除 `#demo-sos-result` 假下拉框，所有状态流转由家长真实点击或 30 秒真实超时驱动。</text>
+
+  <!-- Cross-lane connectors -->
+  <path d="M 602 218 L 602 288 L 245 288 L 245 330" fill="none" stroke="#c93b32" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-red)"/>
+  <text x="415" y="282" font-size="11" font-weight="600" fill="#c93b32">device-sos (phase: calling, locationName)</text>
+
+  <path d="M 275 330 L 275 298 L 760 298 L 760 220" fill="none" stroke="#2d7a5a" stroke-width="2" marker-end="url(#arr-green)"/>
+  <text x="530" y="302" font-size="11" font-weight="600" fill="#2d7a5a">家长点接听 → device-sos-answer</text>
+
+  <line x1="999" y1="218" x2="999" y2="330" stroke="#5b6659" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="404" y1="391" x2="432" y2="391" stroke="#5b6659" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="740" y1="391" x2="768" y2="391" stroke="#5b6659" stroke-width="1.8" marker-end="url(#arr)"/>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480">
+  <defs>
+    <style>
+      .title { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; fill: #1c2019; }
+      .sub { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12px; fill: #666e60; }
+      .h { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f241c; }
+      .h-l { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #f7f6ee; }
+      .body { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #4a5246; }
+      .body-l { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #c6cec3; }
+      .tag { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8575"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d49b00"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="480" rx="20" fill="#f7f6f0" stroke="#e4e2d5"/>
+  <text x="32" y="40" class="title">M11 · 家长端「故事」Tab 信息架构与远程投播直通链路</text>
+  <text x="32" y="62" class="sub">晚安仪式提权至首屏标题右侧原地弹窗 · 网格清晰标注 VIP/限免 · 家长主动投播直接无视内容白名单放行</text>
+
+  <!-- Col 1: Stories Tab首屏 -->
+  <rect x="32" y="92" width="320" height="304" rx="16" fill="#ffffff" stroke="#e0dfd3"/>
+  <rect x="48" y="108" width="136" height="22" rx="11" fill="#fff3bf"/>
+  <text x="116" y="123" text-anchor="middle" class="tag" fill="#7a5b00">1. 家长端「故事」Tab</text>
+
+  <rect x="48" y="142" width="288" height="42" rx="10" fill="#fffdf4" stroke="#e8dfbd"/>
+  <text x="60" y="167" class="h">给朵朵选故事</text>
+  <rect x="218" y="150" width="108" height="26" rx="13" fill="#fff3be" stroke="#e5d27b"/>
+  <text x="272" y="167" text-anchor="middle" class="tag" fill="#6c5200">☾ 晚安 20:30</text>
+
+  <rect x="48" y="194" width="288" height="30" rx="8" fill="#f6f6ef" stroke="#e2e3d8"/>
+  <text x="62" y="213" class="body">搜索专辑或故事（返回保留关键词与滚动位）</text>
+
+  <rect x="48" y="234" width="288" height="68" rx="10" fill="#fff4bd" stroke="#e6d781"/>
+  <text x="60" y="254" class="tag" fill="#746332">朵朵今天问了 → 接着这个问题听</text>
+  <text x="60" y="274" class="body">“孙悟空为什么大闹天宫？” → 推荐《西游记》</text>
+  <text x="60" y="292" class="body">一键打开选集投播</text>
+
+  <rect x="48" y="312" width="288" height="68" rx="10" fill="#f8f8f2" stroke="#e4e5da"/>
+  <text x="60" y="332" class="h">8 大分类 + 3 列故事库网格（57 专辑）</text>
+  <text x="60" y="352" class="body">• 已清理 M16 互动剧场全部残留</text>
+  <text x="60" y="370" class="body">• 封面角标清晰区分：VIP(黄) / 限免(绿)</text>
+
+  <line x1="352" y1="244" x2="388" y2="244" stroke="#d49b00" stroke-width="2" marker-end="url(#arr-gold)"/>
+
+  <!-- Col 2: Two In-Place Sheets -->
+  <rect x="390" y="92" width="330" height="304" rx="16" fill="#ffffff" stroke="#e0dfd3"/>
+  <rect x="406" y="108" width="150" height="22" rx="11" fill="#dff4e8"/>
+  <text x="481" y="123" text-anchor="middle" class="tag" fill="#1b6b4c">2. 原地底部抽屉（不跳 Tab）</text>
+
+  <rect x="406" y="142" width="298" height="114" rx="12" fill="#fffdf6" stroke="#ece4c6"/>
+  <text x="418" y="164" class="h">A · 晚安仪式原地设置抽屉</text>
+  <text x="418" y="184" class="body">• 开关 / 开始时间 / 熏听时长(10–60m)</text>
+  <text x="418" y="202" class="body">• 睡前专辑 / 重复星期（至少 1 天）</text>
+  <text x="418" y="220" class="body">• 保存发 schedule 指令并留在「故事」页</text>
+  <text x="418" y="240" class="tag" fill="#7a5b00">「我的 → 晚安仪式」保留同源入口</text>
+
+  <rect x="406" y="268" width="298" height="112" rx="12" fill="#f8faf7" stroke="#dbe6d8"/>
+  <text x="418" y="290" class="h">B · 极简选集投播抽屉</text>
+  <text x="418" y="310" class="body">• 封面 + 专辑名 + 分集下拉（标试听/会员）</text>
+  <text x="418" y="328" class="body">• 锁集按钮自动变「解锁本集」→ M12 支付</text>
+  <text x="418" y="346" class="body">• 异常区分：未开机 vs 4G 流量年卡已过期</text>
+  <text x="418" y="366" class="tag" fill="#2d6a42">✓ 家长投播指令发 cast-album 直达设备</text>
+
+  <line x1="720" y1="244" x2="756" y2="244" stroke="#7c8575" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Col 3: Device Execution -->
+  <rect x="758" y="92" width="330" height="304" rx="16" fill="#151a17" stroke="#313a34"/>
+  <rect x="774" y="108" width="160" height="22" rx="11" fill="#ffdf22"/>
+  <text x="854" y="123" text-anchor="middle" class="tag" fill="#1a1d17">3. 设备端执行与最高优先级</text>
+
+  <rect x="774" y="144" width="298" height="110" rx="12" fill="#1e2621" stroke="#36423a"/>
+  <text x="788" y="166" class="h-l">家长投播无视内容白名单</text>
+  <text x="788" y="186" class="body-l">• 记录 parentCastAlbumId 放行当前投播专辑</text>
+  <text x="788" y="204" class="body-l">• 白名单继续守护孩子自主点播边界</text>
+  <text x="788" y="222" class="body-l">• 孩子改听其他专辑自动清除越权标记</text>
+  <text x="788" y="242" class="tag" fill="#8be0bc">✓ 立即起播并上报 device-playing</text>
+
+  <rect x="774" y="268" width="298" height="112" rx="12" fill="#1e2621" stroke="#36423a"/>
+  <text x="788" y="290" class="h-l">晚安仪式持久化与定时触发</text>
+  <text x="788" y="310" class="body-l">• 写入 deviceScheduleKey，重启不丢</text>
+  <text x="788" y="328" class="body-l">• 离线保存，设备重连自动补发回执</text>
+  <text x="788" y="346" class="body-l">• 到点或口说「我要睡觉了」启动熏听</text>
+  <text x="788" y="366" class="tag" fill="#ffdf22">→ 按设定时长顺延续播，到点 3s 渐弱停播</text>
+
+  <!-- Bottom rule bar -->
+  <rect x="32" y="416" width="1056" height="44" rx="14" fill="#efede3" stroke="#dedbd0"/>
+  <rect x="48" y="427" width="84" height="22" rx="11" fill="#22261e"/>
+  <text x="90" y="442" text-anchor="middle" class="tag" fill="#ffdf22">M11 投播铁律</text>
+  <text x="148" y="443" class="h">晚安胶囊置顶标题旁原地弹窗 · 网格标清 VIP/限免 · 家长主动投播直接绕过白名单 · 严格区分未开机与流量年卡过期</text>
+</svg>

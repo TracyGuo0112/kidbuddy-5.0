@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 400" width="1160" height="400">
+  <defs>
+    <style>
+      .title { font: 700 20px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .sub { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #66685F; }
+      .th { font: 700 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #5F4800; }
+      .td { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #2E312B; }
+      .ct { font: 700 14px "Noto Sans SC", "PingFang SC", sans-serif; fill: #1F201D; }
+      .cb { font: 400 12px "Noto Sans SC", "PingFang SC", sans-serif; fill: #4E5148; }
+      .pill { font: 700 11px "Noto Sans SC", "PingFang SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="400" rx="20" fill="#F8F7F2" stroke="#E6E3D8" stroke-width="1.5"/>
+
+  <rect x="24" y="20" width="1112" height="68" rx="16" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.2"/>
+  <text x="44" y="48" class="title">M19 · 防打扰送达仲裁矩阵与双端状态同步回执</text>
+  <text x="44" y="70" class="sub">按设备实时场景决定「主动弹信封」或「静默待拆」，兼顾仪式感与专注收听/上课管控零冲突</text>
+
+  <!-- Left: Delivery Decision Table -->
+  <rect x="24" y="106" width="668" height="270" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <text x="44" y="134" class="ct">设备端秘密信号到点/开机仲裁表（tick）</text>
+
+  <rect x="44" y="148" width="628" height="28" rx="8" fill="#FFF9DB"/>
+  <text x="58" y="166" class="th">触发瞬间设备所处状态</text>
+  <text x="278" y="166" class="th">送达动作</text>
+  <text x="478" y="166" class="th">后续拆信入口</text>
+
+  <line x1="44" y1="212" x2="672" y2="212" stroke="#EFEFE7"/>
+  <text x="58" y="198" class="td" font-weight="700">一级主频道且无音频/晚安</text>
+  <text x="278" y="198" class="td">自动弹紫金信封 + 电台音</text>
+  <text x="478" y="198" class="td">15s 无操作退回留 ✉️ 徽章</text>
+
+  <line x1="44" y1="252" x2="672" y2="252" stroke="#EFEFE7"/>
+  <text x="58" y="238" class="td" font-weight="700">正在听故事 / 拍照 / 调音瓶等</text>
+  <text x="278" y="238" class="td">不打断！置 waiting + 弹 Toast</text>
+  <text x="478" y="238" class="td">回主屏点右侧 ✉️ 徽章拆信</text>
+
+  <line x1="44" y1="292" x2="672" y2="292" stroke="#EFEFE7"/>
+  <text x="58" y="278" class="td" font-weight="700">息屏锁屏 / 通话 / SOS / 管控</text>
+  <text x="278" y="278" class="td">暂缓触发，保持 queued</text>
+  <text x="478" y="278" class="td">解除后下一次 tick 自动送达</text>
+
+  <line x1="44" y1="332" x2="672" y2="332" stroke="#EFEFE7"/>
+  <text x="58" y="318" class="td" font-weight="700">4G 流量年卡已过期</text>
+  <text x="278" y="318" class="td">暂缓拉取，回信拦截提示充值</text>
+  <text x="478" y="318" class="td">续费恢复联网后自动送达</text>
+
+  <text x="58" y="356" class="td" font-weight="700">下次开机触发（boot）</text>
+  <text x="278" y="356" class="td">校验 bootAt &gt; createdAt</text>
+  <text x="478" y="356" class="td">仅在埋信后的新开机生效</text>
+
+  <!-- Right: Parent Status Receipts -->
+  <rect x="712" y="106" width="424" height="270" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.2"/>
+  <rect x="728" y="122" width="184" height="22" rx="11" fill="#DCFCE7"/>
+  <text x="739" y="137" class="pill" fill="#166534">家长端消息页 4 态回执</text>
+
+  <rect x="728" y="156" width="392" height="44" rx="10" fill="#FAFAF7" stroke="#E4E7DC"/>
+  <text x="742" y="175" class="ct" font-size="12">status: queued</text>
+  <text x="742" y="192" class="cb">「秘密信号已埋好，等待送达」</text>
+
+  <rect x="728" y="208" width="392" height="44" rx="10" fill="#FFF9DB" stroke="#EED268"/>
+  <text x="742" y="227" class="ct" font-size="12">status: waiting</text>
+  <text x="742" y="244" class="cb">「秘密信号已送达，等孩子拆开」</text>
+
+  <rect x="728" y="260" width="392" height="44" rx="10" fill="#F0F9FF" stroke="#BAE6FD"/>
+  <text x="742" y="279" class="ct" font-size="12">status: opened（无回信）</text>
+  <text x="742" y="296" class="cb">「孩子已经听完了秘密信号」</text>
+
+  <rect x="728" y="312" width="392" height="48" rx="10" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="742" y="331" class="ct" font-size="12" fill="#166534">reply 已回传（写入微聊流）</text>
+  <text x="742" y="349" class="cb">「宝宝给你回信啦，点击上方语音收听」</text>
+</svg>

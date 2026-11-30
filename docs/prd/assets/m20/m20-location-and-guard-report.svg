@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 z" fill="#536451"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="540" rx="20" fill="#fbfbf6" stroke="#e4e7dc" stroke-width="1.5"/>
+  <rect x="24" y="20" width="1072" height="58" rx="14" fill="#fff4c4" stroke="#ebd88a"/>
+  <text x="44" y="45" font-size="16" font-weight="700" fill="#3a3310">M20 · 4G+北斗实时定位 / 今日轨迹 与 家长「守护 → 今天」日报聚合架构</text>
+  <text x="44" y="65" font-size="12" fill="#6b5f27">1.0 聚焦实时定位 + 今日轨迹 + 5s 手动刷新（去演示水印，精准区分未开机/4G年卡过期）；8 类动态时间线 + 18:00「晚餐一起聊」</text>
+
+  <!-- Left column: Location & Track -->
+  <rect x="24" y="96" width="356" height="420" rx="16" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="40" y="112" width="118" height="24" rx="12" fill="#eef4e9"/>
+  <text x="99" y="128" font-size="11.5" font-weight="700" fill="#3b5b39" text-anchor="middle">A · 4G + 北斗定位</text>
+  <text x="40" y="158" font-size="14" font-weight="700" fill="#292e27">设备状态与地图产品化</text>
+
+  <rect x="40" y="172" width="324" height="94" rx="12" fill="#f7f9f4" stroke="#dce3d6"/>
+  <text x="54" y="193" font-size="12" font-weight="700" fill="#2d372d">三态连接头 + 精准错误拆分</text>
+  <text x="54" y="213" font-size="11.5" fill="#4f5b4e">• 在线：绿点「设备在线 · 电量 XX% · 同步于…」</text>
+  <text x="54" y="232" font-size="11.5" fill="#4f5b4e">• 未开机：「设备未开机」→ 刷新提示未开机</text>
+  <text x="54" y="251" font-size="11.5" fill="#b7332a">• 4G 过期：「流量年卡已过期」→ 提示续费后刷新</text>
+
+  <rect x="40" y="278" width="324" height="114" rx="12" fill="#f7f9f4" stroke="#dce3d6"/>
+  <text x="54" y="299" font-size="12" font-weight="700" fill="#2d372d">位置详情双 Tab 抽屉（1.0 边界）</text>
+  <text x="54" y="319" font-size="11.5" fill="#4f5b4e">• 实时位置：街区地图 + 刷新位置（5s 超时重试）</text>
+  <text x="54" y="338" font-size="11.5" fill="#4f5b4e">• 今日轨迹：虚线路径 + 关键节点（出发/到达/最新）</text>
+  <text x="54" y="357" font-size="11.5" fill="#4f5b4e">• 清理「演示位置 / 演示轨迹」水印，保留合规版权</text>
+  <text x="54" y="376" font-size="11.5" fill="#6d786a">• 电子围栏 / 安全区域进出提醒规划至 1.5/2.0</text>
+
+  <rect x="40" y="404" width="324" height="96" rx="12" fill="#fffdf3" stroke="#efe2a8"/>
+  <text x="54" y="425" font-size="12" font-weight="700" fill="#6b5400">快捷联防操作条</text>
+  <text x="54" y="446" font-size="11.5" fill="#4f554b">• 「打给宝贝」：直通 M18 全局语音通话</text>
+  <text x="54" y="465" font-size="11.5" fill="#4f554b">• 「消息」：直达共享微聊 + 秘密信号 + VIP 提醒</text>
+  <text x="54" y="484" font-size="11.5" fill="#4f554b">• 离线保留「最后已知位置」，不清空历史坐标</text>
+
+  <!-- Middle column: Guard Today 8-source timeline -->
+  <rect x="398" y="96" width="360" height="420" rx="16" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="414" y="112" width="144" height="24" rx="12" fill="#eef4e9"/>
+  <text x="486" y="128" font-size="11.5" font-weight="700" fill="#3b5b39" text-anchor="middle">B · 守护日报数据聚合</text>
+  <text x="414" y="158" font-size="14" font-weight="700" fill="#292e27">双核心指标 + 8 类真实时间线</text>
+
+  <rect x="414" y="172" width="156" height="72" rx="11" fill="#f5f7ee" stroke="#dce2d4"/>
+  <text x="426" y="191" font-size="11" fill="#64715f">今日共听（纯故事秒数）</text>
+  <text x="426" y="214" font-size="17" font-weight="700" fill="#354936">14 分钟</text>
+  <text x="426" y="232" font-size="10.5" fill="#64715f">限额已用 18/30 分钟</text>
+
+  <rect x="582" y="172" width="160" height="72" rx="11" fill="#f5f7ee" stroke="#dce2d4"/>
+  <text x="594" y="191" font-size="11" fill="#64715f">与波波的关系 ›</text>
+  <text x="594" y="214" font-size="16" font-weight="700" fill="#354936">Lv.3 好搭档</text>
+  <text x="594" y="232" font-size="10.5" fill="#64715f">20/120 · ⚡ 85 能量</text>
+
+  <text x="414" y="266" font-size="12" font-weight="700" fill="#2d372d">今日倒序时间线（8 类模块聚合）</text>
+  <g font-size="11.5" fill="#485447">
+    <rect x="414" y="276" width="328" height="26" rx="7" fill="#fdeceb"/>
+    <text x="426" y="293" fill="#a82720" font-weight="600">1. 紧急 SOS 求助 · 接通时长 / 未接提示 + 上报位置 ›</text>
+    <rect x="414" y="306" width="328" height="24" rx="7" fill="#f8f9f5"/>
+    <text x="426" y="322">2. 收听故事（专辑封面 + 集名，点看收听足迹）</text>
+    <rect x="414" y="334" width="328" height="24" rx="7" fill="#f8f9f5"/>
+    <text x="426" y="350">3. 和波波聊了聊（听《专辑》/ ABC 陪练标签，看原话）</text>
+    <rect x="414" y="362" width="328" height="24" rx="7" fill="#f8f9f5"/>
+    <text x="426" y="378">4. 拍照识物 / 拍照识单词（ABC 识单词，一键投播）</text>
+    <rect x="414" y="390" width="328" height="24" rx="7" fill="#f8f9f5"/>
+    <text x="426" y="406">5. 彩虹调音瓶声音豆 · 6. 种子旅行 IP 家园回信</text>
+    <rect x="414" y="418" width="328" height="24" rx="7" fill="#f8f9f5"/>
+    <text x="426" y="434">7. 设备更新了位置（点进位置详情）</text>
+    <rect x="414" y="446" width="328" height="24" rx="7" fill="#f8f9f5"/>
+    <text x="426" y="462">8. 点亮声音卡 / 知识卡（实时收集进度 X/23）</text>
+  </g>
+  <text x="414" y="495" font-size="11" fill="#778273">※ 口径澄清：共听仅计故事时长；限额副标仅在开启限额时显示</text>
+
+  <!-- Right column: 18:00 Evening Digest & Dinner Talk -->
+  <rect x="776" y="96" width="320" height="420" rx="16" fill="#ffffff" stroke="#e4e7dc"/>
+  <rect x="792" y="112" width="152" height="24" rx="12" fill="#e3f2fa"/>
+  <text x="868" y="128" font-size="11.5" font-weight="700" fill="#195b7a" text-anchor="middle">C · 18:00 晚餐一起聊</text>
+  <text x="792" y="158" font-size="14" font-weight="700" fill="#292e27">每日话题摘要与亲子开场白</text>
+
+  <rect x="792" y="172" width="288" height="82" rx="12" fill="#f5f8f2" stroke="#cfe0cb"/>
+  <text x="806" y="193" font-size="12" font-weight="700" fill="#2d4c32">双阶段时间戳机制</text>
+  <text x="806" y="213" font-size="11.5" fill="#4f5f4e">• 18:00 前：标题「今日话题 · 更新中」</text>
+  <text x="806" y="231" font-size="11" fill="#6b7869">  时间戳取最新互动时间，供家长随时预览</text>
+  <text x="806" y="247" font-size="11.5" fill="#2d7a5a">• 18:00 起：定稿「每日话题摘要」置顶</text>
+
+  <rect x="792" y="266" width="288" height="114" rx="12" fill="#eef4e9" stroke="#c3d9be"/>
+  <text x="806" y="287" font-size="12" font-weight="700" fill="#3a5938">「晚餐一起聊」三级选题优先级</text>
+  <text x="806" y="308" font-size="11.5" fill="#334733">P1 · 命中好奇提问（经 isCuriosityQuestion 过滤）</text>
+  <text x="814" y="325" font-size="10.5" fill="#5b6f59">→ “今天你问起‘XX’，是什么让你想到的？”</text>
+  <text x="806" y="344" font-size="11.5" fill="#334733">P2 · 今日听过专辑（无有效提问时）</text>
+  <text x="814" y="361" font-size="10.5" fill="#5b6f59">→ “《专辑名》里，最想讲给我听哪一段？”</text>
+  <text x="806" y="375" font-size="11" fill="#5b6f59">P3 · 兜底：“今天和波波聊到哪件事最有意思？”</text>
+
+  <rect x="792" y="392" width="288" height="108" rx="12" fill="#f7f9f4" stroke="#dce3d6"/>
+  <text x="806" y="413" font-size="12" font-weight="700" fill="#2d372d">摘要提炼规则</text>
+  <text x="806" y="433" font-size="11.5" fill="#4f5b4e">• 专辑：去重最多列出前 3 部，超出记“等 N 张”</text>
+  <text x="806" y="452" font-size="11.5" fill="#4f5b4e">• 完播：统计 18:00 前完整听完的集数</text>
+  <text x="806" y="471" font-size="11.5" fill="#4f5b4e">• 提问：去重保留前 3 个非寒暄类好奇问题</text>
+  <text x="806" y="490" font-size="11.5" fill="#2d7a5a">• 无任何互动时不强造空摘要（展示空态文案）</text>
+
+  <!-- Connector arrows between columns -->
+  <line x1="380" y1="306" x2="396" y2="306" stroke="#536451" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="758" y1="306" x2="774" y2="306" stroke="#536451" stroke-width="2" marker-end="url(#a2)"/>
+</svg>

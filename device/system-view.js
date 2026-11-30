@@ -109,11 +109,19 @@ function renderCall(state) {
 }
 
 function renderSos(state) {
-  const { phase, countdown, call, location } = state.sos;
-  const title = { connected: '家长已接听', unanswered: '家长未接通', unavailable: '暂时无法呼叫' }[call];
-  const body = phase === 'countdown' ? `<strong class="sos-countdown" role="status">${countdown}</strong><h3>秒后呼叫家长</h3>${button('sos-cancel', '取消', 'sos-cancel')}`
-    : phase === 'calling' ? `<span class="system-symbol">☎</span><h3>正在呼叫家长</h3><p>等待接听</p>${wave()}${button('sos-cancel', '挂断', 'system-secondary')}`
-    : `<span class="system-symbol">${call === 'connected' ? icon('check') : '☎'}</span><h3>${title}</h3><p>${location === 'sent' ? '位置已发给家长' : '位置发送失败'}</p>${button(call === 'connected' ? 'sos-done' : 'sos-retry', call === 'connected' ? '完成' : '重试呼叫', 'sos-cancel')}`;
+  const { phase, countdown, call, location, startedAt } = state.sos;
+  const elapsed = startedAt ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0;
+  const title = { connected: '紧急通话已结束', unanswered: '家长未接通', unavailable: '流量年卡已过期' }[call] || '紧急呼叫已结束';
+  const note = call === 'unavailable'
+    ? '无法呼叫与发送位置'
+    : location === 'sent' ? '位置已发给家长' : '位置发送失败';
+  const body = phase === 'countdown'
+    ? `<strong class="sos-countdown" role="status">${countdown}</strong><h3>秒后呼叫家长</h3>${button('sos-cancel', '取消', 'sos-cancel')}`
+    : phase === 'calling'
+      ? `<span class="system-symbol">☎</span><h3>正在呼叫家长</h3><p>位置已发给家长</p>${wave()}${button('sos-cancel', '挂断', 'system-secondary')}`
+      : phase === 'connected'
+        ? `<span class="system-symbol">☎</span><h3>紧急通话中</h3><p class="call-status" role="status"><time class="sos-duration">${duration(elapsed)}</time></p>${wave()}${button('sos-cancel', '挂断', 'sos-cancel')}`
+        : `<span class="system-symbol">${call === 'connected' ? icon('check') : '☎'}</span><h3>${title}</h3><p>${note}</p>${button(call === 'unanswered' ? 'sos-retry' : 'sos-done', call === 'unanswered' ? '重试呼叫' : call === 'unavailable' ? '知道了' : '完成', 'sos-cancel')}`;
   return `<section class="system-overlay sos-screen" role="dialog" aria-modal="true" aria-label="紧急呼叫"><span class="sos-tag">紧急呼叫</span>${body}</section>`;
 }
 
@@ -128,7 +136,7 @@ function renderCameraResult(state) {
   const retakeRight = `<button type="button" class="utility-action-right" data-action="camera-again" aria-label="再拍一张" title="再拍一张">${icon('camera')}</button>`;
   const actions = result.cardId
     ? (isWord
-        ? `<div class="system-actions camera-result-actions">${button('camera-replay', '🔊 听发音')}${button('camera-again', '📷 再拍一张', 'system-secondary')}</div>`
+        ? `<div class="system-actions camera-result-actions">${button('camera-replay', '🔊 听发音')}${button('camera-practice-word', 'ABC 练一句', 'camera-story-btn')}</div>`
         : `<div class="system-actions camera-result-actions">${button('camera-ask', '🎤 问一问')}${button('camera-story', '▶ 听故事', 'camera-story-btn')}</div>`)
     : `<div class="system-actions camera-result-actions">${button('camera-again', '📷 再拍一张')}</div>`;
   return `<section class="system-overlay camera-result-screen${olderChild || isWord ? ' is-older' : ''}" role="dialog" aria-modal="true" aria-label="${isWord ? '识单词结果' : '识别结果'}">
@@ -243,14 +251,15 @@ function renderPowerConfirm(state) {
 function renderVoiceInbox(state) {
   const messages = [...(state.voiceThread || [])].sort((first, second) => second.at - first.at);
   const rows = messages.map((message) => {
-    const who = message.from === 'child' ? '我' : message.sender || '家长';
+    const who = message.from === 'child' ? (message.to ? `我 → ${message.to}` : '我') : message.sender || '家长';
+    const roleTag = message.from !== 'child' && message.role === 'friend' ? ' · 朋友' : '';
     const playing = state.voicePlaying === message.id;
     const unread = message.from === 'parent' && !message.played;
-    const src = avatarSrcFor(who, message.from);
-    const avatar = src ? `<img src="${src}" alt="" draggable="false">` : escapeHTML(who.slice(0, 1));
+    const src = avatarSrcFor(message.sender || who, message.from);
+    const avatar = src ? `<img src="${src}" alt="" draggable="false">` : escapeHTML((message.sender || who).slice(0, 1));
     return `<li><button class="voice-inbox-item${message.from === 'child' || message.played ? ' is-played' : ''}${playing ? ' is-playing' : ''}" type="button" data-action="voice-inbox-play" data-id="${escapeHTML(message.id)}" aria-label="播放${escapeHTML(who)}的语音，${message.seconds}秒">
-      <span class="voice-inbox-avatar" data-from="${message.from}">${avatar}</span>
-      <span class="voice-inbox-copy"><strong>${escapeHTML(who)}</strong><small>${message.seconds}″${unread ? ' · 新语音' : ''}</small></span>
+      <span class="voice-inbox-avatar" data-from="${message.role === 'friend' ? 'friend' : message.from}">${avatar}</span>
+      <span class="voice-inbox-copy"><strong>${escapeHTML(who)}${roleTag}</strong><small>${message.seconds}″${unread ? ' · 新语音' : ''}</small></span>
       ${unread ? '<i class="voice-inbox-unread" aria-hidden="true"></i>' : ''}
       <span class="voice-inbox-state" aria-hidden="true">${playing ? '◼' : '▶'}</span>
     </button></li>`;
@@ -259,7 +268,7 @@ function renderVoiceInbox(state) {
     ${renderScreenHeader('语音消息', { backAction: 'overlay-close', backLabel: '收起' })}
     ${rows ? `<ul class="voice-inbox-list" role="region" aria-label="语音消息列表">${rows}</ul>` : '<p class="voice-inbox-empty">还没有语音消息</p>'}
     <div class="voice-inbox-actions">
-      <button class="system-button voice-inbox-reply" type="button" data-action="voice-inbox-reply">🎤 说一句</button>
+      <button class="system-button voice-inbox-reply${state.voiceInboxRecording ? ' is-recording' : ''}" type="button" data-action="voice-inbox-reply" aria-pressed="${Boolean(state.voiceInboxRecording)}">${state.voiceInboxRecording ? `松开发送 · ${state.voiceInboxRecording.seconds}″` : '🎤 按住说话'}</button>
     </div>
   </section>`;
 }

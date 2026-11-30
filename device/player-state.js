@@ -19,7 +19,6 @@ export function advancePlayback(player, tracks) {
   if (!player.playing || !track) return player;
   const elapsed = Math.min(player.elapsed + 1, track.duration);
   if (elapsed < track.duration) return { ...player, elapsed };
-  if (player.repeatMode === 'one') return { ...player, elapsed: 0 };
   if (player.index < tracks.length - 1) return { ...player, index: player.index + 1, elapsed: 0 };
   return { ...player, index: 0, elapsed: 0 };
 }

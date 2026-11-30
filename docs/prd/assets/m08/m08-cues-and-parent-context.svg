@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460">
+  <defs>
+    <style>
+      .title { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; fill: #1c2019; }
+      .sub { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12px; fill: #666e60; }
+      .h { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f241c; }
+      .body { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #4a5246; }
+      .tag { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8575"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="460" rx="20" fill="#f7f6f0" stroke="#e4e2d5"/>
+  <text x="32" y="40" class="title">M08 · 故事分段 cues 模型（全量 57 专辑覆盖）与家长端上下文协同</text>
+  <text x="32" y="62" class="sub">左侧：以《西游记》第 1 集为例的分段切分与非 cues 专辑兜底 · 右侧：家长端「守护 → 今天」自动挂《专辑名》上下文标签</text>
+
+  <!-- Left Panel: Cues Timeline Model -->
+  <rect x="32" y="88" width="530" height="340" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <text x="52" y="118" class="h">15 部示范集精准分段 cues（例：《西游记》第 1 集 · 27s）</text>
+
+  <!-- Timeline bar -->
+  <rect x="52" y="140" width="176" height="34" rx="8" fill="#d9f3e2" stroke="#7bc89a"/>
+  <text x="140" y="161" text-anchor="middle" class="tag" fill="#175c38">00:00–09.75s · 花果山（已听）</text>
+
+  <rect x="234" y="140" width="154" height="34" rx="8" fill="#f2f1e8" stroke="#d5d3c5"/>
+  <text x="311" y="161" text-anchor="middle" class="tag" fill="#6b7064">09.75–18.53s · 学本领</text>
+
+  <rect x="394" y="140" width="148" height="34" rx="8" fill="#f2f1e8" stroke="#d5d3c5"/>
+  <text x="468" y="161" text-anchor="middle" class="tag" fill="#6b7064">18.53–27s · 大闹天宫</text>
+
+  <!-- Playhead pointer -->
+  <line x1="145" y1="130" x2="145" y2="184" stroke="#e85d04" stroke-width="2.5"/>
+  <circle cx="145" cy="130" r="5" fill="#e85d04"/>
+  <text x="155" y="134" class="tag" fill="#c94b00">当前实播位置 00:05</text>
+
+  <!-- Split explanation -->
+  <rect x="52" y="196" width="236" height="92" rx="12" fill="#f6faf5" stroke="#d7e8d6"/>
+  <text x="66" y="218" class="h">heard（已听片段）</text>
+  <text x="66" y="238" class="body">• 提问直接基于片段作答</text>
+  <text x="66" y="256" class="body">• 「再听一遍水帘洞」→ 高亮</text>
+  <text x="66" y="274" class="body">  进度条并直跳 00:00 重播</text>
+
+  <rect x="302" y="196" width="240" height="92" rx="12" fill="#fff9ee" stroke="#eedcb2"/>
+  <text x="316" y="218" class="h">upcoming（后续未播片段）</text>
+  <text x="316" y="238" class="body">• 方案 B 提问：直接作答 + 引导</text>
+  <text x="316" y="256" class="body">• 要求「再听一遍大闹天宫」→</text>
+  <text x="316" y="274" class="body">  拦截跳播，保护听故事连贯性</text>
+
+  <!-- Fallback bar -->
+  <rect x="52" y="304" width="490" height="104" rx="12" fill="#1b201c"/>
+  <rect x="68" y="320" width="150" height="22" rx="11" fill="#ffdf22"/>
+  <text x="143" y="335" text-anchor="middle" class="tag" fill="#1a1d17">其余 42 部全量专辑兜底</text>
+  <text x="68" y="362" class="body" fill="#d9e0d7">• 问「刚才讲了什么」：结合当前《专辑名》、第 X 集与已听进度友好回应</text>
+  <text x="68" y="382" class="body" fill="#d9e0d7">• 说「再听一遍」：自动触发 seek -15s 倒回 15 秒并立刻同步出声续播</text>
+  <text x="68" y="398" class="body" fill="#9fb0a3">• 底部引导自动降级为：1. 刚才讲了什么  /  2. 倒回 15 秒再听一遍</text>
+
+  <!-- Center Arrow -->
+  <line x1="562" y1="258" x2="608" y2="258" stroke="#7c8575" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Right Panel: Parent App Context Sync -->
+  <rect x="610" y="88" width="478" height="340" rx="16" fill="#ffffff" stroke="#e2e0d4"/>
+  <text x="630" y="118" class="h">家长端协同（喜马拉雅儿童 App · 守护页与原始对话）</text>
+
+  <!-- Timeline item preview -->
+  <rect x="630" y="136" width="438" height="104" rx="12" fill="#f9f9f3" stroke="#e4e7dc"/>
+  <text x="646" y="158" class="sub">1. 「守护 → 今天」时间线（零新增冗余卡片）</text>
+  <text x="646" y="180" class="h">和波波聊了聊</text>
+  <rect x="742" y="165" width="112" height="20" rx="10" fill="#fff4c4"/>
+  <text x="798" y="179" text-anchor="middle" class="tag" fill="#7a5c00">听《西游记》时问</text>
+  <rect x="646" y="196" width="3" height="26" fill="#dce6d6"/>
+  <text x="658" y="214" class="body">孙悟空为什么能大闹天宫？</text>
+
+  <!-- Dialog preview -->
+  <rect x="630" y="254" width="438" height="154" rx="12" fill="#f9f9f3" stroke="#e4e7dc"/>
+  <text x="646" y="276" class="sub">2. 「和波波聊了什么」底部抽屉 + 18:00 晚餐一起聊</text>
+  <rect x="646" y="288" width="84" height="22" rx="11" fill="#fff4c4"/>
+  <text x="688" y="303" text-anchor="middle" class="tag" fill="#7a5c00">听《西游记》</text>
+  <rect x="738" y="288" width="52" height="22" rx="11" fill="#eff1e6"/>
+  <text x="764" y="303" text-anchor="middle" class="tag" fill="#6b745c">名著故事</text>
+  <text x="646" y="332" class="body">• 完整留存孩子提问与波波回答双气泡原文</text>
+  <text x="646" y="352" class="body">• 自动汇入 18:00 每日话题摘要「晚餐一起聊」破冰话术</text>
+  <text x="646" y="374" class="body">• 能量账本同步收敛为三大支柱（日总上限 50⚡）：</text>
+  <text x="646" y="394" class="tag" fill="#2d6a42">  听故事 20⚡  +  AI 对话 10⚡  +  花园探索 20⚡  =  50⚡</text>
+</svg>

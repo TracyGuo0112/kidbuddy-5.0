@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540">
+  <defs>
+    <style>
+      .title { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; fill: #1c2019; }
+      .sub { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12px; fill: #666e60; }
+      .h { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f241c; }
+      .h-light { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #f4f8ff; }
+      .body { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #4a5246; }
+      .body-light { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #c4d3e3; }
+      .tag { font-family: "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6f7c8a"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d49b00"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="540" rx="20" fill="#f7f6f0" stroke="#e4e2d5"/>
+  <text x="32" y="40" class="title">M09 · 语音直切与手切英语陪练全链路（双入口 / 双语接力 / 安全复位）</text>
+  <text x="32" y="62" class="sub">无独立应用图标：常态对话页顶弧「中文｜ABC」手切 + 语音直切双入口 · 解决中英 ASR 识别互锁 · 离页自动复位中文</text>
+
+  <!-- Entry Column -->
+  <rect x="32" y="90" width="235" height="340" rx="16" fill="#ffffff" stroke="#e0dfd3"/>
+  <rect x="48" y="106" width="128" height="22" rx="11" fill="#fff3bf"/>
+  <text x="112" y="121" text-anchor="middle" class="tag" fill="#7a5b00">1. 双入口无感切入</text>
+
+  <rect x="48" y="142" width="203" height="116" rx="12" fill="#f5f9fc" stroke="#cfe2f0"/>
+  <text x="60" y="164" class="h">入口 A · 顶弧手切胶囊</text>
+  <text x="60" y="184" class="body">• 常态对话页顶弧「中文｜ABC」</text>
+  <text x="60" y="202" class="body">• 点击立刻切 en-US 麦克风</text>
+  <text x="60" y="220" class="body">• 听中问与选辑态自动隐藏</text>
+  <text x="60" y="238" class="body">• 倾听中点切可无缝重开麦</text>
+
+  <rect x="48" y="272" width="203" height="140" rx="12" fill="#f8f7f1" stroke="#e4e1d4"/>
+  <text x="60" y="294" class="h">入口 B · 语音直切（防误锁）</text>
+  <text x="60" y="314" class="body">• 说「跟我练英语 / 教我读单词」</text>
+  <text x="60" y="332" class="body">• 或直接说出纯英文句</text>
+  <text x="60" y="350" class="body">• 显式排除 VIP / IP / AI / OK /</text>
+  <text x="60" y="366" class="body">  App / SOS / 4G / WiFi</text>
+  <text x="60" y="390" class="tag" fill="#2d6a42">✓ 零破坏主屏 5 频道与花园 2×2</text>
+
+  <line x1="267" y1="260" x2="302" y2="260" stroke="#d49b00" stroke-width="2" marker-end="url(#arr-gold)"/>
+
+  <!-- Middle: ABC Core Engine -->
+  <rect x="304" y="90" width="484" height="340" rx="16" fill="#132231" stroke="#2d4760"/>
+  <rect x="322" y="106" width="174" height="22" rx="11" fill="#ffdf22"/>
+  <text x="409" y="121" text-anchor="middle" class="tag" fill="#161b17">2. ABC 英语陪练内核（冷蓝态）</text>
+  <text x="510" y="121" class="body-light">圆屏保留波波 + 大字核心英文短句</text>
+
+  <!-- Sub-box 1: In-mode helpers -->
+  <rect x="322" y="142" width="218" height="268" rx="12" fill="#1b3044" stroke="#365573"/>
+  <text x="336" y="166" class="h-light">ABC 模式内中文求助（不退出）</text>
+  <rect x="336" y="180" width="190" height="66" rx="8" fill="#223b54"/>
+  <text x="346" y="199" class="tag" fill="#ffdf22">① 0.78× 慢速重读</text>
+  <text x="346" y="217" class="body-light">「慢一点 / 再读一遍」</text>
+  <text x="346" y="233" class="body-light">读上一句 + 亮慢速徽标</text>
+
+  <rect x="336" y="256" width="190" height="66" rx="8" fill="#223b54"/>
+  <text x="346" y="275" class="tag" fill="#8be0bc">② 中文查词教学</text>
+  <text x="346" y="293" class="body-light">「恐龙 / 苹果怎么说？」</text>
+  <text x="346" y="309" class="body-light">24+ 高频词典教读与例句</text>
+
+  <rect x="336" y="332" width="190" height="66" rx="8" fill="#223b54"/>
+  <text x="346" y="351" class="tag" fill="#ffb88c">③ 零挫败正向鼓励</text>
+  <text x="346" y="369" class="body-light">「不会读 / 太难了」</text>
+  <text x="346" y="385" class="body-light">无红叉无低分，降阶陪读</text>
+
+  <!-- Sub-box 2: Bilingual vs Immersion Output -->
+  <rect x="554" y="142" width="216" height="268" rx="12" fill="#1b3044" stroke="#365573"/>
+  <text x="568" y="166" class="h-light">分龄语音输出（TTS 策略）</text>
+
+  <rect x="568" y="182" width="188" height="104" rx="8" fill="#223b54"/>
+  <text x="578" y="201" class="tag" fill="#ffdf22">0–6 岁 · 中英双语接力</text>
+  <text x="578" y="220" class="body-light">1) en-US 慢速读英文短句</text>
+  <text x="578" y="236" class="body-light">   (0.84× / 0.88× 清晰发音)</text>
+  <text x="578" y="254" class="body-light">2) 轻停顿 220ms</text>
+  <text x="578" y="272" class="body-light">3) zh-CN 轻柔中文跟读引导</text>
+
+  <rect x="568" y="298" width="188" height="100" rx="8" fill="#223b54"/>
+  <text x="578" y="317" class="tag" fill="#8bd6ff">6–12 岁 · 全英文浸润</text>
+  <text x="578" y="336" class="body-light">• 纯 en-US 朗读不插播中文</text>
+  <text x="578" y="354" class="body-light">• 6–9 问答造句 (0.94×)</text>
+  <text x="578" y="372" class="body-light">• 9–12 自然润色 (1.0×)</text>
+  <text x="578" y="388" class="body-light">• 右上「看字」查完整记录</text>
+
+  <line x1="788" y1="260" x2="824" y2="260" stroke="#6f7c8a" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Right Column: Exit & Settlement -->
+  <rect x="826" y="90" width="262" height="340" rx="16" fill="#ffffff" stroke="#e0dfd3"/>
+  <rect x="842" y="106" width="144" height="22" rx="11" fill="#dff4e8"/>
+  <text x="914" y="121" text-anchor="middle" class="tag" fill="#1b6b4c">3. 安全退出与双端沉淀</text>
+
+  <rect x="842" y="142" width="230" height="122" rx="12" fill="#f8f7f1" stroke="#e4e1d4"/>
+  <text x="854" y="164" class="h">3 条路径切回中文（防卡死）</text>
+  <text x="854" y="186" class="body">① 点击顶弧「中文」段</text>
+  <text x="854" y="206" class="body">② 口说「说中文 / 退出英语」</text>
+  <text x="854" y="226" class="body">③ 按 B 键回主屏或离页自动复位</text>
+  <text x="854" y="248" class="tag" fill="#7a5b00">→ 下次打开 AI 默认回归中文</text>
+
+  <rect x="842" y="278" width="230" height="134" rx="12" fill="#f2f9fc" stroke="#cbe4f2"/>
+  <text x="854" y="300" class="h">能量共享与家长端标签</text>
+  <text x="854" y="322" class="body">• 共享 AI 对话池：+5⚡×2</text>
+  <text x="854" y="340" class="body">• 全机日上限严守 50⚡</text>
+  <text x="854" y="360" class="body">• 家长守护页与对话抽屉自动挂</text>
+  <text x="854" y="378" class="tag" fill="#195b7a">  [ABC 英语陪练] 薄荷蓝徽章</text>
+  <text x="854" y="398" class="body">• 与花园「拍照识单词」场景互补</text>
+
+  <!-- Bottom rule bar -->
+  <rect x="32" y="456" width="1056" height="54" rx="14" fill="#efede3" stroke="#dedbd0"/>
+  <rect x="48" y="472" width="84" height="22" rx="11" fill="#22261e"/>
+  <text x="90" y="487" text-anchor="middle" class="tag" fill="#ffdf22">M09 核心铁律</text>
+  <text x="148" y="488" class="h">1) 顶弧手切+语音直切双入口，离页自动复位中文  2) 圆屏必留波波+大字英文短句，0–6双语接力/6–12全英浸润  3) 共享 AI 对话 +5⚡×2，守住 50⚡ 日上限</text>
+</svg>

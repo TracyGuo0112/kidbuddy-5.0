@@ -22,7 +22,7 @@ export function createVoiceOutput(volume, onBeat) {
     }
     if (prompt) { prompt.onended = prompt.onerror = prompt.ontimeupdate = prompt.onloadedmetadata = null; prompt.pause(); prompt = null; }
   }
-  function speak(text, done, recording, { lang } = {}) {
+  function speak(text, done, recording, { lang, rate } = {}) {
     stop();
     const token = generation;
     const level = volume() / 100;
@@ -50,6 +50,7 @@ export function createVoiceOutput(volume, onBeat) {
         (recordedReply && !window.speechSynthesis.getVoices().some(voice => voice.lang.toLowerCase().startsWith('zh')))) return playRecorded();
     utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang || (/[a-z]{2,}/i.test(text) && !/[\u3400-\u9fff]/.test(text) ? 'en-US' : 'zh-CN');
+    if (Number.isFinite(rate)) utterance.rate = Math.max(0.6, Math.min(1.4, rate));
     utterance.volume = level;
     utterance.onboundary = onBeat;
     utterance.onend = finish;
@@ -57,6 +58,21 @@ export function createVoiceOutput(volume, onBeat) {
     // Some engines accept an utterance without ever reporting that synthesis is unavailable.
     timer = setTimeout(finish, Math.max(5000, text.length * 500));
     window.speechSynthesis.speak(utterance);
+  }
+  function speakSequence(segments, done) {
+    const queue = (segments || []).filter(item => item && String(item.text || '').trim());
+    if (!queue.length) { done?.(); return; }
+    let idx = 0;
+    const next = () => {
+      const item = queue[idx++];
+      if (!item) { done?.(); return; }
+      speak(item.text, () => {
+        if (idx >= queue.length) { done?.(); return; }
+        const token = generation;
+        timer = setTimeout(() => { if (generation === token) next(); }, 220);
+      }, undefined, { lang: item.lang, rate: item.rate });
+    };
+    next();
   }
   function unlockCue() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -78,5 +94,5 @@ export function createVoiceOutput(volume, onBeat) {
     oscillator.start(t);
     oscillator.stop(t + .17);
   }
-  return { speak, stop, unlockCue, cue };
+  return { speak, speakSequence, stop, unlockCue, cue };
 }

@@ -106,7 +106,15 @@
 .timeline-record strong { font-size: 13px; }.timeline-record small { color: #768171; font-size: 11px; margin-top: 3px; }
 .timeline-cover,.timeline-sound { width: 38px; height: 38px; flex: none; border-radius: 8px; object-fit: cover; }
 .timeline-sound { display: grid; place-items: center; background: #eeedf5; font-size: 23px; }
+.timeline-chat-wrap { display: grid; gap: 4px; min-width: 0; }
+.timeline-album-tag { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 999px; background: #fff4c4; color: #7a5c00; font-size: 11px; font-weight: 600; line-height: 1.35; }
+.timeline-english-tag { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 999px; background: #e3f2fa; color: #195b7a; font-size: 11px; font-weight: 600; line-height: 1.35; }
 .timeline-question { border-left: 2px solid #dce6d6; padding-left: 8px; color: #4e5f4e; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .guard-page .timeline-place { color: #557253; padding: 4px 0; text-align: left; font-size: 13px; }
 
+.guard-map-refresh.is-muted, .guard-contact button.is-muted { opacity: .52; }
+.guard-limit-note { font-size: 11px; color: #64715f; }
+.guard-limit-note.is-reached { color: #b74a28; font-weight: 600; }
+.guard-timeline .sos .timeline-body::before { background: #d64236; border-color: #d64236; }
+.timeline-sos-tag { display: inline-block; margin-right: 4px; padding: 1px 7px; border-radius: 999px; background: #fdeceb; color: #b7332a; font-size: 11px; font-weight: 700; vertical-align: 1px; }
 .guard-camera-photo { display: block; width: 112px; height: 112px; object-fit: cover; margin: 8px auto; border-radius: 14px; }

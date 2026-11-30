@@ -20,11 +20,10 @@ export const isQuietHour = (now = Date.now()) => {
 };
 
 /**
- * 家长"孩子想听"请求是否可以新建：家长开关 → 夜间静默。
+ * 家长"孩子想听"请求是否可以新建：系统必开（不支持关闭），仅受夜间静默约束。
  * 同专辑的频控由 24 小时 TTL + 去重实现（见 commerce.request），比"每天一次"更严。
  */
-export function reminderDecision({ settings, now = Date.now() }) {
-  if (settings?.remindersEnabled === false) return { ok: false, reason: 'disabled' };
+export function reminderDecision({ now = Date.now() } = {}) {
   if (isQuietHour(now)) return { ok: false, reason: 'quiet' };
   return { ok: true };
 }

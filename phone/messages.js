@@ -13,22 +13,69 @@ const recordingLabel = document.querySelector('#recording-label');
 const toast = document.querySelector('#message-toast');
 const stream = document.querySelector('#conversation-stream');
 const reminderList = document.querySelector('#content-reminders');
+const reminderDots = document.querySelector('#reminder-dots');
 const sosNotice = document.querySelector('#sos-notice');
 const emptyState = document.querySelector('#messages-empty');
 const albums = phoneAlbums;
+const defaultAlbumBenefit = '用生动的故事陪孩子拓展知识，养成每天听一听的习惯。';
+const familyAvatarMap = new Map([
+  ['妈妈', './assets/onboarding/mother.webp'],
+  ['爸爸', './assets/onboarding/father.webp'],
+  ['奶奶', './assets/onboarding/paternal-grandmother.webp'],
+  ['爷爷', './assets/onboarding/paternal-grandfather.webp'],
+  ['外婆', './assets/onboarding/maternal-grandmother.webp'],
+  ['姥姥', './assets/onboarding/maternal-grandmother.webp'],
+  ['外公', './assets/onboarding/maternal-grandfather.webp'],
+  ['姥爷', './assets/onboarding/maternal-grandfather.webp'],
+]);
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const voiceClock = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
+let babyGender = '';
+
+function renderAvatar(kind, name) {
+  if (kind === 'child') {
+    const src = babyGender === 'boy' ? './assets/onboarding/account-avatar.webp' : './assets/onboarding/child.webp';
+    return `<span class="avatar"><img src="${src}" alt=""></span>`;
+  }
+  if (kind === 'friend') {
+    return `<span class="avatar avatar-friend" aria-hidden="true">${escapeHTML((name || '友').slice(0, 1))}</span>`;
+  }
+  const src = familyAvatarMap.get(name);
+  if (src) return `<span class="avatar"><img src="${src}" alt=""></span>`;
+  return `<span class="avatar avatar-family" aria-hidden="true">${escapeHTML((name || '家').slice(0, 1))}</span>`;
+}
+
 function renderVoice(message) {
+  const babyName = document.querySelector('#messages-baby-name').textContent || '宝贝';
+  const currentParent = familyRole || '家长';
   const child = message.from === 'child';
-  const sender = child ? document.querySelector('#messages-baby-name').textContent : message.sender || '家长';
-  const label = `播放${sender}的${message.seconds}秒语音`;
-  const avatar = child ? '<span class="avatar"><img src="./assets/children-mascot-transparent.png" alt=""></span>' : '';
+  const isFriend = !child && message.role === 'friend';
+  const sender = child ? babyName : (message.sender || currentParent);
+  const isSelf = !child && !isFriend && sender === currentParent;
+  const groupClass = child ? 'from-child' : isSelf ? 'from-self' : `from-other ${isFriend ? 'role-friend' : 'role-family'}`;
+  const badge = isFriend
+    ? '<span class="sender-badge badge-friend">朋友</span>'
+    : (!child && !isSelf ? '<span class="sender-badge badge-family">家人</span>' : '');
+  const toTag = child && message.to && message.to !== currentParent
+    ? `<span class="reply-target">→ ${escapeHTML(message.to)}</span>`
+    : '';
+  const selfSuffix = isSelf ? '（我）' : '';
   const secret = child && message.clipId ? ' · 秘密回信' : '';
-  return `<div class="from-${message.from}" data-at="${message.at}">
-    <p class="timestamp">${escapeHTML(sender)} · ${voiceClock.format(message.at)}${secret}</p>
-    <div class="message-row">${avatar}<button type="button" class="voice-message" data-id="${escapeHTML(message.id)}" data-from="${message.from}" data-duration="${message.seconds}"
+  const label = `播放${isFriend ? '朋友' : ''}${sender}的${message.seconds}秒语音`;
+  const avatar = renderAvatar(child ? 'child' : isFriend ? 'friend' : 'family', sender);
+  const bubble = `<button type="button" class="voice-message" data-id="${escapeHTML(message.id)}" data-from="${message.from}" data-sender="${escapeHTML(sender)}" data-role="${isFriend ? 'friend' : child ? 'child' : 'family'}" data-duration="${message.seconds}"
       data-label="${escapeHTML(label)}" aria-label="${escapeHTML(label)}" aria-pressed="false" data-unread="${child && !message.played}" ${message.clipId ? `data-clip-id="${escapeHTML(message.clipId)}"` : ''}>
-      <span class="voice-play" aria-hidden="true"><span class="play-symbol">▶</span><span class="pause-symbol">Ⅱ</span></span>${message.seconds}″</button></div></div>`;
+      <span class="voice-play" aria-hidden="true"><span class="play-symbol">▶</span><span class="pause-symbol">Ⅱ</span></span>${message.seconds}″</button>`;
+  return `<div class="${groupClass}" data-at="${message.at}">
+    <p class="timestamp"><span class="sender-name">${escapeHTML(sender)}${selfSuffix}</span>${badge}${toTag}<span>· ${voiceClock.format(message.at)}${secret}</span></p>
+    <div class="message-row">${isSelf ? `${bubble}${avatar}` : `${avatar}${bubble}`}</div></div>`;
+}
+function renderCallRow(entry) {
+  const babyName = document.querySelector('#messages-baby-name').textContent || '孩子';
+  const currentParent = familyRole || '家长';
+  const peer = entry.name && entry.name !== currentParent ? entry.name : '你';
+  const relation = entry.direction === 'out' ? `${babyName}打给${peer}` : `${peer}打给${babyName}`;
+  return `<p class="call-row" data-at="${entry.at}">${formatCallTime(entry.at)} · ${escapeHTML(relation)} · ${entry.missed ? '未接' : formatCallDuration(entry.duration)}</p>`;
 }
 function renderTimeline() {
   const entries = bound ? [
@@ -37,8 +84,7 @@ function renderTimeline() {
   ].sort((a, b) => a.at - b.at) : [];
   const playingId = activeVoice?.dataset.id;
   const focusId = document.activeElement?.dataset.id;
-  stream.innerHTML = entries.map(entry => entry.kind === 'voice' ? renderVoice(entry) :
-    `<p class="call-row" data-at="${entry.at}">${formatCallTime(entry.at)} · ${entry.direction === 'out' ? '孩子打给你' : '你打给孩子'} · ${entry.missed ? '未接' : formatCallDuration(entry.duration)}</p>`).join('');
+  stream.innerHTML = entries.map(entry => entry.kind === 'voice' ? renderVoice(entry) : renderCallRow(entry)).join('');
   if (playingId) {
     activeVoice = stream.querySelector(`[data-id="${CSS.escape(playingId)}"]`);
     if (activeVoice) {
@@ -64,6 +110,7 @@ let toastTimer;
 let familyRole = '';
 let bound = null;
 let online = null;
+let powered = null;
 
 const reminderCover = (reminder, album) => {
   const source = escapeHTML(reminder.cover || album?.cover || '');
@@ -81,14 +128,46 @@ const markRemindersRead = (albumId = null) => {
   commerce.markRead(albumId === null ? null : [albumId]);
   return true;
 };
+const syncReminderDots = () => {
+  const cards = [...reminderList.querySelectorAll('.content-reminder')];
+  if (cards.length <= 1) return;
+  const left = reminderList.scrollLeft;
+  let active = 0;
+  let best = Infinity;
+  cards.forEach((card, index) => {
+    const dist = Math.abs(card.offsetLeft - reminderList.offsetLeft - left);
+    if (dist < best) { best = dist; active = index; }
+  });
+  reminderDots.querySelectorAll('.reminder-dot').forEach((dot, index) => {
+    dot.setAttribute('aria-current', String(index === active));
+  });
+};
 const renderReminders = (state) => {
-  reminderList.innerHTML = visibleReminders(state).reverse().map((reminder) => {
+  const list = visibleReminders(state).reverse();
+  reminderList.classList.toggle('is-multi', list.length > 1);
+  reminderList.classList.toggle('is-single', list.length === 1);
+  reminderList.hidden = list.length === 0;
+  reminderList.innerHTML = list.map((reminder, index) => {
     const album = albums.find((item) => item.id === reminder.albumId);
+    const benefit = (reminder.benefit || album?.benefit || defaultAlbumBenefit).trim();
+    const indexBadge = list.length > 1 ? `<span class="reminder-index">${index + 1} / ${list.length} · 左右滑</span>` : '';
     return `<article class="content-reminder" data-reminder-album="${escapeHTML(reminder.albumId)}" aria-label="孩子想听${escapeHTML(reminder.title)}">
-      <div class="reminder-summary">${reminderCover(reminder, album)}<h2>孩子想听《${escapeHTML(reminder.title)}》</h2></div>
+      <div class="reminder-head"><span class="reminder-badge">孩子想听</span>${indexBadge}</div>
+      <div class="reminder-summary">
+        ${reminderCover(reminder, album)}
+        <div class="reminder-copy">
+          <h2>《${escapeHTML(reminder.title)}》</h2>
+          <p class="reminder-benefit"><span class="benefit-pill">对孩子帮助</span>${escapeHTML(benefit)}</p>
+        </div>
+      </div>
       <button class="reminder-action" type="button" data-purchase-album="${escapeHTML(reminder.albumId)}">查看价格与权益</button>
     </article>`;
   }).join('');
+  reminderDots.hidden = list.length <= 1;
+  reminderDots.innerHTML = list.length > 1
+    ? list.map((reminder, index) => `<button type="button" class="reminder-dot" data-slide-index="${index}" aria-label="查看第 ${index + 1} 张提醒：${escapeHTML(reminder.title)}" aria-current="${index === 0 ? 'true' : 'false'}"></button>`).join('')
+    : '';
+  reminderList.scrollLeft = 0;
   syncEmpty();
   reminderSignature = signatureOf(state);
   if (screenActive && document.visibilityState !== 'hidden') markRemindersRead();
@@ -97,30 +176,59 @@ const renderReminders = (state) => {
 const setup = readFamilySetup();
 if (setup?.profile?.name) document.querySelector('#messages-baby-name').textContent = setup.profile.name;
 if (typeof setup?.profile?.role === 'string') familyRole = setup.profile.role;
+if (typeof setup?.profile?.gender === 'string') babyGender = setup.profile.gender;
 const commerce = createCommerceStore({ onChange: renderReminders });
 syncEmpty();
 // 主动握手一次，拿到当前的宝贝名与绑定状态，避免页面晚于广播加载时信息为空。
 parentMessage({ type: 'parent-device-ready' });
 const renderSos = (message) => {
-  const phases = { countdown: '孩子正在发起 SOS', calling: 'SOS · 正在呼叫家人', result: 'SOS · 本次联系结果', canceled: '孩子已取消 SOS' };
+  const phases = {
+    countdown: '孩子正在发起 SOS',
+    calling: 'SOS · 正在紧急呼叫家人',
+    connected: 'SOS · 紧急通话中',
+    result: 'SOS · 本次紧急联系结果',
+    canceled: '孩子已取消 SOS',
+  };
   if (!phases[message.phase]) return;
-  const call = { connected: '通话已接通', unanswered: '通话未接听', unavailable: '当前无法呼叫' };
+  const call = { connected: '紧急通话已接通', unanswered: '暂未接听', unavailable: '流量年卡已过期无法呼叫' };
   const location = { sent: '位置已发送', failed: '位置发送失败', pending: '位置仍在发送' };
+  const place = message.locationName ? `（${escapeHTML(message.locationName)}）` : '';
   let detail = '';
   if (message.phase === 'result') {
-    detail = `${call[message.call] || '通话结果待确认'} · ${location[message.location] || '位置结果待确认'}`;
+    detail = `${call[message.call] || '通话结果待确认'} · ${location[message.location] || '位置结果待确认'}${message.location === 'sent' ? place : ''}`;
   } else if (message.phase === 'countdown') {
-    detail = '倒计时结束后将联系家庭成员。';
+    detail = '5 秒倒计时结束后将自动上报位置并紧急呼叫家人。';
+  } else if (message.phase === 'calling' || message.phase === 'connected') {
+    detail = `已同步当前位置${place}，请及时关注孩子安全。`;
   }
   sosNotice.innerHTML = `<h2>${phases[message.phase]}</h2>${detail ? `<p>${detail}</p>` : ''}`;
+  const actions = document.createElement('div');
+  actions.className = 'sos-notice-actions';
+  if (['calling', 'connected', 'result'].includes(message.phase) && message.location !== 'failed') {
+    const viewLoc = document.createElement('button');
+    viewLoc.type = 'button';
+    viewLoc.className = 'reminder-action';
+    viewLoc.textContent = '查看位置';
+    viewLoc.onclick = () => parentMessage({ type: 'open-guard-location' });
+    actions.append(viewLoc);
+  }
+  if (message.phase === 'result' && message.call === 'unanswered') {
+    const callback = document.createElement('button');
+    callback.type = 'button';
+    callback.className = 'reminder-action';
+    callback.textContent = '一键回拨';
+    callback.onclick = () => parentMessage({ type: 'phone-start-call' });
+    actions.append(callback);
+  }
   if (['result', 'canceled'].includes(message.phase)) {
     const dismiss = document.createElement('button');
     dismiss.type = 'button';
     dismiss.className = 'reminder-action';
     dismiss.textContent = '知道了';
     dismiss.onclick = () => { sosNotice.hidden = true; syncEmpty(); };
-    sosNotice.append(dismiss);
+    actions.append(dismiss);
   }
+  if (actions.childElementCount) sosNotice.append(actions);
   sosNotice.hidden = false;
   syncEmpty();
 };
@@ -174,12 +282,13 @@ const finishRecording = () => {
   if (canceled) return showToast('已取消录音');
   if (elapsed < 400) return showToast('按住按钮说话，松开发送');
   if (bound === false) return showToast('先绑定设备才能发语音');
-  if (online === false) return showToast('设备离线，暂时发不出去');
+  if (powered === false) return showToast('波波当前未开机，暂时发不出去');
+  if (online === false) return showToast('波波流量年卡已过期，请先续费流量年卡');
   const seconds = Math.min(60, Math.max(1, Math.round(elapsed / 1000)));
   const sender = familyRole || '家长';
-  const { message } = appendVoiceMessage({ from: 'parent', sender, seconds });
+  const { message } = appendVoiceMessage({ from: 'parent', sender, role: 'family', seconds });
   parentMessage({ type: 'device-voice-message', id: message.id, caller: sender, sender, duration: seconds });
-  showToast('语音消息已发送 · 演示');
+  showToast('语音消息已发送');
 };
 
 holdButton.addEventListener('pointerdown', (event) => {
@@ -214,6 +323,36 @@ reminderList.addEventListener('click', event => {
     return openPurchase(purchaseButton.dataset.purchaseAlbum);
   }
 });
+let dragCarousel = null;
+reminderList.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('button')) return;
+  if (reminderList.scrollWidth <= reminderList.clientWidth) return;
+  dragCarousel = { startX: event.clientX, startLeft: reminderList.scrollLeft, moved: false };
+  reminderList.setPointerCapture(event.pointerId);
+});
+reminderList.addEventListener('pointermove', event => {
+  if (!dragCarousel) return;
+  const dx = event.clientX - dragCarousel.startX;
+  if (Math.abs(dx) > 4) dragCarousel.moved = true;
+  reminderList.scrollLeft = dragCarousel.startLeft - dx;
+});
+const endDragCarousel = () => { dragCarousel = null; };
+reminderList.addEventListener('pointerup', endDragCarousel);
+reminderList.addEventListener('pointercancel', endDragCarousel);
+reminderList.addEventListener('scroll', syncReminderDots, { passive: true });
+reminderList.addEventListener('wheel', event => {
+  if (reminderList.scrollWidth <= reminderList.clientWidth) return;
+  if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+    event.preventDefault();
+    reminderList.scrollBy({ left: event.deltaY, behavior: 'auto' });
+  }
+}, { passive: false });
+reminderDots.addEventListener('click', event => {
+  const dot = event.target.closest('[data-slide-index]');
+  if (!dot) return;
+  const card = reminderList.querySelectorAll('.content-reminder')[Number(dot.dataset.slideIndex)];
+  card?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+});
 stream.addEventListener('click', event => {
   const button = event.target.closest('.voice-message');
   if (!button) return;
@@ -236,7 +375,8 @@ stream.addEventListener('click', event => {
     return;
   }
   if (button.dataset.from === 'child') markVoicePlayed(button.dataset.id);
-  showToast('正在播放语音 · 演示');
+  const who = button.dataset.role === 'friend' ? `朋友${button.dataset.sender || ''}` : (button.dataset.sender || '语音');
+  showToast(`正在播放${who}的语音`);
   playbackTimer = setTimeout(stopPlayback, Number(button.dataset.duration) * 1000);
 });
 document.querySelector('#start-call').addEventListener('click', () => {
@@ -253,12 +393,22 @@ window.addEventListener('message', (event) => {
     document.querySelector('#messages-baby-name').textContent = event.data.state.babyName;
   }
   if (event.data?.type === 'parent-device-state') {
-    if (typeof event.data.state?.familyRole === 'string') familyRole = event.data.state.familyRole;
+    let needsRender = false;
+    if (typeof event.data.state?.familyRole === 'string' && event.data.state.familyRole !== familyRole) {
+      familyRole = event.data.state.familyRole;
+      needsRender = true;
+    }
+    if (typeof event.data.state?.gender === 'string' && event.data.state.gender !== babyGender) {
+      babyGender = event.data.state.gender;
+      needsRender = true;
+    }
     if (bound !== event.data.state?.bound && typeof event.data.state?.bound === 'boolean') {
       bound = event.data.state.bound;
-      renderTimeline();
+      needsRender = true;
     }
+    if (needsRender) renderTimeline();
     if (typeof event.data.state?.online === 'boolean') online = event.data.state.online;
+    if (typeof event.data.state?.powered === 'boolean') powered = event.data.state.powered;
   }
   if (event.data?.type === 'device-sos') renderSos(event.data);
   if (event.data?.type === 'device-call-state' && event.data.state !== 'ended') stopInteractions();

@@ -2,7 +2,7 @@ import { createHardwarePress } from './hardware-press.js';
 import { appendVoiceMessage, readVoiceThread } from '../shared/voice-thread.js';
 import { normalizeAgeGroup } from './config.js';
 import { stepQuickLevel, quickLevelLabel } from './quick-levels.js';
-import { guardDate, hasReachedDailyLimit, isDailyLimit, rememberCameraDiscovery, saveGuardUsage } from '../shared/guard-activity.js';
+import { guardDate, hasReachedDailyLimit, isDailyLimit, rememberCameraDiscovery, rememberSosEvent, saveGuardUsage } from '../shared/guard-activity.js';
 import { recordCameraDiscovery } from '../shared/growth-ledger.js';
 import { beanAlbumEnabled } from '../shared/sound-bean.js';
 import { cameraItems } from './camera-art.js';
@@ -20,8 +20,8 @@ import { readFamilySetup } from '../shared/demo-reset.js';
 
 export function createSystemController({ state, render, syncModeControls, announce, postReview, pausePlayers,
   voice, clearHold, resetChatSession, goBack, cancelStoryReturn, onSettingsClose, onPlayB, loadAudio,
-  startBedtime, endListening, leaveBedtimeIntro, openStories, onCameraAsk, onCameraStory, onWhitelistChange,
-  onFirstMeetTalk, onFirstMeetDone }) {
+  startBedtime, endListening, leaveBedtimeIntro, openStories, onCameraAsk, onCameraStory, onCameraPracticeWord, onWhitelistChange,
+  onFirstMeetTalk, onFirstMeetDone, onSosLocationRefresh, getLocationName }) {
   const timers = new Map();
   const cameraNarrator = createNarrator(() => state.device.volume);
   const bindNarrator = createNarrator(() => state.device.volume);
@@ -427,8 +427,9 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function shoot() {
     if (blocked() || state.camera.phase !== 'idle') return;
-    if (!state.device.network) { exitCamera(); return toast('网络不太好，等会儿再试试'); }
+    if (!state.device.network) { exitCamera(); return toast('流量年卡已过期，请让爸爸妈妈在 App 充值续费哦'); }
     const item = state.camera.item;
+    const cameraMode = state.camera.mode === 'word' ? 'word' : 'object';
     const photo = item !== 'unclear' && beanAlbumEnabled() ? camera.photo() : null;
     state.camera.phase = 'shooting'; render();
     later('camera-shoot', 400, () => {
@@ -436,29 +437,32 @@ export function createSystemController({ state, render, syncModeControls, announ
       state.camera.phase = 'recognizing'; render();
       later('camera-recognize', 1200, () => {
         if (state.mode !== 'camera' || state.overlay) return;
-        if (!state.device.network) { exitCamera(); return toast('网络不太好，等会儿再试试'); }
+        if (!state.device.network) { exitCamera(); return toast('流量年卡已过期，请让爸爸妈妈在 App 充值续费哦'); }
         state.camera.phase = 'idle';
         const result = cameraItems[item] || cameraItems.unclear;
         const age = normalizeAgeGroup(state.ageGroup);
         const answer = result.answers[age];
-        const payload = { item, speaking: Boolean(result.cardId) };
+        const isWord = cameraMode === 'word';
+        const payload = { item, cameraMode, speaking: Boolean(result.cardId) };
         state.overlay = { type: 'camera-result', payload };
         if (result.cardId) {
           const at = Date.now();
-          const discovery = recordCameraDiscovery({ item, cardId: result.cardId, mode: state.camera.mode });
+          const discovery = recordCameraDiscovery({ item, cardId: result.cardId, mode: cameraMode });
           payload.newlyUnlocked = discovery.newlyUnlocked;
           payload.energyDelta = discovery.energyDelta;
           if (discovery.energyDelta > 0) toast(`⚡ 能量 +${discovery.energyDelta}`, '', 1800);
-          rememberCameraDiscovery({ id: crypto.randomUUID(), at, item, label: result.label, english: result.english,
+          rememberCameraDiscovery({ id: crypto.randomUUID(), at, item, mode: cameraMode, label: result.label, english: result.english,
             answer, photo: beanAlbumEnabled() ? photo : null, cardId: result.cardId, albumId: result.albumId, albumTitle: result.albumTitle });
-          const spoken = ['6-9', '9-12'].includes(age) && (result.shortEnglish || result.english)
-            ? `${result.label}，${result.shortEnglish || result.english}。${answer}`
-            : `${result.label}。${answer}`;
+          const spoken = isWord
+            ? `${result.shortEnglish || result.english}，中文是${result.label}。跟我读一遍，${result.shortEnglish || result.english}！`
+            : ['6-9', '9-12'].includes(age) && (result.shortEnglish || result.english)
+              ? `${result.label}，${result.shortEnglish || result.english}。${answer}`
+              : `${result.label}。${answer}`;
           cameraNarrator.speak(spoken, () => {
             if (state.overlay?.payload === payload) { payload.speaking = false; render(); }
           });
         }
-        postReview({ type: 'device-camera-result', label: result.label });
+        postReview({ type: 'device-camera-result', label: result.label, mode: cameraMode });
         render();
       });
     });
@@ -484,7 +488,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     const contact = caller || primaryContact();
     // Only the child can dial a contact other than the paired parent.
     if (outgoing && !state.family.includes(contact)) return toast(`${contact}不在通讯录里，不能拨打哦`);
-    if (!state.device.network) return toast('没有网络，等会儿再打吧');
+    if (!state.device.network) return toast('流量年卡已过期，请让爸爸妈妈在 App 充值续费哦');
     if (state.mode === 'bind' && state.bind.step === 'first-meet') finishFirstMeet();
     suspend();
     state.call = { state: outgoing ? 'outgoing' : 'incoming', outgoing, caller: contact, startedAt: 0 };
@@ -514,45 +518,80 @@ export function createSystemController({ state, render, syncModeControls, announ
     resume();
     if (missed) later('missed', 1000, () => toast('未接来电', '', 3000));
   }
+  const sosDuration = () => state.sos.startedAt ? Math.max(0, Math.floor((Date.now() - state.sos.startedAt) / 1000)) : 0;
   function cancelSOS() {
     if (state.overlay?.type !== 'sos') return;
+    if (state.sos.phase === 'connected') {
+      stop('sos');
+      reportSOSResult('connected', state.sos.location || 'sent', sosDuration());
+      return;
+    }
     if (!['countdown', 'calling'].includes(state.sos.phase)) return;
-    stop('sos'); postReview({ type: 'device-sos', phase: 'canceled' }); finishSOS();
+    stop('sos');
+    postReview({ type: 'device-sos', phase: 'canceled' });
+    finishSOS();
   }
   function finishSOS() {
     if (state.overlay?.type !== 'sos') return;
     resume();
     syncModeControls();
   }
-  function reportSOSResult(call, location) {
-    Object.assign(state.sos, { phase: 'result', call, location });
-    state.overlay.payload.phase = 'result';
-    announce({ connected: '家长已接听', unanswered: '家长未接通', unavailable: '暂时无法呼叫' }[call]);
-    postReview({ type: 'device-sos', phase: 'result', call, location });
+  function reportSOSResult(call, location, duration = 0) {
+    stop('sos');
+    const locationName = state.sos.locationName || getLocationName?.() || '阳光幼儿园';
+    Object.assign(state.sos, { phase: 'result', call, location, locationName, duration });
+    if (state.overlay?.payload) state.overlay.payload.phase = 'result';
+    rememberSosEvent({ at: Date.now(), call, location, locationName, duration });
+    announce({
+      connected: '紧急通话已结束',
+      unanswered: '家长未接通，位置已发给家长',
+      unavailable: '流量年卡已过期，暂时无法呼叫',
+    }[call]);
+    postReview({ type: 'device-sos', phase: 'result', call, location, locationName, duration });
     render();
+  }
+  function answerSOS() {
+    if (state.overlay?.type !== 'sos' || state.sos.phase !== 'calling') return;
+    stop('sos');
+    state.sos.phase = 'connected';
+    state.sos.startedAt = Date.now();
+    state.overlay.payload.phase = 'connected';
+    announce('紧急通话已接通');
+    postReview({ type: 'device-sos', phase: 'connected', location: state.sos.location || 'sent', locationName: state.sos.locationName || getLocationName?.() || '阳光幼儿园' });
+    render();
+  }
+  function declineSOS() {
+    if (state.overlay?.type !== 'sos') return;
+    if (state.sos.phase === 'connected') return reportSOSResult('connected', state.sos.location || 'sent', sosDuration());
+    if (state.sos.phase === 'calling') return reportSOSResult('unanswered', state.sos.location || 'sent', 0);
   }
   function startSOS() {
     if (!state.device.activated) return toast('设备还没绑定，暂时联系不到家长');
     if (!state.device.powered || updating() || (state.overlay?.type === 'sos' && state.sos.phase !== 'result')) return;
+    if (state.device.locked) state.device.locked = false;
     if (state.call.state !== 'idle') endCall();
     if (state.mode === 'bind' && state.bind.step === 'first-meet') finishFirstMeet();
     if (state.overlay?.type !== 'sos') suspend();
-    state.sos = { phase: 'countdown', countdown: 5 };
+    const locationName = getLocationName?.() || '阳光幼儿园';
+    state.sos = { phase: 'countdown', countdown: 5, startedAt: 0, locationName };
     state.overlay = { type: 'sos', payload: { phase: 'countdown' } };
-    postReview({ type: 'device-sos', phase: 'countdown' });
-    announce('5 秒后呼叫家长，可以取消');
+    postReview({ type: 'device-sos', phase: 'countdown', locationName });
+    announce('5 秒后发起紧急呼叫，可以取消');
     render();
     const count = () => {
       state.sos.countdown -= 1;
       if (state.sos.countdown > 0) { render(); return later('sos', 1000, count); }
-      if (!state.device.network) return reportSOSResult('unavailable', 'failed');
-      state.sos.phase = 'calling'; state.overlay.payload.phase = 'calling'; render();
-      announce('正在呼叫家长');
-      postReview({ type: 'device-sos', phase: 'calling' });
-      later('sos', 2000, () => {
-        if (!state.device.network) return reportSOSResult('unavailable', 'failed');
-        const scenario = document.querySelector('#demo-sos-result').value;
-        reportSOSResult(scenario === 'connected' ? 'connected' : 'unanswered', scenario === 'location-failed' ? 'failed' : 'sent');
+      if (!state.device.network) return reportSOSResult('unavailable', 'failed', 0);
+      onSosLocationRefresh?.();
+      const latestName = getLocationName?.() || locationName;
+      Object.assign(state.sos, { phase: 'calling', location: 'sent', locationName: latestName, startedAt: 0 });
+      state.overlay.payload.phase = 'calling';
+      render();
+      announce('正在紧急呼叫家长，位置已发送');
+      postReview({ type: 'device-sos', phase: 'calling', location: 'sent', locationName: latestName });
+      later('sos', 30000, () => {
+        if (!state.device.network) return reportSOSResult('unavailable', 'failed', 0);
+        reportSOSResult('unanswered', 'sent', 0);
       });
     };
     later('sos', 1000, count);
@@ -633,10 +672,10 @@ export function createSystemController({ state, render, syncModeControls, announ
   }
   function aiShort() {
     if (state.overlay?.type === 'sos') return true;
-    if (state.call.state === 'incoming') { answerCall(); return true; }
-    if (['active', 'outgoing'].includes(state.call.state)) { endCall(); return true; }
+    // 通话中不做 A 键接听/挂断，全靠圆屏触屏按钮操作。
+    if (state.call.state !== 'idle') return true;
     if (blocked()) return true;
-    if (state.mode === 'camera') { shoot(); return true; }
+    if (state.mode === 'camera') return true;
     if (!state.device.aiEnabled) { showAiDisabled(); return true; }
     return false;
   }
@@ -704,7 +743,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       'bind-reconnect': () => { setNetwork(true); toast('4G 网络已连接'); },
       'first-meet-talk': () => finishFirstMeet({ toChat: true }),
       'camera-shutter': shoot, 'camera-again': cameraAgain, 'camera-exit': () => exitCamera(), 'camera-replay': replayCameraExplanation,
-      'camera-subject': cycleSubject, 'camera-ask': () => followDiscovery(onCameraAsk), 'camera-story': () => followDiscovery(onCameraStory),
+      'camera-subject': cycleSubject, 'camera-ask': () => followDiscovery(onCameraAsk), 'camera-story': () => followDiscovery(onCameraStory), 'camera-practice-word': () => followDiscovery(onCameraPracticeWord),
       'call-answer': answerCall, 'call-end': () => endCall(), 'sos-cancel': cancelSOS, 'sos-retry': startSOS, 'sos-done': finishSOS,
       'ota-start': otaStart,
       'settings-screen-timeout': () => { state.overlay = { type: 'screen-timeout' }; render(); },
@@ -761,7 +800,7 @@ export function createSystemController({ state, render, syncModeControls, announ
       'device-set-brightness': () => { state.device.brightness = Math.max(0, Math.min(100, Number(message.value) || 0)); render(); },
       'device-set-daily-limit': () => { updateUsage(message.value); render(); },
       'device-set-schedule': () => { state.schedule = writeSchedule(deviceScheduleKey, message.value); render(); },
-      'device-incoming-call': () => startCall(message.caller), 'device-call-end': () => endCall(), 'device-call-answer': answerCall, 'device-family': () => setFamily(message.members),
+      'device-incoming-call': () => startCall(message.caller), 'device-call-end': () => endCall(), 'device-call-answer': answerCall, 'device-sos-answer': answerSOS, 'device-sos-decline': declineSOS, 'device-family': () => setFamily(message.members),
       'device-set-disabled': () => { setManualDisabled(Boolean(message.value)); saveControl(deviceControlsKey, 'focus', state.device.manualDisabled); }, 'device-voice-message': () => receiveVoice(message), 'device-ota-available': otaPrompt,
       'device-set-focus': () => { state.focusPlan = writeFocusPlan(deviceFocusKey, message.value); syncRestriction(); render(); },
       'device-set-whitelist': () => {
@@ -909,6 +948,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (sleepMs > 0 && !activeChat && !state.listeningSession?.introVisible && state.device.powered && !state.device.locked && !state.overlay && state.mode !== 'bind' && Date.now() - state.device.lastActivity >= sleepMs) toggleLock();
     if (state.chatSession.id && Date.now() - state.chatSession.lastTurnAt >= 600000) resetChatSession();
     document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
+    document.querySelectorAll('.sos-duration').forEach((el) => { const seconds = sosDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
   }
   return { boot, finishBoot, finishFirstMeet, promptBindQr, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
     openCamera, syncCamera, startCall, setNetwork, sleepDisplay, wakeDisplay, startBedtime, showAiDisabled, toast, tick };

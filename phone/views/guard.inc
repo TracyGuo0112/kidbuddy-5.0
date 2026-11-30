@@ -36,7 +36,7 @@
     <button type="button" class="guard-map-refresh" data-guard-action="refresh-location" aria-disabled="false"><i data-icon="refresh-cw"></i><span id="map-refresh-copy">刷新位置</span></button>
     <div class="guard-pin" id="map-pin"><b><span data-baby-name>宝贝</span>在这里</b><span><img src="./assets/children-mascot-transparent.png" alt="宝贝的位置"></span><i></i></div>
     <div class="guard-map-empty" id="map-empty" hidden><i data-icon="map-pin"></i><b>等待位置同步</b></div>
-    <span class="guard-map-demo">演示位置</span>
+    <span class="guard-map-demo">4G + 北斗定位</span>
     <button type="button" class="guard-recenter" data-guard-action="location" aria-label="查看定位详情"><i data-icon="locate"></i></button>
     <div class="guard-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a></div>
   </div></div></details>
@@ -49,7 +49,7 @@
     <section class="guard-day" id="guard-day" aria-label="今天的守护与陪伴" hidden>
       <header class="guard-day-head"><h2>今天</h2><time id="guard-day-date"></time></header>
       <div class="guard-metrics">
-        <div><span>今日共听</span><strong id="guard-listening-time">0 分钟</strong></div>
+        <div><span>今日共听</span><strong id="guard-listening-time">0 分钟</strong><span class="guard-limit-note" id="guard-limit-note" hidden></span></div>
         <button type="button" class="guard-growth-btn" data-guard-action="growth-ledger" aria-label="查看与波波的关系进度和能量明细"><span>与波波的关系 ›</span><strong id="guard-stage">Lv.1 新朋友</strong><i class="guard-bond-bar" aria-hidden="true"><b id="guard-bond-fill"></b></i><span id="guard-growth"></span></button>
       </div>
       <ol class="guard-timeline" id="guard-timeline"></ol>
