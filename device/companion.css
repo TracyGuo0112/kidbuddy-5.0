@@ -18,8 +18,8 @@
 .sound-tile.discovered span { filter: none; }
 .sound-picture { position: absolute; top: 29%; left: 32%; width: 36%; height: 36%; display: grid; place-items: center; font-size: 23cqw; border-radius: 7cqw; }
 
-.sound-tabs { display: flex; justify-content: center; gap: .6cqw; width: max-content; max-width: 78%; margin-inline: auto; padding: .8cqw; border-radius: 10cqw; background: #2a342b; }
-.sound-tabs button { min-width: 22cqw; padding: 2cqw 2cqw; border-radius: inherit; font-size: 4cqw; font-weight: 600; color: inherit; white-space: nowrap; }
+.sound-tabs { display: flex; justify-content: center; gap: .6cqw; width: max-content; max-width: 82%; margin-inline: auto; padding: .8cqw; border-radius: 10cqw; background: #2a342b; }
+.sound-tabs button { min-width: 21cqw; padding: 2cqw 1.6cqw; border-radius: inherit; font-size: 3.7cqw; font-weight: 600; color: inherit; white-space: nowrap; }
 .sound-tabs button[aria-current='page'] { color: var(--accent-ink); background: var(--accent-color); }
 .sound-collection .sound-tabs { position: absolute; inset: 25.5cqw 0 auto; }
 .sound-collection .sound-grid.queue-scroll { top: 38.5cqw; height: 48cqw; }
@@ -32,7 +32,7 @@
 .adventure-tiles button { display: grid; justify-items: center; gap: 1cqw; }
 .adventure-tiles button b { font-weight: 650; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ip-tile-avatar { width: 15cqw; height: 15cqw; object-fit: contain; pointer-events: none; }
-.adventure-tiles button:disabled { filter: grayscale(1); opacity: .45; }
+.adventure-tiles button:disabled, .adventure-tiles button.is-locked { filter: grayscale(1); opacity: .48; }
 .adventure-detail.queue-scroll { top: 26%; height: 60%; }
 .adventure-detail-avatar { display: block; width: 26cqw; height: 26cqw; margin: 0 auto .6cqw; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1cqw 2cqw #0007); }
 .adventure-detail p { margin: 1.4cqw 0 2.4cqw; font-size: 4.1cqw; line-height: 1.45; }

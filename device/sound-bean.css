@@ -374,7 +374,9 @@
   line-height: 1;
 }
 .bean-tiles button:disabled,
-.bean-night-slot button:disabled {
+.bean-tiles button.is-locked,
+.bean-night-slot button:disabled,
+.bean-night-slot button.is-locked {
   background: #27382e;
   color: #7c9684;
   font-size: 7.5cqw;

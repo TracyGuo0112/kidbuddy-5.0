@@ -1928,8 +1928,11 @@ document.addEventListener('click', (event) => {
   if (action === 'adventure-open') {
     const progress = readCompanion();
     const id = actionButton.dataset.card;
-    if (!progress.seedTravels.includes(id)) return;
-    state.activeAdventureCard = adventureCard(id);
+    const targetCard = adventureCard(id);
+    if (!progress.seedTravels.includes(id)) {
+      return system.toast(`去波波的花园吹种子，有机会遇见${targetCard?.name || '这位朋友'}哦`);
+    }
+    state.activeAdventureCard = targetCard;
     if (state.activeAdventureCard) selectMode('adventure-card');
     return;
   }
@@ -1949,7 +1952,9 @@ document.addEventListener('click', (event) => {
   if (action === 'sound-open') {
     const card = soundCards.find(item => item.id === actionButton.dataset.card);
     if (!card) return;
-    if (!readCompanion().cards.includes(card.id)) return system.toast('听相关故事，发现新声音');
+    if (!readCompanion().cards.includes(card.id)) {
+      return system.toast(card.kind === 'knowledge' ? '去波波的花园拍照识物，点亮这张知识卡' : '去波波的书房听相关故事，发现新声音');
+    }
     state.activeSoundCard = card;
     selectMode('sound-card');
     narrateOnScreen(card.narration + ' ' + card.english);

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="'PingFang SC','Noto Sans SC',sans-serif">
+  <rect width="1120" height="560" rx="22" fill="#F8F7F2" stroke="#E5E2D7" stroke-width="2"/>
+  <rect x="28" y="24" width="1064" height="62" rx="14" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.5"/>
+  <text x="52" y="52" font-size="20" font-weight="700" fill="#1C1F1A">M06 · 双端统一「探索图鉴」3-Tab 数据架构与能量 / 同步闭环</text>
+  <text x="52" y="74" font-size="12.5" fill="#5A6054">设备端（1.4 寸圆屏 · 关系页唯一主入口）与家长端（守护页底部暖白折叠卡）1:1 共享三类图鉴真相源</text>
+
+  <!-- Left: 3 Data Sources -->
+  <rect x="28" y="108" width="334" height="122" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="46" y="124" width="84" height="22" rx="11" fill="#292E27"/>
+  <text x="88" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#FFE14D">Tab 1 · 声音卡</text>
+  <text x="142" y="140" font-size="14" font-weight="700" fill="#1C1F1A">23 张（20 声音 + 3 识物）</text>
+  <text x="46" y="168" font-size="12" fill="#4A4F48">• 20 声音卡：动物/海洋/天气/交通（听故事/AI 解锁）</text>
+  <text x="46" y="188" font-size="12" fill="#4A4F48">• 3 知识卡：苹果/小狗/图画书（花园拍照识物解锁）</text>
+  <text x="46" y="208" font-size="11.5" fill="#6D7468">存储：companion.cards + cardUnlockedAt</text>
+
+  <rect x="28" y="246" width="334" height="122" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="46" y="262" width="84" height="22" rx="11" fill="#2D7A5A"/>
+  <text x="88" y="277" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Tab 2 · IP朋友</text>
+  <text x="142" y="278" font-size="14" font-weight="700" fill="#1C1F1A">31 位官方 IP 家园</text>
+  <text x="46" y="306" font-size="12" fill="#4A4F48">• 花园吹种子首达某 IP 家园，同步点亮并解锁做客</text>
+  <text x="46" y="326" font-size="12" fill="#4A4F48">• 详情支持：重听回信 / 播关联专辑 / 请TA来做客</text>
+  <text x="46" y="346" font-size="11.5" fill="#6D7468">存储：companion.seedTravels + seedTravelUnlockedAt</text>
+
+  <rect x="28" y="384" width="334" height="122" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="46" y="400" width="84" height="22" rx="11" fill="#6B48B8"/>
+  <text x="88" y="415" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Tab 3 · 声音豆</text>
+  <text x="142" y="416" font-size="14" font-weight="700" fill="#1C1F1A">15 常规 + 1 隐藏彩蛋</text>
+  <text x="46" y="444" font-size="12" fill="#4A4F48">• 调音瓶双色合成 15 颗声音豆 + 暗处「暗夜星尘」</text>
+  <text x="46" y="464" font-size="12" fill="#4A4F48">• 详情支持：重听拟音 / 听专属故事 / 孩子视角照片</text>
+  <text x="46" y="484" font-size="11.5" fill="#6D7468">存储：sound-bean.event.*（离线待同步 → 联网补报）</text>
+
+  <!-- Arrows to Center Hub -->
+  <path d="M362 169 L418 250" stroke="#8C9383" stroke-width="2" fill="none"/>
+  <path d="M362 307 L418 307" stroke="#8C9383" stroke-width="2" fill="none"/>
+  <path d="M362 445 L418 364" stroke="#8C9383" stroke-width="2" fill="none"/>
+
+  <!-- Center: Sync & Energy Guardrails -->
+  <rect x="422" y="150" width="276" height="314" rx="18" fill="#1D2022" stroke="#363B3F" stroke-width="2"/>
+  <rect x="444" y="172" width="136" height="24" rx="12" fill="#FFDF22"/>
+  <text x="512" y="188" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1F1A">统一结算与同步中枢</text>
+  <text x="444" y="220" font-size="13.5" font-weight="700" fill="#F3F3EE">1. 能量不重复膨胀</text>
+  <text x="444" y="240" font-size="11.5" fill="#B6BDC2">首次点亮仅触发 P2 庆贺与角标，</text>
+  <text x="444" y="256" font-size="11.5" fill="#B6BDC2">能量严格归入 M05（日上限 55⚡）</text>
+
+  <text x="444" y="290" font-size="13.5" font-weight="700" fill="#F3F3EE">2. 离线点亮 · 联网补报</text>
+  <text x="444" y="310" font-size="11.5" fill="#B6BDC2">缓存故事/种子/调音瓶离线即点亮，</text>
+  <text x="444" y="326" font-size="11.5" fill="#B6BDC2">联网增量同步至云端与家长端图鉴</text>
+
+  <text x="444" y="360" font-size="13.5" font-weight="700" fill="#F3F3EE">3. 永久去重 · 权益不回退</text>
+  <text x="444" y="380" font-size="11.5" fill="#B6BDC2">按 (child_id, item_id) 永久保留，</text>
+  <text x="444" y="396" font-size="11.5" fill="#B6BDC2">关系衰减或换机均不丢失已集图鉴</text>
+
+  <rect x="444" y="416" width="232" height="32" rx="10" fill="#2A2717" stroke="#6B5C22"/>
+  <text x="560" y="436" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFDF22">总藏品容量：23 + 31 + 16 = 70 项</text>
+
+  <!-- Arrows to Right Dual Ends -->
+  <path d="M698 250 L752 210" stroke="#8C9383" stroke-width="2" fill="none"/>
+  <path d="M698 364 L752 400" stroke="#8C9383" stroke-width="2" fill="none"/>
+
+  <!-- Right Top: Device End -->
+  <rect x="756" y="108" width="336" height="186" rx="16" fill="#141618" stroke="#2E3336" stroke-width="1.5"/>
+  <rect x="774" y="124" width="96" height="22" rx="11" fill="#FFDF22"/>
+  <text x="822" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#1C1F1A">设备端 · 1.4寸</text>
+  <text x="880" y="140" font-size="14" font-weight="700" fill="#F3F3EE">儿童探索收藏体验</text>
+  <text x="774" y="168" font-size="12" fill="#D5DBD7">• 主入口收口：和波波的关系 → 📖 探索图鉴</text>
+  <text x="774" y="188" font-size="12" fill="#D5DBD7">• 顶部 3-Tab 一键切换：声音卡｜IP朋友｜声音豆</text>
+  <text x="774" y="208" font-size="12" fill="#D5DBD7">• 未解锁全可点：按来源弹轻引导 Toast，绝不哑火</text>
+  <text x="774" y="228" font-size="12" fill="#D5DBD7">• 已解锁详情：听讲解/拟音、跳专辑、请 IP 做客</text>
+  <text x="774" y="248" font-size="12" fill="#FFDF22">• 侧边 B 键逐层返回，全屏无内嵌 &lt; 返回按钮</text>
+  <text x="774" y="274" font-size="11" fill="#8F979C">注：波波的花园不再重复放图鉴入口（M02 已锁定）</text>
+
+  <!-- Right Bottom: Parent End -->
+  <rect x="756" y="314" width="336" height="192" rx="16" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="774" y="330" width="96" height="22" rx="11" fill="#292E27"/>
+  <text x="822" y="345" text-anchor="middle" font-size="11" font-weight="700" fill="#FFE14D">家长端 · App</text>
+  <text x="880" y="346" font-size="14" font-weight="700" fill="#1C1F1A">守护页暖白折叠卡 + 抽屉</text>
+  <text x="774" y="374" font-size="12" fill="#4A4F48">• 位置：「守护」Tab 底部暖白卡（#FFFFFF + #E4E7DC）</text>
+  <text x="774" y="394" font-size="12" fill="#4A4F48">• 折叠摘要：已收集 X 项 · ⚡能量值 · 今日新点亮</text>
+  <text x="774" y="414" font-size="12" fill="#4A4F48">• 展开 5 列网格 3-Tab（未解锁保持只读灰态不可点）</text>
+  <text x="774" y="434" font-size="12" fill="#4A4F48">• 点击已解锁弹 M03 底部抽屉：试听 + 去故事投播</text>
+  <text x="774" y="454" font-size="12" fill="#2D7A5A">• 隐私铁律：「孩子的视角」照片留存默认关闭</text>
+  <text x="774" y="482" font-size="11" fill="#7D8477">底部直达「我的 → 隐私设置」供家长按需手动开启</text>
+
+  <!-- Footer bar -->
+  <rect x="28" y="520" width="1064" height="26" rx="8" fill="#EFECE2"/>
+  <text x="560" y="537" text-anchor="middle" font-size="11.5" font-weight="600" fill="#464D42">关联 VIP 专辑遵循 M12 商业化口径：设备端可试听首集或触发 VIP 锁与家长提醒；家长端一键跳转故事 Tab 投播/解锁</text>
+</svg>

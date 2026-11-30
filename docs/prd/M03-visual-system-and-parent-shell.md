@@ -1,7 +1,7 @@
 # M03 · 双端视觉规范与家长端壳层 — 产品详细说明文档（0-1）
 
-> **文档状态**：`🟢 已定稿（PRD + SVG 图解 + Demo 改造已完成，待同步写入 Figma 第 3 页）`  
-> **Figma 画板**：[KidBuddy 5.0 · 统一设计文件](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW/Kid-Buddy-%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1?node-id=0-1)（第 3 页 `M03 · 双端视觉规范与家长端壳层`）  
+> **文档状态**：`🟢 已定稿（PRD + SVG 图解 + Demo + Figma 第 3 页全部完成并截图验收）`  
+> **Figma 画板**：[KidBuddy 5.0 · M03 双端视觉规范与家长端壳层](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=10-57)（第 3 页）  
 > **适用范围**：KidBuddy 5.0 硬件圆屏设备端 + 喜马拉雅儿童 App 硬件专区（家长端全量页面壳层）  
 > **所属板块**：板块 A · 全局底座与系统骨架（M03 / M21）
 

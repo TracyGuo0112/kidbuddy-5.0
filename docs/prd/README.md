@@ -5,12 +5,12 @@
 
 | 编号 | 板块 | 模块名称 | PRD 文档 | 当前状态 |
 | :---: | :--- | :--- | :--- | :--- |
-| **M01** | A · 全局底座 | 开机、绑定引导与双端初始态 | [M01-boot-binding-and-initial-states.md](./M01-boot-binding-and-initial-states.md) | 🟢 已完成（PRD + Demo + [Figma](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW/Kid-Buddy-%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1?node-id=0-1)） |
-| **M02** | A · 全局底座 | 设备系统交互、物理键与状态控制 | [M02-device-system-and-controls.md](./M02-device-system-and-controls.md) | 🟢 已完成（PRD + SVG + Demo + [Figma](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW/Kid-Buddy-%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1?node-id=40-57)） |
-| **M03** | A · 全局底座 | 双端视觉规范与家长端壳层 | [M03-visual-system-and-parent-shell.md](./M03-visual-system-and-parent-shell.md) | 🟢 PRD + SVG + Demo 已完成（待 Figma 额度恢复补第 3 页） |
-| **M04** | B · 主屏养成 | 波波主屏与主动触达调度 | [M04-bobo-home-and-proactive.md](./M04-bobo-home-and-proactive.md) | 🟢 PRD + SVG + Demo 已完成（待 Figma 额度恢复补第 4 页） |
-| **M05** | B · 主屏养成 | 陪伴关系、能量值经济与装扮/做客（31 官方 IP） | [M05-companion-energy-and-wardrobe.md](./M05-companion-energy-and-wardrobe.md) | 🟢 PRD + SVG + Demo 已完成（待 Figma 额度恢复补第 5 页） |
-| **M06** | B · 主屏养成 | 双端统一「探索图鉴」（卡片 / 收集 / 声音豆） | 待编写 | ⚪ 待开始 |
+| **M01** | A · 全局底座 | 开机、绑定引导与双端初始态 | [M01-boot-binding-and-initial-states.md](./M01-boot-binding-and-initial-states.md) | 🟢 已完成（PRD + Demo + [Figma](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=0-1)） |
+| **M02** | A · 全局底座 | 设备系统交互、物理键与状态控制 | [M02-device-system-and-controls.md](./M02-device-system-and-controls.md) | 🟢 已完成（PRD + SVG + Demo + [Figma](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=1-2)） |
+| **M03** | A · 全局底座 | 双端视觉规范与家长端壳层 | [M03-visual-system-and-parent-shell.md](./M03-visual-system-and-parent-shell.md) | 🟢 已完成（PRD + SVG + Demo + [Figma](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=10-57)） |
+| **M04** | B · 主屏养成 | 波波主屏与主动触达调度 | [M04-bobo-home-and-proactive.md](./M04-bobo-home-and-proactive.md) | 🟢 已完成（PRD + SVG + Demo + [Figma](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=10-58)） |
+| **M05** | B · 主屏养成 | 陪伴关系、能量值经济与装扮/做客（31 官方 IP） | [M05-companion-energy-and-wardrobe.md](./M05-companion-energy-and-wardrobe.md) | 🟢 已完成（PRD + SVG + Demo + [Figma](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=10-59)） |
+| **M06** | B · 主屏养成 | 双端统一「探索图鉴」（声音卡 / IP 朋友 / 声音豆） | [M06-explore-encyclopedia.md](./M06-explore-encyclopedia.md) | 🟢 已完成（PRD + SVG + Demo + [Figma](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=55-155)） |
 | **M07** | C · AI 能力 | AI 问问基础对话与语音路由 | 待编写 | ⚪ 待开始 |
 | **M08** | C · AI 能力 | 故事上下文伴听与听后轻闯关 | 待编写 | ⚪ 待开始 |
 | **M09** | C · AI 能力 | 语音直切英语陪练 | 待编写 | ⚪ 待开始 |

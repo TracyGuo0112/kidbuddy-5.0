@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" font-family="'PingFang SC','Noto Sans SC',sans-serif">
+  <rect width="1120" height="520" rx="22" fill="#F8F7F2" stroke="#E5E2D7" stroke-width="2"/>
+  <rect x="28" y="24" width="1064" height="58" rx="14" fill="#FFF9DB" stroke="#F0DC82" stroke-width="1.5"/>
+  <text x="52" y="50" font-size="19" font-weight="700" fill="#1C1F1A">M06 · 双端探索图鉴交互流：未解锁来源引导 vs 已解锁详情闭环 &amp; 隐私保护</text>
+  <text x="52" y="70" font-size="12.5" fill="#5A6054">彻底解决设备端未解锁灰态「点不动」盲区；家长端对齐 M03 暖白卡 + 底部抽屉与照片留存默认关闭策略</text>
+
+  <!-- Left Panel: Device Flow -->
+  <rect x="28" y="102" width="522" height="394" rx="18" fill="#141618" stroke="#2E3336" stroke-width="1.5"/>
+  <rect x="48" y="120" width="116" height="24" rx="12" fill="#FFDF22"/>
+  <text x="106" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1F1A">设备端 1.4 寸圆屏</text>
+  <text x="176" y="137" font-size="15" font-weight="700" fill="#F3F3EE">3-Tab 交互与来源引导闭环</text>
+
+  <!-- Step boxes -->
+  <rect x="48" y="160" width="482" height="60" rx="12" fill="#1D2022" stroke="#2E3336"/>
+  <text x="64" y="182" font-size="13" font-weight="700" fill="#FFDF22">入口：主屏 5 爱心 → 和波波的关系 → 📖 探索图鉴</text>
+  <text x="64" y="204" font-size="11.5" fill="#B8C0C4">顶部胶囊切换：🎵 声音卡 (23)  |  🐾 IP朋友 (31)  |  🫙 声音豆 (15+1)</text>
+
+  <!-- Branch Unlocked vs Locked -->
+  <rect x="48" y="238" width="234" height="184" rx="12" fill="#1D2621" stroke="#3B694D"/>
+  <text x="64" y="262" font-size="13" font-weight="700" fill="#A5E6B8">✓ 点击「已解锁」条目</text>
+  <text x="64" y="286" font-size="11.5" fill="#E2EAE4">• 声音卡详情：自动播科普讲解+英文，</text>
+  <text x="64" y="304" font-size="11.5" fill="#E2EAE4">  底部「听相关故事」直达书房专辑</text>
+  <text x="64" y="328" font-size="11.5" fill="#E2EAE4">• IP朋友详情：重听回信 + ▶听TA的专辑</text>
+  <text x="64" y="346" font-size="11.5" fill="#E2EAE4">  + 一键「请TA来做客 / 送回家」</text>
+  <text x="64" y="370" font-size="11.5" fill="#E2EAE4">• 声音豆详情：双色球配方 + ♫重听拟音</text>
+  <text x="64" y="388" font-size="11.5" fill="#E2EAE4">  + ▶听专属声音故事（A键快捷播放）</text>
+  <text x="64" y="410" font-size="11" fill="#8DC59F">按侧边 B 键返回列表 → 再按回关系页</text>
+
+  <rect x="296" y="238" width="234" height="184" rx="12" fill="#26211A" stroke="#7A5F28"/>
+  <text x="312" y="262" font-size="13" font-weight="700" fill="#FFDF22">? 点击「未解锁」条目（不哑火）</text>
+  <text x="312" y="286" font-size="11.5" fill="#EAE4D7">• 声音卡 → 「去波波的书房听相关故事，</text>
+  <text x="312" y="304" font-size="11.5" fill="#EAE4D7">  发现新声音」</text>
+  <text x="312" y="328" font-size="11.5" fill="#EAE4D7">• 识物卡 → 「去波波的花园拍照识物，</text>
+  <text x="312" y="346" font-size="11.5" fill="#EAE4D7">  点亮这张知识卡」</text>
+  <text x="312" y="370" font-size="11.5" fill="#EAE4D7">• IP朋友 → 「去花园吹种子，有机会遇见」</text>
+  <text x="312" y="394" font-size="11.5" fill="#EAE4D7">• 声音豆 → 「去调音瓶抓两种颜色试试」</text>
+  <text x="312" y="412" font-size="11" fill="#F2C879">• 暗夜彩蛋 → 「在暗处抓一抓夜空吧」</text>
+
+  <rect x="48" y="438" width="482" height="40" rx="10" fill="#23272A"/>
+  <text x="289" y="462" text-anchor="middle" font-size="11.5" fill="#CFD6D9">新解锁卡片进入关系页/图鉴时自动消费 P2 庆贺角标，避免重复红点打扰</text>
+
+  <!-- Right Panel: Parent Flow -->
+  <rect x="570" y="102" width="522" height="394" rx="18" fill="#FFFFFF" stroke="#E4E7DC" stroke-width="1.5"/>
+  <rect x="590" y="120" width="116" height="24" rx="12" fill="#292E27"/>
+  <text x="648" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFE14D">家长端 App</text>
+  <text x="718" y="137" font-size="15" font-weight="700" fill="#1C1F1A">暖白折叠卡 · M03 底部抽屉 · 隐私优先</text>
+
+  <rect x="590" y="160" width="482" height="72" rx="12" fill="#F6F6EF" stroke="#E4E7DC"/>
+  <text x="606" y="182" font-size="13" font-weight="700" fill="#292E27">1. 「守护」Tab 底部暖白折叠卡（未绑定态自动隐藏）</text>
+  <text x="606" y="202" font-size="11.5" fill="#586153">• 折叠态：🗺️ 探索图鉴  [已收集 X 项 ⌄]  +  ⚡能量值 · 今日新发现摘要</text>
+  <text x="606" y="220" font-size="11.5" fill="#586153">• 展开态：3-Tab 胶囊 + 5 列网格（已解锁可点，未解锁只读灰态 disabled）</text>
+
+  <rect x="590" y="246" width="482" height="106" rx="12" fill="#FFFEFA" stroke="#E4E7DC"/>
+  <text x="606" y="268" font-size="13" font-weight="700" fill="#292E27">2. 点击已解锁条目 → 弹起 M03 底部抽屉（隐藏底栏）</text>
+  <text x="606" y="290" font-size="11.5" fill="#586153">• 声音卡 / IP朋友：展示图标或 IP 头像 + 英文/回信文案 + 🔊 试听讲解/重听回信</text>
+  <text x="606" y="308" font-size="11.5" fill="#586153">• 主行动按钮（波波黄 #FFE14D）：「去选集投播 / 听关联故事」直达故事 Tab</text>
+  <text x="606" y="326" font-size="11.5" fill="#586153">• 声音豆：内置本地音频播放器试听专属故事 + 条件展示「孩子的视角」抓色照片</text>
+  <text x="606" y="344" font-size="11" fill="#7C8377">关闭抽屉（× / 点击遮罩 / 切离守护 Tab）自动停播音频并恢复 3-Tab 底栏</text>
+
+  <rect x="590" y="366" width="482" height="112" rx="12" fill="#FFF9DB" stroke="#ECD780"/>
+  <text x="606" y="388" font-size="13" font-weight="700" fill="#5D4D10">3. 儿童隐私铁律：「孩子的视角」照片留存默认关闭</text>
+  <text x="606" y="410" font-size="11.5" fill="#5D5224">• 出厂默认 beanAlbumEnabled = false，调音瓶/拍照识物不自动在家长端展示实拍图</text>
+  <text x="606" y="428" font-size="11.5" fill="#5D5224">• 图鉴卡底栏常驻状态条：「孩子的视角照片：已关闭 · 前往隐私设置 ›」</text>
+  <text x="606" y="446" font-size="11.5" fill="#5D5224">• 家长在「我的 → 隐私设置」主动开启后，方可在声音豆详情与时间线查看照片</text>
+  <text x="606" y="464" font-size="11" fill="#7D6C29">• 关闭开关后立刻隐藏所有已展示照片区域，保护家庭与儿童环境隐私</text>
+</svg>

@@ -73,10 +73,16 @@ export function mountSoundBeanParent(host, { isBound }) {
   function showItem(id) {
     const recipe = beanRecipes.find(r => r.id === id);
     if (recipe) {
-      const images = events().filter(e => e.recipe === id).map(event => ({ event, photos: beanPhotos(event.id) })).filter(row => row.photos.length);
-      showDetail(id, recipe.name, `<div class="sb-featured"><span>${badge(recipe)}</span><div><strong>${recipe.story}</strong><small>声音故事 · 本地试听</small></div></div>
+      const enabled = beanAlbumEnabled();
+      const images = enabled ? events().filter(e => e.recipe === id).map(event => ({ event, photos: beanPhotos(event.id) })).filter(row => row.photos.length) : [];
+      const photoSection = !enabled
+        ? '<p class="sb-privacy-note">「孩子的视角」抓色照片留存默认关闭（隐私优先），可在「我的 → 隐私设置」主动开启。</p>'
+        : images.length
+          ? `<h4>孩子的视角</h4><div class="sb-shots">${images.map(({ event, photos }) => `<figure><div>${photos.map((src, i) => `<img loading="lazy" src="${src}" alt="孩子拍下的第${i + 1}种颜色">`).join('')}</div><figcaption>${new Date(event.at).toLocaleDateString('zh-CN')} · ${nameColors(colorsOf(event))}</figcaption></figure>`).join('')}</div>`
+          : '';
+      showDetail(id, recipe.name, `<div class="sb-featured"><span>${badge(recipe)}</span><div><strong>${recipe.story}</strong><small>声音豆故事 · 本地试听</small></div></div>
         <audio controls preload="metadata" src="${recipe.audio}" aria-label="${recipe.story}"></audio>
-        ${images.length ? `<h4>孩子的视角</h4><div class="sb-shots">${images.map(({ event, photos }) => `<figure><div>${photos.map((src, i) => `<img loading="lazy" src="${src}" alt="孩子拍下的第${i + 1}种颜色">`).join('')}</div><figcaption>${new Date(event.at).toLocaleDateString('zh-CN')} · ${nameColors(colorsOf(event))}</figcaption></figure>`).join('')}</div>` : ''}`);
+        ${photoSection}`);
       dialog.querySelector('audio').play().catch(() => {});
       return;
     }
@@ -126,7 +132,7 @@ export function mountSoundBeanParent(host, { isBound }) {
       : todayUnlocks ? `今天新点亮了 ${todayUnlocks} 张卡。` : '今天还没有新收集。';
     const item = r => tile(r.id, r.name, badge(r), known.has(r.id));
     const allKnown = new Set([...cards, ...known, ...seedTravels]);
-    const tabs = [['cards', `卡片 (${cards.length}/${soundCards.length})`], ['adventures', `收集 (${seedTravels.length}/${ipFriends.length})`], ['beans', `声音豆 (${amount}/15)`]];
+    const tabs = [['cards', `声音卡 (${cards.length}/${soundCards.length})`], ['adventures', `IP朋友 (${seedTravels.length}/${ipFriends.length})`], ['beans', `声音豆 (${amount}/15)`]];
     let grid;
     if (tab === 'cards') {
       grid = `<div class="sb-tiles">${soundCards.map(c => tile(c.id, c.title, c.symbol, cards.includes(c.id))).join('')}</div>`;
@@ -134,7 +140,7 @@ export function mountSoundBeanParent(host, { isBound }) {
       grid = `<div class="sb-tiles">${beanRecipes.slice(0, 15).map(item).join('')}</div>
         ${known.has('dark') ? `<div class="sb-secret">隐藏彩蛋 ${item(beanRecipes.at(-1))}</div>` : ''}`;
     } else {
-      grid = `<h4>种子旅行 · IP 朋友家园</h4><div class="sb-tiles">${ipFriends.map(f => tile(f.id, f.name, renderIpAvatar(f, 'sb-ip-avatar'), seedTravels.includes(f.id))).join('')}</div>`;
+      grid = `<h4>🐾 种子旅行 · 31 位官方 IP 家园</h4><div class="sb-tiles">${ipFriends.map(f => tile(f.id, f.name, renderIpAvatar(f, 'sb-ip-avatar'), seedTravels.includes(f.id))).join('')}</div>`;
     }
     const oldPanel = host.querySelector('.sb-parent');
     const expanded = oldPanel?.open ?? false;

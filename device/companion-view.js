@@ -141,7 +141,7 @@ export function renderGrowth(progress) {
         <li><button class="catalog-tile${feedFull ? ' is-done' : ''}" type="button" data-action="companion-feed"><span class="catalog-row-art" aria-hidden="true">🍬</span><span class="catalog-row-label">喂能量</span><small>${feedSub}</small></button></li>
         <li><button class="catalog-tile${canBuy ? ' has-new' : ''}" type="button" data-mode="bobo-wardrobe"><span class="catalog-row-art" aria-hidden="true">🎩</span><span class="catalog-row-label">波波装扮</span><small>${canBuy ? '可换新装扮' : `${ownedPaid}/${totalPaid} 款`}</small></button></li>
         <li><button class="catalog-tile" type="button" data-mode="bobo-guests"><span class="catalog-row-art" aria-hidden="true">🐾</span><span class="catalog-row-label">做客朋友</span><small>${unlockedGuestCount}/${ipFriends.length} 位</small></button></li>
-        <li><button class="catalog-tile${fresh ? ' has-new' : ''}" type="button" data-mode="sound-collection"><span class="catalog-row-art" aria-hidden="true">📖</span><span class="catalog-row-label">探索图鉴</span><small>声音·朋友</small></button></li>
+        <li><button class="catalog-tile${fresh ? ' has-new' : ''}" type="button" data-mode="sound-collection"><span class="catalog-row-art" aria-hidden="true">📖</span><span class="catalog-row-label">探索图鉴</span><small>声音卡·IP·豆</small></button></li>
         ${storyUnlockedCount ? `<li class="growth-story-item"><button class="catalog-tile growth-story-btn" type="button" data-mode="companion-story"><span class="catalog-row-art" aria-hidden="true">✨</span><span class="catalog-row-label">彩蛋故事</span><small>${storyUnlockedCount} 篇已解锁</small></button></li>` : ''}
       </ul></div></section>`;
 }
@@ -259,7 +259,7 @@ export function renderCompanionStory(playingStoryId, progress) {
 }
 
 export function renderCollectionTabs(tab) {
-  const tabs = [['cards', '🎵 卡片', 'sound-collection'], ['adventures', '🌱 收集', 'adventure-book'], ['beans', '🫙 声音豆', 'sound-bean-book']];
+  const tabs = [['cards', '🎵 声音卡', 'sound-collection'], ['adventures', '🐾 IP朋友', 'adventure-book'], ['beans', '🫙 声音豆', 'sound-bean-book']];
   return `<nav class="sound-tabs" aria-label="图鉴分类">${tabs.map(([id, label, mode]) =>
     `<button type="button" data-mode="${mode}" aria-current="${id === tab ? 'page' : 'false'}">${label}</button>`).join('')}</nav>`;
 }
@@ -287,9 +287,12 @@ export function adventureCard(id) {
 
 export function renderAdventureBook(progress) {
   const group = (name, cards, unlocked) => `<h4>${name} ${unlocked.length}/${cards.length}</h4>
-    <div class="adventure-tiles">${cards.map(card => `<button type="button" data-action="adventure-open" data-card="${card.id}" ${unlocked.includes(card.id) ? '' : 'disabled'}>${renderIpAvatar(card, 'ip-tile-avatar')}<b>${card.name || card.title}</b></button>`).join('')}</div>`;
+    <div class="adventure-tiles">${cards.map(card => {
+      const open = unlocked.includes(card.id);
+      return `<button type="button" class="${open ? 'is-unlocked' : 'is-locked'}" data-action="adventure-open" data-card="${card.id}" aria-label="${card.name || card.title}，${open ? '查看回信' : '未解锁，点击查看解锁方式'}">${renderIpAvatar(card, 'ip-tile-avatar')}<b>${card.name || card.title}</b></button>`;
+    }).join('')}</div>`;
   return `<section class="sound-collection">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('adventures')}
-    <div class="adventure-grid queue-scroll">${group('🌱 朋友家园', ipFriends, progress.seedTravels)}</div></section>`;
+    <div class="adventure-grid queue-scroll">${group('🐾 IP 朋友家园', ipFriends, progress.seedTravels)}</div></section>`;
 }
 
 export function renderAdventureCard(card, progress) {

@@ -50,12 +50,13 @@
 
 | 模块 | 状态 | 成果位置 |
 | :--- | :--- | :--- |
-| **M01 · 开机、绑定引导与双端初始态** | 🟢 **全部完成**（PRD + SVG + Demo + Figma 第 1 页） | [M01 PRD](./M01-boot-binding-and-initial-states.md) / [Figma Page 1](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW/Kid-Buddy-%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1?node-id=0-1) |
-| **M02 · 设备系统交互、物理键与状态控制** | 🟢 **PRD + SVG + Demo + Figma 第 2 页全部落地**（注：Figma 第 2 页写入并结构化自检通过，因 Starter 账号触发 MCP 限额未拉回截图，待用户在 Figma 页面目视确认） | [M02 PRD](./M02-device-system-and-controls.md) / [Figma Page 2](https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW/Kid-Buddy-%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1?node-id=40-57) |
-| **M03 · 双端视觉规范与家长端壳层** | 🟢 **PRD + SVG + Demo 全部完成**（三 Tab 画布统一 `#F6F6EF` + 顶部 `‹ 喜马拉雅儿童` 返回胶囊 + 删除「陪伴时刻」+ 秘密信号迁至消息页【按住说话】上方），待 Figma 额度恢复补写第 3 页 | [M03 PRD](./M03-visual-system-and-parent-shell.md) |
-| **M04 · 波波主屏与主动触达调度** | 🟢 **PRD + SVG + Demo 全部完成**（场景联动收敛为「个人生日 / 当天天气 晴阴雨雪」纯视觉换装常驻、并与 M05 对齐晴/阴不盖日常装扮 + 主屏按 A 键永远优先对话 + 15s 错峰闲置邀约顺延息屏 + 日限 3 次 + 21:00–07:00 夜间静默），待 Figma 额度恢复补写第 4 页 | [M04 PRD](./M04-bobo-home-and-proactive.md) |
-| **M05 · 陪伴关系、能量值经济与装扮/做客（31 官方 IP）** | 🟢 **PRD + SVG + Demo 全部完成**（统一「⚡ 能量值」全互动产出 + 主屏 5 爱心与关系页分段进度条 + 5 档阶梯 + 喂能量/换装扮双出口零内耗 + 6 款探险/可爱双风格单屏试穿小店 + 心愿装扮直达 + 3 天宽限后日 -5 温柔衰减/重逢 ×2 找回/Lv.5 永久保级 + 家长端能量与兑换账本），待 Figma 额度恢复补写第 5 页 | [M05 PRD](./M05-companion-energy-and-wardrobe.md) |
-| **M06–M15, M18–M21** | ⚪ 待推进（注：M19「陪伴时刻」习惯倒计时已双端删除，仅保留迁至消息页的「定时秘密信号」） | 总目录见 [README.md](./README.md) |
+| **M01 · 开机、绑定引导与双端初始态** | 🟢 **全部完成**（PRD + SVG + Demo + Figma 第 1 页） | [M01 PRD](./M01-boot-binding-and-initial-states.md) / [Figma Page 1](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=0-1) |
+| **M02 · 设备系统交互、物理键与状态控制** | 🟢 **全部完成**（PRD + SVG + Demo + Figma 第 2 页；已完成 4 频道 PNG 插画与 19 处徽章对比度修复并截图验收通过） | [M02 PRD](./M02-device-system-and-controls.md) / [Figma Page 2](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=1-2) |
+| **M03 · 双端视觉规范与家长端壳层** | 🟢 **全部完成**（PRD + SVG + Demo + Figma 第 3 页可编辑图层 + Local Variables + 截图验收通过） | [M03 PRD](./M03-visual-system-and-parent-shell.md) / [Figma Page 3](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=10-57) |
+| **M04 · 波波主屏与主动触达调度** | 🟢 **全部完成**（PRD + SVG + Demo + Figma 第 4 页可编辑图层 + 截图验收通过） | [M04 PRD](./M04-bobo-home-and-proactive.md) / [Figma Page 4](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=10-58) |
+| **M05 · 陪伴关系、能量值经济与装扮/做客（31 官方 IP）** | 🟢 **全部完成**（PRD + SVG + Demo + Figma 第 5 页可编辑图层 + 6 款矢量装扮矩阵 + 截图验收通过） | [M05 PRD](./M05-companion-energy-and-wardrobe.md) / [Figma Page 5](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=18-1106) |
+| **M06 · 双端统一「探索图鉴」（声音卡 / IP 朋友 / 声音豆）** | 🟢 **全部完成**（PRD + SVG + Demo + Figma 第 6 页可编辑图层 + 截图验收通过） | [M06 PRD](./M06-explore-encyclopedia.md) / [Figma Page 6](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=55-155) |
+| **M07–M15, M18–M21** | ⚪ 待推进（注：M19「陪伴时刻」习惯倒计时已双端删除，仅保留迁至消息页的「定时秘密信号」） | 总目录见 [README.md](./README.md) |
 | **M16（互动剧场）/ M17（职业道具）** | ⚫ **已砍掉**（双端 Demo 与一键布景已彻底清理） | — |
 
 ---
@@ -87,35 +88,47 @@
 3. **温柔衰减 & Lv.5 永久保级**：Lv.5 前连续 3 天未用后每天 `-5`（最低回 Lv.1，已得权益永不没收、重逢回涨触发 **×2 速找回**）；达 Lv.5 永久保级永不衰减。
 4. **装扮优先级对齐 M04 & 家长端能量账本**：晴/阴天下优先保留孩子日常装扮；生日/雨/雪下当日主动穿戴或新兑换即时优先展示；家长端「守护 → 成长与能量记录」下沉完整能量明细与兑换账本。
 
+### 4.5 M06 · 双端统一「探索图鉴」（声音卡 / IP 朋友 / 声音豆）
+1. **双端 1:1 统一 3-Tab（总容量 70 项）**：明确命名为 **声音卡（20 声音 + 3 拍照识物）｜ IP朋友（31 官方 IP 家园）｜ 声音豆（15 常规 + 1 暗夜星尘隐藏彩蛋）**；设备端主入口严格收口于「和波波的关系 → 探索图鉴」（不恢复花园入口），图鉴解锁不额外叠加独立能量（沿用 M05 日上限 `55⚡`）。
+2. **设备端未解锁零哑火引导**：3 个 Tab 的未解锁格子全部取消 `disabled`，点击按来源弹出精准引导 Toast（听故事 / 花园拍照识物 / 花园吹种子 / 调音瓶抓两色 / 暗处抓夜空）；家长端未解锁保持只读灰态。
+3. **家长端视觉对齐 M03 & 照片隐私默认关闭**：家长端「守护」页底部折叠卡改为 M03 暖白卡（`#FFFFFF` + `#E4E7DC`）+ M03 贴底抽屉查看详情/试听/一键跳故事投播；「孩子的视角」照片留存默认关闭（隐私优先），仅家长在「我的 → 隐私设置」主动开启后展示。
+
 ---
 
 ## 5. Figma 工程上下文与避坑指南
 
-- **目标文件 URL**：`https://www.figma.com/design/d8ZdP6p7BSj6in4cDTRIFW/Kid-Buddy-%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1`
-- **File Key**：`d8ZdP6p7BSj6in4cDTRIFW`
-- **账号限制**：当前 Figma 账号为 Starter + View 席位，**不能**调用 `create_new_file`（会报 `Invalid planKey`）；**必须直接往现有文件 `d8ZdP6p7BSj6in4cDTRIFW` 新增页面写入**。
+- **目标文件 URL**：`https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy`
+- **File Key**：`SnO2MAnM02ObC16TypipXx`（已迁移至新账号 Student 席位，原文件 `d8ZdP6p7BSj6in4cDTRIFW` 已停用）
+- **说明方式规范**：严格沿用 M01/M02 的说明卡与规则条风格（`w=1852` 版面，顶栏暖黄摘要 + 分区暖白容器 + 每屏简洁交互说明卡 + 底部铁律条），**不要多余的演示控件/演示角标文案**。
 - **调用规范**：
   1. 新窗口首次写 Figma 前，必须先读 `figma-use` 与 `figma-generate-design` 两个 skill，并调用 `create_session` 获取新的 `sessionId`；每次 `use_figma` 传 `sessionId` 与 `skillNames: "figma-use,figma-generate-design"`。
-  2. 中文字体统一使用 **`"Noto Sans SC"`**（可用字重：`Regular`、`Medium`、`Bold`、`Black`、`Light`、`DemiLight`、`Thin`），写文字前先 `loadFontAsync`。
-  3. **关键避坑**：`figma.createAutoLayout()` 默认带白色填充，所有透明布局容器**务必显式设置 `fills = []`**，否则会遮挡深色屏幕或背景。
-  4. 每个模块建独立 Page（`await figma.setCurrentPageAsync(page)` 每次 `use_figma` 最多调一次），画完必须用 `get_screenshot`（`enableBase64Response: true`）做视觉检查。
-- **文件内已复用资产**：
-  - Page `0:1`：`M01 · 开机、绑定引导与双端初始态`（已完成，勿动）。
-  - Page `0:1` 已有本地组件 ID：`statusBar: "26:963"`、`nav2Guard: "26:966"`、`nav2Mine: "26:979"`、`nav3Bound: "26:992"`。
-  - Page `40:57`：`M02 · 设备系统交互、物理键与状态控制`（已完成，含 4 大分区、644 可编辑节点）。
-  - Page `40:57` 新增设备端可复用本地组件 ID：`Device/Shell-1.4in: "43:63"`、`Device/Quick-StatusBar: "43:68"`、`Device/Pagination-Bar: "43:82"`。
-  - 文件内已上传图片 Hash：
+  2. 中文字体统一使用 **`"Noto Sans SC"`**（可用字重：`Regular`、`Medium`、`Bold`、`Black`、`Light`、`DemiLight`、`Thin`；注意无 `SemiBold`），写文字前先 `loadFontAsync`。
+  3. **关键避坑**：
+     - `figma.createAutoLayout()` 默认带白色填充，所有透明布局容器**务必显式设置 `fills = []`**；
+     - 多行文本必须先 `resize(w, 20)` **再**设 `textAutoResize = 'HEIGHT'`（否则 `resize` 会重置为 `NONE` 导致换行重叠）；
+     - 避免在圆屏小字里用 Figma 无字形的生僻 Emoji（优先使用 SVG 图标或通用符号 `★ / ♥ / ▶ / ⚡ / ✦`）。
+  4. 每个模块建独立 Page（`await figma.setCurrentPageAsync(page)` 每次 `use_figma` 最多调一次，多页并行拆调用），画完必须用 `get_screenshot`（`enableBase64Response: true`）做视觉检查。
+- **文件内已复用资产（`SnO2MAnM02ObC16TypipXx`）**：
+  - Page `0:1`：`M01 · 开机、绑定引导与双端初始态`（本地组件：`Phone / Status Bar: "1:9"`、`2-Tab 守护: "1:12"`、`2-Tab 我的: "1:25"`、`3-Tab 已绑定: "1:38"`）。
+  - Page `1:2`：`M02 · 设备系统交互、物理键与状态控制`（本地组件：`Device/Shell-1.4in: "1:535"`、`Device/Quick-StatusBar: "1:541"`、`Device/Pagination-Bar: "1:554"`）。
+  - Page `10:57`：`M03 · 双端视觉规范与家长端壳层`（含 4 个家长端壳层本地组件 + Local Variables 集合 `KidBuddy 5.0 Tokens` / `VariableCollectionId:10:60`，共 20 个双端颜色变量）。
+  - Page `10:58`：`M04 · 波波主屏与主动触达调度`（6 大安全区解剖 + 5 场景纯视觉换装 + P1–P4 与 A 键铁律）。
+  - Page `10:59`：`M05 · 陪伴关系、能量值经济与装扮/做客（31 官方 IP）`（5 档关系与衰减找回 + 装扮试穿与 6 款矢量矩阵 + 做客朋友与家长端账本）。
+  - Page `51:155`：`M06 · 双端统一「探索图鉴」（声音卡 / IP 朋友 / 声音豆）`（592 可编辑节点：设备端入口与 3-Tab/未解锁来源引导 + 3 类详情与故事试听 + 家长端暖白折叠卡/底部抽屉与隐私护栏）。
+  - 文件内已上传/复用图片 Hash：
     - 波波透明形象：`"112e715d457f3ce06c3027d0ea1f6220422f343b"`
     - 波波锁屏壁纸：`"3a9167a63c8248f14d111936841651a70a4b7dba"`
-    - 频道插画 · 波波的书房（`stories.webp`）：`"7fc2174514886f9cb06ca738d5f966da4d419fab"`
-    - 频道插画 · 波波的花园（`explore.webp`）：`"4a2d873ec0966dfe251b28fa3d4fff2c308e967b"`
-    - 频道插画 · 波波的朋友们（`family.webp`）：`"89c666644249587b1a07d7ad834a895fd1d02966"`
-    - 频道插画 · 波波的工具箱（`settings.webp`）：`"4e33c42e65620bbe4c12b746f195836bc724947f"`
-- **账号配额提醒**：当前 Figma Starter 账号在完成 M02 第 2 页写入后已触发当期 MCP 工具调用上限；后续如需继续写入 M03+ 的 Figma 页面，需等待配额刷新或升级账号后再操作。
+    - M02 频道 PNG 插画：`stories` `"7bc715b1472f2ea5281a8dc33418307c0480f156"`、`explore` `"32af13516826dccb3d039811ad82421650c0d595"`、`family` `"d3f9fc3ffadc7800cae084ec014873c4624ec51b"`、`settings` `"84167c70b7ffdd2b7892aac6c6314dd4997effe2"`
+    - 穿雨衣波波（`raincoat.png`）：`"9893ed96174fa234a5177577c932126d43647392"`
+    - 宝贝头像（`child.png`）：`"5203d4e35b14dcf121d37a92e9235f33c9aa6a53"`
+    - 街区地图（`neighborhood.png`）：`"f887034e9b4aac9da760ac6dac1604e0c856d016"`
+    - 满阶庆典图（`best-friend.png`）：`"9fc0419b0c4102334bd16691f002c2135aaa1d2b"`
+    - 声音豆图标（`fire-engine.png`）：`"b2d9876c4849a7d22ad0fcdfbdf28f47570a387f"`
+    - 官方 IP 头像：`detective` `"6bd6f644246b9aca5ff77e6a9c594e08e568af73"`、`doraemon` `"526bb761c112ab056ac5f6264730d85bc9a0b282"`、`babybus` `"8cb0863c2d43fa1372208641e15a3369689fc1f9"`、`nezha` `"80bf01b02b04c833fa6dfc7365197e8d94ed00ae"`、`peppa` `"a9b6e4886300d2bc626ab40db0128bc52b577966"`
+    - 专辑封面（`十万个为什么`）：`"4a5b16734919f41238c0204b68860f85934298c6"`
 
 ---
 
 ## 6. 新窗口紧接着要做的事
 
-1. **推进 M06 · 双端统一「探索图鉴」（卡片 / 收集 / 声音豆）**：核对双端图鉴数据结构、3-Tab 交互与 M05 能量激励的衔接，对齐 0-1 决策后输出 Demo 微调 + M06 PRD + SVG 图解。
-2. **Figma 批量补页（待额度恢复/账号升级后）**：全部统一写入同一个目标文件 `d8ZdP6p7BSj6in4cDTRIFW`，依次补齐第 3 页（M03）、第 4 页（M04）、第 5 页（M05）及后续模块。
+1. **推进 M07 · AI 问问基础对话与语音路由**（板块 C · AI 能力首个模块）：核对设备端对话状态机（去标题栏、去选项按钮、仅引导说 `1 / 2`、`内容由 AI 生成` 归位底部）、右上橙色 A 键限定 4 处场景触发规则、语音直达意图路由与家长端「和波波聊了什么」对话记录回看，对齐 0-1 决策后输出 Demo 微调 + M07 PRD + SVG 图解 + 写入 Figma 第 7 页（`SnO2MAnM02ObC16TypipXx`）。

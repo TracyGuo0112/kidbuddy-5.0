@@ -1,9 +1,9 @@
 .sb-parent {
-  margin-top: 12px;
-  border: 1px solid #dce7d6;
-  border-radius: 16px;
-  background: #f6f9f1;
-  color: #344336;
+  margin-top: 0;
+  border: 1px solid #e4e7dc;
+  border-radius: 17px;
+  background: #ffffff;
+  color: #292e27;
   overflow: hidden;
 }
 .sb-parent > summary {
@@ -12,17 +12,17 @@
   justify-content: space-between;
   align-items: center;
   cursor: pointer;
-  padding: 13px 14px;
+  padding: 14px 14px 13px;
   list-style: none;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 .sb-parent > summary b {
   font-size: 12px;
-  background: #e1edd9;
-  color: #476944;
-  padding: 4px 9px;
-  border-radius: 15px;
+  background: #f5f7ee;
+  color: #354936;
+  padding: 4px 10px;
+  border-radius: 99px;
 }
 .sb-parent > summary b::after {
   content: ' ⌄';
@@ -34,15 +34,15 @@
   flex-basis: 100%;
   font-weight: 400;
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.55;
-  color: #50634f;
+  color: #64715f;
 }
 .sb-tiles {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-  margin: 0 10px 12px;
+  gap: 6px;
+  margin: 0 12px 12px;
 }
 .sb-tiles button,
 .sb-secret button {
@@ -50,16 +50,17 @@
   place-items: center;
   gap: 2px;
   min-width: 0;
-  padding: 6px 1px;
-  background: #e1ecd6;
-  border: 0;
-  border-radius: 8px;
-  color: #355139;
+  padding: 7px 2px;
+  background: #f5f7ee;
+  border: 1px solid #e4e7dc;
+  border-radius: 10px;
+  color: #292e27;
   cursor: pointer;
 }
 .sb-tiles button:disabled {
-  background: #eeefe8;
-  color: #8f988b;
+  background: #f6f6f1;
+  border-color: #eeeee6;
+  color: #9ba196;
   cursor: default;
 }
 .sb-tiles span,
@@ -105,30 +106,38 @@
 .sb-album {
   width: 100%;
   background: none;
-  color: #50634f;
+  color: #64715f;
   text-align: left;
   font-size: 12px;
-  border-top: 1px solid #dde5d7;
-  padding: 10px 13px;
+  border-top: 1px solid #eef0e7;
+  padding: 11px 14px;
 }
-.sb-tabs {display:flex;gap:4px;padding:0 10px 12px;}
-.sb-tabs button {flex:1;background:#e9eee3;color:#50634f;border-radius:10px;padding:6px 4px;font-size:11px;}
-.sb-tabs button[aria-pressed="true"] {background:#355139;color:#fff;}
-.sb-parent h4 {font-size:12px;margin:8px 12px;}
-.sb-detail-action {background:#e1edd9;color:#355139;border-radius:10px;padding:8px 11px;margin:4px;}
+.sb-tabs {display:flex;gap:5px;padding:0 12px 12px;}
+.sb-tabs button {flex:1;background:#f2f3eb;color:#586252;border-radius:10px;padding:7px 4px;font-size:11.5px;font-weight:600;}
+.sb-tabs button[aria-pressed="true"] {background:#292e27;color:#ffe14d;}
+.sb-parent h4 {font-size:12px;margin:6px 12px 8px;color:#5d6658;}
+.sb-detail-action {display:inline-flex;align-items:center;justify-content:center;background:#f5f7ee;border:1px solid #e4e7dc;color:#292e27;border-radius:12px;padding:10px 14px;margin:4px 6px 0 0;font-size:13px;font-weight:650;}
+.sb-detail-action[data-atlas-album] {background:#ffe14d;border-color:#e6cf5c;color:#292e27;}
+.sb-privacy-note {margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f5f6ee;color:#6c7366;font-size:12px;line-height:1.6;}
 .sb-detail-dialog {
-  width: min(88vw, 390px);
-  max-height: 79vh;
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 390px);
+  max-width: none;
+  max-height: 85%;
   overflow: auto;
   border: none;
-  border-radius: 20px;
-  padding: 19px;
-  color: #2b3d30;
-  background: #fcfcf7;
+  border-radius: 26px 26px 0 0;
+  padding: 22px 22px 28px;
+  color: #292e27;
+  background: #fffefa;
   font: inherit;
+  box-sizing: border-box;
 }
 .sb-detail-dialog::backdrop {
-  background: #17281f84;
+  background: #20271d70;
+  backdrop-filter: blur(3px);
 }
 .sb-dialog-top,
 .sb-featured {
@@ -140,23 +149,28 @@
   justify-content: space-between;
 }
 .sb-dialog-top h3 {
-  font-size: 18px;
+  font-size: 20px;
   margin: 0;
 }
 .sb-dialog-top button {
-  font-size: 22px;
-  width: 36px;
-  height: 36px;
+  font-size: 20px;
+  width: 30px;
+  height: 30px;
   border: 0;
   border-radius: 50%;
-  background: #e9eee3;
+  background: #efefe7;
+  color: #4f564a;
 }
 .sb-featured {
-  margin: 17px 0;
+  margin: 15px 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f6f4e8;
 }
 .sb-featured > span {
-  font-size: 34px;
-  background: #e0ecd5;
+  font-size: 32px;
+  background: #ffffff;
+  border: 1px solid #e6e5dc;
   border-radius: 12px;
   padding: 8px;
 }

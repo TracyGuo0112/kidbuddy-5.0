@@ -1,6 +1,7 @@
 # M05 · 陪伴关系、能量值经济与装扮/做客（31 官方 IP）— 产品详细说明文档（0-1）
 
-> **文档状态**：`🟢 Demo + PRD + SVG 图解已完成`（Figma 第 5 页待 Figma 账号 MCP 额度恢复后统一补录至 `Kid-Buddy-交互设计` 文件）  
+> **文档状态**：`🟢 已定稿（PRD + SVG 图解 + Demo + Figma 第 5 页全部完成并截图验收）`  
+> **Figma 画板**：[KidBuddy 5.0 · M05 陪伴关系、能量值经济与装扮/做客](https://www.figma.com/design/SnO2MAnM02ObC16TypipXx/kidbuddy?node-id=10-59)（第 5 页）  
 > **适用范围**：KidBuddy 5.0 硬件 1.4 寸圆屏设备端（主屏爱心入口、`bobo-growth`、`bobo-wardrobe`、`bobo-guests`、`companion-story`）及家长端「守护 → 成长与能量记录」  
 > **所属板块**：板块 B · 主屏养成与陪伴体验（M05 / M21）
 

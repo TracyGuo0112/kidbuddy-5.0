@@ -16,7 +16,7 @@ export function beanBottle(colors = ['red', 'blue'], mixing = false) {
   return `<span class="bean-bottle ${mixing ? 'whirling' : ''}" aria-hidden="true"><i class="bean-cork"></i><i class="bean-neck"></i><i class="bean-flask"></i><span class="bean-contents">${colors.map(ball).join('')}</span></span>`;
 }
 
-export function createSoundBeans({ state, render, navigate, speak, stopSpeech, tone }) {
+export function createSoundBeans({ state, render, navigate, toast, speak, stopSpeech, tone }) {
   let mode = null,
     card = null,
     bookStory = false,
@@ -163,8 +163,11 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
         <h3>${card.name}</h3><div class="bean-detail-colors">${card.colors.map(ball).join('')}</div>
         <div class="bean-detail-actions">${button('foley', '♫', '重听拟音')}${button('story', '▶', '听《' + card.story + '》')}</div></section>`;
     }
-    const tile = (r) =>
-      `<button type="button" data-action="bean-card" data-id="${r.id}" ${unlocked.has(r.id) ? '' : 'disabled'} aria-label="${unlocked.has(r.id) ? r.name : '未收集'}"><span>${unlocked.has(r.id) ? art(r) : '?'}</span></button>`;
+    const tile = (r) => {
+      const open = unlocked.has(r.id);
+      const label = open ? r.name : (r.id === 'dark' ? '隐藏彩蛋未解锁，点击查看线索' : '声音豆未解锁，点击查看解锁方式');
+      return `<button type="button" class="${open ? 'is-unlocked' : 'is-locked'}" data-action="bean-card" data-id="${r.id}" aria-label="${label}"><span>${open ? art(r) : '?'}</span></button>`;
+    };
     return `<section class="bean-scene bean-book">${renderScreenHeader('探索图鉴')}${renderCollectionTabs('beans')}<p>${count}/15 · ⚡ ${readCompanion().energy}</p><div class="bean-book-scroll queue-scroll"><div class="bean-tiles">${beanRecipes.slice(0, 15).map(tile).join('')}</div><div class="bean-night-slot"><small>✨ 隐藏彩蛋</small>${tile(beanRecipes.at(-1))}</div></div></section>`;
   }
   function view(requested) {
@@ -220,6 +223,8 @@ export function createSoundBeans({ state, render, navigate, speak, stopSpeech, t
       if (readBeanEvents().some((e) => e.recipe === data.id)) {
         card = beanRecipes.find((r) => r.id === data.id);
         render();
+      } else {
+        toast?.(data.id === 'dark' ? '去调音瓶在暗处抓一抓夜空，解锁隐藏彩蛋吧' : '去波波的花园打开调音瓶，抓两种颜色试试');
       }
     } else if (name === 'bean-foley' && card) {
       stopBookFx();
