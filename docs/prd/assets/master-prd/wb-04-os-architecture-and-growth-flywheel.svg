@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 760" width="1520" height="760">
+
+  <defs>
+    <linearGradient id="bgWarm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCFBF7"/>
+      <stop offset="100%" stop-color="#F3F2EA"/>
+    </linearGradient>
+    <linearGradient id="hdrYellow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFE64D"/>
+      <stop offset="100%" stop-color="#FFD426"/>
+    </linearGradient>
+    <linearGradient id="hdrDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#232821"/>
+      <stop offset="100%" stop-color="#353D32"/>
+    </linearGradient>
+    <linearGradient id="hdrMint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2D7A5A"/>
+      <stop offset="100%" stop-color="#3D9970"/>
+    </linearGradient>
+    <linearGradient id="hdrBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2A5B84"/>
+      <stop offset="100%" stop-color="#3B7BA8"/>
+    </linearGradient>
+    <linearGradient id="hdrPurple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5B468A"/>
+      <stop offset="100%" stop-color="#765EB0"/>
+    </linearGradient>
+    <linearGradient id="hdrRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C64E44"/>
+      <stop offset="100%" stop-color="#DF6458"/>
+    </linearGradient>
+    <linearGradient id="hdrOrange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E67E22"/>
+      <stop offset="100%" stop-color="#F39C12"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#292E27" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#4A5247"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#E67E22"/>
+    </marker>
+    <marker id="arrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#2D7A5A"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#C64E44"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1520" height="760" rx="20" fill="url(#bgWarm)"/>
+
+  <!-- Banner -->
+  <rect x="28" y="24" width="1464" height="64" rx="16" fill="url(#hdrDark)"/>
+  <text x="52" y="53" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">KidBuddy OS 五层系统架构与「50⚡ 能量值 × 70 图鉴 × VIP 商业转化」长线留存飞轮</text>
+  <text x="52" y="75" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5" fill="#D4DACF">三大系统级产品铁律：单内核（唯一主角波波）｜ 数据归一（全互动回流统一成长账本）｜ 安全免费（通话/定位/SOS 永不绑 VIP）</text>
+
+  <!-- Left Half: 5-Layer Architecture -->
+  <rect x="28" y="106" width="840" height="626" rx="16" fill="#FFFFFF" stroke="#DFE3D7" stroke-width="1.5"/>
+  <rect x="28" y="106" width="840" height="36" rx="16" fill="url(#hdrMint)"/>
+  <rect x="28" y="126" width="840" height="16" fill="url(#hdrMint)"/>
+  <text x="48" y="130" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">一、KidBuddy OS 五层系统架构（覆盖板块 A–G 共 19 有效模块）</text>
+
+  <!-- L5 -->
+  <rect x="52" y="160" width="792" height="96" rx="12" fill="#FFFDF0" stroke="#E5C84B" stroke-width="1.6"/>
+  <rect x="68" y="174" width="150" height="28" rx="14" fill="#FFDF22" stroke="#E2C43D" stroke-width="1.2"/><text x="143.0" y="192.0" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#292E27">L5 · 双端交互外壳</text>
+  <text x="234" y="192" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700" fill="#292E27">决定怎么进入、怎么打断、怎么返回（板块 A：M01 / M02 / M03）</text>
+  <text x="68" y="220" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 设备端：1.4 寸圆屏纯黑夜视体系、5 频道首尾循环、A/B 物理双键铁律、无屏内返回、下拉快捷面板、6 项工具箱</text>
+  <text x="68" y="240" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 家长端：嵌入「喜马拉雅儿童 App」暖米白硬件专区、‹ 喜马拉雅儿童 返回胶囊、2/3-Tab 壳层、L2 沉浸页与全局遮罩</text>
+
+  <!-- L4 -->
+  <rect x="52" y="270" width="792" height="102" rx="12" fill="#F3FBF7" stroke="#85C7A6" stroke-width="1.6"/>
+  <rect x="68" y="284" width="150" height="28" rx="14" fill="#2D7A5A" stroke="#2D7A5A" stroke-width="1.2"/><text x="143.0" y="302.0" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L4 · 内容与探索生态</text>
+  <text x="234" y="302" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700" fill="#1E5C42">可插拔的喜马拉雅内容、多模态探索与亲情互动（板块 D / E / F）</text>
+  <text x="68" y="330" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 正版音频：8 大分类 57 专辑（35 免费 + 1 限免 + 21 VIP）、统一断点续播、家长直通投播、按时长静默续播晚安仪式</text>
+  <text x="68" y="350" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 波波的花园：拍照识物 / 拍照识单词（真相机）、彩虹调音瓶（15+1 声音豆）、吹气种子旅行（31 位官方 IP 零重复做客）</text>
+  <text x="68" y="366" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 亲子通信：8 人白名单纯触屏通话、1–60s 共享微聊流、5–60s 纯真声定时秘密信号（1.5s 静默回信）</text>
+
+  <!-- L3 -->
+  <rect x="52" y="386" width="792" height="102" rx="12" fill="#FFF7EE" stroke="#EBA96A" stroke-width="1.8"/>
+  <rect x="68" y="400" width="150" height="28" rx="14" fill="#E67E22" stroke="#E67E22" stroke-width="1.2"/><text x="143.0" y="418.0" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L3 · 波波智能体内核</text>
+  <text x="234" y="418" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700" fill="#8C4200">OS 的大脑与核心壁垒（板块 B / C：M04–M09）</text>
+  <text x="68" y="446" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 对话与伴听：7 级语音路由、方案 B 故事上下文伴听与原音频回放、4 档分龄中/英口语陪练（双语接力/全英浸润）</text>
+  <text x="68" y="466" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 调度与成长：P1–P4 克制主动调度（15s 错峰/日限 3 次/21–07 静默）、50⚡ 统一能量账本、5 档亲密保级、70 项统一图鉴</text>
+  <text x="68" y="482" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 洞察反哺：家长端《专辑名》上下文标签、ABC 英语标签、18:00「每日话题摘要 + 晚餐一起聊」三级选题</text>
+
+  <!-- L2 -->
+  <rect x="52" y="502" width="792" height="102" rx="12" fill="#F4F7FC" stroke="#8FB4D8" stroke-width="1.6"/>
+  <rect x="68" y="516" width="150" height="28" rx="14" fill="#2A5B84" stroke="#2A5B84" stroke-width="1.2"/><text x="143.0" y="534.0" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L2 · 守护与系统服务</text>
+  <text x="234" y="534" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700" fill="#1C466B">安全免费底座、可靠管控与商业化引擎（板块 A / D / F / G）</text>
+  <text x="68" y="562" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 安全守护（永不绑 VIP）：L6 紧急 SOS（5s 防误触/跨 Tab 强提醒）、4G+北斗实时定位与今日轨迹、8 人白名单通话</text>
+  <text x="68" y="582" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 远程管控与同步：9 项管控 + 11 命令队列（800ms 防抖 / 8000ms 重试 / 精准拆分未开机 vs 4G 流量年卡过期）</text>
+  <text x="68" y="598" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 商业与隐私：宿主儿童 VIP 收银台（900ms 续播 / pendingLock / 2h 宽限）、视角相册默认关、解绑双端原子重置</text>
+
+  <!-- L1 -->
+  <rect x="52" y="618" width="792" height="94" rx="12" fill="#232821" stroke="#232821" stroke-width="1.5"/>
+  <rect x="68" y="634" width="150" height="28" rx="14" fill="#4A5247" stroke="#6B7468" stroke-width="1.2"/><text x="143.0" y="652.0" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#FFDF22">L1 · 随身硬件底座</text>
+  <text x="234" y="652" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">居家可立、外出随身的多模态儿童智能载体</text>
+  <text x="68" y="680" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#E3E8DF">• 1.4 寸圆屏 + 物理双键（右上橙色 A 键 / 侧边 B 键）+ 优化声腔好声音 + 真实麦克风（气流/语音双采）</text>
+  <text x="68" y="699" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#E3E8DF">• 出厂内置 4G SIM 卡（蜂窝通话/定位/年卡体系）+ 北斗定位 + 后置摄像头（识物/抓色）+ IMU 摇晃 + 震动马达</text>
+
+  <!-- Right Half: Growth & Commercialization Flywheel -->
+  <rect x="890" y="106" width="602" height="626" rx="16" fill="#FFFFFF" stroke="#DFE3D7" stroke-width="1.5"/>
+  <rect x="890" y="106" width="602" height="36" rx="16" fill="url(#hdrPurple)"/>
+  <rect x="890" y="126" width="602" height="16" fill="url(#hdrPurple)"/>
+  <text x="910" y="130" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">二、跨天长线留存与 VIP 商业转化飞轮</text>
+
+  <!-- Flywheel Nodes in Clean Non-Overlapping Diamond/Cycle Layout -->
+  <g filter="url(#cardShadow)">
+<rect x="996" y="156" width="390" height="96" rx="12" fill="#FFFDF2" stroke="#E5C84B" stroke-width="1.5"/>
+<text x="1010" y="181" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#7A5C00">① 日常多元正向互动（孩子端）</text>
+<text x="1010" y="202" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 听故事(+10⚡×2) + 边听边问/英语(+5⚡×2)</text>
+<text x="1010" y="221" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 花园 4 项探索：识物/识词/调音瓶/种子(+10⚡×2)</text>
+<text x="1010" y="240" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 严守全机日上限 50⚡ + 后台静默基础好感 +2</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="912" y="294" width="240" height="134" rx="12" fill="#FAF5FF" stroke="#CBB8E6" stroke-width="1.5"/>
+<text x="926" y="319" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#513A80">④ 温和 VIP 商业转化</text>
+<text x="926" y="340" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 21 张 VIP 前 2 集试听</text>
+<text x="926" y="359" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 第 3 集 QR 墙+帮学卡</text>
+<text x="926" y="378" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 宿主统一收银台零侵入</text>
+<text x="926" y="397" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 支付完成 900ms 秒续播</text>
+<text x="926" y="416" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 持续续费 VIP + 4G年卡</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="1232" y="294" width="240" height="134" rx="12" fill="#F3FBF7" stroke="#9CD4B6" stroke-width="1.5"/>
+<text x="1246" y="319" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1E5C42">② 沉淀统一成长资产</text>
+<text x="1246" y="340" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 5 档阶梯(Lv.5永久保级)</text>
+<text x="1246" y="359" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 喂能量 / 换 6 装扮零内耗</text>
+<text x="1246" y="378" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 70 项统一图鉴零重复</text>
+<text x="1246" y="397" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 31 位官方 IP 主屏做客</text>
+<text x="1246" y="416" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 断签回归 ×2 快速找回</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="996" y="470" width="390" height="98" rx="12" fill="#F2F7FC" stroke="#A6C8E5" stroke-width="1.5"/>
+<text x="1010" y="495" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1E4B70">③ 家长看见真实成长价值（App 端）</text>
+<text x="1010" y="516" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 守护「今天」8 类动态 + 《专辑名》/ABC 标签</text>
+<text x="1010" y="535" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 18:00 自动生成「晚餐一起聊」自然亲子破冰</text>
+<text x="1010" y="554" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 统一探索图鉴共赏 + 成长与能量明细账本</text>
+</g>
+
+  <!-- Center Hub cleanly centered in the 80px gap (1152..1232 -> cx=1192, r=34) -->
+  <circle cx="1192" cy="361" r="35" fill="#292E27"/>
+  <circle cx="1192" cy="361" r="30" fill="none" stroke="#FFDF22" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="1192" y="357" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" font-weight="700" fill="#FFDF22">波波内核</text>
+  <text x="1192" y="373" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="10" fill="#FFFFFF">统一记忆</text>
+
+  <!-- Cycle Arrows cleanly routed outside cards -->
+  <polyline points="1386,204 1422,204 1422,290" fill="none" stroke="#2D7A5A" stroke-width="2.4" marker-end="url(#arrowMint)"/>
+  <polyline points="1422,428 1422,519 1390,519" fill="none" stroke="#2A5B84" stroke-width="2.4" marker-end="url(#arrowDark)"/>
+  <polyline points="996,519 962,519 962,432" fill="none" stroke="#E67E22" stroke-width="2.4" marker-end="url(#arrowOrange)"/>
+  <polyline points="962,294 962,204 992,204" fill="none" stroke="#E67E22" stroke-width="2.4" marker-end="url(#arrowOrange)"/>
+
+  <!-- Bottom Summary Box -->
+  <rect x="912" y="596" width="560" height="116" rx="12" fill="#F8F9F4" stroke="#CFD6C5" stroke-width="1.5"/>
+  <text x="930" y="620" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700" fill="#292E27">1.0 → 1.5 / 2.0 演进边界（严控 1.0 范围不膨胀）</text>
+  <text x="930" y="644" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#2D7A5A">• V1.0 必达：板块 A–G 共 19 有效模块，全链路零 Mock、零孤岛、隐私默认最小化</text>
+  <text x="930" y="666" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#5E665B">• V1.0 明确剔除：互动剧场(M16)、职业道具(M17)、听后轻闯关、习惯倒计时、单集循环</text>
+  <text x="930" y="688" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#5E665B">• 1.5 / 2.0 演进：电子围栏安全区域提醒、微信小程序通话、多家人分级管理、体感运动</text>
+</svg>

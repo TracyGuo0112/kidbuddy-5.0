@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 820" width="1520" height="820">
+
+  <defs>
+    <linearGradient id="bgWarm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCFBF7"/>
+      <stop offset="100%" stop-color="#F3F2EA"/>
+    </linearGradient>
+    <linearGradient id="hdrYellow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFE64D"/>
+      <stop offset="100%" stop-color="#FFD426"/>
+    </linearGradient>
+    <linearGradient id="hdrDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#232821"/>
+      <stop offset="100%" stop-color="#353D32"/>
+    </linearGradient>
+    <linearGradient id="hdrMint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2D7A5A"/>
+      <stop offset="100%" stop-color="#3D9970"/>
+    </linearGradient>
+    <linearGradient id="hdrBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2A5B84"/>
+      <stop offset="100%" stop-color="#3B7BA8"/>
+    </linearGradient>
+    <linearGradient id="hdrPurple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5B468A"/>
+      <stop offset="100%" stop-color="#765EB0"/>
+    </linearGradient>
+    <linearGradient id="hdrRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C64E44"/>
+      <stop offset="100%" stop-color="#DF6458"/>
+    </linearGradient>
+    <linearGradient id="hdrOrange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E67E22"/>
+      <stop offset="100%" stop-color="#F39C12"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#292E27" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#4A5247"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#E67E22"/>
+    </marker>
+    <marker id="arrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#2D7A5A"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#C64E44"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1520" height="820" rx="20" fill="url(#bgWarm)"/>
+
+  <!-- Banner -->
+  <rect x="28" y="24" width="1464" height="64" rx="16" fill="url(#hdrOrange)"/>
+  <text x="52" y="53" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">板块 C 核心决策树：7 级语音意图路由 × 故事上下文伴听（方案 B）× 4 档分龄英语陪练</text>
+  <text x="52" y="75" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5" fill="#FFF3E0">覆盖 Story 7（M07 AI 问问）· Story 8（M08 听中问与原音频回放）· Story 9（M09 语音/手切英语陪练）</text>
+
+  <!-- Top Entry Bar -->
+  <g filter="url(#cardShadow)">
+<rect x="28" y="108" width="340" height="128" rx="14" fill="#FFFDF5" stroke="#E8C96D" stroke-width="1.5"/>
+<rect x="28" y="108" width="340" height="34" rx="14" fill="url(#hdrDark)"/>
+<rect x="28" y="128" width="340" height="14" fill="url(#hdrDark)"/>
+<text x="42" y="130" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">触发入口与状态前置校验</text>
+<text x="42" y="162" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 主屏/播放页/对话页 按住 A 键 ≥260ms</text>
+<text x="42" y="181" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 兼容短按静音 1s 自动发 / 播放页「问波波」</text>
+<text x="42" y="200" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 校验：AI 开启 + 非课禁/限额 + 4G 正常</text>
+<text x="42" y="219" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 铁律：去顶栏字 / 去可点选项 / 仅 1·2 字幕</text>
+<text x="42" y="238" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 底部固定「内容由 AI 生成」；按 A 随时打断</text>
+</g>
+
+  <polyline points="368,172 406,172" fill="none" stroke="#E67E22" stroke-width="2.4" marker-end="url(#arrowOrange)"/>
+
+  <!-- 7-Level Routing Box -->
+  <rect x="410" y="108" width="1082" height="266" rx="16" fill="#FFFFFF" stroke="#DFE3D7" stroke-width="1.5"/>
+  <rect x="410" y="108" width="1082" height="36" rx="16" fill="url(#hdrDark)"/>
+  <rect x="410" y="128" width="1082" height="16" fill="url(#hdrDark)"/>
+  <text x="430" y="131" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#FFDF22">一、波波智能体 7 级语音意图优先级路由（P0 → P6 顺序仲裁，高优命中即截断）</text>
+
+  <!-- P0..P6 horizontal cards in 2 rows -->
+  <g filter="url(#cardShadow)">
+<rect x="430" y="158" width="246" height="94" rx="10" fill="#FFFDF2" stroke="#E5CE7A" stroke-width="1.5"/>
+<text x="444" y="183" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#7A5C00">P0 · 1/2 语音快选归一</text>
+<text x="444" y="204" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 剥离标点/空格/前缀模糊匹配</text>
+<text x="444" y="223" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 常态：1打雷科普 / 2听科普故事</text>
+<text x="444" y="242" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 听中问：1刚才讲了啥 / 2重听</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="692" y="158" width="250" height="94" rx="10" fill="#F3FBF7" stroke="#AEDCC2" stroke-width="1.5"/>
+<text x="706" y="183" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1F5D42">P1 · 花园 / 晚安 / 拍照直达</text>
+<text x="706" y="204" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 「种子旅行」「调音瓶」「帮我看看」</text>
+<text x="706" y="223" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 「我要睡觉了」即时启晚安仪式</text>
+<text x="706" y="242" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 受拍照权限与管控校验（无吹乌云）</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="958" y="158" width="256" height="94" rx="10" fill="#F0F6FC" stroke="#B3CFE8" stroke-width="1.5"/>
+<text x="972" y="183" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1E4F75">P2 · 英语陪练直切（M09）</text>
+<text x="972" y="204" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 显式「跟我练英语」或纯英文句</text>
+<text x="972" y="223" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 排除 VIP/IP/AI/OK/App/SOS/4G</text>
+<text x="972" y="242" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 说「说中文」或点顶弧「中文」复位</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="1230" y="158" width="242" height="94" rx="10" fill="#FFF5EB" stroke="#F0BE8A" stroke-width="1.5"/>
+<text x="1244" y="183" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#9C4A00">P3 · 听中问与播控（M08）</text>
+<text x="1244" y="204" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 仅当存在播放页返回快照时触发</text>
+<text x="1244" y="223" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 走下方「方案 B 伴听 4 级仲裁」</text>
+<text x="1244" y="242" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 听中问期间自动隐藏顶弧 ABC</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="430" y="266" width="336" height="94" rx="10" fill="#FAF8FF" stroke="#D3C7EA" stroke-width="1.5"/>
+<text x="444" y="291" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#4E3A7A">P4 · 语音找故事与点播（过滤白名单）</text>
+<text x="444" y="312" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 精确命中唯一专辑 → 跳列表进 3s announcing 起播</text>
+<text x="444" y="331" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 模糊类目词 → 展 results 滚动列表供点选</text>
+<text x="444" y="350" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 前置过滤家长白名单；VIP 遵循前 2 集试听策略</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="782" y="266" width="336" height="94" rx="10" fill="#F4F8FC" stroke="#BFD4E8" stroke-width="1.5"/>
+<text x="796" y="291" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#245175">P5 · 家庭通话直呼（白名单保护）</text>
+<text x="796" y="312" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 命中 8 人白名单成员（如「给妈妈打电话」）→ 直呼</text>
+<text x="796" y="331" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 非白名单陌生人 → 温和拒绝并引导家长在 App 添加</text>
+<text x="796" y="350" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 呼出前校验已绑定与 4G 流量年卡有效</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="1134" y="266" width="338" height="94" rx="10" fill="#F8F9F4" stroke="#CFD6C5" stroke-width="1.5"/>
+<text x="1148" y="291" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#292E27">P6 · 百科 / 情绪安抚 / 安全问答兜底</text>
+<text x="1148" y="312" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 保留近 5 轮上下文，10 分钟无操作自动重置</text>
+<text x="1148" y="331" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 敏感/情绪话题：零恐吓科学回应 + 引导找爸妈聊聊</text>
+<text x="1148" y="350" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 每轮有效问答 +5⚡（日限 2 次 = 10⚡，静默 +2 亲密）</text>
+</g>
+
+  <!-- Error Fallback Card under Entry -->
+  <g filter="url(#cardShadow)">
+<rect x="28" y="254" width="340" height="120" rx="12" fill="#FFF7F7" stroke="#E6B8B5" stroke-width="1.5"/>
+<text x="42" y="279" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#9E362E">异常态兜底（绝不自动循环开麦）</text>
+<text x="42" y="300" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• no-speech 第 1 次：没听清，按住再说一次</text>
+<text x="42" y="319" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• no-speech 连续 2 次：咱们先听故事好吗？</text>
+<text x="42" y="338" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 弱网/超时：信号有点弱，可听已下载故事</text>
+<text x="42" y="357" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 关闭 AI：黑底「聊天已休息」+ 听故事/拍一拍</text>
+</g>
+
+  <!-- Bottom Left: Story Companion Plan B (M08) -->
+  <rect x="28" y="394" width="736" height="400" rx="16" fill="#FFFFFF" stroke="#DFE3D7" stroke-width="1.5"/>
+  <rect x="28" y="394" width="736" height="36" rx="16" fill="url(#hdrYellow)"/>
+  <rect x="28" y="414" width="736" height="16" fill="url(#hdrYellow)"/>
+  <text x="48" y="417" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#292E27">二、故事上下文伴听 4 级仲裁（M08 · 方案 B 问必直答 + 5 秒零卡顿续听）</text>
+
+  <g filter="url(#cardShadow)">
+<rect x="48" y="446" width="340" height="118" rx="10" fill="#FFFDF5" stroke="#E5D59B" stroke-width="1.5"/>
+<text x="62" y="471" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#5D4700">1. 续听确认 &amp; 4. 进退度播控</text>
+<text x="62" y="492" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 续听（「接着听/好呀」）→ 立即回原 currentMs</text>
+<text x="62" y="511" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 进退（「快进/快退 15 秒」）→ 调整进度续播</text>
+<text x="62" y="530" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 进入伴听原子暂停音频，挂起不计收听时长</text>
+<text x="62" y="549" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 圆屏左上 15cqw(-8deg) 展示当前专辑小封面</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="406" y="446" width="340" height="118" rx="10" fill="#FFF6F0" stroke="#EBBF9B" stroke-width="1.5"/>
+<text x="420" y="471" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#8C4200">2. 原音频片段回放与未播拦截</text>
+<text x="420" y="492" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 15 部示范集按 currentMs 切 heard / upcoming</text>
+<text x="420" y="511" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 命中 heard：高亮进度条 → 跳 cue.start 重播</text>
+<text x="420" y="530" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 仅命中 upcoming：拦截跳播防剧透/漏情节</text>
+<text x="420" y="549" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 其余 42 部全量兜底：统一倒回 15s 立刻出声</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="48" y="578" width="340" height="112" rx="10" fill="#F3FBF7" stroke="#B2DDC5" stroke-width="1.5"/>
+<text x="62" y="603" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1F5D42">3. 方案 B 剧情问答（问必直答）</text>
+<text x="62" y="624" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 已听情节 → 适龄简短解答</text>
+<text x="62" y="643" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 未播剧情 → 直接解答 + 「接着听就能听到啦」</text>
+<text x="62" y="662" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 科普拓展 → 直接作答，绝不弹竞争专辑覆盖进度</text>
+<text x="62" y="681" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 非 cues 专辑注入专辑名/集名/进度自然回应</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="406" y="578" width="340" height="112" rx="10" fill="#F6F4FD" stroke="#CFC2E8" stroke-width="1.5"/>
+<text x="420" y="603" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#4B3875">5s 无竞态续听 &amp; 彻底移除轻闯关</text>
+<text x="420" y="624" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 播完进入 answered：5s 倒计时自动续播原进度</text>
+<text x="420" y="643" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 5s 内按 A 取消倒计时追问；按 B 立刻回播</text>
+<text x="420" y="662" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 彻底移除听后轻闯关，单集播完顺序连播下一集</text>
+<text x="420" y="681" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 全机日能量上限由 55⚡ 收敛锁定至 50⚡</text>
+</g>
+
+  <rect x="48" y="706" width="698" height="70" rx="12" fill="#FFF8DC" stroke="#E5C84B" stroke-width="1.2"/>
+  <text x="64" y="732" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#6E5200">家长端上下文同步（自动反哺亲子沟通）：</text>
+  <text x="64" y="756" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="#4C5449">守护「今天」时间线展示暖黄【听《专辑名》时问】徽章 → 对话抽屉首标签高亮 → 18:00 生成「晚餐一起聊」P1 话题</text>
+
+  <!-- Bottom Right: 4-Tier English Practice (M09) -->
+  <rect x="784" y="394" width="708" height="400" rx="16" fill="#FFFFFF" stroke="#DFE3D7" stroke-width="1.5"/>
+  <rect x="784" y="394" width="708" height="36" rx="16" fill="url(#hdrBlue)"/>
+  <rect x="784" y="414" width="708" height="16" fill="url(#hdrBlue)"/>
+  <text x="804" y="417" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">三、语音直切 + 顶弧「中文｜ABC」手切 4 档分龄英语陪练（M09）</text>
+
+  <!-- 4 Age Tiers Grid -->
+  <g filter="url(#cardShadow)">
+<rect x="804" y="446" width="326" height="98" rx="10" fill="#F0F7FC" stroke="#B5D2E8" stroke-width="1.5"/>
+<text x="818" y="471" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1B4E73">0–3 岁 &amp; 3–6 岁 · 双语接力朗读</text>
+<text x="818" y="492" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 0–3 岁：单词+拟声 (0.84×) ｜ 3–6 岁：短句 (0.88×)</text>
+<text x="818" y="511" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 策略：en-US → 220ms 停顿 → zh-CN 轻柔引导</text>
+<text x="818" y="530" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 圆屏保留波波(34cqw) + 核心短句，隐藏「看字」</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="1146" y="446" width="326" height="98" rx="10" fill="#EEF4FA" stroke="#9FBEDB" stroke-width="1.5"/>
+<text x="1160" y="471" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#173D5C">6–9 岁 &amp; 9–12 岁 · 全英文浸润</text>
+<text x="1160" y="492" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 6–9 岁：问答造句 (0.94×) ｜ 9–12 岁：润色 (1.00×)</text>
+<text x="1160" y="511" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 策略：纯 en-US 浸润，9–12 给 You can also say…</text>
+<text x="1160" y="530" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 右上角开放「看字」可展开查看完整双语原文</text>
+</g>
+
+  <g filter="url(#cardShadow)">
+<rect x="804" y="560" width="668" height="130" rx="12" fill="#F8FAFC" stroke="#C9D8E6" stroke-width="1.5"/>
+<text x="818" y="585" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1E4668">ABC 模式内 3 类中文求助（均留在 ABC 内不退出）与安全复位</text>
+<text x="818" y="606" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• ① 慢速重读：「慢一点 / 再读一遍 / slower」→ 以 0.78× 重读上一句，圆屏亮暖黄「0.78× 慢速」签</text>
+<text x="818" y="625" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• ② 中文查词：「恐龙/苹果怎么说」→ 查内置 24+ 高频双语词典，按分龄教读单词与短例句</text>
+<text x="818" y="644" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• ③ 零挫败鼓励：「不会读 / 太难了」→ 绝不出红叉或低分，温和降阶短词（0–6 退回 Hi!）慢速陪读</text>
+<text x="818" y="663" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4C5449">• 退出自动复位：点顶弧「中文」/ 说「说中文」/ 按 B 键离页 → 自动清空 englishMode，下次进 AI 默认中文</text>
+</g>
+
+  <rect x="804" y="706" width="668" height="70" rx="12" fill="#E6F4FA" stroke="#7EB8D4" stroke-width="1.2"/>
+  <text x="820" y="732" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#195B7A">能量共享池 &amp; 家长端协同（与 M13 拍照识单词互补）：</text>
+  <text x="820" y="756" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="#3B5360">共享 AI +5⚡×2 能量池（严守 50⚡ 日上限）；家长端高亮薄荷蓝【ABC 英语陪练】；M13 拍词「ABC 练一句」直通本模式</text>
+</svg>
