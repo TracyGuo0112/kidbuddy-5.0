@@ -10,6 +10,8 @@
 import argparse
 import errno
 import io
+import json
+import shutil
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 ENTRY = '/interaction.html'
+PUBLIC_DIRS = ('assets', 'device', 'phone', 'shared')
 FRAME_VIEWS = {
     'phone': 'phone/views/shell.inc',
     'guard': 'phone/views/guard.inc',
@@ -29,6 +32,42 @@ FRAME_VIEWS = {
     'membership': 'phone/views/membership.inc',
     'device': 'device/view.inc',
 }
+
+
+def build_vercel():
+    output = ROOT / '.vercel' / 'output'
+    static = output / 'static'
+    if output.exists():
+        shutil.rmtree(output)
+    static.mkdir(parents=True)
+    shutil.copyfile(ROOT / ENTRY[1:], static / ENTRY[1:])
+    for directory in PUBLIC_DIRS:
+        shutil.copytree(ROOT / directory, static / directory,
+                        ignore=shutil.ignore_patterns('.*', '*.inc', '*.bundle.js'))
+
+    # Keep the browser URL at the entry so relative assets and same-origin messages still work.
+    entry_path = r'^/interaction\.html$'
+    frame_query = {'type': 'query', 'key': 'frame'}
+    routes = [
+        {'src': entry_path, 'has': [
+            {**frame_query, 'value': '|'.join(FRAME_VIEWS)},
+            {'type': 'header', 'key': 'sec-fetch-dest', 'value': 'document'},
+        ], 'status': 302, 'headers': {'Location': ENTRY, 'Cache-Control': 'no-store'}},
+    ]
+    frames = static / '_frames'
+    frames.mkdir()
+    for name, template in FRAME_VIEWS.items():
+        target = frames / (name + '.html')
+        shutil.copyfile(ROOT / template, target)
+        routes.append({'src': entry_path, 'has': [{**frame_query, 'value': name}],
+                       'dest': '/' + target.relative_to(static).as_posix()})
+    routes.extend([
+        {'src': entry_path, 'has': [frame_query], 'status': 404},
+        {'src': '^/_frames/.*$', 'status': 404},
+        {'src': '^/$', 'dest': ENTRY},
+        {'handle': 'filesystem'},
+    ])
+    (output / 'config.json').write_text(json.dumps({'version': 3, 'routes': routes}, indent=2) + '\n')
 
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
@@ -65,7 +104,7 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
         if ROOT not in resource.parents:
             return self.send_error(404)
         parts = resource.relative_to(ROOT).parts
-        if (parts[0] not in ('assets', 'device', 'phone', 'shared') or
+        if (parts[0] not in PUBLIC_DIRS or
                 any(part.startswith('.') for part in parts) or resource.suffix == '.inc' or not resource.is_file()):
             return self.send_error(404)
         return super().send_head()
@@ -87,7 +126,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('port', nargs='?', type=int, default=62528)
     parser.add_argument('--open', action='store_true')
+    parser.add_argument('--build', action='store_true', help='Build the static Vercel deployment')
     args = parser.parse_args()
+    if args.build:
+        build_vercel()
+        return
     handler = partial(NoCacheHandler, directory=str(ROOT))
     try:
         server = ThreadingHTTPServer(('127.0.0.1', args.port), handler)
