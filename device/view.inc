@@ -43,8 +43,8 @@
             </div>
           </div>
           <p class="hardware-key-legend">
-            <span><b>橙键 A</b> AI 对话（空格 / Enter）</span>
-            <span><b>侧键 B</b> 短按返回 / 双击锁屏 / 长按开关机（Esc / P）</span>
+            <span><b>橙键 A</b> AI 对话<span class="kbd-hint">（空格 / Enter）</span></span>
+            <span><b>侧键 B</b> 短按返回 / 双击锁屏 / 长按开关机<span class="kbd-hint">（Esc / P）</span></span>
             <span><b>A+B</b> 紧急 SOS</span>
           </p>
           <nav class="mode-switcher" aria-labelledby="device-shortcuts-title">

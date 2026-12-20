@@ -25,8 +25,11 @@ let phoneScreen = null;
 const membershipScenarios = document.querySelectorAll('[data-scenario]');
 // Scale the frame as a whole so resizing the host preserves the app's layout viewport.
 const phoneViewport = phone.parentElement;
+function scalePhone(width) {
+  phoneViewport.style.setProperty('--phone-scale', width / phone.offsetWidth);
+}
 new ResizeObserver(([entry]) => {
-  phoneViewport.style.setProperty('--phone-scale', entry.contentRect.width / phone.offsetWidth);
+  if (entry.contentRect.width > 0) scalePhone(entry.contentRect.width);
 }).observe(phoneViewport);
 const targetOrigin = location.origin;
 function send(frame, message) {
@@ -104,12 +107,12 @@ resetButton.addEventListener('click', () => {
 });
 
 const sceneHints = {
-  story: '点击右侧「刚才讲了什么」或按橙键 A，体验听中追问与原音回放。',
+  story: '点「刚才讲了什么」或按橙键 A，体验听中追问与原音回放。',
   english: '体验分龄英语陪练，试试点「I like blue」或「慢一点」。',
   bean: '对准实物或点「用演示色卡抓色」，合成声音豆并解锁专属故事。',
   seed: '对麦克风吹气或按住「模拟吹气」，飞向 31 位官方 IP 家园并请朋友做客。',
-  secret: '点「埋好信号」，5 秒后看右侧圆屏弹出紫金信封。',
-  sos: '等待 5 秒看左侧家长端跨页弹出红色紧急求助和实时位置，也可在设备取消。',
+  secret: '点「埋好信号」，5 秒后在圆屏拆开紫金信封。',
+  sos: '5 秒后家长端会弹出紧急求助和实时位置，可在设备上取消。',
   vip: '点设备下方「模拟扫码续费」或手机消息卡片，支付后 900 毫秒自动续播。',
   setup: '体验从零开箱，用喜马拉雅儿童 App 扫码建档的完整流程。',
 };
@@ -123,14 +126,15 @@ function guideScene(scene) {
   const label = document.querySelector(`[data-showcase="${scene}"]`).textContent;
   notice(label, sceneHints[scene]);
 }
-for (const [name, panel] of [['tools', 'review-tools'], ['showcase', 'showcase']]) {
-  const button = document.getElementById('toggle-' + name);
-  const target = document.getElementById(panel);
-  button.onclick = () => {
-    target.hidden = !target.hidden;
-    button.setAttribute('aria-expanded', String(!target.hidden));
-    setResetConfirmation(false);
-  };
+const toggleTools = document.querySelector('#toggle-tools');
+const toggleShowcase = document.querySelector('#toggle-showcase');
+function setExpanded(button, expanded) {
+  document.getElementById(button.getAttribute('aria-controls')).hidden = !expanded;
+  button.setAttribute('aria-expanded', String(expanded));
+  setResetConfirmation(false);
+}
+for (const button of [toggleTools, toggleShowcase]) {
+  button.onclick = () => setExpanded(button, button.getAttribute('aria-expanded') !== 'true');
 }
 
 const present = document.querySelector('#present');
@@ -159,12 +163,77 @@ function bindEscape(context) {
 }
 window.addEventListener('keydown', handleEscape, true);
 
+const mobileLayout = matchMedia('(max-width: 740px)');
+const panels = document.querySelector('.linked-panels');
+const panelButtons = document.querySelectorAll('[data-mobile-panel]');
+const mobileJump = document.querySelector('#mobile-jump');
+const MOBILE_JUMP_MS = 4500;
+let jumpTimer;
+let sosCalling = false;
+function hideJump() {
+  clearTimeout(jumpTimer);
+  mobileJump.hidden = true;
+}
+function markRead(button) {
+  button.removeAttribute('data-unread');
+  button.removeAttribute('aria-description');
+}
+function showJump(target, text) {
+  if (!mobileLayout.matches || panels.dataset.panel === target) return;
+  const urgent = sosCalling && target === 'phone';
+  const button = document.querySelector(`[data-mobile-panel="${target}"]`);
+  button.setAttribute('data-unread', '');
+  button.setAttribute('aria-description', '有新动态');
+  clearTimeout(jumpTimer);
+  mobileJump.dataset.target = target;
+  mobileJump.toggleAttribute('data-sos', urgent);
+  mobileJump.textContent = urgent ? '🚨 家长端收到紧急 SOS · 点此去接听 ›' : `${text} · 点此查看 ›`;
+  mobileJump.hidden = false;
+  if (!urgent) jumpTimer = setTimeout(hideJump, MOBILE_JUMP_MS);
+}
+function showPanel(target) {
+  if (!mobileLayout.matches) return;
+  panels.dataset.panel = target;
+  for (const button of panelButtons) {
+    const active = button.dataset.mobilePanel === target;
+    button.setAttribute('aria-pressed', String(active));
+    if (active) markRead(button);
+  }
+  if (mobileJump.dataset.target === target) hideJump();
+  if (sosCalling && target === 'device') showJump('phone');
+  if (toggleTools.getAttribute('aria-expanded') === 'true') setExpanded(toggleTools, false);
+  window.scrollTo(0, 0);
+  if (target === 'phone') {
+    scalePhone(parseFloat(getComputedStyle(phoneViewport).width));
+    phoneViewport.scrollIntoView({ block: 'nearest' });
+  }
+}
+for (const button of panelButtons) button.onclick = () => showPanel(button.dataset.mobilePanel);
+mobileJump.onclick = () => showPanel(mobileJump.dataset.target);
+function syncDeviceLayout() {
+  device.contentDocument.documentElement.classList.toggle('desktop-preview', !mobileLayout.matches);
+}
+function syncLayout() {
+  syncDeviceLayout();
+  if (mobileLayout.matches) {
+    if (presenting()) setPresentation(false);
+    setExpanded(toggleShowcase, true);
+    showPanel(setupRequested ? 'phone' : 'device');
+  } else {
+    hideJump();
+    panelButtons.forEach(markRead);
+  }
+}
+mobileLayout.addEventListener('change', syncLayout);
+syncLayout();
+
 const SIGNAL_MS = 2600;
 const signal = document.getElementById('link-signal');
 let signalTimer;
 function pulse(text, fromDevice = false) {
   clearTimeout(signalTimer);
   signal.firstElementChild.textContent = fromDevice ? `设备 → ${text} → 手机` : `手机 → ${text} → 设备`;
+  showJump(fromDevice ? 'phone' : 'device', signal.firstElementChild.textContent);
   signal.dataset.direction = fromDevice ? 'left' : 'right';
   for (const animation of signal.getAnimations({ subtree: true })) animation.currentTime = 0;
   signalTimer = setTimeout(() => {
@@ -242,7 +311,7 @@ function updateReviewControls() {
 }
 
 const pairingHints = {
-  scan: ['等待扫码', '在手机扫码页读取右侧设备的二维码。'],
+  scan: ['等待扫码', '在手机扫码页读取 Kid Buddy 设备的二维码。'],
   child: ['已识别设备', '请在手机上选择要绑定的宝贝。'],
   role: ['确认家庭身份', '请选择你与宝贝的关系。'],
   profile: ['完善宝贝信息', '保存后，手机会等待设备确认绑定。'],
@@ -266,16 +335,13 @@ const applyScenario = () => {
     else sendPhone({ type: 'phone-navigate', screen: scene === 'vip' ? 'messages' : 'home' });
     sendDevice({ type: 'device-showcase', scene });
     guideScene(scene);
-    if (matchMedia('(max-width: 740px)').matches) {
-      const target = ['secret', 'vip', 'setup'].includes(scene) ? phoneViewport : device;
-      target.scrollIntoView({ block: 'start' });
-    }
+    showPanel(['secret', 'setup'].includes(scene) ? 'phone' : 'device');
     return;
   }
   sendDevice({ type: 'device-navigate', mode: 'bobo-stories' });
   notice(status === 'active' ? 'VIP 在期' : 'VIP 已到期', status === 'active'
     ? 'VIP 内容可直接播放，手机点播后，设备同步进入播放器。'
-    : '选择 VIP 内容后，设备显示二维码，家长可在左侧手机扫码续费。');
+    : '选择 VIP 内容后，设备显示二维码，家长可用手机扫码续费。');
   flushCast();
 };
 
@@ -295,15 +361,23 @@ membershipScenarios.forEach(button => button.addEventListener('click', () => sta
 sceneButtons.forEach(button => button.addEventListener('click', () => {
   const scene = button.dataset.showcase;
   if (!SHOWCASE_SCENES.has(scene)) return;
+  if (mobileLayout.matches) button.scrollIntoView({
+    inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
   startScenario({ scene, status: scene === 'vip' ? 'expired' : null });
 }));
-phoneShortcuts.forEach((button) => button.addEventListener('click', () => sendPhone({ type: 'phone-navigate', screen: button.dataset.phoneScreen })));
+phoneShortcuts.forEach((button) => button.addEventListener('click', () => {
+  showPanel('phone');
+  sendPhone({ type: 'phone-navigate', screen: button.dataset.phoneScreen });
+}));
 unbind.addEventListener('click', () => {
+  showPanel('device');
   sendPhone({ type: 'phone-navigate', screen: 'home' });
   sendDevice({ type: 'device-start-binding' });
 });
 networkToggle.addEventListener('click', () => sendDevice({ type: 'device-set-network', online: !deviceStatus.network }));
 restartSetup.addEventListener('click', () => {
+  showPanel('phone');
   sendDevice({ type: 'device-set-network', online: true });
   sendDevice({ type: 'device-start-binding' });
   sendPhone({ type: 'phone-setup' });
@@ -382,6 +456,8 @@ window.addEventListener('message', (event) => {
     if (event.data?.type === 'device-camera-result') notice('拍照识别完成', `设备认出了：${event.data.label}`);
     if (event.data?.type === 'device-sos') {
       const { phase, call, location } = event.data;
+      if (mobileJump.hasAttribute('data-sos') && phase !== 'calling') hideJump();
+      sosCalling = phase === 'calling';
       const result = { connected: '紧急通话已结束', unanswered: '家长未接通', unavailable: '流量年卡已过期，无法呼叫' };
       if (phase === 'result') notice(result[call] || 'SOS 已结束', location === 'sent' ? '位置已发给家长。' : '位置发送失败。');
       if (phase === 'calling') pulse('紧急 SOS', true);
@@ -392,8 +468,9 @@ window.addEventListener('message', (event) => {
     }
     if (event.data?.type === 'device-size' && Number.isFinite(event.data.height) && event.data.height >= 200 && event.data.height <= 3000) device.style.height = `${event.data.height}px`;
     if (event.data?.type === 'open-purchase') {
-      sendPhone({ type: 'open-purchase', albumId: event.data.albumId, renewal: event.data.renewal === true });
       notice('已打开家长会员页', '家长确认后，设备同步解锁。');
+      showPanel('phone');
+      sendPhone({ type: 'open-purchase', albumId: event.data.albumId, renewal: event.data.renewal === true });
     }
     if (event.data?.type === 'device-paywall' && currentScene !== 'vip') notice('设备等待家长扫码', `《${event.data.title}》需要 VIP。点击设备下方「模拟扫码」打开手机会员页，也可以到家长消息查看对应专辑提醒。`);
     if (event.data?.type === 'device-membership') {
@@ -451,6 +528,7 @@ phone.addEventListener('load', () => {
   if (deviceStatus) sendPhone(deviceStatus);
 });
 device.addEventListener('load', () => {
+  syncDeviceLayout();
   bindEscape(device.contentWindow);
   if (presenting()) sendDevice({ type: 'device-presentation', enabled: true });
   if (pendingScenario) sendScenario();
