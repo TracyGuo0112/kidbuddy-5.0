@@ -461,6 +461,7 @@
           if (event.data?.type === "phone-navigate") {
             switchScreen(event.data.screen);
           }
+          if (event.data?.type === "phone-open-secret-dialog" && setupComplete()) openDetail("messages", event.data);
           if (event.data?.type === "phone-setup") {
             onboarding.restartSetup();
             openOnboarding({ historyMode: "replace" });
@@ -474,7 +475,8 @@
           if (event.data?.type === "review-scenario-change") {
             pendingScenarioRequest = event.data.requestId;
             screens.membership.querySelector("iframe").contentWindow.postMessage(event.data, targetOrigin);
-            if (device.dataset.screen === "membership") switchScreen(membershipReturn);
+            if (event.data.scene && device.dataset.screen === "messages") switchScreen("home", "replace");
+            else if (device.dataset.screen === "membership") switchScreen(membershipReturn);
           }
           return;
         }

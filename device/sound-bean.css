@@ -519,3 +519,23 @@
 .bean-book .sound-tabs { flex: none; }
 
 .utility-header .bean-open-book { left: auto; right: 0; }
+
+.bean-fallback > .bean-bottle { width: 20cqw; height: 23cqw; }
+.bean-fallback .bean-link { font-size: 4.2cqw; }
+.utility-header .bean-palette-key { border-radius: 8cqw; width: 15cqw; font-size: 4.1cqw; font-weight: 650; }
+.bean-swatches {
+  position: absolute;
+  inset: 36% 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 18cqw);
+  gap: 3.4cqw 6cqw;
+  justify-content: center;
+}
+.bean-swatches button { width: 18cqw; height: 18cqw; border: .5cqw solid #ffffff45; }
+.bean-swatches button[data-id="dark"] {
+  font-size: 8cqw;
+  color: #ffe59b;
+  background: radial-gradient(circle at 70% 23%, white 3%, transparent 4%),
+    radial-gradient(circle at 22% 62%, #fff2b6 4%, transparent 5%), linear-gradient(140deg, #141d47, #7e5fb2);
+}
+.bean-swatches button:active { transform: scale(.93); }

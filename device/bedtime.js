@@ -14,7 +14,7 @@ export function createBedtime({ state, sleepDisplay, render, startPlayback, sync
       originalVolume: state.device.volume, appliedVolume: state.device.volume, playedSeconds: 0,
     };
     const session = state.listeningSession;
-    greeting.speak('晚安啦，闭上眼睛，波波陪你听故事。', () => {
+    greeting.speak('晚安啦宝贝，闭上眼睛，波波陪你听着故事慢慢睡着哦。', () => {
       if (state.listeningSession !== session) return;
       session.greetingActive = false;
       session.readyToPlay = true;

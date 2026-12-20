@@ -9,6 +9,13 @@
 //   3. 联调页/家长端不用再改，集合会自动带过去。
 // 漏改第 1 步时，两端都会在控制台打「未登记的消息类型」告警，不再是静默失败。
 
+// Host-only presentation commands must never be relayed from a phone subview.
+export const HOST_EVENTS = new Set([
+  'device-showcase', 'device-presentation', 'device-navigate', 'review-scenario-change',
+  'phone-open-secret-dialog', 'phone-navigate', 'phone-setup', 'open-purchase', 'cast-album',
+]);
+export const SHOWCASE_SCENES = new Set(['story', 'english', 'bean', 'seed', 'secret', 'sos', 'vip', 'setup']);
+
 /** 手机 → 设备：需要回执的命令。key 是消息类型，value 是设备侧设置名。 */
 export const DEVICE_COMMANDS = {
   'device-set-disabled': 'focus',

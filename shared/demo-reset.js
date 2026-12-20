@@ -22,6 +22,11 @@ export const setupKey = 'kidbuddy-parent-setup-v1';
 
 export const emptyFamilySetup = () => ({ profile: null, bound: false, started: false, progress: null });
 
+export function hasFamilySetup() {
+  try { return localStorage.getItem(setupKey) !== null; }
+  catch { return true; } // Never replace a family if storage cannot be inspected.
+}
+
 export function readFamilySetup() {
   try {
     const saved = JSON.parse(localStorage.getItem(setupKey));

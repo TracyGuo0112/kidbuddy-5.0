@@ -26,7 +26,7 @@ export function renderPlayRoom() {
 export function createPlayRoom({ state, render, navigate, goBack, toast, companionBusy, openAlbum }) {
   let audio;
   let current;
-  const { speak, stopSpeech } = createNarrator(() => state.device.volume);
+  const { speak, speakSequence, stopSpeech } = createNarrator(() => state.device.volume);
   function tone(frequency, duration = .16, type = 'sine', volume = .12) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio || !state.device.volume) return;
@@ -45,7 +45,7 @@ export function createPlayRoom({ state, render, navigate, goBack, toast, compani
     source.stop(now + duration);
     source.onended = () => { source.disconnect(); gain.disconnect(); };
   }
-  const context = { state, render, navigate, goBack, toast, speak, stopSpeech, tone };
+  const context = { state, render, navigate, goBack, toast, speak, speakSequence, stopSpeech, tone };
   const magic = createMagicPlay({ ...context, openAlbum });
   const family = createFamilyPlay(context);
   const beans = createSoundBeans(context);

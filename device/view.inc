@@ -56,9 +56,14 @@
               <button class="mode-switcher-back" type="button" data-action="device-back" aria-label="返回上一级" disabled><span aria-hidden="true">‹</span> 返回</button>
             </div>
             <div class="mode-switcher-grid"></div>
+            <section class="quick-ask" aria-labelledby="quick-ask-title">
+              <h3 id="quick-ask-title">快捷试问波波</h3>
+              <div id="quick-questions"></div>
+            </section>
           </nav>
         </div>
         <p class="play-key-hint" id="play-key-hint" hidden>当前页面触屏操作 · 侧键 B 返回</p>
+        <button type="button" class="parent-purchase-preview" id="parent-purchase-preview" hidden>打开家长会员页 ↗</button>
         <details class="demo-panel">
           <summary>演示控制台</summary>
           <div class="demo-actions">
@@ -135,7 +140,6 @@
           </div>
         </div>
         </details>
-        <button type="button" class="parent-purchase-preview" id="parent-purchase-preview" hidden>打开家长会员页 ↗</button>
         <p class="membership-tts" id="membership-tts" role="status" hidden></p>
       </article>
     </section>

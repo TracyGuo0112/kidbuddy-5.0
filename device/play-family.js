@@ -1,7 +1,7 @@
 import { renderScreenHeader } from './utility-view.js';
 import { childPages } from './navigation.js';
 import { appendVoiceMessage, markVoicePlayed, readVoiceThread } from '../shared/voice-thread.js';
-import { discardClip, familySignalPrefix, listSignals, makePlayId, recordPlayClip, saveClip, saveSignal, signalSource } from '../shared/family-play.js';
+import { discardClip, familySignalPrefix, listSignals, makePlayId, readFamilyItem, recordPlayClip, replySample, saveClip, saveSignal, signalSample, signalSource } from '../shared/family-play.js';
 
 const button = (action, text, minor = false) => `<button type="button" class="fp-button${minor ? ' minor' : ''}" data-action="familyplay-${action}">${text}</button>`;
 const who = value => String(value || '家长').replace(/[<>&"']/g, '');
@@ -28,7 +28,13 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
   const canAutoOpenSecret = () => childPages.includes(state.mode) && !state.listeningSession;
 
   window.addEventListener('storage', ({ key }) => {
-    if (key === null || key.startsWith(familySignalPrefix)) dirty = true;
+    if (key !== null && !key.startsWith(familySignalPrefix)) return;
+    dirty = true;
+    const next = key && readFamilyItem(key);
+    // Deliver the short demo at its deadline, without waiting for the next one-second tick.
+    if (next?.trigger === 'soon' && next.status === 'queued' && Number.isFinite(next.dueAt)) {
+      setTimeout(() => family.tick(), Math.max(0, next.dueAt - Date.now()));
+    }
   });
   const refreshInbox = () => {
     if (!dirty) return;
@@ -87,8 +93,8 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     audio.onended = () => {
       if (current !== generation || !secretMode()) return;
       if (signal.id) {
-        const clipId = signal.id;
-        const old = readVoiceThread().messages.find(item => item.clipId === clipId);
+        const clipId = signal.sample ? signalSample.clipId : signal.id;
+        const old = !signal.sample && readVoiceThread().messages.find(item => item.clipId === clipId);
         const saved = old || appendVoiceMessage({
           from: 'parent',
           sender: signal.sender,
@@ -110,19 +116,19 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
   }
   function sendReply(record) {
     if (!record) return;
-    const clipId = makePlayId();
+    const clipId = record === replySample ? record.clipId : makePlayId();
     const seconds = Math.max(1, Math.round(record.seconds));
     const at = Date.now();
     const previous = signal;
     const updated = signal?.id ? { ...signal, reply: { clipId, seconds, at } } : null;
-    saveClip(clipId, record.url);
+    if (record !== replySample) saveClip(clipId, record.url);
     try {
       if (updated) saveSignal(updated);
       const { message } = appendVoiceMessage({ from: 'child', to: signal?.sender || '', seconds, clipId, at, secret: true });
       if (!readVoiceThread().messages.some(item => item.id === message.id)) throw new Error();
     } catch (error) {
       if (updated) saveSignal(previous);
-      discardClip(clipId);
+      if (record !== replySample) discardClip(clipId);
       throw error;
     }
     if (updated) { signal = updated; dirty = true; }
@@ -130,11 +136,17 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     tone(880, .14, 'sine', .07);
     speak('发给' + who(signal?.sender) + '啦！');
   }
-  async function reply() {
+  function deliverReply(record) {
+    try { sendReply(record); }
+    catch { phase = 'heard'; detail = '回信没有保存好，请再试一次'; }
+    render();
+  }
+  async function reply(sample = false) {
     if (!online()) { detail = '流量年卡已过期，续费后就能回信了'; render(); return; }
     if (phase === 'record') { recorder?.stop(); return; }
     if (phase !== 'heard') return;
     cleanup();
+    if (sample) return deliverReply(replySample);
     const current = generation;
     phase = 'request';
     detail = '';
@@ -146,12 +158,8 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
         if (!record || record.seconds < .45 || !online()) {
           phase = 'heard';
           detail = !online() ? '流量年卡已过期，续费后再试一次' : '没录清楚，再说一次吧';
-        } else {
-          try {
-            sendReply(record);
-          } catch { phase = 'heard'; detail = '回信没有保存好，请再试一次'; }
-        }
-        render();
+          render();
+        } else deliverReply(record);
       }, 60, { stopOnSilence: true, onLevel(level, seconds) {
         microphoneLevel = level;
         recordedSeconds = seconds;
@@ -179,7 +187,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
       case 'empty': copy = '等家人从消息页埋下秘密信号'; controls = button('back', '回首页', true); break;
       case 'envelope': title = '有新信号！'; copy = detail || `来自${sender}`; controls = button('open', '拆开听听'); break;
       case 'playing': icon = '🎙️'; title = `${sender}的声音`; copy = '正在播放…'; controls = button('back', '稍后再听', true); break;
-      case 'heard': icon = '💌'; title = '要回一封信吗？'; copy = detail || '说一句送给家人'; controls = button('reply', '🎤 录回信') + button('back', '下次吧', true); break;
+      case 'heard': icon = '💌'; title = '要回一封信吗？'; copy = detail || '说一句送给家人'; controls = button('reply', '🎤 录回信') + button('sample', '发示例回信', true); break;
       case 'request': icon = '🎙️'; title = '准备录音'; copy = '请允许使用麦克风'; break;
       case 'record': icon = '🎙️'; title = '听你说呢'; copy = '说完停顿自动寄出，或点寄出'; controls = button('reply', '寄出'); break;
       case 'sent': icon = '💌'; title = '寄出啦！'; copy = '家人很快就能听到'; controls = button('back', '好耶'); break;
@@ -190,7 +198,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
     const meter = phase === 'record' ? `<div class="fp-record-meter" style="--level:${microphoneLevel}"><i aria-hidden="true"></i><time>${stamp(Math.floor(recordedSeconds))}</time></div>` : '';
     return `<section class="fp-screen fp-secret" data-phase="${phase}">${renderScreenHeader(title)}${art}${meter}<p>${copy}</p><div class="fp-options">${controls}</div></section>`;
   };
-  return {
+  const family = {
     view: () => secretView(),
     enter(mode) {
       if (mode === 'play-secret') {
@@ -223,7 +231,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
       if (id === 'back') { goBack(); return true; }
       if (secretMode()) {
         if (id === 'open' && phase === 'envelope') playSignal();
-        if (id === 'reply') reply();
+        if (id === 'reply' || id === 'sample') reply(id === 'sample');
       }
       return true;
     },
@@ -255,4 +263,5 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
       }
     },
   };
+  return family;
 }

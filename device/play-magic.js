@@ -84,6 +84,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
   let meter = createBreathMeter();
   let classify = createAirflowGate();
   let micStatus = 'off';
+  let heldBy = null;
   let input, context, wind, windGain, filter, source;
   let analysers = [];
   let frame = 0;
@@ -145,6 +146,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     micStatus = 'off';
   }
   function reset() {
+    heldBy = null;
     clearTimeout(arrivalTimer);
     arrival = null;
     closeInput();
@@ -186,6 +188,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     });
   }
   function finish() {
+    heldBy = null;
     meter.result.wind = 0;
     closeInput();
     stopVoice();
@@ -199,7 +202,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     arrivalTimer = setTimeout(() => {
       if (!playing()) return;
       arrival = { friend, reward };
-      speak(friend.greeting, undefined, { pitch: friend.pitch, rate: friend.rate });
+      speak(friend.greeting, undefined, { rate: friend.rate });
       render();
     }, 1100);
     render();
@@ -219,7 +222,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     if (!playing() || won()) { closeInput(); return; }
     const dt = lastTime ? Math.min(100, now - lastTime) : 0;
     lastTime = now;
-    const signal = analysers.length && !voice ? classify(readPressure(), dt) : 0;
+    const signal = heldBy !== null ? 2 : analysers.length && !voice ? classify(readPressure(), dt) : 0;
     const assisted = meter.result.assisted;
     const value = meter.update(signal, dt, now);
     if (windGain) {
@@ -233,10 +236,35 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
     }
     if (value.assisted !== assisted) render();
     paint();
-    if (analysers.length || value.waiting) frame = requestAnimationFrame(advance);
+    if (heldBy !== null || analysers.length || value.waiting) frame = requestAnimationFrame(advance);
     else lastTime = 0;
   }
   const animate = () => { if (!frame) frame = requestAnimationFrame(advance); };
+
+  function holdWind(id) {
+    if (!playing() || won() || heldBy !== null) return;
+    heldBy = id;
+    animate();
+  }
+  function releaseWind(id) {
+    if (heldBy === id) heldBy = null;
+  }
+  // The round screen is re-rendered when microphone permission resolves mid-press.
+  document.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || !event.target.closest('.pm-simulate')) return;
+    event.target.closest('.round-screen').setPointerCapture(event.pointerId);
+    holdWind(event.pointerId);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    window.addEventListener(type, event => releaseWind(event.pointerId));
+  }
+  document.addEventListener('keydown', event => {
+    if (!event.target.matches('.pm-simulate') || !['Space', 'Enter'].includes(event.code)) return;
+    event.preventDefault();
+    if (!event.repeat) holdWind(event.code);
+  });
+  window.addEventListener('keyup', event => releaseWind(event.code));
+  window.addEventListener('blur', () => { heldBy = null; });
 
   async function mic() {
     if (!playing() || won() || micStatus === 'ready' || micStatus === 'pending') return;
@@ -266,7 +294,9 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
       });
       for (const track of input.getAudioTracks()) track.onended = () => {
         if (generation !== token) return;
-        closeInput(); micStatus = 'unavailable'; render();
+        closeInput(); micStatus = 'unavailable';
+        if (heldBy !== null) animate();
+        render();
       };
       classify = createAirflowGate();
       micStatus = 'ready';
@@ -275,6 +305,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
       if (generation !== token) return;
       closeInput();
       micStatus = 'unavailable';
+      if (heldBy !== null) animate();
     }
     render();
   }
@@ -334,7 +365,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
       ${renderScreenHeader(seedScene.title)}<div class="pm-art" aria-hidden="true">${seedArt()}</div>
       <p class="pm-tip" role="status">${tip}${reward?.energyDelta > 0 ? `<small>⚡ +${reward.energyDelta} 能量</small>` : ''}</p>
       <progress value="${progress}" max="${goal}" aria-label="吹气进度"></progress>
-      <div class="pm-actions">${actionHtml}</div>
+      <div class="pm-actions">${actionHtml}${done ? '' : '<button type="button" class="pm-simulate">💨 按住模拟吹气</button>'}</div>
     </section>`;
   }
   function action(name) {
@@ -346,7 +377,7 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
       openAlbum(arrival.friend.albumId);
     } else if (name === 'magic-replay-letter' && arrival) {
       const { friend } = arrival;
-      speak(friend.greeting, undefined, { pitch: friend.pitch, rate: friend.rate });
+      speak(friend.greeting, undefined, { rate: friend.rate });
     } else if (name === 'magic-invite-guest' && arrival) {
       const { friend } = arrival;
       setActiveGuest(friend.id);
@@ -383,7 +414,6 @@ export function createMagicPlay({ state, render, navigate, speak, stopSpeech, to
       reset();
     },
     key() {
-      // 种子旅行内不做 A 键模拟吹气，严格依赖真实麦克风气流检测（B 键随时返回）。
       return false;
     },
     offerIdle() {

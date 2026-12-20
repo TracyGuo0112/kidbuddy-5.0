@@ -38,15 +38,17 @@ docs/                    # 模块化 PRD（docs/prd/M01–M21、HANDOFF.md）与
 ### 1.2 依赖方向与通信边界
 
 - **单向依赖**：`interaction.html` / `phone/` / `device/` → `shared/`；`shared/` **严禁**反向依赖 `device/` 或 `phone/` 的 DOM 与业务实现。
-- **跨端通信唯一真源**：手机端与设备端之间所有 `postMessage` 消息类型必须统一登记在 `shared/protocol.js`（`DEVICE_COMMANDS`、`PHONE_EVENTS`、`DEVICE_REPLIES`、`DEVICE_UI_EVENTS`、`PHONE_RELAY`、`DEVICE_REPLY_RELAY`），禁止在联调页、家长端或设备端私自散写未登记的消息类型。
+- **跨端通信唯一真源**：手机端与设备端之间所有 `postMessage` 消息类型必须统一登记在 `shared/protocol.js`（`DEVICE_COMMANDS`、`PHONE_EVENTS`、`DEVICE_REPLIES`、`DEVICE_UI_EVENTS`、`PHONE_RELAY`、`DEVICE_REPLY_RELAY`、`HOST_EVENTS`），禁止在联调页、家长端或设备端私自散写未登记的消息类型。
+- **概念展示**：首次无家庭存档时自动布景，显式空白与扫码入口优先。八个亮点场景由 `SHOWCASE_SCENES` 限定，联调页通过 `device-showcase`、`phone-open-secret-dialog` 和 `device-presentation` 驱动场景与投屏。演示命令仅由同源父页面下发。
 - **服务端与静态部署一致性**：新增页面视图（`.inc`）或公开静态目录时，必须同步更新 `dev-server.py` 中的 `FRAME_VIEWS` / `PUBLIC_DIRS`，确保本地服务与 `python3 dev-server.py --build` 产物行为完全一致。
+- **语音播放**：共用 `shared/speech-voice.js`，优先命中 `shared/voice-manifest.js`、`assets/tts/` 或指定录音。改台词须同步索引及 24 kHz 单声道 AAC。重录故事须按实测时长更新分段及播放器缓存版本。仅 localhost 和 127.0.0.1 可对未命中文本调用 `GET /api/tts`（可选 `edge-tts` CLI，300 字、10 秒超时、64 条内存缓存）。静态部署不依赖该服务，浏览器语音仅作末级兜底。
 - **状态存储隔离**：跨 iframe 共享状态通过 `shared/` 下的 store 模块读写 `localStorage` 与监听 `storage` 事件，不得在业务视图中直接硬编码其他模块的 storage key。
 
 ### 1.3 设计原则与重构边界
 
 - **增量遵循 SOLID**：新增或拆分模块时遵循单一职责，建议单个函数 ≤ 40 行、单文件保持高内聚；`device/device.js`、`device/system-controller.js` 等存量核心文件采用外科手术式局部修改，**不擅自顺手大规模重写**。
 - **耦合预警**：新增独立功能时优先扩展独立小模块（参考 `device/play-*.js`、`shared/*.js`），避免继续向核心巨石文件堆砌无关分支。
-- **产品铁律红线**：所有交互与视觉改动必须遵守 `docs/prd/HANDOFF.md` 第 2 节已锁定铁律（1.4 寸圆屏可读性、全屏无内嵌 `<` 返回键统一走侧边 B 键、A 键严格限定于 `home`/`first-meet`/`album`/`story`/`chat`、零 Mock 真实硬件路径、区分「设备未开机」与「4G 流量年卡已过期」）。
+- **产品铁律红线**：所有交互与视觉改动必须遵守 `docs/prd/HANDOFF.md` 第 2 节已锁定铁律（1.4 寸圆屏可读性、全屏无内嵌 `<` 返回键统一走侧边 B 键、A 键严格限定于 `home`/`first-meet`/`album`/`story`/`chat`、真实硬件优先、区分「设备未开机」与「4G 流量年卡已过期」）。
 
 ---
 
@@ -84,7 +86,7 @@ docs/                    # 模块化 PRD（docs/prd/M01–M21、HANDOFF.md）与
 
 - **浏览器权限与硬件能力降级**：
   - 相机（拍照识物/识单词/彩虹调音瓶）、麦克风（吹气魔法/按住说话/秘密信号）、音频自动播放均可能被浏览器拦截或设备不可用。
-  - 必须在边界层捕获异常并向用户展示**温和、可操作的中文状态提示**（遵守零 Mock 原则，不伪造假结果，同时保证页面不崩溃、不锁死返回键）。
+  - 必须在边界层捕获异常并向用户展示**温和、可操作的中文状态提示**，始终保留侧键 B 返回。概念 Demo 允许用户主动选择标明的演示色卡、模拟吹气、示例信件和壳外快捷语料，复用正常结算、播放与同步流程。
 - **存储与状态边界**：
   - 读写 `localStorage` 与 `JSON.parse` 必须做防御性解析，遇到损坏数据或隐私模式受限时安全回退默认值，不得阻塞双端启动。
 - **跨端命令与超时反馈**：

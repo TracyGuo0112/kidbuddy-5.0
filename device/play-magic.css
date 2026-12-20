@@ -69,3 +69,11 @@
 .pm-trip-badges span { padding: .8cqw 2.4cqw; border-radius: 99px; background: #ffffff18; }
 .pm-arrival-actions { display: flex; gap: 2.6cqw; width: 70cqw; margin-top: auto; }
 .pm-arrival-actions button { flex: 1; min-width: 0; min-height: 12.5cqw; padding: 2cqw 2cqw; font-size: 4.2cqw; white-space: nowrap; }
+
+.pm-blow:not(.pm-won) { padding-top: 22cqw; }
+.pm-blow:not(.pm-won) .pm-art { margin: 0; height: 31cqw; }
+.pm-blow:not(.pm-won) progress { flex: none; margin: 1.8cqw auto; }
+.pm-blow .pm-actions { flex-direction: column; gap: 1.5cqw; align-items: center; margin-top: 0; }
+.pm-blow .pm-mic-live { min-height: 8cqw; padding-block: .6cqw; border: none; background: transparent; }
+.pm-blow .pm-actions .pm-simulate { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pm-blow .pm-actions .pm-simulate:active { background: var(--tint); color: #193626; }

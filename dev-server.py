@@ -12,13 +12,24 @@ import errno
 import io
 import json
 import shutil
+import subprocess
 import webbrowser
-from functools import partial
+from functools import lru_cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import BoundedSemaphore
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
+EDGE_TTS = shutil.which('edge-tts') or Path.home() / '.local/bin/edge-tts'
+TTS_VOICES = {
+    'zh-CN': ('zh-CN-XiaoyiNeural', 'zh-CN-XiaoxiaoNeural', 'zh-CN-YunxiaNeural',
+              'zh-CN-YunxiNeural', 'zh-CN-YunjianNeural'),
+    'en-US': ('en-US-AnaNeural',),
+}
+TTS_LIMIT = 300
+TTS_TIMEOUT = 10
+TTS_SLOTS = BoundedSemaphore(4)
 ENTRY = '/interaction.html'
 PUBLIC_DIRS = ('assets', 'device', 'phone', 'shared')
 FRAME_VIEWS = {
@@ -70,7 +81,48 @@ def build_vercel():
     (output / 'config.json').write_text(json.dumps({'version': 3, 'routes': routes}, indent=2) + '\n')
 
 
+@lru_cache(maxsize=64)
+def synthesize(text, voice):
+    # Keep private text out of the process list and child-process logs.
+    result = subprocess.run([EDGE_TTS, '--voice', voice, '--file', '-'],
+                            input=text.encode('utf-8'), stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, timeout=TTS_TIMEOUT, check=True)
+    if not result.stdout:
+        raise OSError('Empty audio')
+    return result.stdout
+
+
 class NoCacheHandler(SimpleHTTPRequestHandler):
+    def serve_tts(self, query):
+        if self.headers.get('Sec-Fetch-Site', 'same-origin') not in ('same-origin', 'none'):
+            return self.send_error(403)
+        params = parse_qs(query, keep_blank_values=True)
+        if params.keys() - {'text', 'lang', 'voice'} or any(len(v) != 1 for v in params.values()):
+            return self.send_error(400)
+        text = params.get('text', [''])[0]
+        lang = params.get('lang', ['zh-CN'])[0]
+        voices = TTS_VOICES.get(lang)
+        if not voices or not text.strip() or len(text) > TTS_LIMIT or '\ufffd' in text or '\0' in text:
+            return self.send_error(400)
+        voice = params.get('voice', voices)[0]
+        if voice not in voices:
+            return self.send_error(400)
+        if not TTS_SLOTS.acquire(blocking=False):
+            return self.send_error(429)
+        try:
+            audio = synthesize(' '.join(text.split()), voice)
+        except subprocess.TimeoutExpired:
+            return self.send_error(504)
+        except (OSError, subprocess.CalledProcessError):
+            return self.send_error(503)
+        finally:
+            TTS_SLOTS.release()
+        self.send_response(200)
+        self.send_header('Content-Type', 'audio/mpeg')
+        self.send_header('Content-Length', str(len(audio)))
+        self.end_headers()
+        return io.BytesIO(audio)
+
     def redirect_to_entry(self, query=''):
         self.send_response(302)
         self.send_header('Location', ENTRY + ('?' + query if query else ''))
@@ -79,6 +131,8 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
 
     def send_head(self):
         url = urlsplit(self.path)
+        if url.path == '/api/tts' and self.command == 'GET':
+            return self.serve_tts(url.query)
         if url.path == '/':
             return self.redirect_to_entry(url.query)
         if url.path == ENTRY:
@@ -115,7 +169,16 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
         self.send_header('Expires', '0')
         super().end_headers()
 
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            # Interrupting a spoken turn can close an in-flight download.
+            self.close_connection = True
+
     def log_message(self, fmt, *args):
+        if getattr(self, 'path', '').startswith('/api/tts'):
+            return
         # 只记录 4xx/5xx，避免刷屏
         status = args[1] if len(args) > 1 else ''
         if str(status).startswith(('4', '5')):

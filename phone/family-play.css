@@ -13,7 +13,9 @@
 .family-dialog p { font-size:13px; line-height:1.6; color:#67705f; }
 .family-dialog .family-record,.family-submit { width:100%; padding:14px 9px; border-radius:13px; font-weight:650; }
 .family-record { background:#f1edf5; color:#513b5c; }
-#family-sample { padding:9px 2px; color:#695570; font-size:12px; text-decoration:underline; background:transparent; }
+#family-sample { width:100%; margin-top:7px; padding:10px; border-radius:12px; color:#69466d; font-size:13px; border:1px solid #dfd2e7; background:transparent; }
+#family-sample[aria-pressed="true"] { background:#f4ebfa; border-color:#b38cc3; }
+#family-sample[aria-pressed="true"]::before { content:'✓ '; }
 .family-trigger { margin-top:12px; font-size:13px; color:#555c4e; }
 .family-trigger select,.family-trigger input { padding:8px; max-width:68%; border-radius:8px; border:1px solid #dddfd5; background:white; color:inherit; font:inherit; }
 .family-submit { background:#ffe144; }

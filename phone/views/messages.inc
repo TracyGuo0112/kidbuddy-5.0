@@ -133,8 +133,9 @@
         <header><h2 id="family-compose-title">秘密信号</h2><button type="button" id="family-close" aria-label="关闭">×</button></header>
         <p>录一段你的声音，让孩子在圆屏上拆开听。</p>
         <button type="button" class="family-record" id="family-record">录一段话 · 5–60 秒</button>
+        <button type="button" id="family-sample" aria-pressed="false">使用演示语音</button>
         <audio controls id="family-preview" aria-label="试听录音" hidden></audio>
-        <label class="family-trigger">送达时机<select id="family-trigger"><option value="time">指定时间</option><option value="boot">下次开机</option></select></label>
+        <label class="family-trigger">送达时机<select id="family-trigger"><option value="soon">5 秒后送达（演示）</option><option value="time">指定时间</option><option value="boot">下次开机</option></select></label>
         <label class="family-trigger" id="family-time-field">送达时间<input type="datetime-local" id="family-time"></label>
         <p class="family-status" id="family-status" role="status">请录制 5–60 秒真声语音。</p>
         <button class="family-submit" id="family-submit" type="submit" disabled>埋好信号</button>

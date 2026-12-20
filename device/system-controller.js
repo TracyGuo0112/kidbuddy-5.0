@@ -68,7 +68,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     activity();
     refresh();
   }
-  function boot(bindStep = state.device.activated ? 'qr' : state.bind.step) {
+  function boot(bindStep = state.device.activated ? 'qr' : state.bind.step, { instant = false } = {}) {
     stopAll();
     cancelStoryReturn();
     clearHold();
@@ -86,7 +86,7 @@ export function createSystemController({ state, render, syncModeControls, announ
     state.bind.step = bindStep;
     resetChatSession();
     voice.reset();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishBoot();
+    if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) return finishBoot();
     refresh({ restartBoot: true });
     // Keep the demo usable if autoplay is blocked or the video stalls.
     later('boot', 5000, finishBoot);
@@ -101,6 +101,15 @@ export function createSystemController({ state, render, syncModeControls, announ
     if (state.call.state !== 'idle') endCall();
     setActivation(activated);
     boot('qr');
+  }
+  function prepareShowcase(activated) {
+    cancelSOS();
+    if (state.call.state !== 'idle') endCall();
+    stopVoicePlayback?.();
+    if (state.device.activated !== activated) setActivation(activated);
+    if (!state.device.network) setNetwork(true);
+    state.chatReturn = null;
+    boot('qr', { instant: true });
   }
   function finishFirstMeet({ toChat = false, silent = false } = {}) {
     stop('bind');
@@ -415,21 +424,22 @@ export function createSystemController({ state, render, syncModeControls, announ
     const payload = state.overlay.payload;
     const result = cameraItems[payload?.item];
     if (!result) return;
-    const isWord = (payload.cameraMode || state.camera.mode) === 'word';
-    const age = normalizeAgeGroup(state.ageGroup);
-    const answer = result.answers[age];
-    const spoken = result.cardId
-      ? (isWord
-          ? `${result.shortEnglish || result.english}，中文是${result.label}。跟我读一遍，${result.shortEnglish || result.english}！`
-          : ['6-9', '9-12'].includes(age) && (result.shortEnglish || result.english)
-            ? `${result.label}，${result.shortEnglish || result.english}。${answer}`
-            : `${result.label}。${answer}`)
-      : answer;
     payload.speaking = true;
     render();
-    cameraNarrator.speak(spoken, () => {
+    explainCameraResult(payload, result, normalizeAgeGroup(state.ageGroup));
+  }
+  function explainCameraResult(payload, result, age) {
+    const done = () => {
       if (state.overlay?.payload === payload) { payload.speaking = false; render(); }
-    });
+    };
+    const word = result.shortEnglish || result.english;
+    if (word && payload.cameraMode === 'word') {
+      const english = { text: word, lang: 'en-US' };
+      cameraNarrator.speakSequence([english, { text: `中文是${result.label}。跟我读一遍，` }, english], done);
+      return;
+    }
+    const label = word && ['6-9', '9-12'].includes(age) ? `${result.label}，${word}` : result.label;
+    cameraNarrator.speak(result.cardId ? `${label}。${result.answers[age]}` : result.answers[age], done);
   }
   function shoot() {
     if (blocked() || state.camera.phase !== 'idle') return;
@@ -448,8 +458,7 @@ export function createSystemController({ state, render, syncModeControls, announ
         const result = cameraItems[item] || cameraItems.unclear;
         const age = normalizeAgeGroup(state.ageGroup);
         const answer = result.answers[age];
-        const isWord = cameraMode === 'word';
-        const payload = { item, cameraMode, speaking: Boolean(result.cardId) };
+        const payload = { item, cameraMode, speaking: true };
         state.overlay = { type: 'camera-result', payload };
         if (result.cardId) {
           const at = Date.now();
@@ -459,15 +468,8 @@ export function createSystemController({ state, render, syncModeControls, announ
           if (discovery.energyDelta > 0) toast(`⚡ 能量 +${discovery.energyDelta}`, '', 1800);
           rememberCameraDiscovery({ id: crypto.randomUUID(), at, item, mode: cameraMode, label: result.label, english: result.english,
             answer, photo: beanAlbumEnabled() ? photo : null, cardId: result.cardId, albumId: result.albumId, albumTitle: result.albumTitle });
-          const spoken = isWord
-            ? `${result.shortEnglish || result.english}，中文是${result.label}。跟我读一遍，${result.shortEnglish || result.english}！`
-            : ['6-9', '9-12'].includes(age) && (result.shortEnglish || result.english)
-              ? `${result.label}，${result.shortEnglish || result.english}。${answer}`
-              : `${result.label}。${answer}`;
-          cameraNarrator.speak(spoken, () => {
-            if (state.overlay?.payload === payload) { payload.speaking = false; render(); }
-          });
         }
+        explainCameraResult(payload, result, age);
         postReview({ type: 'device-camera-result', label: result.label, mode: cameraMode });
         render();
       });
@@ -976,6 +978,6 @@ export function createSystemController({ state, render, syncModeControls, announ
     document.querySelectorAll('.call-duration').forEach((el) => { const seconds = callDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
     document.querySelectorAll('.sos-duration').forEach((el) => { const seconds = sosDuration(); el.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; });
   }
-  return { boot, finishBoot, finishFirstMeet, promptBindQr, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
+  return { boot, prepareShowcase, startSOS, finishBoot, finishFirstMeet, promptBindQr, blocked, unavailable, beforeAI, aiShort, back, handleAction, handleMessage, handleKeyDown, handleKeyUp,
     openCamera, syncCamera, startCall, setNetwork, sleepDisplay, wakeDisplay, startBedtime, showAiDisabled, toast, tick };
 }

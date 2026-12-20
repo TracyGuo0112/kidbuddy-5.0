@@ -19,7 +19,16 @@
   </section>
   <main class="review-page">
     <header class="review-header">
-      <div><p class="review-eyebrow">KID BUDDY</p><h1>手机与设备联动</h1><p class="review-description">在手机上绑定波波，两端同步演示。</p></div>
+      <div class="brand"><img src="./assets/bobo-front-still.webp" width="44" height="44" alt=""><div><h1>Kid Buddy <small>5.0</small></h1><p class="review-description">孩子的 AI 伙伴 · 家长的陪伴助手</p></div></div>
+      <div class="header-actions">
+        <span class="connection" data-state="waiting"><i></i><span id="connection-status">等待设备同步</span></span>
+        <button type="button" id="toggle-showcase" aria-expanded="true" aria-controls="showcase">✨ 亮点场景</button>
+        <button type="button" id="toggle-tools" aria-expanded="false" aria-controls="review-tools">演示控制 <span aria-hidden="true">▾</span></button>
+        <button type="button" id="present" aria-pressed="false"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6" stroke="currentColor" fill="none" stroke-width="2"/></svg>纯净展示</button>
+      </div>
+    </header>
+    <button type="button" id="exit-presentation" hidden>退出纯净展示（Esc）</button>
+    <nav id="review-tools" class="review-tools" aria-label="演示控制" hidden>
       <div class="scenario-panel">
         <div class="scenario-switch" role="group" aria-label="切换会员演示状态">
           <button type="button" data-scenario="active" aria-pressed="false">VIP 在期</button>
@@ -27,9 +36,6 @@
         </div>
         <p id="scenario-expiry"></p>
       </div>
-    </header>
-    <nav class="review-tools" aria-label="联动预览辅助">
-      <span class="connection" data-state="waiting"><i></i><span id="connection-status">等待设备同步</span></span>
       <div>
         <button type="button" id="demo-stage">一键布景</button>
         <button type="button" id="demo-reset" title="清空全部本地演示数据并恢复空白初始态">重置演示数据</button>
@@ -39,7 +45,18 @@
         <button type="button" data-phone-screen="home" disabled>手机守护页</button>
         <button type="button" data-phone-screen="stories" data-requires-binding disabled>手机故事页</button>
         <button type="button" data-phone-screen="mine" disabled>手机我的页</button>
+        <button type="button" data-phone-screen="messages" data-requires-binding disabled>手机消息页</button>
       </div>
+    </nav>
+    <nav id="showcase" aria-label="✨ 亮点场景一键体验">
+      <button type="button" data-showcase="story">🎧 边听边问</button>
+      <button type="button" data-showcase="english">🔤 英语陪练</button>
+      <button type="button" data-showcase="bean">🧪 彩虹调音瓶</button>
+      <button type="button" data-showcase="seed">🌱 种子旅行 · 31 IP</button>
+      <button type="button" data-showcase="secret">💌 定时秘密信号</button>
+      <button type="button" data-showcase="sos">🚨 紧急 SOS 联动</button>
+      <button type="button" data-showcase="vip">👑 VIP 扫码秒解锁</button>
+      <button type="button" data-showcase="setup">📦 开箱扫码绑定</button>
     </nav>
     <div class="interaction-notice" role="status" aria-live="polite"><span id="interaction-step">启动演示设备</span><p id="interaction-detail">等待设备开机并同步状态。</p></div>
     <section class="linked-panels" aria-label="手机与设备联动原型">
@@ -49,12 +66,13 @@
           <iframe allow="microphone; autoplay" id="phone-preview" title="家长手机交互原型"></iframe>
         </div>
       </article>
+      <div id="link-signal" role="status" aria-live="polite"><span></span></div>
       <article class="device-panel">
         <header class="panel-heading"><h2>Kid Buddy</h2><span>设备端</span></header>
         <iframe allow="camera; microphone; autoplay" id="device-preview" title="Kid Buddy 设备交互原型"></iframe>
       </article>
     </section>
-    <footer class="review-footer">联动 Demo · 定位、支付使用演示数据。种子旅行和秘密信号需要本机麦克风。</footer>
+    <footer class="review-footer">概念展示 · 定位、通话和支付均为演示。相机与麦克风需浏览器授权，也可选择演示色卡或示例语音。</footer>
   </main>
   <script>
     if (location.protocol === 'file:') {

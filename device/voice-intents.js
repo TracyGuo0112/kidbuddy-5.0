@@ -58,10 +58,12 @@ const ageEnglishTopics = {
   ],
 };
 
+export const englishRateForAge = age => ({ '0-3': 0.84, '3-6': 0.88, '6-9': 0.94, '9-12': 1 })[age];
+
 function englishTurn(query, { active = false, index = 0, age = '3-6', lastPhrase = '' } = {}) {
   const tier = ageEnglishTopics[age] ? age : '3-6';
   const bilingual = tier === '0-3' || tier === '3-6';
-  const baseRate = tier === '0-3' ? 0.84 : tier === '3-6' ? 0.88 : tier === '6-9' ? 0.94 : 1.0;
+  const baseRate = englishRateForAge(tier);
   const clean = normalize(query);
   const pack = (phrase, guide, extra = {}) => {
     const fullAnswer = bilingual && guide ? `${phrase} ${guide}` : phrase;
@@ -144,6 +146,8 @@ export function storyContext(snapshot) {
 export function resolveVoiceWords(query, { albums, demos, age, pending, context, allowedAlbum = () => true, turns = [], englishMode = false, englishTopicIndex = 0, lastEnglishPhrase = '' }) {
   const words = normalize(query);
   if (!words) return { outcome: 'no-speech' };
+  const reading = query.match(/^朗读[：:]\s*(.+)$/u)?.[1]?.trim();
+  if (reading) return answerTurn(query, reading, { verbatim: true });
   if (englishMode && /说中文|换回中文|切回中文|退出英语|中文聊|不练了|switchtochinese|speakchinese/.test(words)) {
     return answerTurn(query, '好呀，我们切回中文聊天啦！', { englishMode: false, englishTopicIndex: 0 });
   }
@@ -192,13 +196,20 @@ export function resolveVoiceWords(query, { albums, demos, age, pending, context,
       material && Array.from(words.slice(0, -1), (_, i) => words.slice(i, i + 2)).some(pair => !['为什么', '什么', '怎么', '为什', '的是'].includes(pair) && material.includes(pair))));
   if (context && questionAboutStory) {
     const cue = mentioned || upcomingMentioned || context.cue;
+    const details = { demoId: 'story-qa', album: context.album, clip: mentioned || context.cue };
+    if (cue) {
+      const next = upcomingMentioned ? '咱们接着听就能听到这段啦！' : '咱们接着听好不好？';
+      return answerTurn(query, cue.answer + ' ' + next, details);
+    }
     const mins = Math.floor(context.elapsed / 60);
     const secs = Math.floor(context.elapsed % 60);
     const timeCopy = mins > 0 ? `${mins} 分 ${secs} 秒` : `${secs} 秒`;
-    const answer = cue
-      ? (upcomingMentioned ? `${cue.answer} 咱们接着听就能听到这段啦！` : `${cue.answer} 咱们接着听好不好？`)
-      : `咱们正在听《${context.album.title}》的「${context.track.title}」，已经听到 ${timeCopy} 啦！想重听刚才那句，可以按 A 键说“快退十五秒”。`;
-    return answerTurn(query, answer, { demoId: 'story-qa', album: context.album, clip: mentioned || context.cue });
+    const intro = `咱们正在听《${context.album.title}》`;
+    const tip = '想重听刚才那句，可以按 A 键说“快退十五秒”。';
+    const answer = `${intro}的「${context.track.title}」，已经听到 ${timeCopy} 啦！${tip}`;
+    // Reuse the same album, episode and clock recordings at every playback position.
+    const parts = [intro, `第${context.track.number}集，已经听到`, mins ? `${mins} 分` : '', `${secs} 秒啦！`, tip];
+    return answerTurn(query, answer, { ...details, segments: parts.map(text => ({ text })) });
   }
   if (/雷|闪电/.test(words)) {
     const related = !context && albums.find(album => album.id === 'science-why' && allowedAlbum(album.id));

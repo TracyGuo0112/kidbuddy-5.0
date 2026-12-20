@@ -1,4 +1,4 @@
-import { createSignal, familySignalPrefix, listSignals, recordPlayClip } from '../shared/family-play.js';
+import { createSignal, familySignalPrefix, listSignals, recordPlayClip, signalSample } from '../shared/family-play.js';
 
 const $ = id => document.getElementById('family-' + id);
 const dialog = $('dialog');
@@ -18,23 +18,42 @@ if (dialog && preview && $('open')) {
   const updateControls = () => {
     $('submit').disabled = !recording || Boolean(controller) || requesting;
     $('record').disabled = requesting;
+    $('sample').setAttribute('aria-pressed', String(recording === signalSample));
   };
   const localTime = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  function reset() {
+  function clearRecording() {
     token++;
     clearInterval(timer);
     controller?.cancel(); controller = null; requesting = false; recording = null;
     preview.pause(); preview.removeAttribute('src'); preview.load(); preview.hidden = true;
     $('record').textContent = '录一段话 · 5–60 秒';
     delete $('record').dataset.recording;
-    $('trigger').value = 'time';
-    $('time-field').hidden = false;
+  }
+  function reset() {
+    clearRecording();
+    $('trigger').value = 'soon';
+    $('time-field').hidden = true;
     $('time').value = localTime(new Date(Date.now() + 5 * 60000));
     status('请录制 5–60 秒真声语音。'); updateControls();
   }
-  $('open').onclick = () => { if (!bound) return; reset(); dialog.showModal(); };
+  function useSample() {
+    clearRecording();
+    recording = signalSample;
+    preview.src = recording.url;
+    preview.hidden = false;
+    status('已选演示语音 · 11 秒，可试听。');
+    updateControls();
+  }
+  function openDialog(sample = false) {
+    if (!bound) return;
+    reset();
+    if (sample) useSample();
+    dialog.showModal();
+  }
+  $('sample').onclick = useSample;
+  $('open').onclick = () => openDialog();
   $('close').onclick = () => dialog.close();
-  dialog.addEventListener('close', reset);
+  dialog.addEventListener('close', () => { if (!dialog.open) reset(); });
   $('record').onclick = async () => {
     if (controller) { controller.stop(); return; }
     const current = ++token;
@@ -68,7 +87,7 @@ if (dialog && preview && $('open')) {
   $('form').onsubmit = event => {
     event.preventDefault();
     if (!bound || !recording || requesting || controller) return;
-    const trigger = $('trigger').value === 'boot' ? 'boot' : 'time';
+    const trigger = $('trigger').value;
     const dueAt = trigger === 'time' ? new Date($('time').value).getTime() : null;
     if (trigger === 'time' && (!Number.isFinite(dueAt) || dueAt <= Date.now())) { status('请选择现在之后的送达时间。'); return; }
     try { createSignal({ sender: role, trigger, dueAt, recording }); }
@@ -76,7 +95,10 @@ if (dialog && preview && $('open')) {
     dialog.close(); refresh();
   };
   window.addEventListener('message', event => {
-    if (event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'parent-device-state') return;
+    if (event.source !== window.parent || event.origin !== location.origin) return;
+    if (event.data?.type === 'phone-open-secret-dialog') return openDialog(true);
+    if (event.data?.type === 'phone-screen-active' && !event.data.active && dialog.open) dialog.close();
+    if (event.data?.type !== 'parent-device-state') return;
     const state = event.data.state;
     bound = Boolean(state?.bound); role = state?.familyRole || '家长';
     $('card').hidden = !bound;

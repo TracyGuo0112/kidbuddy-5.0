@@ -5,12 +5,12 @@ export const voiceStories = {
   ...extraVoiceStories,
   "classics-west-episode-01": {
     "src": "./assets/voice-stories/classics-west.m4a",
-    "duration": 27,
+    "duration": 25.728,
     "cues": [
       {
         "title": "花果山",
         "start": 0.0,
-        "end": 9.75,
+        "end": 9.248,
         "answer": "石猴敢先跳进瀑布，替大家找到了新家。",
         "keywords": [
           "石猴",
@@ -21,8 +21,8 @@ export const voiceStories = {
       },
       {
         "title": "学本领",
-        "start": 9.75,
-        "end": 18.53,
+        "start": 9.248,
+        "end": 17.845,
         "answer": "悟空拜师学了变化和筋斗云，所以能飞得很远。",
         "keywords": [
           "师父",
@@ -33,8 +33,8 @@ export const voiceStories = {
       },
       {
         "title": "大闹天宫",
-        "start": 18.53,
-        "end": 26.97,
+        "start": 17.845,
+        "end": 25.728,
         "answer": "悟空觉得天庭轻看了他。他既委屈又生气，而他学过的变化和筋斗云给了他反抗的本领。",
         "keywords": [
           "天庭",
@@ -47,12 +47,12 @@ export const voiceStories = {
   },
   "classics-under-sea-episode-01": {
     "src": "./assets/voice-stories/classics-under-sea.m4a",
-    "duration": 22,
+    "duration": 20.354,
     "cues": [
       {
         "title": "潜艇",
         "start": 0.0,
-        "end": 7.82,
+        "end": 7.417,
         "answer": "那只明亮的眼睛是潜艇的玻璃窗，水里的人可以从里面向外看。",
         "keywords": [
           "玻璃窗",
@@ -62,8 +62,8 @@ export const voiceStories = {
       },
       {
         "title": "海底森林",
-        "start": 7.82,
-        "end": 14.42,
+        "start": 7.417,
+        "end": 13.772,
         "answer": "海草随着水流摆动，小鱼在海草间藏身。",
         "keywords": [
           "海草",
@@ -73,8 +73,8 @@ export const voiceStories = {
       },
       {
         "title": "深海",
-        "start": 14.42,
-        "end": 21.35,
+        "start": 13.772,
+        "end": 20.354,
         "answer": "深处的阳光少，船灯照亮了窗外。",
         "keywords": [
           "船灯",
@@ -86,12 +86,12 @@ export const voiceStories = {
   },
   "science-why-episode-01": {
     "src": "./assets/voice-stories/science-why.m4a",
-    "duration": 30,
+    "duration": 27.077,
     "cues": [
       {
         "title": "闪电",
         "start": 0.0,
-        "end": 9.2,
+        "end": 8.509,
         "answer": "云里的水滴和冰晶碰撞，帮助电荷聚集。放电时，我们就看见了闪电。",
         "keywords": [
           "电荷",
@@ -102,8 +102,8 @@ export const voiceStories = {
       },
       {
         "title": "打雷",
-        "start": 9.2,
-        "end": 19.66,
+        "start": 8.509,
+        "end": 18.564,
         "answer": "闪电把附近的空气一下子加热，空气迅速膨胀、振动，所以我们听到轰隆隆的雷声。",
         "keywords": [
           "雷声",
@@ -114,8 +114,8 @@ export const voiceStories = {
       },
       {
         "title": "先闪后响",
-        "start": 19.66,
-        "end": 29.26,
+        "start": 18.564,
+        "end": 27.077,
         "answer": "光比声音传得快，所以你会先看见闪电，后听到雷声。",
         "keywords": [
           "先看到",
@@ -129,12 +129,12 @@ export const voiceStories = {
   },
   "science-animals-episode-01": {
     "src": "./assets/voice-stories/science-animals.m4a",
-    "duration": 19,
+    "duration": 17.215,
     "cues": [
       {
         "title": "草原",
         "start": 0.0,
-        "end": 8.2,
+        "end": 8.057,
         "answer": "长脖子让长颈鹿够得着高处的树叶。",
         "keywords": [
           "嫩叶",
@@ -144,8 +144,8 @@ export const voiceStories = {
       },
       {
         "title": "长颈鹿睡觉",
-        "start": 8.2,
-        "end": 18.05,
+        "start": 8.057,
+        "end": 17.215,
         "answer": "长颈鹿能站着打盹，也会卧下休息。弯过长脖子，它就能短短地睡一会儿。",
         "keywords": [
           "打盹",
@@ -159,12 +159,12 @@ export const voiceStories = {
   },
   "stories-sleeping-beauty-episode-01": {
     "src": "./assets/voice-stories/stories-sleeping-beauty.m4a",
-    "duration": 18,
+    "duration": 16.971,
     "cues": [
       {
         "title": "城堡",
         "start": 0.0,
-        "end": 8.82,
+        "end": 9.009,
         "answer": "太阳穿过方形的窗子，在地上留下了亮亮的光斑。",
         "keywords": [
           "森林",
@@ -174,8 +174,8 @@ export const voiceStories = {
       },
       {
         "title": "纺车",
-        "start": 8.82,
-        "end": 17.49,
+        "start": 9.009,
+        "end": 16.971,
         "answer": "公主听见了纺车的声音，想看看房间里有什么。",
         "keywords": [
           "小门",

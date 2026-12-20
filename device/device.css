@@ -241,7 +241,7 @@ svg { display: block; }
   .device-column { width: 100%; }
   .device-stage {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 204px;
+    grid-template-columns: minmax(0, 1fr) 224px;
     align-items: center;
     gap: 12px;
   }
@@ -249,6 +249,7 @@ svg { display: block; }
   .mode-switcher { grid-area: 1 / 2 / 3 / 3; margin: 0; }
   .mode-switcher-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mode-switcher-grid button { font-size: 13px; }
+  .mode-switcher-grid button:first-child { grid-column: 1 / -1; }
 }
 
 /* Both controls sit outside the display, matching the right side of the physical shell. */
@@ -268,3 +269,14 @@ svg { display: block; }
 .demo-panel .library-demo-controls { width: 100%; }
 .demo-panel .voice-demo-controls { padding: 12px 0 0; border: 0; border-top: 1px solid #eee8db; border-radius: 0; }
 .demo-panel .membership-demo { margin-bottom: 0; }
+
+.quick-ask { margin-top: 14px; padding-top: 12px; border-top: 1px solid #ede6d7; }
+.quick-ask h3 { margin: 0 0 9px; font-size: 14px; }
+#quick-questions { display: flex; flex-wrap: wrap; gap: 7px; }
+#quick-questions button { border-radius: 30px; padding: 8px 11px; font-size: 12px; background: #fff6da; border-color: #efdfac; }
+#quick-questions button:enabled:hover { background: #ffe58a; }
+.presentation-mode :is(.demo-panel, .mode-switcher, .hardware-key-legend, .play-key-hint, .membership-tts, #parent-purchase-preview) { display: none; }
+.presentation-mode .device-stage { display: block; }
+.presentation-mode .device-shell { margin-top: 0; }
+.presentation-mode .device-column { width: 100%; }
+.presentation-mode .prototype { padding: 20px 0 40px; }

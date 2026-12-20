@@ -1,8 +1,8 @@
 import { readCompanion, recordBeanSynthesis } from '../shared/growth-ledger.js';
-import { beanAlbumEnabled, beanRecipe, collectBean, noteBeanListening } from '../shared/sound-bean.js';
+import { beanAlbumEnabled, beanColors, beanRecipe, collectBean, noteBeanListening } from '../shared/sound-bean.js';
 import { createBeanCamera } from './sound-bean-camera.js';
 
-export function createBeanRound({ state, update, colorChanged, speak, stopSpeech, tone = () => {} }) {
+export function createBeanRound({ state, update, colorChanged, speak, speakSequence, stopSpeech, tone = () => {} }) {
   let model;
   let timer;
   let transientAudio;
@@ -62,6 +62,7 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     stop();
     model = {
       phase: 'capture',
+      palette: false,
       colors: [],
       photos: [],
       shakes: 0,
@@ -153,11 +154,11 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
       const energySay = model.award.energyDelta > 0 ? `还获得 ${model.award.energyDelta} 点能量！` : '';
       const praise =
         r.id === 'dark'
-          ? '哇，黑漆漆的原来是夜晚的声音，去亮一点的地方还能抓到彩虹色哦！' + energySay
+          ? '哇，黑漆漆的原来是夜晚的声音，去亮一点的地方还能抓到彩虹色哦！'
           : model.award.fresh
-            ? '哇，调出了' + r.name + '！我把这个声音收进图鉴啦。' + energySay
-            : '又调出了一颗' + r.name + '！' + energySay;
-      speak(praise + '点下面听《' + r.story + '》吧！');
+            ? '哇，调出了' + r.name + '！我把这个声音收进图鉴啦。'
+            : '又调出了一颗' + r.name + '！';
+      speakSequence([{ text: praise }, { text: energySay }, { text: '点下面听《' + r.story + '》吧！' }]);
     });
   }
   function shake() {
@@ -185,11 +186,18 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     update();
     later(3000, reveal);
   }
-  function capture() {
-    if (!model || model.phase !== 'capture' || model.drop || !state.camera.enabled) return;
-    const color = camera.read();
-    if (!color) return;
-    const image = beanAlbumEnabled() ? camera.photo() : null;
+  function usePalette() {
+    if (model?.phase !== 'capture' || model.drop) return;
+    camera.stop();
+    stopSpeech();
+    model.palette = true;
+    update();
+  }
+  function capture(swatch) {
+    if (model?.phase !== 'capture' || model.drop || !state.camera.enabled) return;
+    const color = model.palette ? swatch : camera.read();
+    if (!Object.hasOwn(beanColors, color)) return;
+    const image = !model.palette && beanAlbumEnabled() ? camera.photo() : null;
     model.colors.push(color);
     model.photos.push(image);
     model.drop = true;
@@ -210,9 +218,10 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     } else later(520, mix);
   }
   function cameraPolicy() {
-    if (model?.phase === 'capture' && !state.camera.enabled && camera.kind !== 'off') {
+    if (model?.phase === 'capture' && !state.camera.enabled && (model.palette || camera.kind !== 'off')) {
       clearTimeout(timer);
       camera.stop();
+      model.palette = false;
       model.photos = [];
       model.colors = [];
       model.drop = false;
@@ -224,12 +233,13 @@ export function createBeanRound({ state, update, colorChanged, speak, stopSpeech
     stop,
     restore(snapshot) {
       model = snapshot.model;
-      if (model.phase === 'capture' && state.camera.enabled) camera.start();
+      if (model.phase === 'capture' && !model.palette && state.camera.enabled) camera.start();
     },
     endStory() {
       stopStory();
       model.phase = 'reward';
     },
+    usePalette,
     capture,
     mix: shake,
     startStory,

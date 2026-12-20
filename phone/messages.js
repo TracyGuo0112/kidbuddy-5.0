@@ -2,7 +2,7 @@ import { readFamilySetup } from '../shared/demo-reset.js';
 import { scheduleClock } from '../shared/listening-schedule.js';
 import { createCommerceStore, unreadReminders, visibleReminders } from '../shared/commerce.js';
 import { appendVoiceMessage, markVoicePlayed, readVoiceThread, subscribeVoiceThread } from '../shared/voice-thread.js';
-import { clipSource, discardClip, makePlayId, recordPlayClip, saveClip } from '../shared/family-play.js';
+import { clipSource, discardClip, makePlayId, recordPlayClip, replySample, saveClip } from '../shared/family-play.js';
 import { callLogKey, formatCallDuration, formatCallTime, readCallLog } from '../shared/call-log.js';
 import { guardSosKey, readSosHistory, sosNoticeDismissedKey } from '../shared/guard-activity.js';
 import { phoneAlbums } from './catalog.js';
@@ -75,7 +75,7 @@ function renderVoice(message) {
     ? `<span class="reply-target">→ ${escapeHTML(message.to)}</span>`
     : '';
   const selfSuffix = isSelf ? '（我）' : '';
-  const secret = child && (message.secret === true || message.clipId === 'sample-signal-reply') ? ' · 秘密回信' : '';
+  const secret = child && (message.secret === true || message.clipId === replySample.clipId) ? ' · 秘密回信' : '';
   const label = `播放${isFriend ? '朋友' : ''}${sender}的${message.seconds}秒语音`;
   const avatar = renderAvatar(child ? 'child' : isFriend ? 'friend' : 'family', sender);
   const bubble = `<button type="button" class="voice-message" data-id="${escapeHTML(message.id)}" data-from="${message.from}" data-sender="${escapeHTML(sender)}" data-role="${isFriend ? 'friend' : child ? 'child' : 'family'}" data-duration="${message.seconds}"

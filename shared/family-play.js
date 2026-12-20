@@ -2,10 +2,16 @@ const prefix = 'kidbuddy.family-play.';
 export const familySignalPrefix = prefix + 'signal.';
 const clipKey = (id) => prefix + 'audio.' + id;
 
-const listKeys = () => Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter(Boolean);
+export const signalSample = { sample: true, clipId: 'sample-family-stage', seconds: 11, url: './assets/family-signal.m4a' };
+export const replySample = { sample: true, clipId: 'sample-signal-reply', seconds: 7, url: './assets/family-play/signal-reply.m4a' };
+const SOON_MS = 5000;
+function listKeys() {
+  try { return Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter(Boolean); }
+  catch { return []; }
+}
 
 export function clearFamilyPlay() {
-  try { listKeys().filter(key => key.startsWith(prefix)).forEach(key => localStorage.removeItem(key)); } catch {}
+  try { listKeys().filter(key => key.startsWith(prefix)).forEach(key => localStorage.removeItem(key)); } catch { return false; }
 }
 
 export function readFamilyItem(key) {
@@ -24,34 +30,36 @@ export const saveSignal = signal => saveFamilyItem(familySignalPrefix + signal.i
 export const makePlayId = () => globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
 export function clipSource(id) {
   if (typeof id !== 'string' || !id) return null;
-  const value = localStorage.getItem(clipKey(id));
-  return /^data:audio\//.test(value || '') ? value : null;
+  if (id === signalSample.clipId) return signalSample.url;
+  if (id === replySample.clipId) return replySample.url;
+  try {
+    const value = localStorage.getItem(clipKey(id));
+    return /^data:audio\//.test(value || '') ? value : null;
+  } catch { return null; }
 }
 export const discardClip = id => localStorage.removeItem(clipKey(id));
 export const saveClip = (id, url) => localStorage.setItem(clipKey(id), url);
-export const signalSource = signal => signal?.recorded ? clipSource(signal.id) : null;
+export const signalSource = signal => signal?.sample === true ? signalSample.url : signal?.recorded ? clipSource(signal.id) : null;
 
 export function createSignal({ sender, trigger = 'time', dueAt = null, recording }) {
-  if (!['time', 'boot'].includes(trigger)) {
-    throw new TypeError('送达时机仅支持指定时间或下次开机。');
+  const createdAt = Date.now();
+  if (!['time', 'boot', 'soon'].includes(trigger) ||
+      (trigger === 'time' && (!Number.isFinite(dueAt) || dueAt <= createdAt))) {
+    throw new TypeError('请选择有效的送达时机。');
   }
-  if (!recording || !Number.isFinite(recording.seconds) || recording.seconds < 5 ||
-      recording.seconds > 60 || typeof recording.url !== 'string' || !recording.url.startsWith('data:audio/')) {
+  const sample = recording?.sample === true;
+  if (!sample && (!Number.isFinite(recording?.seconds) || recording.seconds < 5 ||
+      recording.seconds > 60 || typeof recording.url !== 'string' || !recording.url.startsWith('data:audio/'))) {
     throw new TypeError('录音应为 5–60 秒的真声音频。');
   }
   const id = makePlayId();
-  saveClip(id, recording.url);
+  if (!sample) saveClip(id, recording.url);
   const signal = {
-    id,
-    sender,
-    trigger,
-    dueAt: trigger === 'time' ? dueAt : null,
-    createdAt: Date.now(),
-    status: 'queued',
-    recorded: true,
-    seconds: Math.round(recording.seconds),
+    id, sender, trigger, createdAt, status: 'queued',
+    dueAt: trigger === 'soon' ? createdAt + SOON_MS : trigger === 'time' ? dueAt : null,
+    sample, recorded: !sample, seconds: sample ? signalSample.seconds : Math.round(recording.seconds),
   };
-  try { saveSignal(signal); } catch (error) { discardClip(id); throw error; }
+  try { saveSignal(signal); } catch (error) { if (!sample) discardClip(id); throw error; }
   return signal;
 }
 

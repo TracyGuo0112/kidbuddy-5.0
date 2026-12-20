@@ -112,8 +112,9 @@
 .voice-lang-switch button[aria-pressed="true"] { background: var(--accent-color); color: var(--accent-ink); }
 .is-practicing .voice-scene { background: radial-gradient(ellipse at 50% 55%, #1f3448, #0d1620 75%); }
 .english-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4cqw; width: 100%; height: 100%; }
-.english-hero .voice-character { width: 34cqw; height: 31cqw; flex: none; }
-.is-practicing .english-phrase, .english-phrase { margin: 0; font-size: 4.1cqw; line-height: 1.28; font-weight: 700; max-width: 72cqw; color: #f4f7ff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.is-practicing .voice-scene-answer .voice-art { width: 72cqw; height: 55cqw; }
+.is-practicing .english-hero .voice-character { width: 38cqw; height: 35cqw; flex: none; }
+.is-practicing .english-phrase, .english-phrase { margin: 0; font-size: 4.1cqw; line-height: 1.28; font-weight: 700; max-width: 72cqw; color: #f4f7ff; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .english-slow-tag { display: inline-block; margin-right: 1.4cqw; padding: .35cqw 1.8cqw; border-radius: 99px; background: #ffdf22; color: #1a1e16; font-size: 2.8cqw; font-weight: 700; vertical-align: .35cqw; }
 .voice-guide-subtitle { display: grid; gap: .6cqw; max-width: 74cqw; margin-top: -2cqw; text-align: center; pointer-events: none; }
 .voice-guide-subtitle small { color: #a9b4a6; font-size: 3.4cqw; font-weight: 500; }

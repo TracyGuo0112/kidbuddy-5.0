@@ -1,9 +1,10 @@
 // 静态模块不再挂 ?v= 缓存参数：统一用 dev-server.py 发 no-store，改完刷新即生效。
+import { SHOWCASE_SCENES } from '../shared/protocol.js';
 import { deviceConfig as settings, normalizeAgeGroup } from './config.js';
 import { flowerShell, icon } from './illustrations.js';
 import { createVoiceInput } from './voice-input.js';
 import { createVoiceOutput } from './voice-output.js';
-import { resolveVoiceWords, storyContext } from './voice-intents.js';
+import { englishRateForAge, resolveVoiceWords, storyContext } from './voice-intents.js';
 import { voiceStories } from './voice-stories.js';
 import { createStoryAudio } from './voice-story-player.js';
 import { createVoiceSession } from './voice-session.js';
@@ -909,15 +910,16 @@ const voice = createVoiceSession({
     const reply = state.voiceReply || {};
     if (reply.englishPhrase) {
       const rate = reply.englishRate || 0.9;
-      if (reply.englishBilingual && reply.englishGuide) {
+      if (reply.englishGuide) {
         return voiceOutput.speakSequence([
           { text: reply.englishPhrase, lang: 'en-US', rate },
-          { text: reply.englishGuide, lang: 'zh-CN', rate: 1.0 },
+          { text: reply.englishGuide, lang: reply.englishBilingual ? 'zh-CN' : 'en-US' },
         ], done);
       }
       return voiceOutput.speak(reply.englishPhrase, done, undefined, { lang: 'en-US', rate });
     }
-    return voiceOutput.speak(text, done);
+    if (reply.segments) return voiceOutput.speakSequence(reply.segments, done);
+    return voiceOutput.speak(text, done, undefined, { verbatim: reply.verbatim });
   },
   stopSpeech: () => voiceOutput.stop(),
   ...settings.voice,
@@ -939,18 +941,19 @@ const voice = createVoiceSession({
       const twice = state.chatSession.misses >= 2;
       payload.retryStory = !weak && twice;
       payload.cached = cachedStory();
-      const words = weak ? '信号有点弱，波波还在这里。我们可以先听下载好的故事。' : twice ? '还是有点听不清，咱们先听故事好吗？' : '我没听清楚，可以再说一遍吗？';
+      const words = weak ? '信号有点弱，暂时连不上网啦，可以先听已下载的故事哦。' : twice ? '还是没听清呢，靠近一点再说一次吧！' : '哎呀我没听清，再对我说一遍好吗？';
       voiceOutput.speak(words, undefined, weak ? 'offline' : twice ? 'miss-again' : 'miss');
     }
     if (status === 'speaking') {
       state.chatSession.misses = 0;
       if (payload.recommendation) state.chatSession.recommendation = payload.recommendation.id;
     }
-    if (status === 'speaking' && state.device.activated && payload.query && payload.answer) {
+    const replyText = status === 'announcing' ? payload.ttsText : status === 'speaking' ? payload.answer : '';
+    if (state.device.activated && payload.query && replyText) {
       const albumTitle = payload.album?.title || storyContext(state.chatReturn)?.album?.title || '';
       rememberChat({
         id: globalThis.crypto?.randomUUID?.() || `chat-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        question: payload.query, answer: payload.answer, askedAt: payload.askedAt ?? Date.now(),
+        question: payload.query, answer: replyText, askedAt: payload.askedAt ?? Date.now(),
         ...(albumTitle ? { albumTitle } : {}),
         ...(payload.englishMode ? { englishMode: true } : {}),
       });
@@ -1354,7 +1357,35 @@ function renderScreens({ restartBoot = false } = {}) {
   publishDeviceStatus();
 }
 
+const QUICK_QUESTIONS = {
+  story: ['刚才讲了什么', '再听一遍刚才那段', '快进 15 秒'],
+  english: ['I like blue', '慢一点', '恐龙怎么说', '说中文'],
+  home: ['为什么会打雷', '跟我练英语', '播放《西游记》', '吹蒲公英去种子旅行'],
+};
+const QUICK_LISTEN_MS = 850;
+const quickQuestions = $('#quick-questions');
+function syncQuickQuestions() {
+  const inStory = ['album', 'story'].includes(state.mode) || (state.mode === 'chat' && state.chatReturn?.player);
+  const group = state.chatSession.englishMode ? 'english' : inStory ? 'story' : 'home';
+  if (quickQuestions.dataset.group !== group) {
+    quickQuestions.dataset.group = group;
+    quickQuestions.innerHTML = QUICK_QUESTIONS[group].map(query => `<button type="button">${query}</button>`).join('');
+  }
+  const disabled = system.unavailable() || !state.device.aiEnabled;
+  for (const button of quickQuestions.children) button.disabled = disabled;
+}
+quickQuestions.addEventListener('click', event => {
+  const query = event.target.closest('button')?.textContent;
+  if (!QUICK_QUESTIONS[quickQuestions.dataset.group]?.includes(query) || system.blocked()) return;
+  companion.dismiss();
+  if (!canInvokeAIDialogue()) selectMode('home');
+  if (state.chat === 'recording') voice.reset();
+  startTalking(undefined, { input: 'text', manual: true });
+  if (state.chat === 'recording') voiceDemoTimer = setTimeout(() => submitVoiceWords(query), QUICK_LISTEN_MS);
+});
+
 function updateDeviceShortcuts() {
+  syncQuickQuestions();
   const { device, mode, overlay, paywall } = state;
   const unavailable = system.unavailable({ allowRestricted: true });
   const restricted = device.disabled || device.limitReached;
@@ -1560,7 +1591,7 @@ function submitVoiceWords(query) {
     state.chatSession.lastEnglishPhrase = result.englishMode ? (result.englishPhrase || state.chatSession.lastEnglishPhrase || '') : '';
   }
   if (result.outcome !== 'no-speech') state.chatSession.recommendation = null;
-  if (result.answer && !result.command && !result.englishPhrase) {
+  if (result.answer && !result.command && !result.englishPhrase && !result.verbatim) {
     const progress = readCompanion();
     const stage = intimacyStage(progress.points, progress.bestFriendLocked);
     const guest = ipFriends.find(friend => friend.id === progress.activeGuest);
@@ -1811,8 +1842,8 @@ system = createSystemController({ state, render: renderScreens, syncModeControls
     const age = normalizeAgeGroup(state.ageGroup);
     const word = result.shortEnglish || result.english;
     const bilingual = ['0-3', '3-6'].includes(age);
-    const phrase = `It is a ${word}!`;
-    const guide = bilingual ? `这是${result.label}，跟我读一遍：${phrase}` : `Great! Can you make a sentence with "${word}"?`;
+    const phrase = `It is ${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}!`;
+    const guide = bilingual ? `这是${result.label}，跟我读一遍！` : `Great! Can you make a sentence with "${word}"?`;
     state.chatSession.englishMode = true;
     state.chatSession.lastEnglishPhrase = phrase;
     startTalking(undefined, { input: 'text', manual: true, directQuestion: true });
@@ -1822,8 +1853,9 @@ system = createSystemController({ state, render: renderScreens, syncModeControls
       answer: `${phrase} ${guide}`,
       englishMode: true,
       englishPhrase: phrase,
-      englishGuide: bilingual ? guide : '',
-      ttsRate: bilingual ? 0.88 : 0.94,
+      englishGuide: guide,
+      englishBilingual: bilingual,
+      englishRate: englishRateForAge(age),
     });
   },
   onCameraStory: (result, origin) => startAlbum({ albumId: result.albumId, origin, source: '拍照识图推荐' }),
@@ -2196,7 +2228,7 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'adventure-replay') {
     const card = state.activeAdventureCard;
-    if (card.homeland) return narrateOnScreen(card.greeting, { pitch: card.pitch, rate: card.rate });
+    if (card.homeland) return narrateOnScreen(card.greeting, { rate: card.rate });
     adventureAudio?.pause();
     adventureAudio = new Audio(`./assets/play-theatre/${card.id}.m4a`);
     adventureAudio.volume = state.device.volume / 100;
@@ -2266,11 +2298,11 @@ document.addEventListener('click', (event) => {
           const phrase = age === '0-3' ? 'Hi! Apple!' : "Hi! Let's practice English! Good morning!";
           const guide = age === '0-3' ? '嗨！一起来磨耳朵读单词吧！' : '嗨！按住右上按键，跟我一起读英语吧！';
           state.chatSession.lastEnglishPhrase = phrase;
-          voiceOutput.speakSequence([{ text: phrase, lang: 'en-US', rate: 0.86 }, { text: guide, lang: 'zh-CN', rate: 1.0 }]);
+          voiceOutput.speakSequence([{ text: phrase, lang: 'en-US', rate: englishRateForAge(age) }, { text: guide, lang: 'zh-CN', rate: 1.0 }]);
         } else {
           const phrase = "Hi! Let's speak English together! What would you like to talk about?";
           state.chatSession.lastEnglishPhrase = phrase;
-          voiceOutput.speak(phrase, undefined, undefined, { lang: 'en-US', rate: 0.96 });
+          voiceOutput.speak(phrase, undefined, undefined, { lang: 'en-US', rate: englishRateForAge(age) });
         }
       } else voiceOutput.speak('好呀，我们用中文聊吧！');
     }
@@ -2430,10 +2462,28 @@ document.addEventListener('keyup', (event) => {
 });
 
 $('#media-scenario').addEventListener('change', (event) => { mediaScenario = event.target.value; });
+function showScene(scene) {
+  if (!SHOWCASE_SCENES.has(scene)) return;
+  mediaScenario = $('#media-scenario').value = 'normal';
+  refreshDeviceMembership(true);
+  if (scene === 'story') startAlbum({ albumId: 'classics-west', episodeId: 'classics-west-episode-01' });
+  if (scene === 'english') runVoiceExample('english-start');
+  if (scene === 'bean') selectMode('sound-bean');
+  if (scene === 'seed') selectMode('play-blow');
+  if (scene === 'sos') system.startSOS();
+  if (scene === 'vip') startAlbum({ albumId: 'classics-under-sea', episodeId: 'classics-under-sea-episode-03' });
+}
+
 window.addEventListener('message', (event) => {
   if (event.source !== window.parent || event.origin !== location.origin) return;
   const message = event.data;
   const type = message?.type;
+  if (type === 'device-showcase') return showScene(message.scene);
+  if (type === 'device-presentation') {
+    document.documentElement.classList.toggle('presentation-mode', message.enabled === true);
+    if (message.enabled) $('.demo-panel').open = false;
+    return;
+  }
   if (type === 'device-status-request') return publishDeviceStatus(true);
   if (type === 'device-location-request') return publishDeviceStatus(true, true);
   if (system.handleMessage(message)) return;
@@ -2465,7 +2515,11 @@ window.addEventListener('message', (event) => {
     return;
   }
   if (type === 'review-scenario-change') {
-    selectMode('home');
+    if (SHOWCASE_SCENES.has(message.scene)) {
+      companion.dismiss();
+      dismissPaywall({ render: false });
+      system.prepareShowcase(message.scene !== 'setup');
+    } else selectMode('home');
     state.pendingLock = null;
     renderScreens();
     postReview({ type: 'review-scenario-ready', requestId: message.requestId });
@@ -2604,4 +2658,4 @@ const indexedAlbums = settings.worldCollections.flatMap(group => group.albums).m
 $('#voice-story-count').textContent = `支持片段问答与回放的本地示范 · ${indexedAlbums.length} 部`;
 $('#voice-story-guide').textContent = indexedAlbums.map(album => `《${album.title}》第${album.numbers.join('、')}集`).join('，');
 $('#voice-demo').value = settings.voice.defaultOutcome;
-system.boot();
+system.boot(undefined, { instant: initialBinding === 'bound' });

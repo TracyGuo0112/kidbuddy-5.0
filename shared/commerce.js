@@ -206,12 +206,12 @@ export function createCommerceStore({ storage = availableStorage(), eventTarget 
         reminders: [], orders: [order, ...state.orders] });
       return copy(order);
     },
-    setScenario(status) {
+    setScenario(status, reminders = []) {
       if (!['active', 'expired'].includes(status)) return copy(normalizeState(state));
       refresh();
       const active = status === 'active';
       commit({ ...state, vipActive: active, vipStatus: status, vipExpiresAt: Date.now() + (active ? 30 : -9) * dayMs,
-        reminders: [] });
+        reminders: active ? [] : reminders });
       return copy(state);
     },
     reset() { commit(freshState()); },

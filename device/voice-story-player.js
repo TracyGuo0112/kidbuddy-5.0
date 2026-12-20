@@ -37,7 +37,7 @@ export function createStoryAudio(onFailure, onEnded, onHeard) {
     if (available.has(id)) return available.get(id);
     if (pending.has(id)) return pending.get(id);
     const request = (async () => {
-      const cache = await window.caches?.open('kidbuddy-voice-stories-v1').catch(() => null);
+      const cache = await window.caches?.open('kidbuddy-voice-stories-v2').catch(() => null);
       let response = await cache?.match(story.src);
       if (!response) {
         response = await fetch(story.src);
