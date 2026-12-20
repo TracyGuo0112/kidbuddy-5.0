@@ -16,11 +16,15 @@ h1 { font-size: 29px; letter-spacing: -.6px; margin: 0; }
 .scenario-switch button[data-scenario='expired'][aria-pressed='true'] { background: #f5d65c; color: #625117; }
 #scenario-expiry { font-size: 11px; color: #929383; margin: 8px 4px 0; }
 .review-tools { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 18px; padding-bottom: 10px; border-bottom: 1px solid #e8e3d8; }
-.connection { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: #8b9487; }
+.connection { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: #8b9487; white-space: nowrap; }
 .connection i { width: 6px; height: 6px; border-radius: 50%; background: #74a475; box-shadow: 0 0 0 3px #74a47516; }
 .connection[data-state='offline'] i, .connection[data-state='unbound'] i, .connection[data-state='waiting'] i { background: #ac9460; box-shadow: 0 0 0 3px #ac946024; }
 .review-tools > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .review-tools button { border: 1px solid #e5dfd1; border-radius: 8px; padding: 8px 11px; background: #fffdf8; font-size: 11px; color: #777c6f; }
+.review-tools button:where(:enabled):hover { color: #614910; border-color: #dcba51; background: #fff3c6; }
+.review-tools button[aria-pressed='true'] { color: #53400c; border-color: #dfb532; background: #ffe377; }
+.review-tools button:enabled:active { color: #493605; border-color: #c7991b; background: #ffd23d; }
+.review-tools #demo-reset[data-confirming] { color: #97361d; border-color: #d97553; background: #ffeadf; }
 .review-tools button:disabled { opacity: .45; cursor: default; }
 .interaction-notice { display: flex; align-items: center; gap: 12px; padding: 9px 16px; margin: 10px 0 12px; background: #f0eee5; border-radius: 11px; min-height: 36px; }
 .interaction-notice > span { color: #6f794e; font-size: 11px; font-weight: 700; white-space: nowrap; }
@@ -53,6 +57,11 @@ iframe { display: block; width: 100%; border: 0; background: transparent; }
 }
 #device-preview { height: 830px; }
 .review-footer { text-align: center; font-size: 10px; color: #a4a395; line-height: 1.6; margin-top: 8px; }
+@media (min-width: 741px) {
+  .phone-panel { position: sticky; top: 16px; }
+  /* Reserve the 38px heading and 16px above and below the sticky panel. */
+  .phone-viewport { max-width: max(220px, calc((100dvh - 70px) * var(--phone-width) / var(--phone-height))); }
+}
 @media (min-width: 1450px) { .review-page { max-width: 1360px; } .linked-panels { gap: 64px; } }
 @media (max-width: 1000px) { .review-page { padding: 24px 16px; } .linked-panels { grid-template-columns: minmax(220px, .8fr) minmax(300px, 1.2fr); gap: 12px; } .review-tools { flex-wrap: wrap; } #device-preview { height: calc((100vw - 44px) * .6 + 250px); } }
 @media (max-width: 740px) { .review-header { align-items: flex-start; flex-direction: column; } h1 { font-size: 25px; } .scenario-panel { text-align: left; } .interaction-notice { align-items: flex-start; } .review-tools > div { flex-wrap: wrap; } }

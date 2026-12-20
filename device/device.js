@@ -1146,7 +1146,6 @@ function startAlbum({ albumId, episodeId, resume = false, autoplay = true, origi
 }
 
 function openTravelAlbum(albumId) {
-  if (albumId === 'play-theatre') return selectMode('play-theatre');
   return startAlbum({ albumId, resume: true, origin: state.mode, source: 'IP 种子旅行推荐' });
 }
 
@@ -1330,15 +1329,14 @@ function renderScreens({ restartBoot = false } = {}) {
   $$('[data-action="push-to-talk"]').forEach((button) => {
     button.setAttribute('aria-pressed', String(state.chat === 'recording'));
   });
-  const inGame = Object.hasOwn(playLabels, state.mode) && !state.overlay && !state.device.locked && state.device.powered;
-  $('#play-key-hint').hidden = !inGame;
-  for (const [selector, title] of [['.hardware-key:not(.power-key)', 'A 键 · 当前玩法'], ['.power-key', 'B 键 · 短按返回，长按三秒开关机']]) {
-    const key = $(selector);
-    key.dataset.defaultTitle ||= key.title;
-    key.dataset.defaultLabel ||= key.getAttribute('aria-label');
-    key.title = inGame ? title : key.dataset.defaultTitle;
-    key.setAttribute('aria-label', inGame ? title : key.dataset.defaultLabel);
-  }
+  const inGame = state.mode === 'games' || state.mode === 'camera' || Object.hasOwn(playLabels, state.mode);
+  $('#play-key-hint').hidden = !inGame || interrupted;
+  const aiKey = $('.hardware-key:not(.power-key)');
+  const firstMeet = state.mode === 'bind' && state.bind.step === 'first-meet';
+  aiKey.title = firstMeet || canInvokeAIDialogue()
+    ? 'A 键 · 短按倾听，按住说话，松手发送 · 空格 / Enter'
+    : 'A 键 · 仅在主屏、播放页与对话页可用';
+  aiKey.setAttribute('aria-label', aiKey.title);
   $('#demo-age').value = state.ageGroup;
   const sceneSelect = $('#demo-scene');
   if (sceneSelect) sceneSelect.value = play.scenePreviewValue();
@@ -1576,8 +1574,11 @@ function submitVoiceWords(query) {
 function submitVoiceDemo(id = $('#voice-demo').value) {
   if (state.chat !== 'recording') return;
   if (id === 'live') return micInput.finish();
-  const demo = settings.voiceDemos[id];
-  if (!demo) return;
+  const demo = Object.hasOwn(settings.voiceDemos, id) && settings.voiceDemos[id];
+  if (!demo) {
+    voice.reset();
+    return system.toast('换一句再试试吧');
+  }
   if (['offline', 'timeout', 'no-speech', 'not-found'].includes(demo.outcome)) return releaseVoice(demo);
   submitVoiceWords(demo.query);
 }

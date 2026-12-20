@@ -20,7 +20,6 @@
   <link rel="stylesheet" href="./device/weather.css">
   <link rel="stylesheet" href="./device/play-family.css">
   <link rel="stylesheet" href="./device/play-magic.css">
-  <link rel="stylesheet" href="./device/play-theatre.css">
   <link rel="stylesheet" href="./device/paywall.css">
   <link rel="stylesheet" href="./device/status-bar.css">
   <link rel="stylesheet" href="./device/system.css">
@@ -38,11 +37,16 @@
           <div class="device-shell" id="device-shell">
             <div class="shell-art" id="shell-art" aria-hidden="true"></div>
             <button class="hardware-key" type="button" data-action="push-to-talk" aria-label="AI 键：短按倾听，长按说话，松手发送" aria-pressed="false" title="短按倾听 · 按住说话，松手发送 · 空格 / Enter"></button>
-            <button class="hardware-key power-key" type="button" data-action="power" aria-label="侧边返回键：按一下返回，按两下锁屏，长按三秒开关机" title="按一下返回 · 按两下锁屏 · 长按三秒开关机"></button>
+            <button class="hardware-key power-key" type="button" data-action="power" aria-label="侧键 B：短按返回，双击锁屏，长按三秒开关机" title="侧键 B · 短按返回 · 双击锁屏 · 长按三秒开关机"></button>
             <div class="device-display">
               <div class="round-screen" id="device-screen" role="region" aria-label="设备圆屏"></div>
             </div>
           </div>
+          <p class="hardware-key-legend">
+            <span><b>橙键 A</b> AI 对话（空格 / Enter）</span>
+            <span><b>侧键 B</b> 短按返回 / 双击锁屏 / 长按开关机（Esc / P）</span>
+            <span><b>A+B</b> 紧急 SOS</span>
+          </p>
           <nav class="mode-switcher" aria-labelledby="device-shortcuts-title">
             <div class="mode-switcher-head">
               <div>
@@ -54,7 +58,7 @@
             <div class="mode-switcher-grid"></div>
           </nav>
         </div>
-        <p class="play-key-hint" id="play-key-hint" hidden>上方橙键 A · 侧面键 B</p>
+        <p class="play-key-hint" id="play-key-hint" hidden>当前页面触屏操作 · 侧键 B 返回</p>
         <details class="demo-panel">
           <summary>演示控制台</summary>
           <div class="demo-actions">
@@ -91,7 +95,7 @@
           </div>
         <div class="library-demo-controls">
           <label for="media-scenario">模拟音频加载状态（仅演示）</label>
-          <select id="media-scenario"><option value="normal">正常加载</option><option value="slow">加载较慢</option><option value="failure">本次加载失败（重试可恢复）</option><option value="offline">没有网络（恢复正常后重试）</option></select>
+          <select id="media-scenario"><option value="normal">正常加载</option><option value="slow">加载较慢</option><option value="failure">本次加载失败（重试可恢复）</option><option value="offline">4G 流量年卡已过期 / 无网络</option></select>
         </div>
         <details class="voice-rules membership-demo"><summary>会员购买与同步演示</summary><p id="membership-demo-status"></p><p>VIP 内容需有效会员；免费与有效限免内容可以直接听。开通、续费及家长提醒均为原型演示。</p><button class="membership-demo-reset" data-action="reset-membership-demo" type="button">重置会员与提醒</button></details>
         <div class="voice-demo-controls">
@@ -114,14 +118,13 @@
               <option value="exact-audio">找内容 · 西游记（单个候选）</option>
               <option value="seek-forward">控制播放 · 快进15秒</option>
               <option value="seek-backward">控制播放 · 快退15秒</option>
-              <option value="play-cloud">陪你玩 · 我不开心</option>
               <option value="play-seed">陪你玩 · 吹蒲公英去种子旅行</option>
               <option value="long-answer">长回答 · 白天的月亮</option>
               <option value="story-qa">故事内问答 · 孙悟空</option>
               <option value="not-found">未找到资源</option>
               <option value="no-speech">没有收音</option>
               <option value="timeout">语音等待超时</option>
-              <option value="offline">没有网络</option>
+              <option value="offline">4G 流量年卡已过期 / 无网络</option>
               <option value="follow-up">连续对话 · 孙悟空与师父</option>
               <option value="safety">内容安全 · 敏感话题</option>
               <option value="call">给家长打电话</option>

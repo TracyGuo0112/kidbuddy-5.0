@@ -101,7 +101,7 @@
 <body>
   <main class="messages-page" aria-label="语音消息会话">
     <div class="status-bar" aria-hidden="true">
-      <span>11:59</span>
+      <time id="messages-clock"></time>
       <span class="status-icons"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a4 4 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/></svg><span class="battery">77</span></span>
     </div>
     <header class="conversation-header">

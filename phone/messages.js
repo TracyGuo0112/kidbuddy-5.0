@@ -1,4 +1,5 @@
 import { readFamilySetup } from '../shared/demo-reset.js';
+import { scheduleClock } from '../shared/listening-schedule.js';
 import { createCommerceStore, unreadReminders, visibleReminders } from '../shared/commerce.js';
 import { appendVoiceMessage, markVoicePlayed, readVoiceThread, subscribeVoiceThread } from '../shared/voice-thread.js';
 import { clipSource, discardClip, makePlayId, recordPlayClip, saveClip } from '../shared/family-play.js';
@@ -7,6 +8,9 @@ import { guardSosKey, readSosHistory, sosNoticeDismissedKey } from '../shared/gu
 import { phoneAlbums } from './catalog.js';
 import { watchCommerce } from './commerce-watch.js';
 
+const REFRESH_INTERVAL_MS = 30_000;
+const messagesClock = document.querySelector('#messages-clock');
+const updateClock = () => { messagesClock.textContent = scheduleClock(); };
 const conversation = document.querySelector('#conversation');
 const holdButton = document.querySelector('#hold-to-talk');
 const recordingCard = document.querySelector('#recording-card');
@@ -559,9 +563,11 @@ window.addEventListener('storage', event => {
   if (event.key === null || event.key === guardSosKey || event.key === sosNoticeDismissedKey) restoreSosNotice();
 });
 watchCommerce(commerce);
+updateClock();
 // An expired reminder must disappear even when no new storage event arrives.
 setInterval(() => {
+  updateClock();
   if (document.hidden) return;
   const state = commerce.getState();
   if (signatureOf(state) !== reminderSignature) renderReminders(state);
-}, 30000);
+}, REFRESH_INTERVAL_MS);

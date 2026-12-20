@@ -22,7 +22,7 @@ export function writeWhitelist(key, value) {
 }
 
 export function isAlbumAllowed(albumId, whitelist, collections = worldCollections) {
-  if (!whitelist?.enabled || albumId === 'play-theatre') return true;
+  if (!whitelist?.enabled) return true;
   if (!Array.isArray(whitelist.categories)) return false;
   return collections.some(({ id, albums }) =>
     whitelist.categories.includes(id) && albums.some(album => album.id === albumId));

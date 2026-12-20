@@ -229,7 +229,7 @@
     <main class="prototype-stage" aria-label="儿童内容原型">
       <section class="onboard" aria-label="扫码绑定" hidden>
         <div class="onboard-status" aria-hidden="true">
-          <span>9:41</span><i></i>
+          <time id="onboard-clock"></time><i></i>
           <span class="onboard-status-icons">
             <svg viewBox="0 0 24 18" fill="currentColor"><rect x="1" y="10" width="4" height="7" rx="1.2"/><rect x="7" y="7" width="4" height="10" rx="1.2"/><rect x="13" y="4" width="4" height="13" rx="1.2"/><rect x="19" y="1" width="4" height="16" rx="1.2"/></svg>
             <span>5G</span><span class="onboard-status-battery">80</span>
@@ -303,6 +303,7 @@
     <script type="module">
       import { createOnboarding } from "./phone/onboarding.js";
       import { mountGlobalCall } from "./phone/global-call.js";
+      import { scheduleClock } from "./shared/listening-schedule.js";
       import { bindParentDevice, getParentDeviceState, scanParentDevice, setParentProfile } from "./phone/parent-bridge.js";
 
       const screens = Object.fromEntries([...document.querySelectorAll(".screen-panel")].map((panel) => [panel.id.slice("screen-".length), panel]));
@@ -336,6 +337,11 @@
       const sendDemo = (type, detail = {}) => {
         window.parent.postMessage({ type, ...detail }, targetOrigin);
       };
+      const CLOCK_INTERVAL_MS = 30_000;
+      const onboardClock = document.querySelector("#onboard-clock");
+      const updateClock = () => { onboardClock.textContent = scheduleClock(); };
+      updateClock();
+      setInterval(updateClock, CLOCK_INTERVAL_MS);
       const onboardingShell = document.querySelector(".onboard");
       const onboarding = createOnboarding(onboardingShell, {
         onProfileChange: setParentProfile,
@@ -343,7 +349,7 @@
         onBind: bindParentDevice,
         onOpenGuard: () => switchScreen("home", "replace"),
         onForgetBinding: () => sendDemo("phone-forget-binding"),
-        onStepChange: (step) => sendDemo("phone-demo-stage", { step, binding: onboarding.binding }),
+        onStepChange: (step) => sendDemo("phone-demo-stage", { step, binding: onboarding.binding, screen: "setup" }),
         onFinish: () => {
           switchScreen("home", "replace");
           screens.home.querySelector("iframe").contentWindow.postMessage({ type: "guard-enter" }, targetOrigin);
@@ -404,7 +410,7 @@
         }
         if (screen !== "membership") lastPurchaseRoute = "";
         syncActivePanels();
-        sendDemo("phone-demo-stage", { step: "app", binding: onboarding.binding });
+        sendDemo("phone-demo-stage", { step: "app", binding: onboarding.binding, screen });
       };
 
       function returnTo(screen) {

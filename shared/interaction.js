@@ -4,12 +4,21 @@ import { stageDemo, resetDemo, preparePlayPreview } from './demo-stage.js';
 
 const phone = document.querySelector('#phone-preview');
 const device = document.querySelector('#device-preview');
+const RESET_CONFIRM_MS = 3500;
+const resetButton = document.querySelector('#demo-reset');
+const resetLabel = resetButton.textContent;
+const noticeStep = document.querySelector('#interaction-step');
+const noticeDetail = document.querySelector('#interaction-detail');
+let resetDeadline = 0;
+let resetTimer;
+let currentNotice = [noticeStep.textContent, noticeDetail.textContent];
 const networkToggle = document.querySelector('#demo-network-toggle');
 const unbind = document.querySelector('#demo-unbind');
 const restartSetup = document.querySelector('#demo-phone-setup');
 const connectionStatus = document.querySelector('#connection-status');
 const phoneShortcuts = document.querySelectorAll('[data-phone-screen]');
 let phoneBinding = 'unbound';
+let phoneScreen = null;
 const membershipScenarios = document.querySelectorAll('[data-scenario]');
 // Scale the frame as a whole so resizing the host preserves the app's layout viewport.
 const phoneViewport = phone.parentElement;
@@ -19,12 +28,18 @@ new ResizeObserver(([entry]) => {
 const targetOrigin = location.origin;
 const sendPhone = (message) => phone.contentWindow.postMessage(message, targetOrigin);
 const sendDevice = (message) => device.contentWindow.postMessage(message, targetOrigin);
-const notice = (step, detail = '') => {
-  document.querySelector('#interaction-step').textContent = step;
-  const node = document.querySelector('#interaction-detail');
-  node.textContent = detail;
-  node.hidden = !detail;
-};
+function renderNotice() {
+  const [step, detail] = resetDeadline
+    ? ['确认重置', `${RESET_CONFIRM_MS / 1000} 秒内再次点击以清空本地演示数据。`]
+    : currentNotice;
+  noticeStep.textContent = step;
+  noticeDetail.textContent = detail;
+  noticeDetail.hidden = !detail;
+}
+function notice(step, detail = '') {
+  currentNotice = [step, detail];
+  if (!resetDeadline) renderNotice();
+}
 const expiryDate = (expiresAt) => new Date(expiresAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' });
 const render = (state) => {
   const membership = membershipStatus(state);
@@ -55,7 +70,19 @@ document.querySelector('#demo-stage')?.addEventListener('click', () => {
   if (!stageDemo()) return notice('无法布景', '当前浏览器禁用了本地存储，请换普通窗口再试。');
   reload();
 });
-document.querySelector('#demo-reset')?.addEventListener('click', () => {
+function setResetConfirmation(pending) {
+  resetDeadline = pending ? performance.now() + RESET_CONFIRM_MS : 0;
+  resetButton.toggleAttribute('data-confirming', pending);
+  resetButton.textContent = pending ? '确认清空全部？' : resetLabel;
+  renderNotice();
+}
+resetButton.addEventListener('click', () => {
+  clearTimeout(resetTimer);
+  if (performance.now() >= resetDeadline) {
+    setResetConfirmation(true);
+    resetTimer = setTimeout(() => setResetConfirmation(false), RESET_CONFIRM_MS);
+    return;
+  }
   resetDemo();
   const url = new URL(location.href);
   url.searchParams.delete('play');
@@ -72,7 +99,8 @@ if (params.get('stage') === '1') {
 
 function castAlbum(albumId, episodeId) {
   if (!deviceStatus?.activated || !deviceStatus?.online) {
-    notice('暂时无法投播', deviceStatus?.activated ? '设备离线，请恢复设备网络后重试。' : '请先连接设备，再从手机选择专辑。');
+    notice('暂时无法投播', !deviceStatus?.activated ? '请先连接设备，再从手机选择专辑。'
+      : deviceStatus.powered ? '4G 流量年卡已过期，请续费后重试。' : '设备未开机，请开机后重试。');
     return;
   }
   sendDevice({ type: 'cast-album', albumId, episodeId });
@@ -86,27 +114,28 @@ function flushCast() {
   castAlbum(albumId);
 }
 
+const connectionNotices = {
+  unbound: ['设备待绑定', '在手机完成扫码和宝贝资料，等待设备确认绑定。'],
+  online: ['设备已连接', '可在手机「守护」查看设备位置和今天的活动。'],
+  offline: ['4G 流量年卡已过期', '「守护」显示上次同步的位置和活动，续费联网后会更新。'],
+  waiting: ['设备未开机', '打开设备后，手机会同步最新状态。'],
+};
+const connectionState = (status) => !status.activated ? 'unbound' : status.online ? 'online' : status.powered ? 'offline' : 'waiting';
 function syncConnection(status) {
   deviceStatus = status;
   if (openPlayRoom && status.powered && status.activated && !status.disabled && !status.limitReached) {
     openPlayRoom = false;
     sendDevice({ type: 'device-navigate', mode: 'games' });
   }
-  const state = !status.activated ? 'unbound' : status.online ? 'online' : status.powered ? 'offline' : 'waiting';
-  networkToggle.textContent = status.network ? '断开设备网络' : '恢复设备网络';
+  const state = connectionState(status);
+  networkToggle.textContent = status.network ? '模拟 4G 年卡过期' : '恢复 4G 年卡';
   networkToggle.disabled = false;
   unbind.disabled = !status.powered || !status.activated;
   restartSetup.disabled = !status.powered;
-  const label = { unbound: '设备待绑定', online: '设备已连接', offline: '设备离线', waiting: '设备未开机' }[state];
+  const [label, detail] = connectionNotices[state];
   connectionStatus.textContent = label;
   if (connectionStatus.parentElement.dataset.state !== state) {
     connectionStatus.parentElement.dataset.state = state;
-    const detail = {
-      unbound: '在手机完成扫码和宝贝资料，等待设备确认绑定。',
-      online: '可在手机「守护」查看设备位置和今天的活动。',
-      offline: '「守护」显示上次同步的位置和活动，设备联网后会更新。',
-      waiting: '打开设备后，手机会同步最新状态。',
-    }[state];
     if (phoneStep === 'app' || !phoneStep) notice(label, detail);
   }
   flushCast();
@@ -117,6 +146,7 @@ function updateReviewControls() {
   phoneShortcuts.forEach((button) => {
     const gated = phoneBinding !== 'bound' && button.hasAttribute('data-requires-binding');
     button.disabled = !viewingApp || gated;
+    button.setAttribute('aria-pressed', String(!button.disabled && button.dataset.phoneScreen === phoneScreen));
   });
   membershipScenarios.forEach((button) => {
     button.disabled = !viewingApp || phoneBinding !== 'bound' || !deviceStatus?.online || Boolean(pendingScenario);
@@ -190,15 +220,12 @@ window.addEventListener('message', (event) => {
       const stepChanged = phoneStep !== event.data.step;
       phoneStep = event.data.step;
       phoneBinding = event.data.binding;
+      phoneScreen = event.data.screen;
       updateReviewControls();
       const hint = pairingHints[phoneStep];
       if (hint) notice(...hint);
       else if (phoneStep === 'app' && deviceStatus) {
-        if (stepChanged) {
-          if (deviceStatus.activated && deviceStatus.online) notice('设备已连接', '可在手机守护页查看位置和使用记录。');
-          else if (!deviceStatus.activated) notice('设备待绑定', '点「连接我的波波」开始绑定。');
-          else notice('设备离线', '守护页保留上次同步的位置和记录。');
-        }
+        if (stepChanged) notice(...connectionNotices[connectionState(deviceStatus)]);
         flushCast();
       }
     }
@@ -216,7 +243,7 @@ window.addEventListener('message', (event) => {
     if (event.data?.type?.startsWith('device-') && !isPhoneMessage(event.data.type)) warnUnknown('联调页（手机端）', event.data);
     if (event.data?.type === 'purchase-completed') {
       if (deviceStatus?.online) notice('支付成功', '手机会员已更新，设备将同步权益。');
-      else notice('支付成功 · 设备离线', '手机会员已更新，设备恢复联网后会同步权益。');
+      else notice(deviceStatus?.powered ? '支付成功 · 4G 流量年卡已过期' : '支付成功 · 设备未开机', '手机会员已更新，设备开机并联网后会同步权益。');
     }
   }
   if (event.source === device.contentWindow) {
