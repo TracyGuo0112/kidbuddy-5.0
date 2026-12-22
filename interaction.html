@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f6ef">
+  <meta name="theme-color" content="#f6f5f1">
   <link rel="icon" href="./assets/bobo-front-still.webp" type="image/webp">
   <title>Kid Buddy · 手机与设备联动</title>
   <link rel="stylesheet" href="./shared/interaction.css">
@@ -19,44 +19,50 @@
   </section>
   <main class="review-page">
     <header class="review-header">
-      <div class="brand"><img src="./assets/bobo-front-still.webp" width="44" height="44" alt=""><div><h1>Kid Buddy <small>5.0</small></h1><p class="review-description">孩子的 AI 伙伴 · 家长的陪伴助手</p></div></div>
+      <div class="brand">
+        <img src="./assets/bobo-front-still.webp" width="34" height="34" alt="">
+        <h1>Kid Buddy <small>5.0</small></h1>
+        <p class="review-description">AI 陪伴硬件 · 双端联动</p>
+      </div>
       <div class="header-actions">
         <span class="connection" data-state="waiting"><i></i><span id="connection-status">等待设备同步</span></span>
-        <button type="button" id="toggle-showcase" aria-expanded="true" aria-controls="showcase">✨ 亮点场景</button>
-        <button type="button" id="toggle-tools" aria-label="演示控制" aria-expanded="false" aria-controls="review-tools"><span><span class="tools-prefix">演示</span>控制</span> <span aria-hidden="true">▾</span></button>
-        <button type="button" id="present" aria-pressed="false"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6" stroke="currentColor" fill="none" stroke-width="2"/></svg>纯净展示</button>
+        <button type="button" id="toggle-showcase" aria-expanded="true" aria-controls="showcase"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7ZM16 1v5m-2.5-2.5h5"/></svg>亮点场景</button>
+        <button type="button" id="toggle-tools" aria-label="演示控制" aria-expanded="false" aria-controls="review-tools"><span><span class="tools-prefix">演示</span>控制</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <button type="button" id="present" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V3a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H3a1 1 0 0 1-1-1v-4"/></svg>纯净展示</button>
       </div>
+      <nav id="review-tools" class="review-tools" aria-label="演示控制" hidden>
+        <div class="scenario-panel">
+          <div class="scenario-switch" role="group" aria-label="切换会员演示状态">
+            <button type="button" data-scenario="active" aria-pressed="false">VIP 在期</button>
+            <button type="button" data-scenario="expired" aria-pressed="false">VIP 已到期</button>
+          </div>
+          <p id="scenario-expiry"></p>
+        </div>
+        <div class="tool-group" role="group" aria-label="场景与网络模拟">
+          <button type="button" id="demo-stage">一键布景</button>
+          <button type="button" id="demo-reset" title="清空全部本地演示数据并恢复空白初始态">重置演示数据</button>
+          <button type="button" id="demo-unbind" title="仅将设备切回待绑定态，保留本地家庭数据" disabled>模拟设备未绑定</button>
+          <button type="button" id="demo-network-toggle" disabled>模拟 4G 年卡过期</button>
+          <button type="button" id="demo-phone-setup" title="保留家庭语音、对话、收听记录和晚安计划，仅重新体验扫码绑定引导" disabled>重走新手引导</button>
+        </div>
+        <div class="tool-group" role="group" aria-label="手机端快捷跳转">
+          <button type="button" data-phone-screen="home" disabled>手机守护页</button>
+          <button type="button" data-phone-screen="stories" data-requires-binding disabled>手机故事页</button>
+          <button type="button" data-phone-screen="mine" disabled>手机我的页</button>
+          <button type="button" data-phone-screen="messages" data-requires-binding disabled>手机消息页</button>
+        </div>
+      </nav>
     </header>
     <button type="button" id="exit-presentation" hidden>退出纯净展示（Esc）</button>
-    <nav id="review-tools" class="review-tools" aria-label="演示控制" hidden>
-      <div class="scenario-panel">
-        <div class="scenario-switch" role="group" aria-label="切换会员演示状态">
-          <button type="button" data-scenario="active" aria-pressed="false">VIP 在期</button>
-          <button type="button" data-scenario="expired" aria-pressed="false">VIP 已到期</button>
-        </div>
-        <p id="scenario-expiry"></p>
-      </div>
-      <div>
-        <button type="button" id="demo-stage">一键布景</button>
-        <button type="button" id="demo-reset" title="清空全部本地演示数据并恢复空白初始态">重置演示数据</button>
-        <button type="button" id="demo-unbind" title="仅将设备切回待绑定态，保留本地家庭数据" disabled>模拟设备未绑定</button>
-        <button type="button" id="demo-network-toggle" disabled>模拟 4G 年卡过期</button>
-        <button type="button" id="demo-phone-setup" title="保留家庭语音、对话、收听记录和晚安计划，仅重新体验扫码绑定引导" disabled>重走新手引导</button>
-        <button type="button" data-phone-screen="home" disabled>手机守护页</button>
-        <button type="button" data-phone-screen="stories" data-requires-binding disabled>手机故事页</button>
-        <button type="button" data-phone-screen="mine" disabled>手机我的页</button>
-        <button type="button" data-phone-screen="messages" data-requires-binding disabled>手机消息页</button>
-      </div>
-    </nav>
-    <nav id="showcase" aria-label="✨ 亮点场景一键体验">
-      <button type="button" data-showcase="story">🎧 边听边问</button>
-      <button type="button" data-showcase="english">🔤 英语陪练</button>
-      <button type="button" data-showcase="bean">🧪 彩虹调音瓶</button>
-      <button type="button" data-showcase="seed">🌱 种子旅行 · 31 IP</button>
-      <button type="button" data-showcase="secret">💌 定时秘密信号</button>
-      <button type="button" data-showcase="sos">🚨 紧急 SOS 联动</button>
-      <button type="button" data-showcase="vip">👑 VIP 扫码秒解锁</button>
-      <button type="button" data-showcase="setup">📦 开箱扫码绑定</button>
+    <nav id="showcase" aria-label="亮点场景一键体验">
+      <button type="button" data-showcase="story"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 13v-3a8 8 0 0 1 16 0v3M4 10h2v7H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm12 0h-2v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/></svg>边听边问</button>
+      <button type="button" data-showcase="english"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c-4.5 4-4.5 12 0 16 4.5-4 4.5-12 0-16Z"/></svg>英语陪练</button>
+      <button type="button" data-showcase="bean"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 2h7M8 2v5l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V2M5 12c4-3 6 2 10 0"/></svg>彩虹调音瓶</button>
+      <button type="button" data-showcase="seed"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18v-7c0-5 3-8 8-8 0 5-2 8-8 8Zm0 3c-5 0-8-2-8-7 5 0 8 2 8 7Z"/></svg>种子旅行 · 31 IP</button>
+      <button type="button" data-showcase="secret"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2.5"/><path d="m3 6 7 5 7-5"/></svg>定时秘密信号</button>
+      <button type="button" data-showcase="sos"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 1.5 7 3V9c0 4.5-3 7.5-7 9.5C6 16.5 3 13.5 3 9V4.5l7-3ZM10 6v4m0 3v.1"/></svg>紧急 SOS 联动</button>
+      <button type="button" data-showcase="vip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5 6.5 9 10 3l3.5 6L18 5.5 16 15H4L2 5.5ZM5 18h10"/></svg>VIP 扫码秒解锁</button>
+      <button type="button" data-showcase="setup"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6V3a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H3a1 1 0 0 1-1-1v-3M6 6h2v2H6zM12 6h2v2h-2zM6 12h2v2H6zm6 0v2h2"/></svg>开箱扫码绑定</button>
     </nav>
     <div class="interaction-notice" role="status" aria-live="polite"><span id="interaction-step">启动演示设备</span><p id="interaction-detail">等待设备开机并同步状态。</p></div>
     <div id="mobile-panel-switch" role="group" aria-label="切换体验端">
@@ -72,14 +78,14 @@
     <button type="button" id="mobile-jump" aria-live="polite" hidden></button>
     <section class="linked-panels" data-panel="device" aria-label="手机与设备联动原型">
       <article class="phone-panel" id="phone-panel">
-        <header class="panel-heading"><h2>家长 App</h2><span>手机端</span></header>
+        <header class="panel-heading"><h2>家长 App</h2><span lang="en">MOBILE COMPANION</span></header>
         <div class="phone-viewport">
           <iframe allow="microphone; autoplay" id="phone-preview" title="家长手机交互原型"></iframe>
         </div>
       </article>
       <div id="link-signal" role="status" aria-live="polite"><span></span></div>
       <article class="device-panel" id="device-panel">
-        <header class="panel-heading"><h2>Kid Buddy</h2><span>设备端</span></header>
+        <header class="panel-heading"><h2>Kid Buddy</h2><span lang="en">1.4" AI HARDWARE</span></header>
         <iframe allow="camera; microphone; autoplay" id="device-preview" title="Kid Buddy 设备交互原型"></iframe>
       </article>
     </section>

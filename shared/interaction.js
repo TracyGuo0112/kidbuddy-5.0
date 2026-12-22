@@ -127,10 +127,11 @@ function selectScene(scene) {
   sceneButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.showcase === scene)));
 }
 function guideScene(scene) {
-  const label = document.querySelector(`[data-showcase="${scene}"]`).textContent;
+  const label = document.querySelector(`[data-showcase="${scene}"]`).textContent.trim();
   notice(label, sceneHints[scene]);
 }
 const toggleTools = document.querySelector('#toggle-tools');
+const reviewTools = document.querySelector('#review-tools');
 const toggleShowcase = document.querySelector('#toggle-showcase');
 function setExpanded(button, expanded) {
   document.getElementById(button.getAttribute('aria-controls')).hidden = !expanded;
@@ -155,22 +156,31 @@ function setPresentation(enabled) {
 present.onclick = () => setPresentation(true);
 exitPresentation.onclick = () => setPresentation(false);
 function handleEscape(event) {
-  if (!presenting() || event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || (reviewTools.hidden && !presenting())) return;
   event.stopImmediatePropagation();
   event.preventDefault();
-  setPresentation(false);
+  if (presenting()) return setPresentation(false);
+  setExpanded(toggleTools, false);
+  toggleTools.focus({ preventScroll: true });
 }
-// Keyboard events stay in their browsing context, including the phone's nested tabs.
-function bindEscape(context) {
+function dismissTools(event) {
+  if (reviewTools.hidden || mobileLayout.matches) return;
+  if (!reviewTools.contains(event.target) && !toggleTools.contains(event.target)) setExpanded(toggleTools, false);
+}
+// Pointer and keyboard events stay in their browsing context, including the phone's nested tabs.
+function bindReviewDismissal(context) {
   context.addEventListener('keydown', handleEscape, true);
+  context.addEventListener('click', dismissTools, true);
   for (const frame of context.document.querySelectorAll('iframe')) {
-    frame.addEventListener('load', () => bindEscape(frame.contentWindow));
-    if (frame.hasAttribute('src')) bindEscape(frame.contentWindow);
+    frame.addEventListener('load', () => bindReviewDismissal(frame.contentWindow));
+    if (frame.hasAttribute('src')) bindReviewDismissal(frame.contentWindow);
   }
 }
 window.addEventListener('keydown', handleEscape, true);
+window.addEventListener('click', dismissTools, true);
 
 const mobileLayout = matchMedia('(max-width: 740px)');
+const shortMobileLayout = matchMedia('(max-width: 740px) and (max-height: 760px)');
 const panels = document.querySelector('.linked-panels');
 const panelButtons = document.querySelectorAll('[data-mobile-panel]');
 const mobileJump = document.querySelector('#mobile-jump');
@@ -194,11 +204,13 @@ function showJump(target, text) {
   clearTimeout(jumpTimer);
   mobileJump.dataset.target = target;
   mobileJump.toggleAttribute('data-sos', urgent);
-  mobileJump.textContent = urgent ? '🚨 家长端收到紧急 SOS · 点此去接听 ›' : `${text} · 点此查看 ›`;
+  mobileJump.textContent = urgent ? '家长端收到紧急 SOS · 点此去接听 ›' : `${text} · 点此查看 ›`;
   mobileJump.hidden = false;
   if (!urgent) jumpTimer = setTimeout(hideJump, MOBILE_JUMP_MS);
 }
 function showPanel(target) {
+  // A shortcut can move focus into a lazy iframe before its keyboard listeners are ready.
+  if (!reviewTools.hidden) setExpanded(toggleTools, false);
   if (!mobileLayout.matches) return;
   panels.dataset.panel = target;
   for (const button of panelButtons) {
@@ -208,17 +220,19 @@ function showPanel(target) {
   }
   if (mobileJump.dataset.target === target) hideJump();
   if (sosCalling && target === 'device') showJump('phone');
-  if (toggleTools.getAttribute('aria-expanded') === 'true') setExpanded(toggleTools, false);
   window.scrollTo(0, 0);
   if (target === 'phone') {
     scalePhone(parseFloat(getComputedStyle(phoneViewport).width));
-    phoneViewport.scrollIntoView({ block: 'nearest' });
+    if (shortMobileLayout.matches) document.querySelector('#mobile-panel-switch').scrollIntoView({ block: 'start' });
+    else phoneViewport.scrollIntoView({ block: 'nearest' });
   }
 }
 for (const button of panelButtons) button.onclick = () => showPanel(button.dataset.mobilePanel);
 mobileJump.onclick = () => showPanel(mobileJump.dataset.target);
 function syncDeviceLayout() {
-  device.contentDocument.documentElement.classList.toggle('desktop-preview', !mobileLayout.matches);
+  const classes = device.contentDocument.documentElement.classList;
+  classes.toggle('desktop-preview', !mobileLayout.matches);
+  classes.toggle('short-mobile-preview', shortMobileLayout.matches);
 }
 function syncLayout() {
   syncDeviceLayout();
@@ -232,6 +246,7 @@ function syncLayout() {
   }
 }
 mobileLayout.addEventListener('change', syncLayout);
+shortMobileLayout.addEventListener('change', syncDeviceLayout);
 syncLayout();
 
 const SIGNAL_MS = 2600;
@@ -472,7 +487,11 @@ window.addEventListener('message', (event) => {
       if (phase === 'connected') notice('紧急通话已接通', '可在双端任意一侧挂断。');
       if (phase === 'canceled') notice('已取消 SOS', '设备已返回原来的页面。');
     }
-    if (event.data?.type === 'device-size' && Number.isFinite(event.data.height) && event.data.height >= 200 && event.data.height <= 3000) device.style.height = `${event.data.height}px`;
+    if (event.data?.type === 'device-size' && Number.isFinite(event.data.height) && event.data.height >= 200 && event.data.height <= 3000) {
+      // Apply the host breakpoints at first layout, before the shell artwork finishes loading.
+      syncDeviceLayout();
+      device.style.height = `${event.data.height}px`;
+    }
     if (event.data?.type === 'open-purchase') {
       notice('已打开家长会员页', '家长确认后，设备同步解锁。');
       showPanel('phone');
@@ -529,13 +548,12 @@ entryUrl.searchParams.delete('setup');
 entryUrl.hash = '';
 history.replaceState(history.state, '', entryUrl);
 phone.addEventListener('load', () => {
-  bindEscape(phone.contentWindow);
+  bindReviewDismissal(phone.contentWindow);
   if (pendingScenario) sendScenario();
   if (deviceStatus) sendPhone(deviceStatus);
 });
 device.addEventListener('load', () => {
-  syncDeviceLayout();
-  bindEscape(device.contentWindow);
+  bindReviewDismissal(device.contentWindow);
   if (presenting()) sendDevice({ type: 'device-presentation', enabled: true });
   if (pendingScenario) sendScenario();
   sendDevice({ type: 'device-status-request' });

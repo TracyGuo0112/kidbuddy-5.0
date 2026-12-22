@@ -43,21 +43,21 @@
             </div>
           </div>
           <p class="hardware-key-legend">
-            <span><b>橙键 A</b> AI 对话<span class="kbd-hint">（空格 / Enter）</span></span>
-            <span><b>侧键 B</b> 短按返回 / 双击锁屏 / 长按开关机<span class="kbd-hint">（Esc / P）</span></span>
+            <span><b>橙键 A</b> AI 对话<span class="kbd-hint"><kbd>空格</kbd> / <kbd>Enter</kbd></span></span>
+            <span><b>侧键 B</b> 短按返回 / 双击锁屏 / 长按开关机<span class="kbd-hint"><kbd>Esc</kbd> / <kbd>P</kbd></span></span>
             <span><b>A+B</b> 紧急 SOS</span>
           </p>
           <nav class="mode-switcher" aria-labelledby="device-shortcuts-title">
             <div class="mode-switcher-head">
               <div>
-                <h3 id="device-shortcuts-title">设备快捷入口</h3>
+                <h3 id="device-shortcuts-title">设备频道</h3>
                 <p id="device-state-label" role="status">正在开机…</p>
               </div>
               <button class="mode-switcher-back" type="button" data-action="device-back" aria-label="返回上一级" disabled><span aria-hidden="true">‹</span> 返回</button>
             </div>
             <div class="mode-switcher-grid"></div>
             <section class="quick-ask" aria-labelledby="quick-ask-title">
-              <h3 id="quick-ask-title">快捷试问波波</h3>
+              <h3 id="quick-ask-title"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7ZM16 1v5m-2.5-2.5h5"/></svg>快捷试问波波</h3>
               <div id="quick-questions"></div>
             </section>
           </nav>
@@ -65,7 +65,7 @@
         <p class="play-key-hint" id="play-key-hint" hidden>当前页面触屏操作 · 侧键 B 返回</p>
         <button type="button" class="parent-purchase-preview" id="parent-purchase-preview" hidden>打开家长会员页 ↗</button>
         <details class="demo-panel">
-          <summary>演示控制台</summary>
+          <summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h3m4 0h7M3 14h7m4 0h3"/><circle cx="8" cy="6" r="2"/><circle cx="12" cy="14" r="2"/></svg>演示控制台</summary>
           <div class="demo-actions">
             <button type="button" data-action="demo-games">陪你玩合集</button>
             <button type="button" data-action="demo-power" aria-label="模拟开机或关机">开机 / 关机</button>
@@ -78,9 +78,9 @@
             <button type="button" data-action="demo-end-listening" aria-label="演示：结束当前熏听">结束熏听</button>
             <button type="button" data-action="bind-complete">完成绑定（演示）</button>
             <button type="button" data-action="demo-sos">触发紧急呼叫 (A+B)</button>
-            <button type="button" data-action="demo-grant-energy">⚡ +30 能量</button>
-            <button type="button" data-action="demo-idle-3">⏳ 模拟闲置 3 天</button>
-            <button type="button" data-action="demo-idle-6">⏳ 模拟闲置 6 天</button>
+            <button type="button" data-action="demo-grant-energy">+30 能量</button>
+            <button type="button" data-action="demo-idle-3">模拟闲置 3 天</button>
+            <button type="button" data-action="demo-idle-6">模拟闲置 6 天</button>
           </div>
           <div class="demo-grid">
             <label>信号<select id="demo-signal"><option value="4">4 格</option><option value="3">3 格</option><option value="2">2 格</option><option value="1">1 格</option></select></label>
@@ -89,7 +89,7 @@
             <label>流量年卡<select id="demo-network"><option value="true">有效（4G 在线）</option><option value="false">年卡已过期</option></select></label>
             <label>拍照对象<select id="demo-camera-item"><option value="dino">恐龙</option><option value="apple">苹果</option><option value="dog">小狗</option><option value="book">绘本</option><option value="unclear">看不清</option></select></label>
             <label>分龄<select id="demo-age"><option value="0-3">0–3 岁</option><option value="3-6">3–6 岁</option><option value="6-9">6–9 岁</option><option value="9-12">9–12 岁</option></select></label>
-            <label>主屏换装场景<select id="demo-scene"><option value="auto">自动（生日/天气）</option><option value="normal">常态</option><option value="birthday">🎂 个人生日</option><option value="sunny">☀️ 晴天</option><option value="cloudy">☁️ 阴天</option><option value="rain">☔ 雨天</option><option value="snow">❄️ 雪天</option></select></label>
+            <label>主屏换装场景<select id="demo-scene"><option value="auto">自动（生日/天气）</option><option value="normal">常态</option><option value="birthday">个人生日</option><option value="sunny">晴天</option><option value="cloudy">阴天</option><option value="rain">雨天</option><option value="snow">雪天</option></select></label>
           </div>
           <div class="demo-toggles">
             <label><input type="checkbox" id="demo-disabled">上课禁用</label>
