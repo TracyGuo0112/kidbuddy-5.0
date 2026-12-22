@@ -1,6 +1,6 @@
 import { createCommerceStore, membershipStatus } from './commerce.js';
 import { HOST_EVENTS, SHOWCASE_SCENES, isDeviceCommand, isPhoneMessage, isDeviceReply, isDeviceMessage, warnUnknown } from './protocol.js';
-import { hasFamilySetup } from './demo-reset.js';
+import { familyBinding, hasFamilySetup, readFamilySetup } from './demo-reset.js';
 import { voiceThreadKey, readVoiceThread } from './voice-thread.js';
 import { familySignalPrefix, readFamilyItem } from './family-play.js';
 import { stageDemo, resetDemo, preparePlayPreview, prepareShowcaseFamily, demoReminders } from './demo-stage.js';
@@ -20,7 +20,6 @@ const unbind = document.querySelector('#demo-unbind');
 const restartSetup = document.querySelector('#demo-phone-setup');
 const connectionStatus = document.querySelector('#connection-status');
 const phoneShortcuts = document.querySelectorAll('[data-phone-screen]');
-let phoneBinding = 'unbound';
 let phoneScreen = null;
 const membershipScenarios = document.querySelectorAll('[data-scenario]');
 // Scale the frame as a whole so resizing the host preserves the app's layout viewport.
@@ -82,6 +81,11 @@ if (openPlayRoom) {
   document.title = '陪你玩 · Kid Buddy 联动演示';
   document.querySelector('.review-header h1').textContent = '陪你玩';
   document.querySelector('.review-description').textContent = '点圆屏选玩法，或在家长端「消息」对话框内寄出秘密信号。';
+}
+let phoneBinding = setupRequested ? 'unbound' : familyBinding(readFamilySetup());
+function startDevice() {
+  // Games preview preserves an existing family's incomplete pairing.
+  device.src = `./interaction.html?frame=device&binding=${openPlayRoom ? 'bound' : phoneBinding}`;
 }
 
 // 演示布景：写本地状态后整页刷新，让两端按正常启动流程读出来。
@@ -159,7 +163,10 @@ function handleEscape(event) {
 // Keyboard events stay in their browsing context, including the phone's nested tabs.
 function bindEscape(context) {
   context.addEventListener('keydown', handleEscape, true);
-  for (let i = 0; i < context.frames.length; i++) bindEscape(context.frames[i]);
+  for (const frame of context.document.querySelectorAll('iframe')) {
+    frame.addEventListener('load', () => bindEscape(frame.contentWindow));
+    if (frame.hasAttribute('src')) bindEscape(frame.contentWindow);
+  }
 }
 window.addEventListener('keydown', handleEscape, true);
 
@@ -298,7 +305,7 @@ function syncConnection(status) {
 }
 
 function updateReviewControls() {
-  sceneButtons.forEach(button => { button.disabled = !deviceStatus || Boolean(pendingScenario); });
+  sceneButtons.forEach(button => { button.disabled = !deviceStatus || !phoneStep || Boolean(pendingScenario); });
   const viewingApp = phoneStep === 'app';
   phoneShortcuts.forEach((button) => {
     const gated = phoneBinding !== 'bound' && button.hasAttribute('data-requires-binding');
@@ -394,12 +401,11 @@ window.addEventListener('message', (event) => {
   }
   if (event.source === phone.contentWindow) {
     if (event.data?.type === 'phone-reload-demo') return reload();
-    if (event.data?.type === 'phone-demo-ready' && !device.hasAttribute('src')) {
-      const binding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
-      phoneBinding = binding;
+    if (event.data?.type === 'phone-demo-ready') {
+      phoneBinding = ['bound', 'scanned'].includes(event.data.binding) ? event.data.binding : 'unbound';
       updateReviewControls();
-      // An existing family's incomplete pairing stays intact during a games preview.
-      device.src = `./interaction.html?frame=device&binding=${openPlayRoom ? 'bound' : binding}`;
+      if (!device.hasAttribute('src')) startDevice();
+      if (deviceStatus) sendPhone(deviceStatus);
     }
     if (event.data?.type === 'phone-demo-stage') {
       const stepChanged = phoneStep !== event.data.step;
@@ -535,4 +541,5 @@ device.addEventListener('load', () => {
   sendDevice({ type: 'device-status-request' });
 });
 updateReviewControls();
+startDevice();
 phone.src = phoneEntry.href;

@@ -240,19 +240,19 @@
       <section class="device-frame" data-screen="home" aria-label="儿童内容移动端原型" hidden>
         <div class="device-content">
           <section class="screen-panel" id="screen-home" aria-label="守护">
-            <iframe allow="microphone; autoplay" title="守护" src="./interaction.html?frame=guard"></iframe>
+            <iframe allow="microphone; autoplay" title="守护" data-src="./interaction.html?frame=guard"></iframe>
           </section>
           <section class="screen-panel" id="screen-stories" aria-label="故事" hidden>
-            <iframe title="故事" src="./interaction.html?frame=stories"></iframe>
+            <iframe title="故事" data-src="./interaction.html?frame=stories"></iframe>
           </section>
           <section class="screen-panel" id="screen-mine" aria-label="我的" hidden>
-            <iframe title="我的" src="./interaction.html?frame=mine"></iframe>
+            <iframe title="我的" data-src="./interaction.html?frame=mine"></iframe>
           </section>
           <section class="screen-panel" id="screen-messages" aria-label="消息" hidden>
-            <iframe allow="microphone; autoplay" title="消息" src="./interaction.html?frame=messages"></iframe>
+            <iframe allow="microphone; autoplay" title="消息" data-src="./interaction.html?frame=messages"></iframe>
           </section>
           <section class="screen-panel" id="screen-membership" aria-label="会员中心" hidden>
-            <iframe title="会员中心" src="./interaction.html?frame=membership"></iframe>
+            <iframe title="会员中心" data-src="./interaction.html?frame=membership"></iframe>
           </section>
           <nav class="bottom-nav" aria-label="主导航">
             <button class="nav-item" type="button" data-nav="home" aria-pressed="true" aria-controls="screen-home">
@@ -288,7 +288,7 @@
       </div>
       <dialog class="kb-call" id="global-call-dialog" aria-labelledby="call-name" aria-describedby="call-status">
         <span class="kb-sos-badge" id="call-sos-badge" hidden>紧急 SOS</span>
-        <div class="kb-call-avatar"><img src="./assets/children-mascot-transparent.png" alt=""></div>
+        <div class="kb-call-avatar"><img src="./assets/children-mascot-transparent.webp" alt=""></div>
         <h3 id="call-name"></h3><p id="call-status" role="status"></p>
         <div class="kb-sos-location" id="call-sos-location" hidden></div>
         <div class="kb-call-actions">
@@ -313,6 +313,11 @@
         ["account", "mine"], ["profile", "mine"], ["play", "home"],
       ]);
       const frameFor = (name) => screens[name].querySelector("iframe");
+      const ensureFrame = (screen) => {
+        const frame = frameFor(screen);
+        if (!frame.hasAttribute("src") && frame.dataset.src) frame.src = frame.dataset.src;
+        return frame;
+      };
       const entry = new URL(location.href);
       const targetOrigin = location.origin;
       const device = document.querySelector(".device-frame");
@@ -351,8 +356,7 @@
         onForgetBinding: () => sendDemo("phone-forget-binding"),
         onStepChange: (step) => sendDemo("phone-demo-stage", { step, binding: onboarding.binding, screen: "setup" }),
         onFinish: () => {
-          switchScreen("home", "replace");
-          screens.home.querySelector("iframe").contentWindow.postMessage({ type: "guard-enter" }, targetOrigin);
+          openDetail("home", { type: "guard-enter" }, "replace");
           navigationItems[0].focus({ preventScroll: true });
         },
       });
@@ -370,17 +374,19 @@
         onboarding.open();
       };
       const syncActivePanels = () => {
-        Object.keys(screens).forEach((screen) => frameFor(screen).contentWindow.postMessage({
-          type: "phone-screen-active", active: !device.hidden && device.dataset.screen === screen,
-        }, targetOrigin));
+        for (const screen of Object.keys(screens)) {
+          const frame = frameFor(screen);
+          if (frame.hasAttribute("src")) frame.contentWindow.postMessage({
+            type: "phone-screen-active", active: !device.hidden && device.dataset.screen === screen,
+          }, targetOrigin);
+        }
         if (pendingDetail && !device.hidden && pendingDetail.screen === device.dataset.screen && loadedFrames.has(pendingDetail.screen)) {
           frameFor(pendingDetail.screen).contentWindow.postMessage(pendingDetail.message, targetOrigin);
           pendingDetail = null;
         }
-        const frame = screens.membership.querySelector("iframe").contentWindow;
         const albumId = new URLSearchParams(location.hash.split("?")[1] || "").get("purchase");
         if (!device.hidden && device.dataset.screen === "membership" && loadedFrames.has("membership") && albumId && lastPurchaseRoute !== location.hash) {
-          frame.postMessage({ type: "open-purchase", albumId }, targetOrigin);
+          frameFor("membership").contentWindow.postMessage({ type: "open-purchase", albumId }, targetOrigin);
           lastPurchaseRoute = location.hash;
         }
       };
@@ -389,6 +395,7 @@
         screen = aliases.get(screen) ?? screen;
         if (!setupComplete() && screen === "stories") screen = "home";
         if (!Object.hasOwn(screens, screen)) return;
+        const frame = ensureFrame(screen);
         if (pendingDetail?.screen !== screen) pendingDetail = null;
         onboarding.close();
         device.hidden = false;
@@ -397,7 +404,7 @@
         Object.entries(screens).forEach(([name, frame]) => {
           frame.hidden = name !== screen;
         });
-        if (!callDialog.open) frameFor(screen).focus({ preventScroll: true });
+        if (!callDialog.open) frame.focus({ preventScroll: true });
         navigationItems.forEach((item) => {
           item.setAttribute("aria-pressed", String(item.dataset.nav === screen));
         });
@@ -426,9 +433,9 @@
         switchScreen("membership", "none");
       };
 
-      const openDetail = (screen, message) => {
+      const openDetail = (screen, message, historyMode) => {
         pendingDetail = { screen, message };
-        switchScreen(screen);
+        switchScreen(screen, historyMode);
       };
       const openGuardLocation = () => openDetail("home", { type: "open-guard-location" });
       const sosBar = document.querySelector("#global-sos-bar");
@@ -473,8 +480,13 @@
             switchScreen("home", "replace");
           }
           if (event.data?.type === "review-scenario-change") {
-            pendingScenarioRequest = event.data.requestId;
-            screens.membership.querySelector("iframe").contentWindow.postMessage(event.data, targetOrigin);
+            const membership = frameFor("membership");
+            if (membership.hasAttribute("src")) {
+              pendingScenarioRequest = event.data.requestId;
+              if (loadedFrames.has("membership")) membership.contentWindow.postMessage(event.data, targetOrigin);
+            } else {
+              sendDemo("review-scenario-ready", { requestId: event.data.requestId });
+            }
             if (event.data.scene && device.dataset.screen === "messages") switchScreen("home", "replace");
             else if (device.dataset.screen === "membership") switchScreen(membershipReturn);
           }
@@ -514,7 +526,7 @@
           if (active === "membership" && message?.type === "membership-back") returnTo(membershipReturn);
           if (active === "membership" && message?.type === "purchase-completed") sendDemo("purchase-completed");
         }
-        if (event.source === screens.membership.querySelector("iframe").contentWindow && event.data?.type === "review-scenario-ready" && event.data.requestId === pendingScenarioRequest) {
+        if (sender === "membership" && event.data?.type === "review-scenario-ready" && event.data.requestId === pendingScenarioRequest) {
           pendingScenarioRequest = null;
           window.parent.postMessage(event.data, targetOrigin);
         }
@@ -534,13 +546,14 @@
       window.addEventListener("popstate", () => followLocation());
       window.addEventListener("hashchange", () => followLocation());
       Object.keys(screens).forEach((screen) => {
-        frameFor(screen).addEventListener("load", () => {
+        const frame = frameFor(screen);
+        frame.addEventListener("load", () => {
+          if (frame.contentDocument?.URL === "about:blank") return;
           loadedFrames.add(screen);
           if (screen === "membership") lastPurchaseRoute = "";
           syncActivePanels();
           if (screen === "membership" && pendingScenarioRequest) frameFor(screen).contentWindow.postMessage({ type: "review-scenario-change", requestId: pendingScenarioRequest }, targetOrigin);
         });
-        if (frameFor(screen).contentDocument?.readyState === "complete" && frameFor(screen).contentDocument.URL !== "about:blank") loadedFrames.add(screen);
       });
       if (entry.searchParams.get("setup") === "1") {
         entry.searchParams.delete("setup");

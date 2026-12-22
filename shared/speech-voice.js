@@ -1,4 +1,13 @@
-import { lookupVoiceClip } from './voice-manifest.js';
+const MANIFEST_PRELOAD_DELAY_MS = 2500;
+let manifest;
+function loadVoiceManifest() {
+  return manifest ??= import('./voice-manifest.js').catch(() => {
+    manifest = null;
+    console.warn('[kidbuddy] 语音索引加载失败，将尝试实时合成');
+    return null;
+  });
+}
+setTimeout(loadVoiceManifest, MANIFEST_PRELOAD_DELAY_MS);
 
 const LOCAL_TIMEOUT_MS = 10000;
 const MAX_LOCAL_CHARS = 300;
@@ -65,7 +74,7 @@ export function createSpeechVoice(getVolume, onBeat) {
     previous?.cancel?.();
   }
 
-  function speak(text, onEnd, { lang, rate = 1, src, verbatim } = {}) {
+  async function speak(text, onEnd, { lang, rate = 1, src, verbatim } = {}) {
     stop();
     const turn = current = {};
     const volume = Math.min(1, Math.max(0, getVolume() / 100));
@@ -136,7 +145,10 @@ export function createSpeechVoice(getVolume, onBeat) {
       synth.speak(line);
     }
 
-    const clip = src || lookupVoiceClip(text, { lang: language, verbatim });
+    if (src) return play(src);
+    const clips = await loadVoiceManifest();
+    if (current !== turn) return;
+    const clip = clips?.lookupVoiceClip(text, { lang: language, verbatim });
     if (clip) play(clip);
     else speakDynamic();
   }

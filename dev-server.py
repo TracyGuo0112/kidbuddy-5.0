@@ -9,8 +9,11 @@
 """
 import argparse
 import errno
+import hashlib
 import io
 import json
+import posixpath
+import re
 import shutil
 import subprocess
 import webbrowser
@@ -43,6 +46,126 @@ FRAME_VIEWS = {
     'membership': 'phone/views/membership.inc',
     'device': 'device/view.inc',
 }
+STYLESHEET = re.compile(r"""<link\s+rel=["']stylesheet["']\s+href=["'](\./[^"']+\.css)["']\s*/?>""")
+CSS_URL = re.compile(r"""url\(\s*(["']?)([^"')]+?)\1\s*\)""", re.I)
+MODULE_SCRIPT = re.compile(r"""<script\s+type=["']module["'](?:\s+src=["']([^"']+)["'])?\s*>(.*?)</script>""", re.S)
+STATIC_IMPORT = re.compile(
+    r"""^\s*(?:import\s+(?:[^;'"()]*?\s+from\s*)?|export\s+(?:\{[^}]*\}|\*\s*(?:as\s+\w+)?)\s+from\s*)"""
+    r"""["'](\.{1,2}/[^"']+\.m?js)["']""", re.M)
+NAMED_IMPORT = re.compile(r"""^import\s+\{([^}]+)\}\s+from\s+['"][^'"]+['"];""", re.M)
+NAMED_EXPORT = re.compile(r'^export (?=(?:const|(?:async )?function) (\w+))', re.M)
+
+
+def write_bundle(static, name, extension, parts):
+    directory = static / '_bundles'
+    directory.mkdir(exist_ok=True)
+    content = '\n'.join(parts).encode()
+    digest = hashlib.sha256(content).hexdigest()[:8]
+    filename = f'{name}.{digest}.{extension}'
+    (directory / filename).write_bytes(content)
+    return './_bundles/' + filename
+
+
+def bundle_styles(html, name, static):
+    styles = STYLESHEET.findall(html)
+    if not styles:
+        return html
+    parts = []
+    for href in styles:
+        def rewrite(match):
+            quote, url = match.groups()
+            if url.startswith(('/', '#')) or urlsplit(url).scheme:
+                return match.group()
+            source = posixpath.join(posixpath.dirname(href), url)
+            return f'url({quote}{posixpath.relpath(source, "_bundles")}{quote})'
+
+        parts.append(CSS_URL.sub(rewrite, (static / href).read_text()))
+    url = write_bundle(static, name, 'css', parts)
+    link = f'<link rel="stylesheet" href="{url}">'
+    first = STYLESHEET.search(html)
+    return html[:first.start()] + link + STYLESHEET.sub('', html[first.end():])
+
+
+def view_modules(html, name, static):
+    modules = {}
+    visited = set()
+
+    def visit(path):
+        path = posixpath.normpath(path)
+        if path in visited:
+            return
+        visited.add(path)
+        code = (static / path).read_text()
+        for dependency in STATIC_IMPORT.findall(code):
+            visit(posixpath.join(posixpath.dirname(path), dependency))
+        # Keep dependencies before their consumers for the shared startup bundle.
+        modules[path] = code
+
+    # The entry guards its only module with a file: check for double-click previews.
+    if name == 'interaction':
+        visit('./shared/interaction.js')
+    for src, code in MODULE_SCRIPT.findall(html):
+        if src.startswith('./') and src.endswith(('.js', '.mjs')):
+            visit(src)
+        for path in STATIC_IMPORT.findall(code):
+            visit(path)
+    return modules
+
+
+def bundle_helpers(static, name, modules):
+    """Group closed, acyclic sets of named const/function exports, preserving private scopes."""
+    parts = []
+    exports = set()
+    for path, code in modules.items():
+        imports = NAMED_IMPORT.findall(code)
+        required = {key.strip() for group in imports for key in group.split(',') if key.strip()}
+        names = NAMED_EXPORT.findall(code)
+        body = NAMED_EXPORT.sub('', NAMED_IMPORT.sub('', code))
+        # A forwarded binding already has its export in the dependency.
+        body = re.sub(r'^export \{ (\w+) \};$', lambda m: '' if m[1] in required else m[0], body, flags=re.M)
+        if (not required <= exports or not names or exports.intersection(names)
+                or re.search(r'^(import|export)\b|\bimport\s*[.(]', body, re.M)):
+            raise ValueError(f'Unsupported startup module: {path}')
+        exports.update(names)
+        bindings = ', '.join(names)
+        parts.append(f'// {path}\nexport const {{ {bindings} }} = (() => {{\n{body.strip()}\n'
+                     f'return {{ {bindings} }};\n}})();')
+    return write_bundle(static, name, 'js', parts)
+
+
+def startup_bundles(static, graphs):
+    # Reuse one URL in every frame, including when requests start concurrently.
+    common = set.intersection(*(set(graphs[key]) for key in ('interaction', 'phone', 'guard', 'device')))
+    shared = {path: code for path, code in graphs['interaction'].items() if path in common}
+    device = {path: code for path, code in graphs['device'].items()
+              if path.startswith('device/') and not STATIC_IMPORT.search(code)
+              and not any(path in graph for key, graph in graphs.items() if key != 'device')}
+    aliases = {}
+    for name, group in [('common', shared), ('device', device)]:
+        if len(group) > 1:
+            url = bundle_helpers(static, name, group)
+            aliases.update(dict.fromkeys(group, url))
+    return aliases
+
+
+def build_view(html, name, modules, aliases):
+    hints = []
+    imports = {'./' + path: aliases[path] for path in modules if path in aliases}
+    if imports:
+        mapping = json.dumps({'imports': imports}, separators=(',', ':'))
+        hints.append(f'<script type="importmap">{mapping}</script>')
+    if name == 'device':
+        hints.append('<link rel="preload" as="image" href="./assets/bobo-front-idle.webp">')
+    paths = dict.fromkeys(aliases.get(path, './' + path) for path in modules)
+    hints.extend(f'<link rel="modulepreload" href="{path}">' for path in paths)
+    # Keep charset first and resolve the import map before any module script.
+    stylesheet = STYLESHEET.search(html)
+    pos = stylesheet.end() if stylesheet else html.index('</title>') + len('</title>')
+    return html[:pos] + '\n  ' + '\n  '.join(hints) + html[pos:]
+
+
+def cache_route(pattern, policy):
+    return {'src': pattern, 'headers': {'Cache-Control': 'public, ' + policy}, 'continue': True}
 
 
 def build_vercel():
@@ -51,10 +174,18 @@ def build_vercel():
     if output.exists():
         shutil.rmtree(output)
     static.mkdir(parents=True)
-    shutil.copyfile(ROOT / ENTRY[1:], static / ENTRY[1:])
     for directory in PUBLIC_DIRS:
         shutil.copytree(ROOT / directory, static / directory,
                         ignore=shutil.ignore_patterns('.*', '*.inc', '*.bundle.js'))
+    templates = {'interaction': ENTRY[1:], **FRAME_VIEWS}
+    views = {name: bundle_styles((ROOT / src).read_text(), name, static) for name, src in templates.items()}
+    graphs = {name: view_modules(html, name, static) for name, html in views.items()}
+    aliases = startup_bundles(static, graphs)
+    frames = static / '_frames'
+    frames.mkdir()
+    for name, html in views.items():
+        target = static / ENTRY[1:] if name == 'interaction' else frames / (name + '.html')
+        target.write_text(build_view(html, name, graphs[name], aliases))
 
     # Keep the browser URL at the entry so relative assets and same-origin messages still work.
     entry_path = r'^/interaction\.html$'
@@ -64,18 +195,19 @@ def build_vercel():
             {**frame_query, 'value': '|'.join(FRAME_VIEWS)},
             {'type': 'header', 'key': 'sec-fetch-dest', 'value': 'document'},
         ], 'status': 302, 'headers': {'Location': ENTRY, 'Cache-Control': 'no-store'}},
+        cache_route(r'^/(interaction\.html)?$', 'max-age=0, must-revalidate'),
     ]
-    frames = static / '_frames'
-    frames.mkdir()
-    for name, template in FRAME_VIEWS.items():
+    for name in FRAME_VIEWS:
         target = frames / (name + '.html')
-        shutil.copyfile(ROOT / template, target)
         routes.append({'src': entry_path, 'has': [{**frame_query, 'value': name}],
                        'dest': '/' + target.relative_to(static).as_posix()})
     routes.extend([
         {'src': entry_path, 'has': [frame_query], 'status': 404},
         {'src': '^/_frames/.*$', 'status': 404},
         {'src': '^/$', 'dest': ENTRY},
+        cache_route('^/_bundles/.*$', 'max-age=31536000, immutable'),
+        cache_route('^/assets/.*$', 'max-age=604800, stale-while-revalidate=2592000'),
+        cache_route('^/(device|phone|shared)/.*$', 'max-age=3600, stale-while-revalidate=86400'),
         {'handle': 'filesystem'},
     ])
     (output / 'config.json').write_text(json.dumps({'version': 3, 'routes': routes}, indent=2) + '\n')

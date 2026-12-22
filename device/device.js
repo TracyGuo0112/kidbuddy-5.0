@@ -470,7 +470,10 @@ const storyAudio = createStoryAudio(id => {
   if (album) noteHeardRanges(album.id, id, duration, ranges, position);
 });
 const fallbackStoryId = 'science-why-episode-01';
-storyAudio.prepare(fallbackStoryId).catch(() => {});
+const STORY_PRELOAD_DELAY_MS = 3500;
+setTimeout(() => {
+  storyAudio.prepare(fallbackStoryId).catch(() => console.warn('[kidbuddy] 离线故事预加载失败，播放时将重试'));
+}, STORY_PRELOAD_DELAY_MS);
 const preparedTracks = album => album.episodes.map(episode => ({
   ...episode, cover: album.cover, duration: voiceStories[episode.id]?.duration ?? episode.duration ?? settings.albumPlaybackDemoSeconds,
 }));
@@ -1052,7 +1055,7 @@ function renderHome(locked = false) {
   const stage = sp.stage;
   const greeting = companion.welcome ? '<span class="bond-welcome" role="status">♫ 好想你呀</span>' : '';
   if (locked) return `<section class="home-carousel-page home-lock" aria-label="锁屏">
-    <img class="home-wallpaper" src="./assets/bobo-home-wallpaper.png" alt="" draggable="false" aria-hidden="true">
+    <img class="home-wallpaper" src="./assets/bobo-home-wallpaper.webp" alt="" draggable="false" aria-hidden="true">
     ${renderHomeInfo(state.device)}${greeting}
     ${state.device.lockView === 'wake-hint' ? '<p class="home-unlock-hint wake-hint">再按一下跟我聊</p>' : ''}
   </section>`;
@@ -1108,7 +1111,7 @@ function renderChildrenLibrary(mode) {
       const subCopy = isPersonal && episode
         ? `<small class="album-progress">续听 · 第 ${String(episode.number).padStart(2, '0')} 集</small>`
         : needsData ? '<small class="album-progress is-expired">需充值流量年卡</small>' : '';
-      return `<li><button class="personal-album${needsData ? ' is-needs-data' : ''}" type="button" data-action="${isPersonal ? 'play-personal' : 'play-library'}" data-album-id="${album.id}" aria-label="${episode ? '继续收听' : '播放'}${escapeHTML(album.title)}"><span class="personal-album-art"><img src="${escapeHTML(album.cover)}" alt="" draggable="false">${accessBadge(album)}</span><span class="personal-album-copy"><strong class="album-name">${escapeHTML(album.title)}</strong>${subCopy}</span><span class="personal-play" aria-hidden="true">${icon('play')}</span></button></li>`;
+      return `<li><button class="personal-album${needsData ? ' is-needs-data' : ''}" type="button" data-action="${isPersonal ? 'play-personal' : 'play-library'}" data-album-id="${album.id}" aria-label="${episode ? '继续收听' : '播放'}${escapeHTML(album.title)}"><span class="personal-album-art"><img src="${escapeHTML(album.cover)}" loading="lazy" decoding="async" alt="" draggable="false">${accessBadge(album)}</span><span class="personal-album-copy"><strong class="album-name">${escapeHTML(album.title)}</strong>${subCopy}</span><span class="personal-play" aria-hidden="true">${icon('play')}</span></button></li>`;
     }).join('')}</ul></div>` : `<div class="personal-empty"><span aria-hidden="true">${icon(isRecent ? 'history' : 'star')}</span><h3 class="device-subtitle">${isRecent ? '还没有听过的专辑' : '还没有收藏的专辑'}</h3><button type="button" data-mode="catalog" aria-label="找故事">找故事 ${icon('arrow')}</button></div>`}
     `;
 }

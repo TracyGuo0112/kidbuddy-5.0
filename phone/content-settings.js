@@ -18,7 +18,7 @@ const albums = new Map(playableAlbums.map(album => [album.id, album]));
 const targetOrigin = location.origin;
 const post = (type, detail = {}) => window.parent.postMessage({ type, ...detail }, targetOrigin);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
-const cover = album => `<img src="${escape(album.cover)}" alt="${escape(album.title)}专辑封面">`;
+const cover = album => `<img src="${escape(album.cover)}" loading="lazy" decoding="async" alt="${escape(album.title)}专辑封面">`;
 const filters = [{ id: 'all', title: '全部', albums: [...albums.values()] }, ...collections];
 let session = { bound: false, babyName: '', commands: {}, listeningHistory: [], chatHistory: [] };
 let ready = false;
@@ -64,7 +64,7 @@ function avatar() {
     if (profile.gender === 'boy') return './assets/onboarding/account-avatar.webp';
     if (profile.gender === 'girl') return './assets/onboarding/child.webp';
   }
-  return './assets/children-mascot-transparent.png';
+  return './assets/children-mascot-transparent.webp';
 }
 
 function accessText(album, state) {

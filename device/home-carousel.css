@@ -30,7 +30,7 @@
   @keyframes bobo-breathe { 50% { transform: translateY(-1.1%) scale(1.012,1.024); } }
   .home-lock::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: url('../assets/bobo-home-wallpaper.png') center / cover;
+    background: url('../assets/bobo-home-wallpaper.webp') center / cover;
     mask-image: radial-gradient(ellipse 42% 37% at 51% 74%, #000 67%, transparent);
     transform-origin: 50% 94%; animation: bobo-breathe 4s ease-in-out infinite;
   }

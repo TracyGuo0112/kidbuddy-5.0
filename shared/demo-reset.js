@@ -21,6 +21,7 @@ import { deviceWhitelistKey, parentWhitelistKey } from './content-whitelist.js';
 export const setupKey = 'kidbuddy-parent-setup-v1';
 
 export const emptyFamilySetup = () => ({ profile: null, bound: false, started: false, progress: null });
+export const familyBinding = setup => setup.bound ? 'bound' : setup.progress?.step ? 'scanned' : 'unbound';
 
 export function hasFamilySetup() {
   try { return localStorage.getItem(setupKey) !== null; }

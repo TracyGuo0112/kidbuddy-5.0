@@ -12,7 +12,7 @@
     <p class="sr-only" id="membership-state"></p>
     <div class="membership-scroll" id="membership-scroll">
       <div class="reference-body">
-        <img class="membership-reference" src="./assets/membership-reference.png" width="1264" height="21598" alt="VIP儿童统一会员页面：会员套餐、内容权益、分龄听读、AI伴学、家长分享与常见问题" draggable="false">
+        <img class="membership-reference" src="./assets/membership-reference.webp" width="780" height="13328" decoding="async" alt="VIP儿童统一会员页面：会员套餐、内容权益、分龄听读、AI伴学、家长分享与常见问题" draggable="false">
         <button id="membership-back" class="back-hit" type="button" aria-label="返回上一页"></button>
         <div id="membership-plans" aria-label="选择会员套餐">
           <button class="plan-hit plan-annual" type="button" data-membership-plan="annual" aria-label="儿童VIP年卡，188元" aria-pressed="true"></button>

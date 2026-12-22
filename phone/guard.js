@@ -264,8 +264,8 @@ function openGrowthLedger() {
 function openLocation() {
   openDialog('位置详情', `
     <div class="guard-location-tabs" role="group" aria-label="位置视图"><button type="button" data-location-tab="live">实时位置</button><button type="button" data-location-tab="track">今日轨迹</button></div>
-    <img class="guard-dialog-map" id="guard-location-detail-map" src="./assets/guard/neighborhood.png" alt="街区示意地图" hidden>
-    <div id="guard-track" hidden><div class="guard-track-map"><img src="./assets/guard/neighborhood.png" alt="家、上学路、阳光幼儿园到最近位置的今日行程轨迹">
+    <img class="guard-dialog-map" id="guard-location-detail-map" src="./assets/guard/neighborhood.webp" alt="街区示意地图" hidden>
+    <div id="guard-track" hidden><div class="guard-track-map"><img src="./assets/guard/neighborhood.webp" alt="家、上学路、阳光幼儿园到最近位置的今日行程轨迹">
       <svg class="guard-track-svg" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><path d="M44 141 Q72 119 98 121 T136 94 Q147 62 185 68 T258 39"/>
         <circle cx="44" cy="141" r="5"/><circle cx="98" cy="121" r="5"/><circle cx="185" cy="68" r="5"/><circle cx="258" cy="39" r="6"/></svg><small>4G + 北斗轨迹</small></div>
       <ol class="guard-track-list"><li><time>07:50</time> 幸福小区（家附近出发）</li><li><time>08:15</time> 到达阳光幼儿园（停留）</li>

@@ -1,4 +1,4 @@
-import { clearAccountData, emptyFamilySetup, readFamilySetup, setupKey as storageKey } from '../shared/demo-reset.js';
+import { clearAccountData, emptyFamilySetup, familyBinding, readFamilySetup, setupKey as storageKey } from '../shared/demo-reset.js';
 import { ageGroupFromBirthday, ageGroupLabels, ageGroups } from '../shared/age-groups.js';
 import { mountScan } from './onboarding-scan.js';
 
@@ -332,7 +332,7 @@ export function createOnboarding(shell, { onProfileChange, onScan, onBind, onOpe
 
   return {
     get needsResume() { return Boolean(setup.progress || setup.bound && !setup.started); },
-    get binding() { return setup.bound ? 'bound' : setup.progress ? 'scanned' : 'unbound'; },
+    get binding() { return familyBinding(setup); },
     get profile() { return setup.profile; },
     updateChildProfile(fields) {
       if (!setup.bound || !setup.profile) return false;

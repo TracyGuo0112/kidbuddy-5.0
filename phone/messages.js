@@ -133,7 +133,8 @@ let powered = null;
 let liveSosPhase = null;
 
 const reminderCover = (reminder, album) => {
-  const source = escapeHTML(reminder.cover || album?.cover || '');
+  // Saved reminders may predate a catalog artwork update.
+  const source = escapeHTML(album?.cover || reminder.cover || '');
   const title = escapeHTML(reminder.title);
   if (!album?.crop) return `<img src="${source}" alt="${title}专辑封面" draggable="false">`;
   const [x, y, width, height] = album.crop;

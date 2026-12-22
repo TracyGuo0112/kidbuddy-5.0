@@ -36,7 +36,7 @@ const guideGroups = {
     ],
   },
   app: {
-    label: '家长 App', cover: './assets/children-mascot-transparent.png',
+    label: '家长 App', cover: './assets/children-mascot-transparent.webp',
     topics: [
       ['连接我的波波', '在「守护」或「我的」点「连接我的波波」。设备开机自动 4G 联网显示二维码后，用喜马拉雅儿童 App 扫码，选择家庭身份并填写宝贝档案即可完成绑定，底部导航自动解锁「故事」Tab。'],
       ['守护、定位轨迹与紧急 SOS', '在「守护」点最近位置，可切换「实时位置」与「今日轨迹」并手动刷新定位。「今天」按时间倒序汇总 SOS、听故事、AI 对话、拍照、声音豆与种子旅行动态，18:00 自动定稿「晚餐一起聊」亲子开场白。'],

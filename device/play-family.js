@@ -193,7 +193,7 @@ export function createFamilyPlay({ state, render, navigate, goBack, toast, speak
       case 'sent': icon = '💌'; title = '寄出啦！'; copy = '家人很快就能听到'; controls = button('back', '好耶'); break;
     }
     const art = phase === 'envelope'
-      ? '<span class="fp-art fp-envelope"><img src="./assets/children-mascot-transparent.png" alt=""><i aria-hidden="true">✉️</i></span>'
+      ? '<span class="fp-art fp-envelope"><img src="./assets/children-mascot-transparent.webp" alt=""><i aria-hidden="true">✉️</i></span>'
       : `<span class="fp-art">${icon}</span>`;
     const meter = phase === 'record' ? `<div class="fp-record-meter" style="--level:${microphoneLevel}"><i aria-hidden="true"></i><time>${stamp(Math.floor(recordedSeconds))}</time></div>` : '';
     return `<section class="fp-screen fp-secret" data-phase="${phase}">${renderScreenHeader(title)}${art}${meter}<p>${copy}</p><div class="fp-options">${controls}</div></section>`;

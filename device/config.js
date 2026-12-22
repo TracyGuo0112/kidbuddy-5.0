@@ -13,7 +13,7 @@ export const deviceConfig = {
     ],
   },
   chatArtwork: {
-    src: './assets/children-mascot-transparent.png',
+    src: './assets/children-mascot-transparent.webp',
     alt: 'Kid Buddy波波',
   },
   media: { loadingMs: 650, slowMs: 4000 },

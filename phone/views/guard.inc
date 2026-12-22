@@ -32,9 +32,9 @@
     <section class="guard-device-card" id="guard-device-card" aria-label="设备守护" hidden>
     <div class="guard-connection"><span id="connection-label">尚未绑定设备</span><span id="connection-meta"></span></div>
   <details class="guard-map-expand" open><summary>设备位置<i data-icon="chevron-down"></i></summary><div class="guard-map-clip"><div class="guard-map">
-    <img class="guard-basemap" src="./assets/guard/neighborhood.png" alt="示意街区地图">
+    <img class="guard-basemap" src="./assets/guard/neighborhood.webp" alt="示意街区地图">
     <button type="button" class="guard-map-refresh" data-guard-action="refresh-location" aria-disabled="false"><i data-icon="refresh-cw"></i><span id="map-refresh-copy">刷新位置</span></button>
-    <div class="guard-pin" id="map-pin"><b><span data-baby-name>宝贝</span>在这里</b><span><img src="./assets/children-mascot-transparent.png" alt="宝贝的位置"></span><i></i></div>
+    <div class="guard-pin" id="map-pin"><b><span data-baby-name>宝贝</span>在这里</b><span><img src="./assets/children-mascot-transparent.webp" alt="宝贝的位置"></span><i></i></div>
     <div class="guard-map-empty" id="map-empty" hidden><i data-icon="map-pin"></i><b>等待位置同步</b></div>
     <span class="guard-map-demo">4G + 北斗定位</span>
     <button type="button" class="guard-recenter" data-guard-action="location" aria-label="查看定位详情"><i data-icon="locate"></i></button>

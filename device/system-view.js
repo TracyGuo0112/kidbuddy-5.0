@@ -29,7 +29,7 @@ function renderStatusBar(state, clock) {
 }
 
 export function renderBoot() {
-  return `<button type="button" class="system-screen boot-screen" data-action="boot-skip" aria-label="跳过开机动画"><video class="boot-video" src="./assets/bobo-boot-animation.mp4" autoplay muted playsinline aria-hidden="true"></video></button>`;
+  return `<button type="button" class="system-screen boot-screen" data-action="boot-skip" aria-label="跳过开机动画"><video class="boot-video" src="./assets/bobo-boot-animation.mp4" poster="./assets/bobo-front-still.webp" autoplay muted playsinline aria-hidden="true"></video></button>`;
 }
 
 export function renderPowerOff(state) {
@@ -47,7 +47,7 @@ export function renderBedtime() {
 
 function renderAiDisabled() {
   return `<section class="system-overlay ai-disabled-screen" role="dialog" aria-modal="true" aria-label="家长已关闭 AI">
-    <div class="ai-disabled-art"><img src="./assets/children-mascot-transparent.png" alt="波波">
+    <div class="ai-disabled-art"><img src="./assets/children-mascot-transparent.webp" alt="波波">
       <span aria-hidden="true">${icon('mic')}</span></div>
     <h3>聊天已关闭</h3>
     <button type="button" data-action="ai-disabled-stories">${icon('play')}听故事</button>

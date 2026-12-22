@@ -68,7 +68,11 @@ export function getParentDeviceState() {
   return { ...session, listeningHistory, chatHistory, familyMembers };
 }
 const send = (frame, message) => frame.contentWindow.postMessage(message, origin);
-const broadcast = (message) => frames.forEach((frame) => send(frame, message));
+const broadcast = (message) => {
+  for (const frame of frames) {
+    if (frame.hasAttribute('src')) send(frame, message);
+  }
+};
 const publish = () => broadcast({ type: 'parent-device-state', state: getParentDeviceState() });
 const update = (patch) => { session = { ...session, ...patch }; publish(); };
 

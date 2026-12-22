@@ -1,17 +1,18 @@
 import { voicePrompts } from './voice-prompts.js';
-import { indexVoiceClips } from '../shared/voice-manifest.js';
+import { indexVoiceClips } from '../shared/voice-index.js';
 import { createSpeechVoice } from '../shared/speech-voice.js';
 
 const lookupPrompt = indexVoiceClips(Object.entries(voicePrompts).map(([text, id]) => [text, 'voice-stories/' + id]));
 const offlinePrompts = new Map();
-for (const id of ['offline', 'miss', 'miss-again']) {
-  const path = './assets/voice-stories/' + id + '.m4a';
-  preloadOfflinePrompt(id, path);
-}
+const PROMPT_PRELOAD_DELAY_MS = 3000;
+const recordingPath = id => './assets/voice-stories/' + id + '.m4a';
+setTimeout(() => {
+  for (const id of ['offline', 'miss', 'miss-again']) preloadOfflinePrompt(id);
+}, PROMPT_PRELOAD_DELAY_MS);
 
-async function preloadOfflinePrompt(id, path) {
+async function preloadOfflinePrompt(id) {
   try {
-    const response = await fetch(path);
+    const response = await fetch(recordingPath(id));
     if (response.ok) offlinePrompts.set(id, URL.createObjectURL(await response.blob()));
   } catch {
     console.warn('[kidbuddy] 离线提示预加载失败，播放时将直接读取音频');
@@ -24,7 +25,7 @@ export function createVoiceOutput(volume, onBeat) {
   let context;
   function speak(text, done, recording, options) {
     const src = recording
-      ? offlinePrompts.get(recording) || './assets/voice-stories/' + recording + '.m4a'
+      ? offlinePrompts.get(recording) || recordingPath(recording)
       : lookupPrompt(text, options);
     player.speak(text, done, { ...options, src });
   }

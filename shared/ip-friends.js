@@ -39,7 +39,7 @@ export const ipFriends = rawIpFriends.map(
     name,
     role,
     homeland,
-    avatar: `./assets/ip-friends/${id}.png`,
+    avatar: `./assets/ip-friends/${id}.webp`,
     accent,
     pitch,
     rate,
@@ -52,7 +52,7 @@ export const ipFriends = rawIpFriends.map(
 );
 
 export const renderIpAvatar = (friend, className = 'ip-avatar-img') =>
-  `<img class="${className}" src="${friend.avatar}" alt="${friend.name}" draggable="false">`;
+  `<img class="${className}" src="${friend.avatar}" loading="lazy" decoding="async" alt="${friend.name}" draggable="false">`;
 
 export const boboOutfits = [
   { id: 'default', name: '经典波波', icon: '🐾', cost: 0, bondBonus: 0, style: '经典', quip: '还是最自在的经典样子啦！' },

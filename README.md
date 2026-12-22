@@ -100,7 +100,7 @@ python3 dev-server.py
 
 ## 联动页实现与演示边界
 
-- `interaction.html` 是唯一入口。`dev-server.py` 在本地按请求加载双端视图，运行 `python3 dev-server.py --build` 可生成 `.vercel/output` 静态部署产物。
+- `interaction.html` 是唯一入口。设备端和家长端并行启动，家长端按当前路由加载子页。本地服务直接读取源文件，刷新即可看到改动。`python3 dev-server.py --build` 在 `.vercel/output` 生成按视图合并的样式、共享模块包、模块预加载链接和缓存规则。
 - 常用台词、故事和 IP 来信使用微软 Edge 神经语音。静态站按需播放 24 kHz 单声道 AAC，英语慢读复用原音轨。可在无麦时的文字框输入「朗读：小星星在散步」测试自由文本。
 - 仅本机预览会将未收录的台词交给 `/api/tts`，由可选的 `edge-tts` 命令发送至微软在线合成，请勿输入隐私信息。静态站或服务不可用时，由浏览器朗读未收录的台词。运行与构建不新增 npm 或 Python 包依赖。
 - `shared/interaction.js` 连接两个同源 iframe。双端通过 `postMessage` 和本地存储同步，消息类型见 `shared/protocol.js`。`shared/demo-stage.js` 和 `shared/demo-reset.js` 负责布景和重置。

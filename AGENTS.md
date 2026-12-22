@@ -41,6 +41,7 @@ docs/                    # 模块化 PRD（docs/prd/M01–M21、HANDOFF.md）与
 - **跨端通信唯一真源**：手机端与设备端之间所有 `postMessage` 消息类型必须统一登记在 `shared/protocol.js`（`DEVICE_COMMANDS`、`PHONE_EVENTS`、`DEVICE_REPLIES`、`DEVICE_UI_EVENTS`、`PHONE_RELAY`、`DEVICE_REPLY_RELAY`、`HOST_EVENTS`），禁止在联调页、家长端或设备端私自散写未登记的消息类型。
 - **概念展示**：首次无家庭存档时自动布景，显式空白与扫码入口优先。八个亮点场景由 `SHOWCASE_SCENES` 限定，联调页通过 `device-showcase`、`phone-open-secret-dialog` 和 `device-presentation` 驱动场景与投屏。演示命令仅由同源父页面下发。
 - **服务端与静态部署一致性**：新增页面视图（`.inc`）或公开静态目录时，必须同步更新 `dev-server.py` 中的 `FRAME_VIEWS` / `PUBLIC_DIRS`，确保本地服务与 `python3 dev-server.py --build` 产物行为完全一致。
+- **首屏与缓存**：本地直接读取源文件并禁用缓存。静态构建按视图合并 CSS，通过 import map 复用公共模块和设备工具包，预加载静态依赖，语音索引按需加载。合并范围仅支持无环的具名 `const` 和函数导出。HTML 每次重新验证，`_bundles/` 内容哈希文件缓存一年，`assets/` 缓存 7 天，`device/`、`phone/`、`shared/` 缓存 1 小时。发版前检查静态构建的资源路径和冷加载请求，默认仅挂载守护页，其他家长端子页首次进入时挂载。
 - **语音播放**：共用 `shared/speech-voice.js`，优先命中 `shared/voice-manifest.js`、`assets/tts/` 或指定录音。改台词须同步索引及 24 kHz 单声道 AAC。重录故事须按实测时长更新分段及播放器缓存版本。仅 localhost 和 127.0.0.1 可对未命中文本调用 `GET /api/tts`（可选 `edge-tts` CLI，300 字、10 秒超时、64 条内存缓存）。静态部署不依赖该服务，浏览器语音仅作末级兜底。
 - **状态存储隔离**：跨 iframe 共享状态通过 `shared/` 下的 store 模块读写 `localStorage` 与监听 `storage` 事件，不得在业务视图中直接硬编码其他模块的 storage key。
 
